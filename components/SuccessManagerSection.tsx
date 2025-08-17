@@ -1,4 +1,4 @@
-// components/SuccessManagerSection.tsx - New Success Manager section
+// components/SuccessManagerSection.tsx - Create this file
 'use client'
 
 import { useState, useEffect } from 'react'
