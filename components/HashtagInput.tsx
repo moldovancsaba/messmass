@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, KeyboardEvent } from 'react';
+import React, { useState, useEffect, useRef, useCallback, KeyboardEvent } from 'react';
 
 interface HashtagInputProps {
   value: string[];
@@ -32,7 +32,7 @@ export default function HashtagInput({
   const suggestionsRef = useRef<HTMLDivElement>(null);
   
   // Fetch hashtag suggestions
-  const fetchSuggestions = async (search: string) => {
+  const fetchSuggestions = useCallback(async (search: string) => {
     if (!search.trim()) {
       setSuggestions([]);
       return;
@@ -70,7 +70,7 @@ export default function HashtagInput({
     } finally {
       setLoading(false);
     }
-  };
+  }, [value]);
   
   // Debounced suggestion fetching
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function HashtagInput({
     }, 300);
     
     return () => clearTimeout(timeoutId);
-  }, [inputValue, value]);
+  }, [inputValue, value, fetchSuggestions]);
   
   const addHashtag = async (hashtag: string) => {
     // Remove the hashtag limit check
