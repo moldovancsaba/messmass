@@ -137,6 +137,21 @@ export default function AdminLogin() {
           </button>
         </form>
 
+        {/* Registration Link */}
+        <div className="login-back" style={{ marginTop: '1rem', textAlign: 'center' }}>
+          <p style={{ marginBottom: '0.5rem', color: 'var(--mm-gray-600)', fontSize: 'var(--mm-font-size-sm)' }}>
+            Don't have an account?
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push('/admin/register')}
+            className="btn btn-small btn-primary"
+            style={{ marginBottom: '1rem' }}
+          >
+            Create Account
+          </button>
+        </div>
+
         {/* Back to Main App */}
         <div className="login-back">
           <button
