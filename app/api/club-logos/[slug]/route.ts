@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { slugifyClub } from '@/lib/clubLogoResolver';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
-  const authError = await requireSession();
+  const authError = await requireAdmin();
   if (authError) return authError;
 
   try {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/db';
-import { requireSession, requireAdmin } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { rehostLogo } from '@/lib/logoStorage';
 import {
   loadCentralizedClubRegistry,
@@ -20,7 +20,7 @@ interface RouteContext {
 }
 
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const denied = await requireSession();
+  const denied = await requireAdmin();
   if (denied) return denied;
 
   try {

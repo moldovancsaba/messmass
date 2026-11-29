@@ -1321,14 +1321,14 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/club-clusters` | GET, POST | `requireSession` |
+| `/api/club-clusters` | GET, POST | `requireAdmin` |
 
 #### `/api/club-logos`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/club-logos` | GET, POST | `requireSession` |
-| `/api/club-logos/[slug]` | DELETE | `requireSession` |
+| `/api/club-logos` | GET, POST | `requireAdmin` |
+| `/api/club-logos/[slug]` | DELETE | `requireAdmin` |
 
 #### `/api/contact`
 
@@ -1542,7 +1542,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/organizations` | GET | `requireSession` |
-| `/api/organizations/[id]` | GET, PUT | `requireAdmin, requireSession` |
+| `/api/organizations/[id]` | GET, PUT | `requireAdmin` |
 | `/api/organizations/edit/[id]` | GET, PUT | `getAdminUser` |
 | `/api/organizations/report/[id]` | GET | — |
 | `/api/organizations/report/[id]/activities` | GET | — |
@@ -1566,7 +1566,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/partners` | GET, POST, PUT, DELETE | `requireAdmin, requirePartnerWrite` |
-| `/api/partners/[id]` | GET, PUT | `requireAdmin, requireSession` |
+| `/api/partners/[id]` | GET, PUT | `requireAdmin` |
 | `/api/partners/[id]/bitly-kyc` | GET | `getAdminUser` |
 | `/api/partners/[id]/events` | GET | `requireSession` |
 | `/api/partners/[id]/google-sheet/connect` | POST | `requireSession` |
@@ -1588,7 +1588,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/projects` | GET, POST, PUT, DELETE | `requireAdmin, requireProjectWrite` |
-| `/api/projects/[id]` | GET, PUT, DELETE | `requireSession` |
+| `/api/projects/[id]` | GET, PUT, DELETE | `requireAdmin` |
 | `/api/projects/edit/[slug]` | GET | `getAdminUser, requirePageAccess, requireProjectWrite` |
 | `/api/projects/stats/[slug]` | GET | `requirePageAccess` |
 
