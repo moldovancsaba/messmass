@@ -313,7 +313,7 @@ interface ReportBlockChart {
 - Left-to-right packing
 - Unit-based width allocation
 - Same input => same layout
-- A template row stays one row while every chart keeps its smallest readable width (KPI 150px, long-titled KPI 240px, donut 280px, bars 300px, pictures/texts 260px); otherwise it wraps, KPIs and larger charts in separate runs, phones pack the whole block (`lib/reportRowPacking.ts`, owner answer 578, 2026-11-30; replaces "block never breaks")
+- A template row stays one row while every chart keeps its smallest readable width (KPI 140px, long-titled KPI 240px, donut 280px, bars 300px, pictures/texts 260px); otherwise it wraps, KPIs and larger charts in separate runs, phones pack the whole block (`lib/reportRowPacking.ts`, owner answer 578, 2026-11-30; replaces "block never breaks")
 - Height uniformity within each display row
 - Share charts pick their drawing from the cell: donut in a roughly square cell of 240px+, otherwise big number + 100% split bar (owner answer 577, 2026-11-30)
 

@@ -17,7 +17,7 @@ export function minCellWidth(chart: Pick<PackChart, 'type' | 'title'>): number {
   switch (chart.type) {
     case 'kpi':
     case 'valuechain':
-      return (chart.title ?? '').length > 28 ? 240 : 150;
+      return (chart.title ?? '').length > 28 ? 240 : 140;
     case 'pie':
       return 280;
     case 'bar':
