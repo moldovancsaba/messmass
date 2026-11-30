@@ -362,15 +362,19 @@
 }
 
 .pieCenterCaption {
-  font-size: 0.6875rem;
+  /* the centre label of the donut (report layout audit): up to two lines inside the ring, never cut mid-word */
+  font-size: 0.625rem;
   font-weight: 500;
   color: var(--chartLabelColor);
   line-height: 1.2;
   margin-top: 2px;
   max-width: 100%;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* WHAT: A donut with one non-zero slice is shown as one number and its label (report layout audit). */
