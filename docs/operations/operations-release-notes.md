@@ -1,8 +1,14 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-11-27T23:50:00.000Z
+Last Updated: 2026-11-30T22:00:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [Unreleased] — 2026-11-30 — Report Layout Audit Phase 1, SEYU Report Template & Theme, Admin Search
+
+- **Fixed (report content rules, report layout audit phase 1, `lib/reportChartRules.ts`, `app/report/[slug]/ReportChart.tsx`, `app/report/[slug]/ReportContent.tsx`):** donut centres show the first element's share with its label (the title's metric) instead of the biggest slice; a donut with one non-zero slice is shown as one number and its label; category bars are sorted largest first with "Other" last and drawn in one colour (age bands, totals and numbered ranges keep their order); shares use one format everywhere (whole percent from 10 up, one decimal below), percent KPIs included; KPI numbers scale with their tile's width; rows are at least as tall as their donut and bar charts need (title lines + bars, donut + legend), also on over-capacity blocks, so bars no longer fall out of the card.
+- **Fixed (report details):** a KPI's second value wraps under the main value in narrow tiles; stacked selfies stand on the page without a white card behind them; the admin hero search text no longer sits under the search icon.
+- **Added:** SEYU Report Template and SEYU Report Theme, stacked pictures (image chart with two elements), two-value KPI, admin Report preview (`/admin/report-preview`), and one search across events, partners and organizations on the admin home.
 
 ## [v12.7.0] — 2026-11-27 — Fanmass Proof Review GDS#81 Upgrade, Editor Relationship Modal Accessibility, Public Rate-Limit Alignment & Design Guardrails
 

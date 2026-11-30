@@ -9,6 +9,7 @@ import type { ReportBlock, GridSettings } from '@/hooks/useReportLayout';
 import type { ChartResult, Chart } from '@/lib/report-calculator';
 import ReportChart from './ReportChart';
 import styles from './ReportContent.module.css';
+import { rowHeightNeeded } from '@/lib/reportChartRules';
 import { calculateSyncedFontSizes } from '@/lib/fontSyncCalculator';
 import type { CellConfiguration } from '@/lib/layoutGrammar';
 import { useUnifiedTextFontSize } from '@/hooks/useUnifiedTextFontSize';
@@ -338,6 +339,15 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
         const isMobileViewport = typeof window !== 'undefined' && window.innerWidth <= 768;
         const dimensions = calculateLayoutV2BlockDimensions(chartsWithTypes, width, blockAspectRatio, tableHeightMultiplier, mobileAspectRatio, isMobileViewport);
         
+        // WHAT: The row is at least as tall as its donut and bar charts need (title lines + bars, or donut + legend),
+        //       on the valid and the over-capacity path alike.
+        // WHY: width / 4 alone gave ~165-250px rows where five bars or a donut with a long legend spilled out of the
+        //      card or shrank to a dot (report layout audit, owner screenshots 2026-11-30).
+        const contentHeight = rowHeightNeeded(rowCharts.map((chart) => {
+          const result = chartResults.get(String(chart.chartId));
+          return { type: result?.type, title: result?.title, elements: result?.elements };
+        }));
+
         if (!dimensions.valid) {
           console.error(`[LayoutV2 ResponsiveRow ${rowIndex}] ${dimensions.error}`);
           const isFallbackCompact =
@@ -345,7 +355,7 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
             !tableHeightMultiplier &&
             chartsWithTypes.length > 0 &&
             chartsWithTypes.every((c) => c.type === 'kpi' || c.type === 'valuechain');
-          setRowHeight(isFallbackCompact ? Math.min(dimensions.blockHeight, 136) : dimensions.blockHeight);
+          setRowHeight(Math.max(isFallbackCompact ? Math.min(dimensions.blockHeight, 136) : dimensions.blockHeight, contentHeight));
           return;
         }
         
@@ -355,7 +365,8 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
           chartsWithTypes.length > 0 &&
           chartsWithTypes.every((c) => c.type === 'kpi' || c.type === 'valuechain');
 
-        const height = isCompactMetricRow ? Math.min(dimensions.blockHeight, 136) : dimensions.blockHeight;
+        const baseHeight = isCompactMetricRow ? Math.min(dimensions.blockHeight, 136) : dimensions.blockHeight;
+        const height = Math.max(baseHeight, contentHeight);
         const aspectRatioUsed = blockAspectRatio || (isCompactMetricRow ? 'compact-kpi' : '4:1');
         console.log(`[LayoutV2 ResponsiveRow ${rowIndex}] Height calculated:`, height, 'from width:', width, 'aspect ratio:', aspectRatioUsed);
         

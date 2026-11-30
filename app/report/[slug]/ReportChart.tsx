@@ -30,6 +30,7 @@ import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } fro
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
+import { formatShare, isOtherBar, orderBars, pieCenter, singleSlice } from '@/lib/reportChartRules';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -299,7 +300,9 @@ export default function ReportChart({ result, chart, width, blockHeight, unified
  * A-03.2: Enhanced height calculation to prevent value/label clipping
  */
 function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { result: ChartResult; className?: string; allowNA?: boolean; isMixedRow?: boolean }) {
-  const formattedValue = replaceEmDashes(formatValue(result.kpiValue, result.formatting));
+  // WHAT: Percent KPIs use the same share format as donuts and bars ("40%", not "40.26%" beside a "40%" donut).
+  const isPercentKpi = result.formatting?.suffix === '%' && typeof result.kpiValue === 'number';
+  const formattedValue = replaceEmDashes(isPercentKpi ? formatShare(result.kpiValue as number) : formatValue(result.kpiValue, result.formatting));
   // WHAT: Optional second value (a KPI's second element), smaller, beside the main one, e.g. "34%  1,250 opt-ins".
   const second = result.elements?.[0];
   const secondValue = second ? replaceEmDashes(formatValue(second.value, second.formatting)) : '';
@@ -547,13 +550,26 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
     }
   };
 
-  // Dominant slice for center callout
-  const dominantElement = elements.reduce(
-    (best, el) => ((typeof el.value === 'number' ? el.value : 0) > (typeof best?.value === 'number' ? best.value : 0) ? el : best),
-    elements[0]
-  );
-  const dominantVal = typeof dominantElement?.value === 'number' ? dominantElement.value : 0;
-  const dominantPct = total > 0 ? Math.round((dominantVal / total) * 100) : 0;
+  // WHAT: Centre = the first element's share with its label (the metric the title is about), not the biggest slice.
+  // WHY: "Merch Penetration Ratio" showed 60% (fans WITHOUT merch) under a 40% KPI (report layout audit, answer 579).
+  const center = pieCenter(elements);
+  const single = singleSlice(elements);
+
+  // WHAT: One non-zero slice is shown as one number and its label, never as a full ring ("100% Event").
+  if (single) {
+    return (
+      <CellWrapper
+        title={showTitle ? result.title : undefined}
+        subtitle={result.subtitle}
+        className={`${styles.chart} ${styles.pie} report-chart ${className || ''}`}
+      >
+        <div className={styles.pieSingle}>
+          <span className={styles.pieSingleValue}>{single.share}</span>
+          <span className={styles.pieSingleLabel}>{single.label}</span>
+        </div>
+      </CellWrapper>
+    );
+  }
 
   return (
     <CellWrapper
@@ -567,17 +583,17 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
       >
         <div ref={pieChartContainerRef} className={styles.pieChartContainer} aria-hidden="true">
           <Doughnut ref={chartRef} data={chartData} options={options} />
-          {total > 0 && (
+          {center && (
             <div className={styles.pieCenterLabel} aria-hidden="true">
-              <span className={styles.pieCenterValue}>{dominantPct}%</span>
+              <span className={styles.pieCenterValue}>{center.share}</span>
+              <span className={styles.pieCenterCaption}>{center.label}</span>
             </div>
           )}
         </div>
         <div ref={pieLegendRef} className={styles.pieLegend}>
           {elements.map((element, idx) => {
             const numValue = typeof element.value === 'number' ? element.value : 0;
-            const decimals = getDecimalsFromFormatting(element.formatting || result.formatting);
-            const percentage = total > 0 ? ((numValue / total) * 100).toFixed(decimals) : '0';
+            const share = formatShare(total > 0 ? (numValue / total) * 100 : 0);
             const protectedLabel = preventPhraseBreaks(element.label);
             const pieColorVar = pieColors[idx % pieColors.length];
             return (
@@ -595,7 +611,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
                   <span className={styles.pieLegendText}>{protectedLabel}</span>
                 </div>
                 <span className={styles.pieLegendMetric}>
-                  {showPercentages ? `${percentage}%` : formatValue(numValue, element.formatting || result.formatting)}
+                  {showPercentages ? share : formatValue(numValue, element.formatting || result.formatting)}
                 </span>
               </div>
             );
@@ -797,13 +813,15 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
   const positiveBarElements = result.elements.filter(
     (el) => typeof el.value === 'number' && Number.isFinite(el.value) && el.value > 0
   );
-  const displayElements = positiveBarElements.length > 0 ? positiveBarElements : result.elements;
+  // WHAT: Largest first, "Other" last, unless the labels carry an order (age bands, totals) - lib/reportChartRules.ts.
+  const displayElements = orderBars(positiveBarElements.length > 0 ? positiveBarElements : result.elements);
   
   // WHAT: Use CSS variable references so bar colors always reflect the current report style
   // WHY: Style is injected asynchronously; passing var(--barColor1) etc. lets the browser resolve when style loads
   const maxValue = Math.max(...displayElements.map(el => typeof el.value === 'number' ? el.value : 0));
   const totalValue = displayElements.reduce((sum, el) => sum + (typeof el.value === 'number' ? el.value : 0), 0);
-  const barColorVar = (idx: number) => `var(--barColor${(idx % 5) + 1})`;
+  // WHAT: One measure, one colour: every bar in the theme's first bar colour, "Other" faded (report layout audit).
+  const barColorVar = (label: string) => (isOtherBar(label) ? 'color-mix(in srgb, var(--barColor1) 45%, transparent)' : 'var(--barColor1)');
 
   return (
     <CellWrapper
@@ -837,7 +855,7 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
                   // eslint-disable-next-line react/forbid-dom-props
                   style={{
                     '--bar-width': `${widthPercent}%`,
-                    '--bar-color': barColorVar(idx)
+                    '--bar-color': barColorVar(element.label)
                   } as React.CSSProperties}
                 >
                   <div className={styles.barFill} />
@@ -1435,7 +1453,7 @@ function StackedImageChart({ pictures, result, className }: { pictures: string[]
 
   return (
     <>
-      <CellWrapper title={showTitle ? result.title : undefined} className={`${styles.chart} ${styles.image} report-chart ${className || ''}`}>
+      <CellWrapper title={showTitle ? result.title : undefined} className={`${styles.chart} ${styles.image} ${styles.imageStackCard} report-chart ${className || ''}`}>
         <div className={styles.imageStack}>
           {shown.map((url, index) => (
             <button key={url} type="button" className={styles.imageStackItem} onClick={() => setOpen(url)} aria-label={`Open picture ${index + 1} of ${result.title}`}>
