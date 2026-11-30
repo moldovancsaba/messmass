@@ -144,8 +144,9 @@ function validateChartConfiguration(config: Partial<ChartConfiguration>): { isVa
     return { isValid: false, error: 'Bar charts must have between 1 and 7 elements' };
   }
   
-  if (config.type === 'kpi' && config.elements.length !== 1) {
-    return { isValid: false, error: 'KPI charts must have exactly 1 element' };
+  // A second KPI element is an optional second value shown beside the main one (SEYU template, 2026-11-30)
+  if (config.type === 'kpi' && (config.elements.length < 1 || config.elements.length > 2)) {
+    return { isValid: false, error: 'KPI charts must have 1 element, or 2 (a main value and a second value beside it)' };
   }
   
   // WHAT: Validate text and image charts require exactly 1 element
@@ -154,8 +155,9 @@ function validateChartConfiguration(config: Partial<ChartConfiguration>): { isVa
     return { isValid: false, error: 'Text charts must have exactly 1 element' };
   }
   
-  if (config.type === 'image' && config.elements.length !== 1) {
-    return { isValid: false, error: 'Image charts must have exactly 1 element' };
+  // Two image elements are shown one above the other in one cell (SEYU template, 2026-11-30)
+  if (config.type === 'image' && (config.elements.length < 1 || config.elements.length > 2)) {
+    return { isValid: false, error: 'Image charts must have 1 element, or 2 (two pictures stacked)' };
   }
   
   // WHAT: Validate table charts require exactly 1 element

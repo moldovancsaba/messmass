@@ -425,10 +425,23 @@ export class ReportCalculator {
       icon: chart.icon,
       iconVariant: chart.iconVariant,
       kpiValue: typeof value === 'number' ? value : 'NA',
+      ...this.kpiSecondValue(chart),
       formatting: chart.formatting,
       showTitle: chart.showTitle,
       preset: chart.preset
     };
+  }
+
+  /**
+   * WHAT: A KPI's optional second value, from its second element, shown smaller beside the main one.
+   * WHY: SEYU template (owner, 2026-11-30): the marketing opt-in tile shows the % and the count together.
+   */
+  private kpiSecondValue(chart: Chart): Pick<ChartResult, 'elements'> {
+    const second = chart.elements?.[1];
+    if (!second?.formula) return {};
+    const result = this.evaluateFormula(second.formula);
+    if (typeof result !== 'number') return {};
+    return { elements: [{ label: second.label, value: result, formatting: second.formatting }] };
   }
 
   /**
@@ -702,49 +715,46 @@ export class ReportCalculator {
   private calculateImage(chart: Chart): ChartResult {
     const formulaToEvaluate = chart.formula || (chart.elements && chart.elements.length > 0 ? chart.elements[0].formula : '');
     
-    if (isContentSlot(formulaToEvaluate)) {
-      const slotVal = resolveContentSlot(formulaToEvaluate, this.stats, this.contentAssets);
-      return {
-        chartId: chart.chartId,
-        type: 'image',
-        title: chart.title,
-        icon: chart.icon,
-        iconVariant: chart.iconVariant,
-        kpiValue: slotVal !== 'NA' ? slotVal : '',
-        aspectRatio: chart.aspectRatio || '16:9',
-        showTitle: chart.showTitle,
-        preset: chart.preset
-      };
-    }
+    const value = this.resolveImageFormula(formulaToEvaluate);
 
-    const bracketMatch = formulaToEvaluate?.match(/^\[([a-zA-Z0-9_.-]+)\]$/);
-    const simpleVarMatch = formulaToEvaluate?.match(/^(?:stats\.)?([a-zA-Z0-9_]+)$/);
-    
-    let value: string | number | 'NA';
-    
-    if (bracketMatch) {
-      const fieldName = bracketMatch[1].startsWith('stats.') ? bracketMatch[1].substring(6) : bracketMatch[1];
-      const fieldValue = (this.stats as any)[fieldName];
-      value = fieldValue !== undefined && fieldValue !== null ? String(fieldValue) : '';
-    } else if (simpleVarMatch) {
-      const fieldName = simpleVarMatch[1];
-      const fieldValue = (this.stats as any)[fieldName];
-      value = fieldValue !== undefined && fieldValue !== null ? String(fieldValue) : '';
-    } else {
-      value = this.evaluateFormula(formulaToEvaluate);
-    }
-    
+    // WHAT: Two elements = two pictures shown one above the other in one cell (SEYU template, 2026-11-30).
+    // WHY: A block row has no row spanning; the stacked selfies sit next to one big on-site photo.
+    const stacked = (chart.elements?.length ?? 0) >= 2
+      ? chart.elements!.slice(0, 2).map((element) => ({ label: element.label, value: this.resolveImageFormula(element.formula) }))
+      : undefined;
+    const firstPicture = stacked?.find((picture) => picture.value)?.value ?? value;
+
     return {
       chartId: chart.chartId,
       type: 'image',
       title: chart.title,
       icon: chart.icon,
       iconVariant: chart.iconVariant,
-      kpiValue: typeof value === 'string' && value !== 'NA' ? value : '',
+      kpiValue: firstPicture,
+      ...(stacked ? { elements: stacked } : {}),
       aspectRatio: chart.aspectRatio || '16:9',
       showTitle: chart.showTitle,
       preset: chart.preset
     };
+  }
+
+  /** The picture URL a formula points at, or '': a content slot (reportImageN, MEDIA:slug), a stats field, otherwise the formula engine. */
+  private resolveImageFormula(formula: string): string {
+    if (isContentSlot(formula)) {
+      const slotVal = resolveContentSlot(formula, this.stats, this.contentAssets);
+      return slotVal !== 'NA' ? slotVal : '';
+    }
+    const bracketMatch = formula?.match(/^\[([a-zA-Z0-9_.-]+)\]$/);
+    const simpleVarMatch = formula?.match(/^(?:stats\.)?([a-zA-Z0-9_]+)$/);
+    const fieldName = bracketMatch
+      ? (bracketMatch[1].startsWith('stats.') ? bracketMatch[1].substring(6) : bracketMatch[1])
+      : simpleVarMatch?.[1];
+    if (fieldName) {
+      const fieldValue = (this.stats as any)[fieldName];
+      return fieldValue !== undefined && fieldValue !== null && String(fieldValue) !== 'NA' ? String(fieldValue) : '';
+    }
+    const value = this.evaluateFormula(formula);
+    return typeof value === 'string' && value !== 'NA' ? value : '';
   }
 
   /**

@@ -1,5 +1,6 @@
 'use client';
 
+import { sampleStatsFor } from '@/lib/reportSampleStats';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import ReportChart from '@/app/report/[slug]/ReportChart';
@@ -1099,42 +1100,8 @@ export default function VisualizationPage() {
 
     try {
       setIsCalculating(true);
-      // Build a fake baseline stats object that covers all fields with non-zero values
-      // Why: Admin preview must render charts even without a specific project loaded
-      const baselineStats: any = {
-        remoteImages: 120, hostessImages: 80, selfies: 40,
-        indoor: 200, outdoor: 150, stadium: 50,
-        female: 180, male: 220,
-        genAlpha: 60, genYZ: 180, genX: 100, boomer: 60,
-        merched: 90, jersey: 70, scarf: 40, flags: 30, baseballCap: 25, other: 15,
-        approvedImages: 180, rejectedImages: 20,
-        visitQrCode: 120, visitShortUrl: 40, visitWeb: 300, visitFacebook: 80, visitInstagram: 120,
-        visitYoutube: 40, visitTiktok: 50, visitX: 35, visitTrustpilot: 10,
-        eventAttendees: 12000, eventTicketPurchases: 9500,
-        eventResultHome: 2, eventResultVisitor: 1,
-        eventValuePropositionVisited: 600, eventValuePropositionPurchases: 75,
-        jerseyPrice: 70, scarfPrice: 15, flagsPrice: 20, capPrice: 25, otherPrice: 10,
-        ventCtaPopup: 791,
-        uniqueUsers: 3326,
-        marketingOptin: 450,
-        remoteFans: 85,
-        stadiumFans: 115,
-        ventQr: 240,
-        ventFacebook: 110,
-        ventInstagram: 180,
-        ventShortUrl: 45,
-        ventWeb: 320,
-        ventYoutube: 40,
-        ventTiktok: 50,
-        ventX: 35,
-        ventTrustpilot: 10
-      };
-
-      // Add sample image and text data for report content charts
-      for (let i = 1; i <= 100; i++) {
-        baselineStats[`reportImage${i}`] = `https://picsum.photos/400/300?random=${i}`;
-        baselineStats[`reportText${i}`] = `Sample text content ${i}`;
-      }
+      // Shared sample values (lib/reportSampleStats.ts), also used by the Report preview
+      const baselineStats: any = sampleStatsFor(chartConfigs.flatMap((c: any) => (c.elements || []).map((e: any) => e.formula || '')));
 
       // Calculate using the shared calculator
       const results = calculateActiveCharts(chartConfigs, baselineStats);

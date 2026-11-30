@@ -821,6 +821,12 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
         alert('BAR charts must have between 1 and 7 elements');
         return false;
       }
+    } else if (formData.type === 'kpi' || formData.type === 'image') {
+      // A second KPI element is a second value beside the main one; two image elements are stacked (2026-11-30)
+      if (formData.elements.length < 1 || formData.elements.length > 2) {
+        alert(`${formData.type.toUpperCase()} charts must have 1 or 2 elements`);
+        return false;
+      }
     } else {
       const requiredCount = getRequiredElementCount(formData.type);
       if (formData.elements.length !== requiredCount) {
@@ -902,7 +908,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
   };
 
   const addElement = () => {
-    const maxCount = formData.type === 'pie' ? 6 : formData.type === 'bar' ? 7 : 1;
+    const maxCount = formData.type === 'pie' ? 6 : formData.type === 'bar' ? 7 : formData.type === 'kpi' || formData.type === 'image' ? 2 : 1;
     if (formData.elements.length >= maxCount) return;
 
     const newIndex = formData.elements.length;
@@ -1542,12 +1548,12 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
                   : `Required: ${getRequiredElementCount(formData.type)}`}
                 )
               </label>
-              {(formData.type === 'pie' || formData.type === 'bar') && (
+              {(formData.type === 'pie' || formData.type === 'bar' || formData.type === 'kpi' || formData.type === 'image') && (
                 <button
                   type="button"
                   className="btn btn-small btn-secondary"
                   onClick={addElement}
-                  disabled={formData.type === 'pie' ? formData.elements.length >= 6 : formData.elements.length >= 7}
+                  disabled={formData.elements.length >= (formData.type === 'pie' ? 6 : formData.type === 'bar' ? 7 : 2)}
                 >
                   + Add Element
                 </button>
@@ -1563,7 +1569,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
               const isValuechain = formData.type === 'valuechain';
               const valuechainLabel = index === 0 ? 'Title' : 'Description';
               const canRemove = (formData.type === 'pie' && formData.elements.length > 2) ||
-                                (formData.type === 'bar' && formData.elements.length > 1);
+                                ((formData.type === 'bar' || formData.type === 'kpi' || formData.type === 'image') && formData.elements.length > 1);
               return (
                 <div key={element.id} className="element-editor">
                   <div className="element-header">
@@ -1702,9 +1708,9 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
             {/* Show constraint info instead of add/remove buttons */}
             <div className="element-constraint-info">
               <div className="constraint-badge">
-                {formData.type === 'kpi' && '📈 KPI charts require exactly 1 element'}
+                {formData.type === 'kpi' && '📈 KPI charts: 1 element, or 2 (the second is shown smaller beside the value)'}
                 {formData.type === 'text' && '📝 Text charts require exactly 1 element (use [reportText1-10])'}
-                {formData.type === 'image' && '🖼️ Image charts require exactly 1 element (use [reportImage1-10])'}
+                {formData.type === 'image' && '🖼️ Image charts: 1 element, or 2 shown one above the other (use [reportImage1-10])'}
                 {formData.type === 'valuechain' && '🔗 Value Chain: 2 elements (Title formula + Description formula)'}
                 {formData.type === 'pie' && '🥧 Pie charts require exactly 2 elements'}
                 {formData.type === 'bar' && '📊 Bar charts require exactly 5 elements'}

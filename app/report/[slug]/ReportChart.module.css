@@ -190,6 +190,17 @@
   overflow: visible !important;
 }
 
+/* WHAT: A KPI's second value (its second element), smaller and lighter, beside the main value.
+ * WHY: SEYU template (2026-11-30): "34%  1,250 opt-ins" in one tile. */
+.kpiSecondValue {
+  margin-left: 0.5em;
+  font-size: 0.45em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--chartLabelColor);
+  white-space: nowrap;
+}
+
 .kpi .kpiTitle {
   display: flex;
   align-items: center;
@@ -976,6 +987,43 @@
 .imageNaturalCard {
   height: 100% !important;
   min-height: 0 !important;
+}
+
+/* WHAT: Two pictures one above the other in one cell (image chart with two elements).
+ * WHY: SEYU template (2026-11-30): selfies stacked next to one big on-site photo. Each half is
+ * positioned absolutely, so the cell takes the row's height from the photo beside it instead of
+ * growing with its own pictures; min-height keeps it visible when it stands alone. */
+.imageStack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  flex: 1 1 auto;
+}
+
+.imageStack:has(> :only-child) {
+  grid-template-rows: 1fr;
+}
+
+.imageStackItem {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: calc(var(--cardBorderRadius, var(--mm-radius-lg)) - 2px);
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.imageStackPicture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* WHAT: Image container with dynamic aspect ratio from actual image dimensions */

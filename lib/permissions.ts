@@ -45,6 +45,7 @@ export const MENU_PERMISSIONS: Record<string, UserRole[]> = {
   'Reporting Workspace': ['admin', 'superadmin'],
   'Report Builder': ['admin', 'superadmin'],
   'Report Themes': ['admin', 'superadmin'],
+  'Report Preview': ['admin', 'superadmin'],
   'Content Library': ['admin', 'superadmin'],
   'Chart Algorithms': ['admin', 'superadmin'],
   'Charts & KPI Formulas': ['admin', 'superadmin'],

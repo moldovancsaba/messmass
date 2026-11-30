@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (254 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ dd34e229 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (255 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ dd34e229 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 254 of 254 routes documented, enforced by
+Coverage: 255 of 255 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -70,6 +70,7 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/project-partners | GET, PUT | requireAdmin (both methods) | PUT `{projectId,partnerIds…}` | `{success,…}` | PUT updates `projects` partner links |
 | /api/admin/projects/[id] | DELETE | SSO bearer | path id | `{success}` | deletes from `projects`, inserts `audit_logs` |
 | /api/admin/register | POST | none (public-by-design) | — | **410 Gone** (SSO-only) | none |
+| /api/admin/report-preview | GET | requireAdmin | `?templateId` | `{templates[],styles[]}` or `{report}` | reads `report_templates`, `report_styles`, `data_blocks`, `chart_configurations` (preview only, writes nothing) |
 | /api/admin/sync-events-to-camera | GET | getAdminUser | — | `{success,synced}` | reads `projects`; outbound POSTs to camera internal API |
 | /api/admin/sync-partners-to-camera | GET | getAdminUser | — | `{success,synced}` | reads `partners`; outbound POSTs to camera internal API |
 | /api/admin/ui-settings | GET, PUT | requireAdmin (both methods) | PUT `{fontFamily,…}` | `{success,settings}` | updates `settings` (typography), reads `available_fonts` |
@@ -395,10 +396,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **218** |
+| Fully guarded (every method) | **219** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **31** |
-| **Total** | **254** |
+| **Total** | **255** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first

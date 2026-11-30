@@ -1,0 +1,32 @@
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-4);
+  margin-bottom: var(--mm-space-4);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-1);
+  min-width: min(100%, 320px);
+  font-weight: var(--mm-font-weight-semibold);
+}
+
+.sampleNotice {
+  margin: 0 0 var(--mm-space-3);
+  color: var(--mm-gray-600);
+}
+
+.error {
+  margin: 0 0 var(--mm-space-3);
+  color: var(--mm-error, var(--mm-gray-900));
+}
+
+/* WHAT: The report's own page colour inside the admin. previewOnly leaves the document's --page-bg alone,
+ * so the frame sets it locally from the theme's pageBackground. */
+.frame {
+  --page-bg: var(--pageBackground);
+  border-radius: var(--mm-radius-lg);
+  overflow: hidden;
+}

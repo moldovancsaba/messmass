@@ -182,8 +182,8 @@ export function validateChartWithStats(
     errors.push('Bar charts must have between 1 and 7 elements');
   }
 
-  if (configuration.type === 'kpi' && configuration.elements.length !== 1) {
-    errors.push('KPI charts must have exactly 1 element');
+  if (configuration.type === 'kpi' && (configuration.elements.length < 1 || configuration.elements.length > 2)) {
+    errors.push('KPI charts must have 1 or 2 elements');
   }
 
   if (configuration.type === 'valuechain' && configuration.elements.length !== 2) {

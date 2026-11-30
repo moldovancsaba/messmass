@@ -39,6 +39,7 @@
   {"path": "/api/admin/project-partners", "methods": ["GET", "PUT"], "file": "app/api/admin/project-partners/route.ts", "auth_markers": ["getAdminUser", "requireAdmin", "requireSession"], "no_auth_marker": false},
   {"path": "/api/admin/projects/[id]", "methods": ["DELETE"], "file": "app/api/admin/projects/[id]/route.ts", "auth_markers": [], "no_auth_marker": true},
   {"path": "/api/admin/register", "methods": ["POST"], "file": "app/api/admin/register/route.ts", "auth_markers": [], "no_auth_marker": true},
+  {"path": "/api/admin/report-preview", "methods": ["GET"], "file": "app/api/admin/report-preview/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},
   {"path": "/api/admin/sync-events-to-camera", "methods": ["GET"], "file": "app/api/admin/sync-events-to-camera/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/admin/sync-partners-to-camera", "methods": ["GET"], "file": "app/api/admin/sync-partners-to-camera/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/admin/ui-settings", "methods": ["GET", "PUT"], "file": "app/api/admin/ui-settings/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},

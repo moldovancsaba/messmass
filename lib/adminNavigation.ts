@@ -171,6 +171,15 @@ export const adminNavSections: AdminNavSection[] = [
         showInAdminWorkspace: false,
       },
       {
+        navKey: 'report-preview',
+        label: 'Report Preview',
+        path: '/admin/report-preview',
+        icon: 'preview',
+        description: 'Show any template in any theme with sample values, for presenting. Nothing is saved.',
+        accentColor: navAccent.secondary,
+        showInAdminWorkspace: false,
+      },
+      {
         navKey: 'content-library',
         label: 'Content Library',
         path: '/admin/content-library',
@@ -474,7 +483,7 @@ export function getSidebarNavGroups(section: AdminNavSection): SidebarNavGroup[]
       return buildGroupedItems(section.items, [
         {
           parentPath: '/admin/reports',
-          childPaths: ['/admin/visualization', '/admin/styles', '/admin/charts', '/admin/content-library'],
+          childPaths: ['/admin/visualization', '/admin/styles', '/admin/report-preview', '/admin/charts', '/admin/content-library'],
         },
         { parentPath: '/admin/global/reports', childPaths: [] },
       ]);

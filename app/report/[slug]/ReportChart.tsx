@@ -300,6 +300,9 @@ export default function ReportChart({ result, chart, width, blockHeight, unified
  */
 function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { result: ChartResult; className?: string; allowNA?: boolean; isMixedRow?: boolean }) {
   const formattedValue = replaceEmDashes(formatValue(result.kpiValue, result.formatting));
+  // WHAT: Optional second value (a KPI's second element), smaller, beside the main one, e.g. "34%  1,250 opt-ins".
+  const second = result.elements?.[0];
+  const secondValue = second ? replaceEmDashes(formatValue(second.value, second.formatting)) : '';
   const protectedTitle = preventPhraseBreaks(replaceEmDashes(result.title || ''));
   const iconVariant = result.iconVariant || 'outlined';
   const showTitle = result.showTitle !== false;
@@ -328,7 +331,10 @@ function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { 
           </div>
         )}
       </div>
-      <div className={styles.kpiValueRow}>{formattedValue}</div>
+      <div className={styles.kpiValueRow}>
+        {formattedValue}
+        {secondValue && <span className={styles.kpiSecondValue}>{secondValue}</span>}
+      </div>
     </div>
   );
 }
@@ -1409,6 +1415,42 @@ function TableChart({ result, className }: { result: ChartResult; className?: st
  * HOW: Immediate deterministic aspect-ratio, fit-mode switching, and interactive Lightbox modal
  */
 function ImageChart({ result, className, isImageOnlyRow = false }: { result: ChartResult; className?: string; isImageOnlyRow?: boolean }) {
+  const pictures = (result.elements ?? []).map((element) => String(element.value || '')).filter((url) => url && url !== 'NA');
+  if (pictures.length >= 2) return <StackedImageChart pictures={pictures} result={result} className={className} />;
+  return <SingleImageChart result={result} className={className} isImageOnlyRow={isImageOnlyRow} />;
+}
+
+/**
+ * Two pictures one above the other in one cell (an image chart with two elements).
+ * WHAT: Each half fills its space (cover); the cell takes the height of the row, set by the photo next to it.
+ * WHY: SEYU template (owner, 2026-11-30): one big on-site photo on the left, two selfies stacked on the right.
+ * A picture that cannot be shown is hidden (camera CLAUDE.md section 9): a failed half drops out and the other fills the cell.
+ */
+function StackedImageChart({ pictures, result, className }: { pictures: string[]; result: ChartResult; className?: string }) {
+  const [failed, setFailed] = React.useState<string[]>([]);
+  const [open, setOpen] = React.useState<string | null>(null);
+  const shown = pictures.filter((url) => !failed.includes(url));
+  if (shown.length === 0) return null;
+  const showTitle = result.showTitle !== false && Boolean(result.title && result.title.trim());
+
+  return (
+    <>
+      <CellWrapper title={showTitle ? result.title : undefined} className={`${styles.chart} ${styles.image} report-chart ${className || ''}`}>
+        <div className={styles.imageStack}>
+          {shown.map((url, index) => (
+            <button key={url} type="button" className={styles.imageStackItem} onClick={() => setOpen(url)} aria-label={`Open picture ${index + 1} of ${result.title}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" className={styles.imageStackPicture} onError={() => setFailed((list) => [...list, url])} />
+            </button>
+          ))}
+        </div>
+      </CellWrapper>
+      <ImageLightboxModal isOpen={open !== null} onClose={() => setOpen(null)} imageUrl={open ?? ''} altText={result.title} title={result.title} />
+    </>
+  );
+}
+
+function SingleImageChart({ result, className, isImageOnlyRow = false }: { result: ChartResult; className?: string; isImageOnlyRow?: boolean }) {
   const FALLBACK_PLACEHOLDER = 'https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/reports/placeholders/image-missing.svg';
   const formattedValue = formatValue(result.kpiValue, result.formatting);
   const [hasError, setHasError] = React.useState(false);

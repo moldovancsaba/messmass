@@ -141,33 +141,33 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 144 | `components/` |
-| **Utility Modules** | 268 | `lib/` |
+| **Utility Modules** | 270 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
-| **App routes (pages)** | 93 | `app/**/page.tsx` |
-| **API routes** | 254 | `app/api/**/route.ts` |
+| **App routes (pages)** | 94 | `app/**/page.tsx` |
+| **API routes** | 255 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 134 | 185 |
-| `lib/mongodb.ts` | 118 | 112 |
+| `lib/config.ts` | 135 | 185 |
+| `lib/mongodb.ts` | 119 | 112 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/apiGuards.ts` | 95 | 390 |
+| `lib/apiGuards.ts` | 96 | 390 |
 | `lib/logger.ts` | 94 | 392 |
 | `lib/apiClient.ts` | 46 | 258 |
 | `lib/fanmassIntegration.ts` | 46 | 331 |
 | `lib/db.ts` | 45 | 17 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
-| `components/UnifiedAdminHeroWithSearch.tsx` | 28 | 202 |
+| `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 202 |
+| `hooks/useAdminAuth.ts` | 23 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 255 |
-| `hooks/useAdminAuth.ts` | 22 | 65 |
 | `lib/mongoose-v3.ts` | 21 | 66 |
-| `lib/permissions.ts` | 19 | 152 |
+| `lib/permissions.ts` | 19 | 153 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -1025,7 +1025,7 @@ shows up here on the next regeneration, which is the point.
 
 <!-- GENERATED:routes -->
 
-### Pages (93)
+### Pages (94)
 
 | Route | File |
 |-------|------|
@@ -1089,6 +1089,7 @@ shows up here on the next regeneration, which is the point.
 | `/admin/projects` | `app/admin/projects/page.tsx` |
 | `/admin/quick-add` | `app/admin/quick-add/page.tsx` |
 | `/admin/register` | `app/admin/register/page.tsx` |
+| `/admin/report-preview` | `app/admin/report-preview/page.tsx` |
 | `/admin/reports` | `app/admin/reports/page.tsx` |
 | `/admin/styles` | `app/admin/styles/page.tsx` |
 | `/admin/styles/[id]` | `app/admin/styles/[id]/page.tsx` |
@@ -1123,7 +1124,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (254)
+### API routes (255)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1172,6 +1173,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/project-partners/auto-suggest` | POST | `requireSession` |
 | `/api/admin/projects/[id]` | DELETE | — |
 | `/api/admin/register` | POST | — |
+| `/api/admin/report-preview` | GET | `requireAdmin` |
 | `/api/admin/sync-events-to-camera` | GET | `getAdminUser` |
 | `/api/admin/sync-partners-to-camera` | GET | `getAdminUser` |
 | `/api/admin/ui-settings` | GET, PUT | `requireAdmin` |
