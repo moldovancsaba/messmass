@@ -1068,6 +1068,26 @@
   object-fit: cover;
 }
 
+/* WHAT: On phones the stack stands alone in a full-width row, so the two pictures sit side by side as squares.
+ * WHY: Stacked one above the other in a wide, short row they became thin strips with most of the selfie cut away
+ * (owner screenshots 2026-11-30). Same data, different shape: stacked beside a tall photo, side by side when alone. */
+@media (max-width: 768px) {
+  .imageStack {
+    grid-template-rows: auto;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .imageStack:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  .imageStackItem {
+    aspect-ratio: 1;
+  }
+}
+
 /* WHAT: Image container with dynamic aspect ratio from actual image dimensions */
 /* Image Chart Presentation Engine (Phase 2 Standard) */
 .imageContainer {
