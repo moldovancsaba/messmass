@@ -27,16 +27,6 @@ export type AppConfig = {
   // Centralized service bases (server-only)
   appBaseUrl?: string;
   apiBaseUrl?: string;
-  // Bitly API integration (server-only)
-  // WHAT: Access token for Bitly API v4 authentication
-  // WHY: Required to fetch link analytics and manage shortened URLs for event tracking
-  bitlyAccessToken?: string;
-  // WHAT: Optional organization GUID for Bitly workspace
-  // WHY: Identifies the Bitly organization workspace
-  bitlyOrganizationGuid?: string;
-  // WHAT: Group GUID for fetching links from specific Bitly group
-  // WHY: Required for /groups/{guid}/bitlinks endpoint (some accounts don't support /user/bitlinks)
-  bitlyGroupGuid?: string;
   // Football-Data.org integration (server-only)
   // WHAT: Token and base URL for Football-Data.org API
   // WHY: Enable fixture scheduling and team enrichment
@@ -120,12 +110,6 @@ function initializeConfig(): AppConfig {
     // Service bases (server-only)
     appBaseUrl: getEnv('APP_BASE_URL'),
     apiBaseUrl: getEnv('API_BASE_URL'),
-    // Bitly API integration (server-only)
-    // WHAT: Read Bitly credentials from environment variables
-    // WHY: Required for importing link analytics from Bitly into {messmass} event projects
-    bitlyAccessToken: getEnv('BITLY_ACCESS_TOKEN'),
-    bitlyOrganizationGuid: getEnv('BITLY_ORGANIZATION_GUID'),
-    bitlyGroupGuid: getEnv('BITLY_GROUP_GUID'),
     // Football-Data.org integration (server-only)
     footballDataApiToken: getEnv('FOOTBALL_DATA_API_TOKEN'),
     footballDataBaseUrl: getEnv('FOOTBALL_DATA_BASE_URL') || 'https://api.football-data.org/v4',

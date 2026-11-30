@@ -146,18 +146,18 @@ it drifts. Do not edit between the markers.
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 93 | `app/**/page.tsx` |
-| **API routes** | 257 | `app/api/**/route.ts` |
+| **API routes** | 254 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 137 | 201 |
-| `lib/mongodb.ts` | 120 | 112 |
-| `lib/auth.ts` | 98 | 118 |
-| `lib/logger.ts` | 96 | 392 |
+| `lib/config.ts` | 134 | 185 |
+| `lib/mongodb.ts` | 118 | 112 |
+| `lib/auth.ts` | 96 | 118 |
 | `lib/apiGuards.ts` | 95 | 390 |
+| `lib/logger.ts` | 94 | 392 |
 | `lib/apiClient.ts` | 46 | 258 |
 | `lib/fanmassIntegration.ts` | 46 | 331 |
 | `lib/db.ts` | 45 | 17 |
@@ -1123,7 +1123,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (257)
+### API routes (254)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1257,9 +1257,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/bitly/links/[linkId]` | PUT, DELETE | `getAdminUser` |
 | `/api/bitly/partners/associate` | POST, DELETE | `getAdminUser` |
 | `/api/bitly/project-metrics/[projectId]` | GET | `requireSession` |
-| `/api/bitly/pull` | POST | `getAdminUser` |
 | `/api/bitly/recalculate` | GET, POST | `requireSession` |
-| `/api/bitly/sync` | GET, POST | `getAdminUser` |
 
 #### `/api/blob-upload-token`
 
@@ -1355,7 +1353,6 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/cron/analytics-aggregation` | GET, POST | `getAdminUser` |
-| `/api/cron/bitly-refresh` | GET, POST | — |
 | `/api/cron/google-sheets-sync` | GET | — |
 
 #### `/api/csrf-token`

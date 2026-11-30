@@ -520,60 +520,6 @@ export default function BitlyAdminPage() {
     }
   }
 
-  // WHAT: Pull/refresh analytics data for a specific link (emergency use only)
-  // WHY: Manual override when immediate data update is needed before next daily sync
-  async function handlePullLinkData(linkId: string, bitlink: string) {
-    if (!confirm(`Manually pull latest analytics for ${bitlink}?\n\nNote: Analytics are automatically synced daily at 3 AM UTC. Only use this if you need immediate updates.`)) {
-      return;
-    }
-
-    setError('');
-    setSuccessMessage(`Pulling analytics for ${bitlink}...`);
-
-    try {
-      const res = await fetch(`/api/bitly/analytics/${linkId}?refresh=true`, {
-        method: 'GET',
-      });
-
-      const data = await res.json();
-
-      if (data.success && data.refreshed) {
-        setSuccessMessage(`✓ Analytics refreshed for ${bitlink}`);
-        reloadLinks(); // Reload to show updated analytics
-      } else if (data.success) {
-        setSuccessMessage(`✓ Analytics loaded for ${bitlink} (cached data)`);
-      } else {
-        setError(data.error || 'Failed to pull analytics');
-      }
-    } catch (err) {
-      setError('Network error. Please try again.');
-      console.error('Pull link data error:', err);
-    }
-  }
-
-  // WHAT: Trigger manual sync for all links
-  // WHY: Allows immediate data refresh without waiting for scheduled sync
-  async function handleManualSync() {
-    setError('');
-    setSuccessMessage('Syncing... This may take a minute.');
-
-    try {
-      // WHAT: Use apiPost() for automatic CSRF token handling
-      // WHY: Production middleware requires X-CSRF-Token header for POST requests
-      const data = await apiPost('/api/bitly/sync', {});
-
-      if (data.success) {
-        setSuccessMessage(`✓ Sync complete! Updated ${data.summary.linksUpdated} links.`);
-        reloadLinks(); // Reload to show updated analytics
-      } else {
-        setError(data.message || 'Sync failed');
-      }
-    } catch (err) {
-      setError('Network error. Please try again.');
-      console.error('Sync error:', err);
-    }
-  }
-
   // WHAT: Refresh cached metrics for all junction table entries
   // WHY: Updates date-range-filtered metrics after sync or when needed
   async function handleRefreshMetrics() {
@@ -598,50 +544,6 @@ export default function BitlyAdminPage() {
     } catch (err) {
       setError('Network error. Please try again.');
       console.error('Refresh metrics error:', err);
-    }
-  }
-
-  // WHAT: Pull links from Bitly group and import only NEW ones (bulk operation)
-  // WHY: Fast bulk import that automatically skips existing links
-  async function handlePullData() {
-    if (!confirm('🔗 Get Links from Bitly.com\n\nThis will automatically:\n\n✓ Fetch up to 100 links from your Bitly group (fast single request)\n✓ Filter and import ONLY NEW links not yet in database\n✓ Skip links that already exist (automatic duplicate detection)\n✓ Bulk insert for maximum performance\n\n💡 Click multiple times to import more batches of 100 links.\n\nContinue?')) {
-      return;
-    }
-
-    setError('');
-    setSuccessMessage('Pulling data from Bitly... Fetching 100 links...');
-
-    try {
-      // WHAT: Use apiPost() for automatic CSRF token handling
-      // WHY: Production middleware requires X-CSRF-Token header for POST requests
-      const data = await apiPost('/api/bitly/pull', { limit: 100 });
-
-      if (data.success) {
-        const summary = data.summary;
-        const message = `✓ ${data.message}\nTotal: ${summary.total}, Imported: ${summary.imported}, Skipped: ${summary.skipped}, Errors: ${summary.errors}`;
-        
-        if (summary.imported > 0) {
-          setSuccessMessage(message + '\n\n💡 Tip: Click "Get Links" again to import the next 100!');
-        } else if (summary.skipped > 0 && summary.skipped === summary.total) {
-          setSuccessMessage(message + '\n\n✅ These 100 links already exist. Click again to check next batch!');
-        } else {
-          setSuccessMessage(message);
-        }
-        
-        reloadLinks(); // Reload to show newly imported links
-      } else {
-        // WHAT: Handle specific Bitly API errors
-        if (data.error?.includes('403') || data.error?.includes('Forbidden')) {
-          setError('⚠️ Bitly API Error: Access forbidden. Please check your Bitly access token has proper permissions.');
-        } else if (data.error?.includes('429') || data.error?.includes('rate limit')) {
-          setError('⚠️ Rate Limit: Too many requests. Please wait a moment and try again.');
-        } else {
-          setError(data.error || 'Pull failed');
-        }
-      }
-    } catch (err) {
-      setError('Network error. Please try again.');
-      console.error('Pull error:', err);
     }
   }
 
@@ -813,20 +715,6 @@ export default function BitlyAdminPage() {
         onSearchChange={(value) => setSearchTerm(value)}
         searchPlaceholder="Search Bitly links..."
         actionButtons={[
-          {
-            label: 'Get Links from Bitly',
-            icon: '⬇️',
-            onClick: handlePullData,
-            variant: 'info',
-            title: 'Automatically import all links from your Bitly.com organization'
-          },
-          {
-            label: 'Sync Now',
-            icon: '🔄',
-            onClick: handleManualSync,
-            variant: 'success',
-            title: 'Manually refresh analytics for all links'
-          },
           {
             label: 'Refresh Metrics',
             icon: '📊',
@@ -1074,13 +962,6 @@ export default function BitlyAdminPage() {
                       {/* WHAT: Action buttons matching design system
                        * WHY: Consistent button styling with proper variants (info for pull, danger for archive) */}
                       <div className="action-buttons-container">
-                        <button
-                          onClick={() => handlePullLinkData(link._id, link.bitlink)}
-                          className="btn btn-small btn-info action-button"
-                          title="Emergency: Pull fresh analytics now (normally synced daily at 3 AM UTC)"
-                        >
-                          ⬇️ Pull
-                        </button>
                         {/* WHAT: Export this link's cached analytics as CSV (#131)
                          * WHY: Package click/geo/referrer/timeseries evidence for reporting; uses cached data */}
                         <a
@@ -1129,25 +1010,16 @@ export default function BitlyAdminPage() {
       {/* WHAT: Info section with standardized styling
        * WHY: Provides help text about sync operations and many-to-many system */}
       <div className="mt-6">
-        <h3 className="section-title mb-4">Sync Information</h3>
+        <h3 className="section-title mb-4">Bitly numbers</h3>
         <div className="flex flex-col gap-3">
           <p className="text-sm">
-            <strong className="text-primary">🔄 Auto-Sync (Daily):</strong> All link analytics sync automatically every night at 3:00 AM UTC. This is the recommended way to keep data fresh.
+            <strong className="text-primary">Not connected:</strong> messmass no longer talks to Bitly. The links and click numbers stored here stay, and reports keep using them; nothing is fetched or synced automatically.
           </p>
           <p className="text-sm">
-            <strong className="text-primary">⬇️ Get Links from Bitly (Automatic):</strong> Click this button to automatically import up to 5 NEW links from your Bitly.com organization. The system fetches links, imports new ones with full analytics (clicks, geographic data, referrers, timeseries), and skips duplicates. Click multiple times if you have more than 5 links. No copy-paste needed!
-          </p>
-          <p className="text-sm">
-            <strong className="text-primary">🔄 Sync Now (Emergency):</strong> Manually refresh analytics for all links if you need immediate updates before the next auto-sync.
-          </p>
-          <p className="text-sm">
-            <strong className="text-primary">📊 Refresh Metrics:</strong> After syncing new Bitly data, click this to update cached analytics for all event associations. Date ranges are automatically recalculated when event dates change.
-          </p>
-          <p className="text-sm">
-            <strong className="text-primary">⬇️ Per-Link Pull (Emergency):</strong> The ⬇️ button on each link manually refreshes that specific link&apos;s analytics. Only use if you need immediate updates for that link.
+            <strong className="text-primary">📊 Refresh Metrics:</strong> Recalculates each event&apos;s share of the stored numbers, for example after an event&apos;s date changed.
           </p>
         </div>
-        
+
         <h3 className="section-title mt-6 mb-4">Many-to-Many Link System</h3>
         <div className="flex flex-col gap-3">
           <p className="text-sm">
@@ -1190,7 +1062,7 @@ export default function BitlyAdminPage() {
             autoFocus
           />
           <p className="text-xs text-gray-600 mt-1">
-            Enter a Bitly short link or the original long URL
+            Enter a Bitly link that is already stored in messmass; new links are not imported.
           </p>
         </div>
 

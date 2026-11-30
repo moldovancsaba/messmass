@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (257 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ dd34e229 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (254 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ dd34e229 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 257 of 257 routes documented, enforced by
+Coverage: 254 of 254 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -130,15 +130,13 @@ All reads; the aggregation store is `analytics_aggregates` / `partner_analytics`
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
-| /api/bitly/analytics/[linkId] | GET | getAdminUser | `?refresh&format` | link analytics | reads `bitly_links`; on refresh, outbound Bitly API + findOneAndUpdate `bitly_links` |
+| /api/bitly/analytics/[linkId] | GET | getAdminUser | `?format` | link analytics | reads `bitly_links` only (Bitly not connected since 2026-11-30) |
 | /api/bitly/associations | DELETE | getAdminUser | `?bitlyLinkId&projectId` | `{success}` | deletes from `bitly_project_links` |
 | /api/bitly/links/[linkId] | PUT, DELETE | getAdminUser | PUT `UpdateLinkInput`; DELETE `?hard` | `{success,link?}` | updates/deletes `bitly_links` (soft-delete default) |
-| /api/bitly/links | GET, POST | getAdminUser | GET `?search&projectId&includeAnalytics&…`; POST `AssociateLinkInput` | `{success,links[]/link}` | inserts `bitly_links`; reads `projects`, `bitly_project_links`, `partners` |
+| /api/bitly/links | GET, POST | getAdminUser | GET `?search&projectId&includeAnalytics&…`; POST `AssociateLinkInput` | `{success,links[]/link}` | POST associates a stored link only (404 for a link not in messmass); reads `bitly_links`, `projects`, `bitly_project_links`, `partners` |
 | /api/bitly/partners/associate | POST, DELETE | getAdminUser | POST `{bitlyLinkId,partnerId}`; DELETE query params | `{success}` | updates `partners` |
 | /api/bitly/project-metrics/[projectId] | GET | requireSession | path id | per-project bitly metrics | reads `projects`, `bitly_project_links`, `bitly_links` |
-| /api/bitly/pull | POST | getAdminUser | `{groupGuid?,…}` | `{success,imported}` | outbound Bitly; insertMany `bitly_links` |
 | /api/bitly/recalculate | GET, POST | requireSession (both methods) | POST `{mode:'bitlink'\|'project'\|'all',bitlyLinkId?,projectId?}` | `{success,…counts}` | recalculates date ranges/cached metrics (writes via `lib/bitly-recalculator`) |
-| /api/bitly/sync | GET, POST | CRON_SECRET bearer OR getAdminUser (GET forwards to POST for Vercel Cron) | `{…options}` | `{success,synced}` | outbound Bitly; updates `bitly_links`, inserts `bitly_sync_logs` |
 
 ## Charts and chart config (5 routes)
 
@@ -155,7 +153,6 @@ All reads; the aggregation store is `analytics_aggregates` / `partner_analytics`
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
 | /api/cron/analytics-aggregation | GET, POST | CRON_SECRET bearer OR getAdminUser (requires admin when secret unset — fails closed) | POST `?force`; GET `?limit` (job history) | `{success,job/jobs}` | inserts/updates `aggregation_jobs`; rebuilds `analytics_aggregates` |
-| /api/cron/bitly-refresh | GET, POST | CRON_SECRET (401 when unset or wrong — fails closed, messmass#348) | — | `{success,refreshed}` | refreshes bitly cached metrics (writes via lib) |
 | /api/cron/google-sheets-sync | GET | CRON_SECRET (503 in production when unset — fails closed) | — | `{success,synced}` | outbound Google Sheets API; insert/update `projects`, updates `partners` sync state |
 
 ## /api/integrations/camera (9 routes)
@@ -398,10 +395,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **221** |
+| Fully guarded (every method) | **218** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **31** |
-| **Total** | **257** |
+| **Total** | **254** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first

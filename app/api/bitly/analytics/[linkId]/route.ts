@@ -8,15 +8,7 @@ import { ObjectId } from 'mongodb';
 import { getAdminUser } from '@/lib/auth';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { getFullAnalytics } from '@/lib/bitly';
-import { 
-  mapClicksSummary, 
-  mapSeriesToDaily, 
-  mapCountries, 
-  mapReferrers,
-  mergeTimeseries 
-} from '@/lib/bitly-mappers';
-import { error as logError, info as logInfo } from '@/lib/logger';
+import { error as logError } from '@/lib/logger';
 import { bitlyLinkToCsv, bitlyExportFilename, type BitlyExportLink } from '@/lib/bitlyExport';
 
 /**
@@ -26,7 +18,7 @@ import { bitlyLinkToCsv, bitlyExportFilename, type BitlyExportLink } from '@/lib
  * 
  * AUTH: Admin only
  * QUERY PARAMS:
- *   - refresh: boolean (default: false) - Fetch fresh data from Bitly API before returning
+ *   (Stored data only: Bitly is no longer connected, so there is no refresh.)
  * 
  * RESPONSE INCLUDES:
  *   - click_summary: { total, unique, updatedAt }
@@ -73,7 +65,6 @@ export async function GET(
 
     // WHAT: Parse query parameters
     const { searchParams } = new URL(request.url);
-    const refresh = searchParams.get('refresh') === 'true';
     const format = searchParams.get('format');
 
     // WHAT: Fetch link document from database
@@ -86,72 +77,6 @@ export async function GET(
         { success: false, error: 'Link not found' },
         { status: 404 }
       );
-    }
-
-    // WHAT: Handle refresh request - fetch fresh data from Bitly API
-    // WHY: Allows on-demand analytics refresh before automated sync
-    if (refresh) {
-      try {
-        logInfo('Refreshing analytics data for link', { context: 'bitly-analytics', linkId: linkId || 'unknown', bitlink: link.bitlink });
-
-        // WHAT: Fetch all analytics from Bitly API in parallel
-        // WHY: Minimizes total request time and respects rate limits
-        const analytics = await getFullAnalytics(link.bitlink);
-
-        // WHAT: Map API responses to MongoDB structures
-        const updatedClickSummary = mapClicksSummary(analytics.summary);
-        const newTimeseries = mapSeriesToDaily(analytics.series);
-        const updatedCountries = mapCountries(analytics.countries);
-        const updatedReferrers = mapReferrers(analytics.referrers);
-
-        // WHAT: Merge new timeseries data with existing data
-        // WHY: Preserves historical data while adding new days
-        const mergedTimeseries = mergeTimeseries(link.clicks_timeseries || [], newTimeseries);
-
-        // WHAT: Calculate last synced date from timeseries
-        // WHY: Tracks incremental sync progress
-        const lastClicksSyncedUntil = mergedTimeseries.length > 0
-          ? mergedTimeseries[mergedTimeseries.length - 1].date
-          : undefined;
-
-        // WHAT: Update database with fresh analytics
-        const now = new Date().toISOString();
-        const updateResult = await db.collection('bitly_links').findOneAndUpdate(
-          { _id: new ObjectId(linkId) },
-          {
-            $set: {
-              click_summary: updatedClickSummary,
-              clicks_timeseries: mergedTimeseries,
-              'geo.countries': updatedCountries,
-              referrers: updatedReferrers,
-              lastSyncAt: now,
-              lastClicksSyncedUntil,
-              updatedAt: now,
-            },
-          },
-          { returnDocument: 'after' }
-        );
-
-        // WHAT: Return refreshed link data
-        return NextResponse.json({
-          success: true,
-          link: updateResult,
-          message: 'Analytics refreshed successfully',
-          refreshed: true,
-        });
-
-      } catch (error) {
-        logError('Analytics refresh failed', { context: 'bitly-analytics', linkId: linkId || 'unknown' }, error instanceof Error ? error : new Error(String(error)));
-        // WHAT: Return stale data if refresh fails
-        // WHY: Partial failure shouldn't break the entire request
-        return NextResponse.json({
-          success: true,
-          link,
-          message: 'Failed to refresh analytics, returning cached data',
-          refreshed: false,
-          error: error instanceof Error ? error.message : 'Unknown error',
-        });
-      }
     }
 
     // WHAT: CSV export of cached analytics (#131)

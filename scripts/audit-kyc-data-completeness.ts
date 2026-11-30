@@ -239,7 +239,7 @@ function generateRecommendations(report: AuditReport): string[] {
       `🔗 Bitly Data: ${bitly.missingCount} variables completely missing, ${bitly.partialCount} partially populated`
     );
     recommendations.push(
-      '   → Action: Run /api/bitly/sync to pull fresh analytics from Bitly API'
+      '   → Action: Bitly is not connected; enter the missing numbers by hand'
     );
     recommendations.push(
       '   → Action: Run scripts/sync-bitly-to-project-stats.ts --apply to copy data to project.stats'

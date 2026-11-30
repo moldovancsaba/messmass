@@ -19,7 +19,6 @@
  * - app/api/projects PUT route (event date change)
  * - app/api/projects DELETE route (event deletion)
  * - app/api/bitly/recalculate POST route (manual trigger)
- * - app/api/cron/bitly-refresh GET route (background job)
  */
 
 import { ObjectId } from 'mongodb';

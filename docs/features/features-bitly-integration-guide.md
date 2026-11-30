@@ -7,6 +7,8 @@ Owner: Product
 **Version:** 12.7.0
 **Primary admin surface:** `/admin/bitly`
 
+> **Not connected since 2026-11-30.** messmass no longer calls Bitly: the nightly sync, the per-link refresh and "Get Links from Bitly" were removed (owner: "we use their numbers but not automatically anymore"). Links and click numbers already stored stay, reports keep using them, and stored links can still be attached to events and partners. A link that is not stored yet cannot be added.
+
 ## Purpose
 
 This document describes the current `{messmass}` Bitly system: how Bitly links are stored, how they connect to projects and partners, which admin actions exist, and which APIs back the workflow.

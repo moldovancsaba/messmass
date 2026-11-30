@@ -176,7 +176,7 @@ export default function HelpPage() {
           <ul>
             <li><Link href="/admin/help/guides/camera-app"><strong>Camera app</strong></Link>: provisioning orgs/partners/events into the selfie-capture app</li>
             <li><Link href="/admin/help/guides/fanmass"><strong>Fanmass</strong></Link>: image-intelligence analytics and the mapping API</li>
-            <li><Link href="/admin/help/guides/bitly"><strong>Bitly</strong></Link>: short-link click analytics attributed to events/partners — <code>/admin/bitly</code></li>
+            <li><Link href="/admin/help/guides/bitly"><strong>Bitly</strong></Link>: stored short-link click numbers attributed to events/partners (Bitly is no longer synced automatically) — <code>/admin/bitly</code></li>
             <li><Link href="/admin/help/guides/sport-databases"><strong>Sport databases</strong></Link>: Football-Data.org, API-Football, and TheSportsDB enrichment</li>
             <li><Link href="/admin/help/guides/google-sheets"><strong>Google Sheets</strong></Link>: managing a partner&apos;s events from a spreadsheet</li>
             <li><Link href="/admin/help/guides/authentication-sso"><strong>Authentication &amp; SSO</strong></Link>: sign-in, roles, SSO, and API keys</li>

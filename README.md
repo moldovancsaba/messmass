@@ -74,9 +74,6 @@ Typical required variables:
 ```bash
 MONGODB_URI=mongodb+srv://...
 MONGODB_DB=messmass
-BITLY_ACCESS_TOKEN=your_bitly_token
-BITLY_ORGANIZATION_GUID=your_org_guid
-BITLY_GROUP_GUID=your_group_guid
 SPORTSDB_API_KEY=your_api_key
 SPORTSDB_BASE_URL=https://www.thesportsdb.com/api/v1/json
 FANMASS_INTEGRATION_TOKEN=shared-messmass-fanmass-token

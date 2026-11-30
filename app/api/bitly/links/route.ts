@@ -10,8 +10,7 @@ import { ObjectId } from 'mongodb';
 import { getAdminUser } from '@/lib/auth';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { getLink, normalizeBitlink } from '@/lib/bitly';
-import { mapBitlyLinkToDoc } from '@/lib/bitly-mappers';
+import { normalizeBitlink } from '@/lib/bitly';
 import type { AssociateLinkInput, BitlyLinkResponse } from '@/lib/bitly-db.types';
 import { createLinkAssociation } from '@/lib/bitly-recalculator';
 import { error as logError, info as logInfo } from '@/lib/logger';
@@ -25,9 +24,9 @@ import { error as logError, info as logInfo } from '@/lib/logger';
  * BODY: { projectId: string, bitlinkOrLongUrl: string, title?: string, tags?: string[] }
  * 
  * SCENARIOS:
- * 1. Associate existing Bitly link with project (projectId provided)
- * 2. Import unassigned Bitly link (projectId = null)
- * 3. Reassign link from one project to another (handled by PUT endpoint)
+ * 1. Associate a stored Bitly link with a project (projectId provided)
+ * 2. Reassign link from one project to another (handled by PUT endpoint)
+ * Links that are not stored yet are refused (404): Bitly is no longer connected.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -52,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     // WHAT: Parse and validate request body
     const body = await request.json() as AssociateLinkInput;
-    const { projectId, bitlinkOrLongUrl, title, tags } = body;
+    const { projectId, bitlinkOrLongUrl } = body;
 
     if (!bitlinkOrLongUrl) {
       return NextResponse.json(
@@ -86,31 +85,25 @@ export async function POST(request: NextRequest) {
       projectObjectId = new ObjectId(projectId);
     }
 
-    // WHAT: Normalize bitlink format and fetch metadata from Bitly
-    // WHY: Ensures consistent storage format and validates link exists
+    // WHAT: Normalize the bitlink and find it among the links already stored in messmass.
+    // WHY: Bitly is no longer connected (owner, 2026-11-30), so a link that is not stored
+    //      yet cannot be imported; stored links can still be associated with events.
     const normalized = normalizeBitlink(bitlinkOrLongUrl);
-    
-    let bitlyMetadata;
-    try {
-      bitlyMetadata = await getLink(normalized);
-    } catch (error) {
-      logError('Failed to fetch link from Bitly API', { context: 'bitly-links', normalized }, error instanceof Error ? error : new Error(String(error)));
-      return NextResponse.json(
-        { 
-          success: false, 
-          error: 'Failed to fetch link from Bitly. Ensure the link exists and is accessible.' 
-        },
-        { status: 400 }
-      );
-    }
-
-    // WHAT: Check if this bitlink already exists in database
-    // WHY: Support many-to-many - create junction entry if link exists
     const client = await clientPromise;
     const db = client.db(config.dbName);
     const existingLink = await db.collection('bitly_links').findOne({ bitlink: normalized });
 
-    if (existingLink && projectObjectId) {
+    if (!existingLink) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'This Bitly link is not in messmass. Bitly is no longer connected, so new links are not imported.',
+        },
+        { status: 404 }
+      );
+    }
+
+    if (projectObjectId) {
       // WHAT: Link already exists - create junction table association
       // WHY: Many-to-many support - same link can be used by multiple events
       logInfo('Link exists, creating junction association', { context: 'bitly-links', bitlink: normalized, projectId: projectObjectId.toString() });
@@ -140,52 +133,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // WHAT: Map Bitly metadata to MongoDB document structure (no projectId - using junction table)
-    // WHY: Transforms API response to our database schema without deprecated projectId field
-    const linkDoc = mapBitlyLinkToDoc(null, bitlyMetadata, title);
-
-    // WHAT: Override tags if provided in request
-    // WHY: Allows admin to add custom tags beyond Bitly's tags
-    if (tags && tags.length > 0) {
-      linkDoc.tags = [...(linkDoc.tags || []), ...tags];
-    }
-
-    // WHAT: Insert link document into database
-    // WHY: Persists the link metadata (association via junction table)
-    const now = new Date().toISOString();
-    const insertResult = await db.collection('bitly_links').insertOne({
-      ...linkDoc,
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    // WHAT: Create junction table association if project specified
-    // WHY: Many-to-many relationship via junction table
-    let association = null;
-    if (projectObjectId) {
-      try {
-        association = await createLinkAssociation({
-          bitlyLinkId: insertResult.insertedId,
-          projectId: projectObjectId,
-          autoCalculated: true,
-        });
-        logInfo('Created junction association for new link', { context: 'bitly-links', bitlink: normalized, projectId: projectObjectId.toString() });
-      } catch (error) {
-        logError('Failed to create association for new link', { context: 'bitly-links', bitlink: normalized, projectId: projectObjectId.toString() }, error instanceof Error ? error : new Error(String(error)));
-        // Link created but association failed - log and continue
-      }
-    }
-
-    // WHAT: Fetch the inserted document to return to client
-    const insertedLink = await db.collection('bitly_links').findOne({ _id: insertResult.insertedId });
-
+    // WHAT: No project given - the link is already stored, nothing to import.
     return NextResponse.json({
       success: true,
-      link: insertedLink,
-      association,
-      message: projectObjectId 
-        ? 'Bitly link successfully associated with project (many-to-many)' 
-        : 'Bitly link imported (unassigned)',
+      link: existingLink,
+      association: null,
+      message: 'Bitly link is already in messmass',
     });
 
   } catch (error) {

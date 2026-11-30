@@ -6,6 +6,8 @@ Owner: Documentation
 
 > Audience: Operators and technical implementers · Prerequisites: Admin sign-in, a Bitly account with API access · Related: [Partners](guides-tutorial-partners.md), [Reports](guides-tutorial-reports.md), [Google Sheets sync](guides-tutorial-google-sheets.md)
 
+> **Not connected since 2026-11-30.** messmass no longer calls Bitly: the nightly sync, the per-link refresh and "Get Links from Bitly" were removed (owner: "we use their numbers but not automatically anymore"). Links and click numbers already stored stay, reports keep using them, and stored links can still be attached to events and partners. A link that is not stored yet cannot be added.
+
 ## What it is & why it matters
 
 The Bitly integration pulls short-link click analytics **into** messmass (it is inbound only — messmass never creates or changes links in your Bitly account). Once a Bitly short link is imported, you attach it to the events and partners it belongs to, and its click totals, geography, referrers and daily trend become evidence you can show in reports.
