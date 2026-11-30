@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { downloadLogo, isStoredLogoUrl, storeLogo } from '@/lib/logoStorage';
 import {
   canonicalizeClub,
@@ -30,7 +30,7 @@ function isSvgUrl(url: string): boolean {
 }
 
 export async function GET() {
-  const authError = await requireSession();
+  const authError = await requireAdmin();
   if (authError) return authError;
 
   try {
@@ -185,7 +185,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const authError = await requireSession();
+  const authError = await requireAdmin();
   if (authError) return authError;
 
   try {

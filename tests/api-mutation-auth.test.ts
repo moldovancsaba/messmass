@@ -36,6 +36,7 @@ const AUTH_PRIMITIVES = [
   // Local admin gate in the admin/fanmass routes (getAdminUser + role check
   // inside a module-level helper, invisible to a handler-scoped scan).
   'requireAdmin(',
+  'requireSuperadmin(',
   'requireEditorAccess',
   'isAdmin(',
   'CRON_SECRET',

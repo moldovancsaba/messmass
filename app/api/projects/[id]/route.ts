@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { MongoClient, ObjectId } from 'mongodb'
 import clientPromise from '@/lib/mongodb'
 import config from '@/lib/config'
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { error as logError, info as logInfo } from '@/lib/logger'
 
 interface RouteParams {
@@ -15,7 +15,7 @@ export async function GET(
   context: RouteParams
 ) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   const client = await clientPromise
@@ -86,7 +86,7 @@ export async function PUT(
   context: RouteParams
 ) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   const client = await clientPromise
@@ -233,7 +233,7 @@ export async function DELETE(
   context: RouteParams
 ) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   const client = await clientPromise

@@ -46,6 +46,7 @@ describe('Milestone 16 — Single-Entity Workspace Endpoints & Consolidated Side
       __esModule: true,
       requireSession: jest.fn(async () => null),
       requireAdmin: jest.fn(async () => null),
+      requireSuperadmin: jest.fn(async () => null),
     }));
     jest.doMock('@/lib/db', () => ({
       __esModule: true,
@@ -129,6 +130,7 @@ describe('Milestone 16 — Single-Entity Workspace Endpoints & Consolidated Side
       __esModule: true,
       requireSession: jest.fn(async () => null),
       requireAdmin: jest.fn(async () => null),
+      requireSuperadmin: jest.fn(async () => null),
     }));
     jest.doMock('@/lib/clubLogoResolver', () => ({
       __esModule: true,
