@@ -5500,8 +5500,8 @@ export async function getUserBitlinks(
 **Environment Configuration Required**:
 ```bash
 # .env.local and Vercel
-BITLY_ACCESS_TOKEN=f5e6da30061d4e6813d3e6de20943ef9f4bb4921
-BITLY_ORGANIZATION_GUID=Ok3navgADoq  # From URL: /organization/{THIS_PART}/groups/...
+BITLY_ACCESS_TOKEN=<your-bitly-access-token>
+BITLY_ORGANIZATION_GUID=<your-bitly-organization-guid>  # From URL: /organization/{THIS_PART}/groups/...
 BITLY_GROUP_GUID=Bk3nahlqFcH  # From URL: .../groups/{THIS_PART}
 ```
 

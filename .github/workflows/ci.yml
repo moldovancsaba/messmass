@@ -29,6 +29,35 @@ jobs:
       PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - uses: actions/checkout@v7
+      # WHAT: gitleaks over the checked-out tree, before anything is installed or
+      #       built (so node_modules and .next are never in scope). Same version,
+      #       pinned hash and flags as camera's CI.
+      # WHY: messmass is public. In November 2026 live MongoDB passwords were
+      #      committed in six commits and GitHub push protection did not stop
+      #      them (alerts 6-9, none bypassed); this check fails the pull request
+      #      instead. --no-git scans the tree being committed, not history;
+      #      --redact keeps matched values out of the log and the report, which
+      #      anyone can download. Known non-secrets: .gitleaks.toml, one reason each.
+      #      Change GITLEAKS_SHA256 (linux_x64 line of the release's checksums
+      #      file) together with the version.
+      - name: Secret scan
+        env:
+          GITLEAKS_VERSION: 8.18.4
+          GITLEAKS_SHA256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --no-git --redact --no-banner \
+            --config .gitleaks.toml --report-path /tmp/gitleaks.json --exit-code 1
+      - name: Upload scan report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gitleaks-report
+          path: /tmp/gitleaks.json
+          if-no-files-found: ignore
       - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'

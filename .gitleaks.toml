@@ -1,0 +1,47 @@
+# gitleaks configuration for messmass (CI: .github/workflows/ci.yml, "Secret scan").
+#
+# WHAT: the default gitleaks rule set, plus a narrow allowlist of values that are
+#       known not to be credentials.
+# WHY:  messmass is a public repo and live database passwords reached main in
+#       November 2026 without push protection stopping them. Every file stays in
+#       scope; only individual values below are exempt, each with its reason. Do
+#       not allowlist whole directories or file types.
+#
+# NOTE: singular [allowlist] table on purpose. The [[allowlists]] array form needs
+# gitleaks 8.19+, and CI pins 8.18.4; with the array form the config parses but
+# silently allowlists nothing.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secrets"
+regexes = [
+  # .env.example: the default R2 bucket name, a public name, not a key.
+  '''^MESSMASS_R2_LOGOS_BUCKET=messmass-logos$''',
+  # Made-up page passwords in docs/features/features-authentication.md and the
+  # archived audit pack; none exists in page_passwords (checked 2026-11-30).
+  '''^a1b2c3d4e5f6$''',
+  '''^a1b2c3d4e5f6789012345678901234ab$''',
+  '''^d4e5f6a1b2c3789012345678901234cd$''',
+  # Truncated example token in the archived security pack (ends in "...").
+  '''^eyJ0b2tlbiI6IjEyMzQ1\.\.\.$''',
+  # Truncated example private key in the Google service-account docs.
+  '''MIIEvQIBADANBgkq\.\.\.''',
+  # Jest stand-in signing secret (tests/edge-session-token.test.ts,
+  # tests/stakeholder-session.test.ts). Never configured anywhere.
+  '''^test-secret-at-least-32-characters-long-xx$''',
+]
+
+# The default rules (8.18.4) do not catch a database address with a password in
+# it, which is exactly what leaked in November 2026 (MongoDB URIs in six
+# commits). This rule does; the secret is the password part only.
+[[rules]]
+id = "db-connection-string-with-password"
+description = "Database connection string with an embedded password"
+regex = '''(?i)\b(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|redis|rediss|amqps?)://[^:\s/'"`]+:([^@\s'"`<>]{6,})@'''
+secretGroup = 1
+keywords = ["mongodb", "postgres", "mysql", "redis", "amqp"]
+  [rules.allowlist]
+  # Obvious placeholders in docs and examples.
+  regexes = ['''(?i)^(password|passw0rd|your[_-]?pass(word)?|pass(word)?123|changeme|xxx+|\*+|<[^>]*>|\$\{?[A-Z_]+\}?)$''']

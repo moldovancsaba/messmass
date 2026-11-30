@@ -12679,8 +12679,8 @@ export async function getUserBitlinks(
 **Required Variables** (must be set in `.env.local` and Vercel):
 ```bash
 # Bitly API Integration
-BITLY_ACCESS_TOKEN=f5e6da30061d4e6813d3e6de20943ef9f4bb4921
-BITLY_ORGANIZATION_GUID=Ok3navgADoq  # Organization ID from Bitly URL
+BITLY_ACCESS_TOKEN=<your-bitly-access-token>
+BITLY_ORGANIZATION_GUID=<your-bitly-organization-guid>  # Organization ID from Bitly URL
 BITLY_GROUP_GUID=Bk3nahlqFcH  # Group ID from Bitly URL
 ```
 
