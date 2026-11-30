@@ -54,9 +54,11 @@ const db = client.db(config.dbName);
     const includeMerged = searchParams.get('includeMerged') === 'true';
     const query: any = includeMerged ? {} : { status: { $nin: ['merged', 'archived'] } };
     if (search) {
+      // Typed text is matched literally: "(" or "+" in a name must not break the query (admin search, 2026-11-30).
+      const literal = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { hashtags: { $in: [new RegExp(search, 'i')] } }
+        { name: { $regex: literal } },
+        { hashtags: { $in: [literal] } }
       ];
     }
 

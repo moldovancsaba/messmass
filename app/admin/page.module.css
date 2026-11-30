@@ -1,0 +1,53 @@
+/* WHAT: Admin home search results (events, partners, organizations), shown under the hero while a search is typed. */
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--mm-space-4);
+  margin-bottom: var(--mm-space-6);
+}
+
+.group {
+  background: var(--mm-white);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-lg);
+  padding: var(--mm-space-4);
+}
+
+.groupTitle {
+  margin: 0 0 var(--mm-space-2);
+  font-size: var(--mm-font-size-sm);
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-600);
+  text-transform: uppercase;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hit {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--mm-space-2);
+  padding: var(--mm-space-2) 0;
+  color: var(--mm-gray-900);
+  text-decoration: none;
+}
+
+.hit:hover,
+.hit:focus-visible {
+  color: var(--mm-color-primary);
+}
+
+.detail {
+  flex-shrink: 0;
+  color: var(--mm-gray-500);
+  font-size: var(--mm-font-size-sm);
+}
+
+.empty {
+  margin: 0 0 var(--mm-space-6);
+  color: var(--mm-gray-600);
+}
