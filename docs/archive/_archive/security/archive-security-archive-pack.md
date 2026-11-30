@@ -98,7 +98,7 @@ This audit identified **8 critical security weaknesses** and **3 medium-priority
 ### 4. **Secrets Committed in Repository** 🔴
 **Status**: ⚠️ **MANUAL ACTION REQUIRED**
 - **Files with High-Risk Exposure**:
-  - `scripts/debug-chart-collections.js` line 4: **Full MongoDB URI with credentials** (e.g., `mongodb+srv://moldovancsaba:j8HxxytTjrtJXskz@...`)
+  - `scripts/debug-chart-collections.js` line 4: **Full MongoDB URI with credentials** (e.g., `mongodb+srv://moldovancsaba:<redacted>@...`)
   - `docs/operations/operations-release-notes.md` lines 7365–7367: Example Bitly tokens and GUIDs
   - `docs/operations/operations-learnings.md` lines 5328–5330: Bitly credentials
   - `scripts/test-cookie-flow.sh` line 6: Hardcoded password hash
