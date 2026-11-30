@@ -63,7 +63,8 @@
 .searchInput {
   width: 100%;
   padding: var(--mm-space-2) var(--mm-space-3);
-  padding-left: var(--mm-space-9);
+  /* room for the search icon (--mm-space-9 does not exist, so the text sat under the icon on every admin page) */
+  padding-left: calc(var(--mm-space-3) + var(--mm-space-8));
   border: 1px solid var(--mm-color-primary-300);
   border-radius: var(--mm-radius-md);
   background: var(--mm-white);
