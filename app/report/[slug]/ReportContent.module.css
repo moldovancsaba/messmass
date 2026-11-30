@@ -203,7 +203,8 @@
   
   .row {
     display: grid !important;
-    grid-template-columns: 1fr !important;
+    /* columns come from the row packing (lib/reportRowPacking.ts): one chart per row, or two short KPIs */
+    grid-template-columns: var(--grid-columns, 1fr) !important;
     gap: var(--mm-space-3) !important;
     width: 100% !important;
     height: auto !important;
@@ -211,10 +212,6 @@
     margin-bottom: var(--mm-space-3) !important;
   }
   
-  /* When a mobile row contains 2 to 6 compact metric cards (KPI/ValueChain), lay them out in a 2-column grid */
-  .metricRow:has(> .rowItem:nth-child(2)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
 
   .rowItem {
     display: flex !important;

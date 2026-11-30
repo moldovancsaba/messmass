@@ -1,6 +1,6 @@
 # Report Layout V2 Renderer Contract
 Status: Active
-Last Updated: 2026-11-06T18:30:00.000Z
+Last Updated: 2026-11-30T22:30:00.000Z
 Canonical: Yes
 Owner: Architecture
 
@@ -301,9 +301,9 @@ interface ReportBlockChart {
 ## Summary
 
 **Block Rules:**
-- Aspect ratio: 4:1 (fixed)
+- Aspect ratio: 4:1 baseline
 - Capacity: 4 units (fixed)
-- Height: `blockWidth / 4`
+- Height: `max(blockWidth / 4, what its donut and bar charts need)` (title lines + bars, donut + legend; `lib/reportChartRules.ts`, report layout audit 2026-11-30)
 
 **Item Rules:**
 - Images: 16:9 = 2 units, 1:1 = 1 unit, 9:16 = 1 unit
@@ -313,14 +313,15 @@ interface ReportBlockChart {
 - Left-to-right packing
 - Unit-based width allocation
 - Same input => same layout
-- Block never breaks
-- Height uniformity
+- A template row stays one row while every chart keeps its smallest readable width (KPI 150px, long-titled KPI 240px, donut 280px, bars 300px, pictures/texts 260px); otherwise it wraps, KPIs and larger charts in separate runs, phones pack the whole block (`lib/reportRowPacking.ts`, owner answer 578, 2026-11-30; replaces "block never breaks")
+- Height uniformity within each display row
+- Share charts pick their drawing from the cell: donut in a roughly square cell of 240px+, otherwise big number + 100% split bar (owner answer 577, 2026-11-30)
 
 **Fit Policies:**
 - Text/charts never overflow
 - Images preserve aspect ratio
 - Content scales to fit
-- Minimum readability (8px)
+- Minimum readability (11px)
 
 **Input Shape:**
 - Admin provides `ReportTemplate` with `layout.blocks[]`

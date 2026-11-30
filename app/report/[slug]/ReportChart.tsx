@@ -30,7 +30,7 @@ import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } fro
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
-import { formatShare, isOtherBar, orderBars, pieCenter, singleSlice } from '@/lib/reportChartRules';
+import { formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice } from '@/lib/reportChartRules';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -392,6 +392,25 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
   const pieChartContainerRef = useRef<HTMLDivElement>(null);
   const [, setStyleVersion] = useState(0);
 
+  // WHAT: Pick the drawing from the cell's shape (report layout audit phase 3, owner's idea: same data, different
+  //       shape). A donut needs a roughly square cell of 240px+; a wide-and-short or small cell gets a big number
+  //       with a 100% split bar instead. The row height (--block-height) is used, not the card's own height, so the
+  //       choice never depends on the form it produces.
+  const [form, setForm] = useState<'donut' | 'split'>('donut');
+  useEffect(() => {
+    const card = pieGridRef.current?.closest('.report-chart') as HTMLElement | null;
+    if (!card) return;
+    const decide = () => {
+      const width = card.clientWidth;
+      const height = parseFloat(getComputedStyle(card).getPropertyValue('--block-height')) || card.clientHeight;
+      setForm(pieFormFor(width, height));
+    };
+    decide();
+    const observer = new ResizeObserver(decide);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
   // Re-read CSS custom properties whenever useReportStyle injects/updates <style id="report-custom-style">
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -566,6 +585,52 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
         <div className={styles.pieSingle}>
           <span className={styles.pieSingleValue}>{single.share}</span>
           <span className={styles.pieSingleLabel}>{single.label}</span>
+        </div>
+      </CellWrapper>
+    );
+  }
+
+  if (form === 'split') {
+    return (
+      <CellWrapper
+        title={showTitle ? result.title : undefined}
+        subtitle={result.subtitle}
+        className={`${styles.chart} ${styles.pie} report-chart ${className || ''}`}
+      >
+        <div ref={pieGridRef} className={styles.pieSplit}>
+          {center && (
+            <div className={styles.pieSplitHead}>
+              <span className={styles.pieSingleValue}>{center.share}</span>
+              <span className={styles.pieSingleLabel}>{center.label}</span>
+            </div>
+          )}
+          <div className={styles.pieSplitBar} role="img" aria-label={elements.map((el) => `${el.label} ${formatShare(total > 0 ? ((typeof el.value === 'number' ? el.value : 0) / total) * 100 : 0)}`).join(', ')}>
+            {elements.map((el, idx) => (
+              <span
+                key={idx}
+                className={styles.pieSplitSegment}
+                // eslint-disable-next-line react/forbid-dom-props
+                style={{
+                  '--seg-width': `${total > 0 ? ((typeof el.value === 'number' ? el.value : 0) / total) * 100 : 0}%`,
+                  '--seg-color': pieColors[idx % pieColors.length]
+                } as React.CSSProperties}
+              />
+            ))}
+          </div>
+          <div className={styles.pieSplitLegend}>
+            {elements.map((el, idx) => (
+              <span
+                key={idx}
+                className={styles.pieSplitLegendItem}
+                // eslint-disable-next-line react/forbid-dom-props
+                style={{ '--dot-color': pieColors[idx % pieColors.length] } as React.CSSProperties}
+              >
+                <span className={styles.pieLegendDot} />
+                <span>{el.label}</span>
+                <b>{formatShare(total > 0 ? ((typeof el.value === 'number' ? el.value : 0) / total) * 100 : 0)}</b>
+              </span>
+            ))}
+          </div>
         </div>
       </CellWrapper>
     );

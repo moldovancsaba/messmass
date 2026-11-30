@@ -10,6 +10,7 @@ import type { ChartResult, Chart } from '@/lib/report-calculator';
 import ReportChart from './ReportChart';
 import styles from './ReportContent.module.css';
 import { rowHeightNeeded } from '@/lib/reportChartRules';
+import { packRow } from '@/lib/reportRowPacking';
 import { calculateSyncedFontSizes } from '@/lib/fontSyncCalculator';
 import type { CellConfiguration } from '@/lib/layoutGrammar';
 import { useUnifiedTextFontSize } from '@/hooks/useUnifiedTextFontSize';
@@ -228,33 +229,8 @@ interface ReportBlockProps {
   showBlockTitles?: boolean;
 }
 
-/**
- * WHAT: Group charts into rows - blocks NEVER break into multiple lines
- * WHY: Layout Grammar rule - a block is a single horizontal container
- * HOW: Put ALL charts in a single row, grid is based on sum of units
- *
- * Layout Grammar Rules:
- * - Charts have width: 1 or 2 units
- * - Block grid = sum of all chart units (e.g., [1,2,1] → "1fr 2fr 1fr")
- * - Block NEVER breaks into multiple rows, at any breakpoint
- *
- * #365: this function used to take a `maxColumns` parameter that it silently ignored
- * (dead — the Layout Grammar contract above makes per-breakpoint column chunking
- * fundamentally incompatible with "a block is always one row"). Removed rather than
- * wired up: `gridSettings.mobile`/`.tablet` (hooks/useReportLayout.ts) remain a real,
- * admin-editable configuration surface (app/admin/visualization/page.tsx persists
- * desktopUnits/tabletUnits/mobileUnits), they're just not consumed at render time —
- * mobile's single-column layout comes entirely from the CSS layer (ReportContent.module.css
- * `.row`/`.rowItem` mobile rules), not from JS chunking charts into multiple rows.
- */
-function groupChartsIntoRows(
-  charts: Array<{ chartId: string; width: number; order: number }>
-): Array<Array<{ chartId: string; width: number; order: number }>> {
-  // WHAT: Return all charts as a single row
-  // WHY: Blocks never break - all charts in one horizontal row
-  // HOW: Grid columns are calculated from sum of units
-  return charts.length > 0 ? [charts] : [];
-}
+// Row wrapping: ReportBlock packs each template row into display rows by width (lib/reportRowPacking.ts, report
+// layout audit phase 2, owner answer 578). It replaced the old "a block never breaks" rule (#365).
 
 /**
  * WHAT: Calculate grid-template-columns from chart widths
@@ -343,9 +319,10 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
         //       on the valid and the over-capacity path alike.
         // WHY: width / 4 alone gave ~165-250px rows where five bars or a donut with a long legend spilled out of the
         //      card or shrank to a dot (report layout audit, owner screenshots 2026-11-30).
+        const unitsInRow = rowCharts.reduce((sum, c) => sum + (c.width || 1), 0) || 1;
         const contentHeight = rowHeightNeeded(rowCharts.map((chart) => {
           const result = chartResults.get(String(chart.chartId));
-          return { type: result?.type, title: result?.title, elements: result?.elements };
+          return { type: result?.type, title: result?.title, elements: result?.elements, cellWidth: (width * (chart.width || 1)) / unitsInRow };
         }));
 
         if (!dimensions.valid) {
@@ -511,6 +488,19 @@ function ReportBlock({ block, chartResults, charts, allowNA = false, showBlockTi
   // HOW: Use hook to measure containers and calculate optimal size
   // IMPORTANT: Hooks must be called before any early returns (React Rules of Hooks)
   const blockRef = useRef<HTMLDivElement>(null!);
+
+  // WHAT: The block's width decides where its rows wrap (report layout audit phase 2, answer 578: blocks may wrap).
+  //       On phones .block is display: contents, so its parent is measured.
+  const [blockWidth, setBlockWidth] = useState(0);
+  useEffect(() => {
+    const el = blockRef.current;
+    if (!el) return;
+    const measure = () => setBlockWidth(el.offsetWidth || el.parentElement?.offsetWidth || window.innerWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el.parentElement ?? el);
+    return () => observer.disconnect();
+  }, []);
   
   // Flatten charts across all rows in the block and sort by order
   const allCharts = block.rows.flatMap(r => r.charts);
@@ -757,6 +747,22 @@ function ReportBlock({ block, chartResults, charts, allowNA = false, showBlockTi
   if (activeRows.length === 0) {
     return null;
   }
+
+  // WHAT: Each template row becomes as many display rows as this width needs (lib/reportRowPacking.ts).
+  const rowWidth = blockWidth || 1100;
+  // On phones everything stacks anyway, so the block packs as one run: no lone KPI between two pairs.
+  const sourceRows = rowWidth < 520 && activeRows.length > 1
+    ? [{ ...activeRows[0], charts: activeRows.flatMap((row) => row.charts) }]
+    : activeRows;
+  const displayRows = sourceRows.flatMap((row) =>
+    packRow(
+      row.charts.map((c) => {
+        const result = chartResults.get(String(c.chartId));
+        return { ...c, type: result?.type, title: result?.title };
+      }),
+      rowWidth
+    ).map((charts) => ({ ...row, charts }))
+  );
   
   // DEBUG: Log rendering for specific blocks
   if (block.title && (block.title.includes('OVERVIEW') || block.title.includes('Overview'))) {
@@ -790,7 +796,7 @@ function ReportBlock({ block, chartResults, charts, allowNA = false, showBlockTi
       )}
       
       {/* Render each active row with responsive height calculation */}
-      {activeRows.map((row, rowIndex) => (
+      {displayRows.map((row, rowIndex) => (
         <ResponsiveRow
           key={`row-${rowIndex}`}
           rowCharts={row.charts}

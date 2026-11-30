@@ -49,15 +49,20 @@ export function orderBars<T extends RuleElement>(elements: T[]): T[] {
 
 export const isOtherBar = (label: string) => OTHER.test(label.trim());
 
-export type RowChart = { type?: string; title?: string; elements?: RuleElement[] };
+export type RowChart = { type?: string; title?: string; elements?: RuleElement[]; cellWidth?: number };
 
 const CARD_CHROME = 64; // card padding + one title line
-const TITLE_LINE = 24; // a second title line when the title is long
+const TITLE_LINE = 26; // each further title line
 const BAR_ROW = 46; // label line + bar + gap
 const DONUT = 150; // smallest donut that still reads
 const LEGEND_ROW = 26;
-const LONG_TITLE = 30;
-const LONG_LEGEND = 26;
+const TITLE_CHAR = 10; // average px per character of a chart title (Inter/Montserrat ~1.1rem)
+const LEGEND_CHAR = 7.5; // average px per character of a legend label
+const CARD_PADDING_X = 48;
+
+// ponytail: line counts estimated from character widths; measure the rendered title if estimates ever fall short.
+const linesFor = (text: string, charPx: number, width: number) =>
+  Math.max(1, Math.ceil((text.length * charPx) / Math.max(width, 80)));
 
 /**
  * The height (px) a row needs so its donut and bar charts fit: title lines + bars, or title + donut + legend rows.
@@ -67,14 +72,25 @@ export function rowHeightNeeded(charts: RowChart[]): number {
   let needed = 0;
   for (const chart of charts) {
     const elements = chart.elements ?? [];
-    const titleExtra = (chart.title ?? '').length > LONG_TITLE ? TITLE_LINE : 0;
+    const textWidth = (chart.cellWidth ?? 360) - CARD_PADDING_X;
+    const titleExtra = (linesFor(chart.title ?? '', TITLE_CHAR, textWidth) - 1) * TITLE_LINE;
     if (chart.type === 'bar') {
       const bars = elements.filter((el) => asNumber(el.value) > 0).length || elements.length;
       needed = Math.max(needed, CARD_CHROME + titleExtra + bars * BAR_ROW);
     } else if (chart.type === 'pie' && !singleSlice(elements)) {
-      const legendRows = elements.reduce((rows, el) => rows + (el.label.length > LONG_LEGEND ? 2 : 1), 0);
+      const legendRows = elements.reduce((rows, el) => rows + linesFor(el.label, LEGEND_CHAR, textWidth - 60), 0);
       needed = Math.max(needed, CARD_CHROME + titleExtra + DONUT + legendRows * LEGEND_ROW);
     }
   }
   return needed;
+}
+
+/**
+ * Donut or split bar, from the cell's shape (owner's idea, phase 3): a donut needs a roughly square cell of at least
+ * 240px each way; a wide-and-short cell (width >= 2.6 x height) or a small one gets a big number and a 100% split bar.
+ */
+export function pieFormFor(width: number, height: number): 'donut' | 'split' {
+  if (width <= 0 || height <= 0) return 'donut';
+  if (width < 240 || height < 240) return 'split';
+  return width / height >= 2.6 ? 'split' : 'donut';
 }

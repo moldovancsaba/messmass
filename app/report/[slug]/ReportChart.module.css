@@ -151,6 +151,14 @@
   width: 100%;
 }
 
+/* WHAT: In a narrow KPI tile the icon goes and the label gets the whole width (decoration drops before data;
+ * owner screenshot 2026-11-30: "Pop-up Click Through Rate" ran under its icon). */
+@container (max-width: 210px) {
+  .kpiIconBadge {
+    display: none !important;
+  }
+}
+
 .kpiIconBadge {
   width: 34px;
   height: 34px;
@@ -341,15 +349,21 @@
 }
 
 .pieCenterLabel {
+  /* a square box inside the donut's hole (62% of the ring's height), so the label never runs into the ring however
+   * wide the chart area is (report layout audit: "Approved Images" crossed the ring in a 300x130 area) */
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 62%;
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   text-align: center;
-  padding: 16%;
+  padding: 0;
 }
 
 .pieCenterValue {
@@ -363,7 +377,7 @@
 
 .pieCenterCaption {
   /* the centre label of the donut (report layout audit): up to two lines inside the ring, never cut mid-word */
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--chartLabelColor);
   line-height: 1.2;
@@ -375,6 +389,61 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+}
+
+/* WHAT: A share in a wide-and-short or small cell: big number, 100% split bar, legend in one line (phase 3). */
+.pieSplit {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 var(--mm-space-5) var(--mm-space-5);
+  min-width: 0;
+}
+
+.pieSplitHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.pieSplitBar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--chartBarTrackBackground, var(--chartTrackBackground, rgba(15, 23, 42, 0.06)));
+}
+
+.pieSplitSegment {
+  width: var(--seg-width);
+  background: var(--seg-color);
+}
+
+.pieSplitSegment + .pieSplitSegment {
+  border-left: 2px solid var(--chartBackground);
+}
+
+.pieSplitLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.8125rem;
+  color: var(--chartLabelColor);
+}
+
+.pieSplitLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pieSplitLegendItem b {
+  color: var(--chartValueColor);
+  font-weight: 600;
 }
 
 /* WHAT: A donut with one non-zero slice is shown as one number and its label (report layout audit). */
@@ -1071,6 +1140,23 @@
 /* WHAT: On phones the stack stands alone in a full-width row, so the two pictures sit side by side as squares.
  * WHY: Stacked one above the other in a wide, short row they became thin strips with most of the selfie cut away
  * (owner screenshots 2026-11-30). Same data, different shape: stacked beside a tall photo, side by side when alone. */
+@container (min-width: 440px) {
+  .imageStack {
+    grid-template-rows: auto;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .imageStack:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  .imageStackItem {
+    aspect-ratio: 1;
+  }
+}
+
 @media (max-width: 768px) {
   .imageStack {
     grid-template-rows: auto;

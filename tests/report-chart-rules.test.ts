@@ -55,3 +55,23 @@ describe('report chart rules (report layout audit, phase 1)', () => {
     expect(rowHeightNeeded([{ type: 'pie', title: 'Fans Location', elements: [{ label: 'Event', value: 5 }, { label: 'Remote', value: 0 }] }])).toBe(0);
   });
 });
+
+describe('row height counts title lines from the cell width', () => {
+  it('gives a long bar title in a quarter-width cell room for three lines', () => {
+    const bars = Array.from({ length: 5 }, (_, i) => ({ label: `Industry ${i}`, value: i + 1 }));
+    const title = 'Database Value for Sponsors (by Industry)';
+    const narrow = rowHeightNeeded([{ type: 'bar', title, elements: bars, cellWidth: 264 }]);
+    const wide = rowHeightNeeded([{ type: 'bar', title, elements: bars, cellWidth: 700 }]);
+    expect(narrow - wide).toBeGreaterThanOrEqual(26);
+  });
+});
+
+describe('donut or split bar from the cell shape (phase 3)', () => {
+  it('keeps a donut in a roughly square cell and uses a split bar in wide or small cells', () => {
+    const { pieFormFor } = jest.requireActual('@/lib/reportChartRules');
+    expect(pieFormFor(544, 280)).toBe('donut');
+    expect(pieFormFor(335, 284)).toBe('donut');
+    expect(pieFormFor(1104, 276)).toBe('split'); // full-width strip
+    expect(pieFormFor(135, 292)).toBe('split'); // narrow cell
+  });
+});
