@@ -62,6 +62,10 @@ export const BLOCK_CHANGES: Record<string, { name?: string; charts?: BlockChart[
   },
   OVERVIEW2: null,
   'Brand protection for SIHF': { name: 'Brand protection', charts: [{ chartId: 'brand-protection', width: 1, order: 0 }] },
+  // Owner 2026-11-30 "Remove all three": repeats of tiles already shown above (applied to the live SEYU records the same day).
+  'In-Stadia Communication: QR Code': { charts: [{ chartId: 'qrscan-device', width: 1, order: 0 }, { chartId: 'conversion-qrscan', width: 1, order: 1 }] },
+  'Fan Demographics and General Insights': { charts: [{ chartId: 'gender-distribution', width: 1, order: 0 }, { chartId: 'age-groups', width: 2, order: 1 }] },
+  'Marketing and Commercial Insights': null,
 };
 /** Estimated money tiles, not measured figures (issue 555): left out of every SEYU block. */
 export const LEFT_OUT_CHARTS = ['marketing-value-kpi', 'database-value-for-sponsors', 'merchandise-sales'];
