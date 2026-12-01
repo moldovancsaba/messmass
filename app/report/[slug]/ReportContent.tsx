@@ -322,7 +322,7 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
         const unitsInRow = rowCharts.reduce((sum, c) => sum + (c.width || 1), 0) || 1;
         const contentHeight = rowHeightNeeded(rowCharts.map((chart) => {
           const result = chartResults.get(String(chart.chartId));
-          return { type: result?.type, title: result?.title, elements: result?.elements, cellWidth: (width * (chart.width || 1)) / unitsInRow };
+          return { type: result?.type, title: result?.title, subtitle: result?.subtitle, elements: result?.elements, cellWidth: (width * (chart.width || 1)) / unitsInRow };
         }));
 
         if (!dimensions.valid) {

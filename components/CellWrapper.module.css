@@ -108,3 +108,14 @@
   /* WHY: Image container uses max-width/max-height to fit, aspect-ratio to constrain */
   /* HOW: No special styling needed - image container handles aspect ratio */
 }
+
+/* Phones: each chart has its own row, so its subtitle (e.g. an estimate's method line) is shown in full instead of
+   clamped to the row's shared two-line height (report layout check 2026-12-01). */
+@media (max-width: 520px) {
+  .subtitleZone {
+    height: auto;
+  }
+  .subtitle {
+    max-height: none;
+  }
+}

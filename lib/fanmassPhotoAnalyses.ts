@@ -9,6 +9,7 @@ import { getDb, nowIso } from './fanmassIntegration';
 import { pushEventStats } from './fanmassMapping';
 import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHashtags';
 import { proveCameraEventLink } from './cameraEventLink';
+import { withoutDriveDuplicates } from './hashtagReport/measured';
 
 export const PHOTO_ANALYSIS_CONTRACT = 'fanmass.messmass.photo-analysis.v2';
 export const PHOTO_ANALYSIS_COLLECTION = 'fanmass_camera_photo_analyses';
@@ -284,7 +285,11 @@ function generationForAge(rawAge: string, now = new Date()): string {
   return 'unknown';
 }
 
-function aggregatePhotos(eventId: string, photos: Array<Record<string, unknown>>) {
+/** The fields of a stored photo result the event rollup reads. */
+export const PHOTO_ROLLUP_PROJECTION = { _id: 0, summary: 1, boxes: 1, analyzedAt: 1, sourceRevision: 1, analysisGeneration: 1, humanReview: 1, optIn: 1 } as const;
+
+/** One event's rollup from its stored photo results (also rebuilt in memory by lib/hashtagReport/measured.ts). */
+export function aggregatePhotos(eventId: string, photos: Array<Record<string, unknown>>) {
   const genders: Record<string, number> = {};
   const generations: Record<string, number> = {};
   const emotions: Record<string, number> = {};
@@ -464,9 +469,10 @@ export async function rebuildFanmassPhotoEventSummary(
 ) {
   const eventId = String(rawEventId).trim();
   const db = await getDb();
+  // Real Camera results only: the local-library rows duplicate the event's drive photos, which are counted as such
   const photos = await db.collection<PhotoAnalysisRecord>(PHOTO_ANALYSIS_COLLECTION)
-    .find({ eventId, tombstone: { $ne: true }, status: 'completed' }, {
-      projection: { _id: 0, summary: 1, boxes: 1, analyzedAt: 1, sourceRevision: 1, analysisGeneration: 1, humanReview: 1, optIn: 1 },
+    .find(withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' }), {
+      projection: PHOTO_ROLLUP_PROJECTION,
     })
     .toArray() as Array<Record<string, unknown>>;
   const summary = aggregatePhotos(eventId, photos);

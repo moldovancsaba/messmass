@@ -338,6 +338,8 @@ function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { 
         {formattedValue}
         {secondValue && <span className={styles.kpiSecondValue}>{secondValue}</span>}
       </div>
+      {/* WHAT: Euro KPIs are modelled estimates and show how (owner answer 555-1). */}
+      {result.estimate && result.subtitle && <div className={styles.kpiEstimate}>{replaceEmDashes(result.subtitle)}</div>}
     </div>
   );
 }

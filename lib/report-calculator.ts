@@ -3,6 +3,7 @@
 // HOW: Class-based calculator with formula evaluation, type checking, and error handling
 
 import { evaluateFormula } from './formulaEngine';
+import { estimateLine, isEuroChart } from './reportChartRules';
 import type { ChartError } from './chartErrorTypes';
 import { createChartError, getUserFriendlyErrorMessage } from './chartErrorTypes';
 import type { ContentAsset } from './contentAssetTypes';
@@ -68,6 +69,8 @@ export interface ChartResult {
   type: Chart['type'];
   title: string;
   subtitle?: string;
+  /** Euro figure modelled from fixed rates (owner answer 555-1): shown with "Estimate · <method>" as its subtitle. */
+  estimate?: boolean;
   totalLabel?: string;
   icon?: string; // Optional - not all charts have icons
   iconVariant?: 'outlined' | 'rounded'; // Material Icons variant
@@ -207,6 +210,16 @@ export class ReportCalculator {
    * @returns Calculated result or null if failed
    */
   public calculateChart(chartId: string): ChartResult | null {
+    const result = this.calculateChartByType(chartId);
+    const chart = this.charts.get(chartId);
+    // WHAT: Every euro chart is an estimate and says so, with its method (the chart's subtitle).
+    if (result && chart && isEuroChart(chart as Parameters<typeof isEuroChart>[0])) {
+      return { ...result, estimate: true, subtitle: estimateLine(chart.subtitle) };
+    }
+    return result;
+  }
+
+  private calculateChartByType(chartId: string): ChartResult | null {
     const chart = this.charts.get(chartId);
     
     if (!chart) {

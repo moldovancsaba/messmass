@@ -165,7 +165,7 @@ largest, and the ones to read first:
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 202 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
-| `components/theme/interactive-report/types.ts` | 23 | 255 |
+| `components/theme/interactive-report/types.ts` | 23 | 257 |
 | `lib/mongoose-v3.ts` | 21 | 66 |
 | `lib/permissions.ts` | 19 | 153 |
 

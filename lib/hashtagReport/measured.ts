@@ -47,6 +47,42 @@ export type ReportDb = {
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Camera photo results written from the local photo library (source `local_storage`) are the same photos as the drive
+ * photos of that library (scripts/reorganize-szrt-photos.ts places both on one event): counted once, as drive photos. */
+export const DRIVE_DUPLICATE_SOURCE = 'local_storage';
+
+/** A filter on fanmass_camera_photo_analyses narrowed to real Camera results: the drive duplicates are left out. */
+export function withoutDriveDuplicates(filter: Record<string, unknown>): Record<string, unknown> {
+  return { ...filter, source: { $ne: DRIVE_DUPLICATE_SOURCE } };
+}
+
+/** The Camera photo rollup of every event, without the drive duplicates. A stored rollup of an event that holds
+ * duplicates may count them (stored before they were left out, lib/fanmassPhotoAnalyses.ts), so that event's rollup is
+ * rebuilt here, in memory, from its real Camera results only; nothing is written. */
+async function cameraRollups(db: ReportDb, eventIds: string[]): Promise<Map<string, Record<string, unknown>>> {
+  if (eventIds.length === 0) return new Map();
+  const stored = { eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' };
+  const [rollups, withDuplicates] = await Promise.all([
+    db.collection('ai_analysis_summaries')
+      .find({ eventId: { $in: eventIds }, sourceType: 'camera_photo_pipeline' }, { projection: { eventId: 1, summary: 1 } })
+      .toArray(),
+    db.collection('fanmass_camera_photo_analyses')
+      .aggregate([{ $match: { ...stored, source: DRIVE_DUPLICATE_SOURCE } }, { $group: { _id: '$eventId' } }])
+      .toArray(),
+  ]);
+  const byEvent = new Map(rollups.map((row) => [String(row.eventId), (row.summary ?? {}) as Record<string, unknown>]));
+  const affected = withDuplicates.map((row) => String(row._id ?? '')).filter((id) => byEvent.has(id));
+  if (affected.length === 0) return byEvent;
+  const { aggregatePhotos, PHOTO_ROLLUP_PROJECTION } = await import('../fanmassPhotoAnalyses');
+  const rows = await db.collection('fanmass_camera_photo_analyses')
+    .find(withoutDriveDuplicates({ ...stored, eventId: { $in: affected } }), { projection: { ...PHOTO_ROLLUP_PROJECTION, eventId: 1 } })
+    .toArray();
+  for (const id of affected) {
+    byEvent.set(id, aggregatePhotos(id, rows.filter((row) => String(row.eventId) === id)));
+  }
+  return byEvent;
+}
+
 /** The events of a hashtag, written with or without the leading #, in any case, in the plain hashtag list or in any
  * category list, exactly as the admin hashtag filter matches them (lib/hashtagCategoryUtils.ts matchHashtagInProject).
  * A `category:tag` query matches that category list only. */
@@ -132,15 +168,10 @@ export async function loadMeasuredLayer(db: ReportDb, hashtags: string[] | null,
   const projects = [...tagged, ...joined];
   const eventIds = projects.map((p) => String(p._id));
 
-  const rollups = eventIds.length
-    ? await db.collection('ai_analysis_summaries')
-        .find({ eventId: { $in: eventIds }, sourceType: 'camera_photo_pipeline' }, { projection: { eventId: 1, summary: 1 } })
-        .toArray()
-    : [];
-  const rollupByEvent = new Map(rollups.map((row) => [String(row.eventId), (row.summary ?? {}) as Record<string, unknown>]));
+  const rollupByEvent = await cameraRollups(db, eventIds);
 
   // The opt-in is counted from the stored per-photo results themselves: a result carries it or it does not
-  const cameraResults = { eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' };
+  const cameraResults = withoutDriveDuplicates({ eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' });
   const [withOptIn, proofRows] = eventIds.length
     ? await Promise.all([
         db.collection('fanmass_camera_photo_analyses').countDocuments({ ...cameraResults, 'optIn.received': true }),
@@ -186,7 +217,7 @@ export async function loadMeasuredLayer(db: ReportDb, hashtags: string[] | null,
 
   const photos = mergePhotoSummaries(projects.map((p) => rollupByEvent.get(String(p._id))).filter((r): r is Record<string, unknown> => Boolean(r)));
   photos.withOptIn = withOptIn;
-  photos.tagged = tag === null ? 0 : await db.collection('fanmass_camera_photo_analyses').countDocuments({ hashtags: tag, tombstone: { $ne: true }, status: 'completed' });
+  photos.tagged = tag === null ? 0 : await db.collection('fanmass_camera_photo_analyses').countDocuments(withoutDriveDuplicates({ hashtags: tag, tombstone: { $ne: true }, status: 'completed' }));
   // Only names read from the picture count (the rollups' names are model guesses, lib/hashtagReport/mergeSummaries.ts)
   const toNamedCount = (entry: (typeof cameraProof)[number]) => ({
     name: entry.name,
@@ -239,20 +270,15 @@ export async function loadMeasuredLayerForProjects(
   const driveFilter = placeBranches.length === 1 ? placeBranches[0] : { $or: placeBranches };
 
   const drivePhotos = db.collection('fanmass_event_drive_photos');
-  const [facet, rollups] = await Promise.all([
+  const [facet, rollupByEvent] = await Promise.all([
     drivePhotos.aggregate(driveSummaryPipeline(driveFilter)).toArray().then((rows) => rows[0]),
-    eventIds.length > 0
-      ? db.collection('ai_analysis_summaries')
-          .find({ eventId: { $in: eventIds }, sourceType: 'camera_photo_pipeline' }, { projection: { eventId: 1, summary: 1 } })
-          .toArray()
-      : Promise.resolve([]),
+    cameraRollups(db, eventIds),
   ]);
 
   const { drive, byEvent: driveByEvent } = readDriveSummary(facet);
-  const rollupByEvent = new Map(rollups.map((row) => [String(row.eventId), (row.summary ?? {}) as Record<string, unknown>]));
 
-  const cameraResults = { eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' };
-  const cameraOnlyFilter = { ...cameraResults, source: { $ne: 'local_storage' } };
+  // Every Camera figure below (opt-ins, proof, rollups) leaves the drive duplicates out, as the opt-in count always did
+  const cameraOnlyFilter = withoutDriveDuplicates({ eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' });
   const [optInAgg, proofRows] = eventIds.length > 0
     ? await Promise.all([
         db.collection('fanmass_camera_photo_analyses').aggregate([
@@ -267,7 +293,7 @@ export async function loadMeasuredLayerForProjects(
             },
           },
         ]).toArray(),
-        db.collection('fanmass_camera_photo_analyses').aggregate(cameraProofPipeline(cameraResults)).toArray(),
+        db.collection('fanmass_camera_photo_analyses').aggregate(cameraProofPipeline(cameraOnlyFilter)).toArray(),
       ])
     : [[], []];
   const optInRow = (optInAgg[0] ?? {}) as Record<string, unknown>;
@@ -316,7 +342,8 @@ export async function loadMeasuredLayerForProjects(
     photos.analysed = analysedFromPhotos;
   }
   photos.withOptIn = withOptIn;
-  photos.withMarketingOptIn = withMarketingOptIn;
+  // Marketing consent is only recorded on Camera photos: with none analysed it is unknown (null), never 0 (owner answer 555-2).
+  photos.withMarketingOptIn = analysedFromPhotos > 0 ? withMarketingOptIn : null;
   photos.withCtaClicks = withCtaClicks;
   const toNamedCount = (entry: (typeof cameraProof)[number]) => ({
     name: entry.name,

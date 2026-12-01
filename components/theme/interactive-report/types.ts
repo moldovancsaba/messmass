@@ -237,16 +237,18 @@ export interface InteractiveReportData {
   demographics: DemographicsData | null;
   vision?: VisionProgressData | null;
   matchdayAnalytics?: {
+    /** Seats of the matches with a recorded attendance (an unrecorded gate is not empty seats). */
     totalVenueCapacity: number;
     totalGateAttendance: number;
-    avgCapacityUtilization: number;
-    avgVisualCaptureRate: number;
+    /** Null when unknown (n/a, never 0): no match with both capacity and attendance, no stored rate, no decided match. */
+    avgCapacityUtilization: number | null;
+    avgVisualCaptureRate: number | null;
     homeWins: number;
     draws: number;
     awayWins: number;
-    homeWinRate: number;
-    drawRate: number;
-    awayWinRate: number;
+    homeWinRate: number | null;
+    drawRate: number | null;
+    awayWinRate: number | null;
     avgTemperatureC: number | null;
     outdoorMatchesCount: number;
     indoorMatchesCount: number;

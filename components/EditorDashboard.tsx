@@ -90,6 +90,8 @@ interface Project {
   competitionType?: string | null;
   googleSheetUuid?: string;
   partnerId?: string;
+  /** Stats fields stored without a source, with the reason (owner answer 556). Display only. */
+  unverifiedStats?: Record<string, string>;
   stats: {
     remoteImages: number;
     hostessImages: number;
@@ -141,6 +143,8 @@ interface Project {
 
 type ProjectStats = Project['stats'];
 type CategorizedHashtags = { [categoryName: string]: string[] };
+
+const UNVERIFIED_LABELS: Record<string, string> = { eventAttendees: 'Attendance', stadiumCapacity: 'Stadium capacity' };
 
 interface EditorDashboardProps {
   project: Project;
@@ -2709,6 +2713,17 @@ export default function EditorDashboard({
         ) : (
           // Clicker & Manual modes: Groups-driven rendering
           <>
+        {/* WHAT: Figures on this event that came without a source (owner answer 556); shown, never changed. */}
+        {project.unverifiedStats && Object.keys(project.unverifiedStats).length > 0 && (
+          <ColoredCard>
+            <h2 className="section-title">Unverified figures</h2>
+            {Object.entries(project.unverifiedStats).map(([field, why]) => (
+              <p key={field} className="text-muted">
+                <strong>{UNVERIFIED_LABELS[field] ?? field}</strong> ({getStat(field).toLocaleString()}): {why}
+              </p>
+            ))}
+          </ColoredCard>
+        )}
         {groups
           .filter(g => {
             // WHAT: Filter groups by visibility flags based on current edit mode

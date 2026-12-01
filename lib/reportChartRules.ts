@@ -49,7 +49,20 @@ export function orderBars<T extends RuleElement>(elements: T[]): T[] {
 
 export const isOtherBar = (label: string) => OTHER.test(label.trim());
 
-export type RowChart = { type?: string; title?: string; elements?: RuleElement[]; cellWidth?: number };
+export type RowChart = { type?: string; title?: string; subtitle?: string; elements?: RuleElement[]; cellWidth?: number };
+
+/**
+ * A chart whose numbers are euros is a modelled estimate (fixed rates x counts), never a measured figure
+ * (owner answer 555-1, 2026-12-01): it is labelled "Estimate" with its method wherever it is shown.
+ */
+type EuroFormatting = { prefix?: string; suffix?: string } | undefined;
+export function isEuroChart(chart: { formatting?: EuroFormatting; kpiFormatting?: EuroFormatting; barFormatting?: EuroFormatting; elements?: Array<{ formatting?: EuroFormatting }> }): boolean {
+  const all = [chart.formatting, chart.kpiFormatting, chart.barFormatting, ...(chart.elements ?? []).map((el) => el.formatting)];
+  return all.some((f) => /€|\bEUR\b/i.test(`${f?.prefix ?? ''}${f?.suffix ?? ''}`));
+}
+
+/** The line under an estimate's title: "Estimate · <method>" (the chart's subtitle holds the method). */
+export const estimateLine = (method?: string) => (method?.trim() ? `Estimate · ${method.trim()}` : 'Estimate');
 
 const CARD_CHROME = 64; // card padding + one title line
 const TITLE_LINE = 26; // each further title line
@@ -59,6 +72,9 @@ const LEGEND_ROW = 26;
 const TITLE_CHAR = 10; // average px per character of a chart title (Inter/Montserrat ~1.1rem)
 const LEGEND_CHAR = 7.5; // average px per character of a legend label
 const CARD_PADDING_X = 48;
+const SUBTITLE_LINE = 20; // subtitle / estimate line (0.8rem)
+const SUBTITLE_CHAR = 7.5;
+const KPI_BASE = 150; // title + value of a KPI tile
 
 // ponytail: line counts estimated from character widths; measure the rendered title if estimates ever fall short.
 const linesFor = (text: string, charPx: number, width: number) =>
@@ -66,15 +82,18 @@ const linesFor = (text: string, charPx: number, width: number) =>
 
 /**
  * The height (px) a row needs so its donut and bar charts fit: title lines + bars, or title + donut + legend rows.
- * The row takes the larger of this and its width-based height. KPIs, pictures and texts set no minimum.
+ * The row takes the larger of this and its width-based height. Pictures, texts and KPIs without an estimate line set no minimum.
  */
 export function rowHeightNeeded(charts: RowChart[]): number {
   let needed = 0;
   for (const chart of charts) {
     const elements = chart.elements ?? [];
     const textWidth = (chart.cellWidth ?? 360) - CARD_PADDING_X;
-    const titleExtra = (linesFor(chart.title ?? '', TITLE_CHAR, textWidth) - 1) * TITLE_LINE;
-    if (chart.type === 'bar') {
+    const subtitleLines = chart.subtitle ? linesFor(chart.subtitle, SUBTITLE_CHAR, textWidth) * SUBTITLE_LINE : 0;
+    const titleExtra = (linesFor(chart.title ?? '', TITLE_CHAR, textWidth) - 1) * TITLE_LINE + subtitleLines;
+    if (chart.type === 'kpi' && subtitleLines) {
+      needed = Math.max(needed, KPI_BASE + titleExtra);
+    } else if (chart.type === 'bar') {
       const bars = elements.filter((el) => asNumber(el.value) > 0).length || elements.length;
       needed = Math.max(needed, CARD_CHROME + titleExtra + bars * BAR_ROW);
     } else if (chart.type === 'pie' && !singleSlice(elements)) {

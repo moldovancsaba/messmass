@@ -184,10 +184,10 @@ export default function OverviewTab({
     : null;
 
   const registeredFans = summary.totalRegistered > 0 ? summary.totalRegistered : null;
-  const resolvedOptIns = vision?.marketingOptInImages !== undefined
-    ? vision.marketingOptInImages
-    : Math.max(summary.totalOptIns, vision?.optInImages ?? 0);
-  const resolvedRegistered = summary.totalRegistered > 0 ? summary.totalRegistered : (vision?.optInImages ?? 0);
+  // WHAT: Marketing opt-ins, photo opt-ins (image consent) and registrations are three different records; none stands in
+  // for another (owner answer 555-2), so a rate is only shown when both of its own records exist.
+  const resolvedOptIns = vision?.marketingOptInImages !== undefined ? vision.marketingOptInImages : summary.totalOptIns;
+  const resolvedRegistered = summary.totalRegistered > 0 ? summary.totalRegistered : 0;
   const resolvedCtaClicks = summary.totalCtaClicks > 0 ? summary.totalCtaClicks : (vision?.ctaClickImages ?? 0);
   const resolvedPhotosProcessed = analyzedImages ?? (summary.totalPhotos > 0 ? summary.totalPhotos : 0);
 
@@ -387,6 +387,7 @@ export default function OverviewTab({
           indoorMatchesCount={data.matchdayAnalytics?.indoorMatchesCount ?? 0}
           outdoorMatchesCount={data.matchdayAnalytics?.outdoorMatchesCount ?? 0}
           totalVenueCapacity={data.matchdayAnalytics?.totalVenueCapacity ?? 0}
+          capacityUtilization={data.matchdayAnalytics?.avgCapacityUtilization ?? null}
           totalGateAttendance={data.matchdayAnalytics?.totalGateAttendance ?? 0}
           topEmotions={vision?.aggregates?.topEmotions || []}
           onSelectBrand={(brand) => setSelectedBrandForModal(brand)}

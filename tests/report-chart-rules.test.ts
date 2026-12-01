@@ -1,4 +1,4 @@
-import { formatShare, orderBars, pieCenter, rowHeightNeeded, singleSlice } from '@/lib/reportChartRules';
+import { estimateLine, isEuroChart, formatShare, orderBars, pieCenter, rowHeightNeeded, singleSlice } from '@/lib/reportChartRules';
 
 describe('report chart rules (report layout audit, phase 1)', () => {
   it('writes shares one way: whole percent from 10 up, one decimal below', () => {
@@ -73,5 +73,23 @@ describe('donut or split bar from the cell shape (phase 3)', () => {
     expect(pieFormFor(335, 284)).toBe('donut');
     expect(pieFormFor(1104, 276)).toBe('split'); // full-width strip
     expect(pieFormFor(135, 292)).toBe('split'); // narrow cell
+  });
+});
+
+describe('euro figures are labelled estimates (owner answer 555-1)', () => {
+  it('detects euro formatting on the chart or any element', () => {
+    expect(isEuroChart({ formatting: { prefix: '€' } })).toBe(true);
+    expect(isEuroChart({ elements: [{ formatting: { prefix: '' } }, { formatting: { suffix: ' EUR' } }] })).toBe(true);
+    expect(isEuroChart({ formatting: { suffix: '%' }, elements: [{ formatting: { prefix: '' } }] })).toBe(false);
+  });
+
+  it('writes the estimate line with its method', () => {
+    expect(estimateLine('Marketing opt-ins × €15')).toBe('Estimate · Marketing opt-ins × €15');
+    expect(estimateLine('  ')).toBe('Estimate');
+  });
+
+  it('gives a KPI with an estimate line room for it', () => {
+    expect(rowHeightNeeded([{ type: 'kpi', title: 'Potential Merch Database Value', subtitle: 'Estimate · Marketing opt-ins × €15', cellWidth: 250 }])).toBeGreaterThan(150);
+    expect(rowHeightNeeded([{ type: 'kpi', title: 'Fans', cellWidth: 250 }])).toBe(0);
   });
 });

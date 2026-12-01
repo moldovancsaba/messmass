@@ -32,7 +32,8 @@ export default function AudienceInvolvementFunnel({
   const cap = Math.round(totalVenueCapacity / divisor);
   const att = Math.round(totalGateAttendance / divisor);
   const photo = Math.round(totalPeopleDetected / divisor);
-  const rawRightsConsents = totalRegistered > 0 ? totalRegistered : totalOptIns;
+  // WHAT: Consent records come from registrations only; marketing opt-ins never stand in for them (owner answer 555-2).
+  const rawRightsConsents = totalRegistered > 0 ? totalRegistered : 0;
   const rightsConsents = Math.round(rawRightsConsents / divisor);
   const rawLeads = totalOptIns;
   const leads = Math.round(rawLeads / divisor);
@@ -46,7 +47,7 @@ export default function AudienceInvolvementFunnel({
     : 0;
   const optInConsentPct = rawRightsConsents > 0 && rawLeads > 0
     ? Math.min(100, Math.round((rawLeads / rawRightsConsents) * 1000) / 10)
-    : (rawLeads > 0 ? 100 : 0);
+    : null;
 
   const stages = [
     {
@@ -94,11 +95,13 @@ export default function AudienceInvolvementFunnel({
       title: 'Active Marketing Opt-ins',
       icon: '🎯',
       value: leads,
-      conversionFromPrev: `${optInConsentPct}% Marketing Opt-in Rate`,
+      conversionFromPrev: optInConsentPct !== null ? `${optInConsentPct}% Marketing Opt-in Rate` : undefined,
       conversionDetail: rawLeads > 0
-        ? `${rawLeads.toLocaleString()} of ${rawRightsConsents.toLocaleString()} consented submissions opted into marketing communications`
+        ? optInConsentPct !== null
+          ? `${rawLeads.toLocaleString()} of ${rawRightsConsents.toLocaleString()} consented submissions opted into marketing communications`
+          : `${rawLeads.toLocaleString()} marketing opt-ins (no consent records to compare with)`
         : 'No marketing opt-in records stored for this scope',
-      badgeText: rawLeads > 0 ? `${optInConsentPct}% Marketing Opt-in` : 'Not Measured',
+      badgeText: optInConsentPct !== null ? `${optInConsentPct}% Marketing Opt-in` : rawLeads > 0 ? 'Opt-ins recorded' : 'Not Measured',
       description: 'Fans who explicitly opted into commercial & club marketing communications',
     },
   ];

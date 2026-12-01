@@ -52,7 +52,7 @@ export const INTERACTIVE_REPORT_CHART_ALGORITHMS: InteractiveChartAlgorithmSeed[
         formula: '([fanmassBrandAppearances] * [PARAM:impressionsPerAppearance] * [PARAM:cpmEur]) / 1000',
         color: CHART_COLOR.green,
         description:
-          'Empirical calculation of in-stadium authentic brand exposure value: Brand Appearances × Peer Impressions × CPM / 1000.',
+          'Estimate: brand appearances × assumed peer impressions per appearance × CPM / 1000 (fixed benchmark rates, not measured revenue).',
         formatting: { rounded: true, prefix: '€', suffix: '' },
         parameters: {
           impressionsPerAppearance: {

@@ -28,14 +28,14 @@ interface ExecutiveHeroKpisProps {
   matchdayAnalytics?: {
     totalVenueCapacity: number;
     totalGateAttendance: number;
-    avgCapacityUtilization: number;
-    avgVisualCaptureRate: number;
+    avgCapacityUtilization: number | null;
+    avgVisualCaptureRate: number | null;
     homeWins: number;
     draws: number;
     awayWins: number;
-    homeWinRate: number;
-    drawRate: number;
-    awayWinRate: number;
+    homeWinRate: number | null;
+    drawRate: number | null;
+    awayWinRate: number | null;
     avgTemperatureC: number | null;
     outdoorMatchesCount: number;
     indoorMatchesCount: number;
@@ -160,7 +160,7 @@ export default function ExecutiveHeroKpis({
       key: 'stadium-capacity',
       label: 'Total Stadium Capacity',
       value: matchdayAnalytics.totalVenueCapacity.toLocaleString(),
-      subtext: 'Cumulative venue capacity across events',
+      subtext: 'Cumulative venue capacity across events with recorded attendance',
       icon: '🏟️',
       iconBackground: '#ecfdf5',
       iconColor: '#059669',
@@ -170,13 +170,16 @@ export default function ExecutiveHeroKpis({
         key: 'gate-attendance',
         label: 'Attendance',
         value: matchdayAnalytics.totalGateAttendance.toLocaleString(),
-        subtext: `${matchdayAnalytics.avgCapacityUtilization}% average stadium seat occupancy`,
+        // No occupancy line when it is unknown (n/a, never 0%)
+        ...(matchdayAnalytics.avgCapacityUtilization !== null
+          ? { subtext: `${matchdayAnalytics.avgCapacityUtilization}% average stadium seat occupancy` }
+          : {}),
         icon: '🎟️',
         iconBackground: '#eff6ff',
         iconColor: '#2563eb',
       });
     }
-    if (matchdayAnalytics.avgVisualCaptureRate > 0) {
+    if (matchdayAnalytics.avgVisualCaptureRate !== null && matchdayAnalytics.avgVisualCaptureRate > 0) {
       cards.push({
         key: 'visual-capture',
         label: 'Photo Participation Rate',
@@ -189,7 +192,7 @@ export default function ExecutiveHeroKpis({
     }
     const completedMatches =
       matchdayAnalytics.homeWins + matchdayAnalytics.draws + matchdayAnalytics.awayWins;
-    if (completedMatches > 0) {
+    if (completedMatches > 0 && matchdayAnalytics.homeWinRate !== null) {
       cards.push({
         key: 'competitive-outcomes',
         label: 'Home Win Rate',

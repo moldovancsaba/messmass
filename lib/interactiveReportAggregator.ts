@@ -107,6 +107,31 @@ function toCount(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/** The score of a match, each side null when unknown: the fixture feed's score first, then the typed result. A 0 : 0
+ * is the blank every event is created with (app/admin/events/page.tsx); scripts/enrich-matchday-analytics.ts copied
+ * those blanks into `match` and called them draws (29 events, owner answer 556), so 0 : 0 counts as no result. */
+export function storedMatchScore(
+  stats: { eventResultHome?: unknown; eventResultVisitor?: unknown },
+  match?: { homeScore?: unknown; visitorScore?: unknown } | null,
+): { home: number | null; visitor: number | null } {
+  const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const home = num(match?.homeScore) ?? num(stats.eventResultHome);
+  const visitor = num(match?.visitorScore) ?? num(stats.eventResultVisitor);
+  if ((home ?? 0) === 0 && (visitor ?? 0) === 0) return { home: null, visitor: null };
+  return { home, visitor };
+}
+
+/** The recorded outcome, dropped when it rests on a blank 0 : 0 score (see storedMatchScore). */
+export function storedMatchOutcome(
+  stats: { eventResultHome?: unknown; eventResultVisitor?: unknown; matchOutcome?: unknown },
+  match?: { homeScore?: unknown; visitorScore?: unknown; outcome?: unknown } | null,
+): string | undefined {
+  const outcome = (stats.matchOutcome || match?.outcome || undefined) as string | undefined;
+  if (outcome === 'unrecorded') return undefined;
+  const score = storedMatchScore(stats, match);
+  return score.home === null && score.visitor === null ? undefined : outcome;
+}
+
 /** Parses a count out of a markdown table cell; null when the cell holds no digits. */
 function parseCellCount(cell: string | undefined): number | null {
   if (!cell) return null;
@@ -210,6 +235,72 @@ export function buildDemographicsFromVision(vision: VisionProgressData | null): 
     maleRatio,
     femaleRatio: genderTotal > 0 ? Number((100 - maleRatio).toFixed(1)) : 0,
     generations,
+  };
+}
+
+export type MatchdayAnalytics = NonNullable<InteractiveReportData['matchdayAnalytics']>;
+
+/** Venue, attendance, outcome and weather figures over the matches. A rate is null when its inputs are unknown (n/a,
+ * never 0): occupancy without a match that has both capacity and attendance, photo participation without a stored
+ * rate, win rates without a decided match. Seats count only for matches with a recorded attendance, so an unrecorded
+ * gate never reads as empty seats. */
+export function computeMatchdayAnalytics(matches: MatchItem[]): MatchdayAnalytics {
+  let totalVenueCapacity = 0;
+  let totalGateAttendance = 0;
+  let attendanceWithCapacity = 0;
+  let visualCaptureSum = 0;
+  let visualCaptureCount = 0;
+  let homeWins = 0;
+  let draws = 0;
+  let awayWins = 0;
+  let tempSum = 0;
+  let tempCount = 0;
+  let outdoorMatchesCount = 0;
+  let indoorMatchesCount = 0;
+
+  for (const m of matches) {
+    const cap = m.venueCapacity && m.venueCapacity > 0 ? m.venueCapacity : 0;
+    let att = m.attendance && m.attendance > 0 ? m.attendance : 0;
+    // Physical boundary invariant: attendance cannot exceed nominal venue capacity (+10% standing allowance)
+    if (cap > 0 && att > cap * 1.1) {
+      att = cap;
+    }
+    if (att > 0) totalGateAttendance += att;
+    if (cap > 0 && att > 0) {
+      totalVenueCapacity += cap;
+      attendanceWithCapacity += att;
+    }
+    if (m.visualCaptureRate !== undefined && m.visualCaptureRate !== null) {
+      visualCaptureSum += m.visualCaptureRate;
+      visualCaptureCount++;
+    }
+    if (m.outcome === 'home_win') homeWins++;
+    else if (m.outcome === 'draw') draws++;
+    else if (m.outcome === 'away_win') awayWins++;
+    if (m.weather) {
+      tempSum += m.weather.tempC;
+      tempCount++;
+      if (m.weather.isIndoor) indoorMatchesCount++;
+      else outdoorMatchesCount++;
+    }
+  }
+
+  const completedMatches = homeWins + draws + awayWins;
+  const rate = (part: number) => (completedMatches > 0 ? Math.round((part / completedMatches) * 1000) / 10 : null);
+  return {
+    totalVenueCapacity,
+    totalGateAttendance,
+    avgCapacityUtilization: totalVenueCapacity > 0 ? Math.round((attendanceWithCapacity / totalVenueCapacity) * 1000) / 10 : null,
+    avgVisualCaptureRate: visualCaptureCount > 0 ? Math.round((visualCaptureSum / visualCaptureCount) * 10) / 10 : null,
+    homeWins,
+    draws,
+    awayWins,
+    homeWinRate: rate(homeWins),
+    drawRate: rate(draws),
+    awayWinRate: rate(awayWins),
+    avgTemperatureC: tempCount > 0 ? Math.round((tempSum / tempCount) * 10) / 10 : null,
+    outdoorMatchesCount,
+    indoorMatchesCount,
   };
 }
 
@@ -420,11 +511,11 @@ export async function getScopedInteractiveReportData(
       if (p.venue?.name) existing.venue = p.venue.name;
       if (venueCap) existing.venueCapacity = venueCap;
       if (matchAtt) existing.attendance = matchAtt;
-      if (p.match?.homeScore !== undefined && p.match?.homeScore !== null) existing.homeScore = p.match.homeScore;
-      else if (s.eventResultHome !== undefined && s.eventResultHome !== null) existing.homeScore = s.eventResultHome;
-      if (p.match?.visitorScore !== undefined && p.match?.visitorScore !== null) existing.visitorScore = p.match.visitorScore;
-      else if (s.eventResultVisitor !== undefined && s.eventResultVisitor !== null) existing.visitorScore = s.eventResultVisitor;
-      if (p.match?.outcome || s.matchOutcome) existing.outcome = p.match?.outcome || s.matchOutcome;
+      const score = storedMatchScore(s, p.match);
+      if (score.home !== null) existing.homeScore = score.home;
+      if (score.visitor !== null) existing.visitorScore = score.visitor;
+      const outcome = storedMatchOutcome(s, p.match);
+      if (outcome) existing.outcome = outcome as typeof existing.outcome;
       if (p.weather || s.weather) existing.weather = p.weather || s.weather;
       if (venueCap && matchAtt) {
         existing.capacityUtilizationRate = Math.round((matchAtt / venueCap) * 1000) / 10;
@@ -498,9 +589,9 @@ export async function getScopedInteractiveReportData(
         venue: venueName,
         venueCapacity: venueCap,
         attendance: matchAtt,
-        homeScore: s.eventResultHome ?? p.match?.homeScore ?? null,
-        visitorScore: s.eventResultVisitor ?? p.match?.visitorScore ?? null,
-        outcome: s.matchOutcome || p.match?.outcome || undefined,
+        homeScore: storedMatchScore(s, p.match).home,
+        visitorScore: storedMatchScore(s, p.match).visitor,
+        outcome: storedMatchOutcome(s, p.match) as MatchItem['outcome'],
         weather: p.weather || s.weather || undefined,
         capacityUtilizationRate: venueCap && matchAtt ? Math.round((matchAtt / venueCap) * 1000) / 10 : (s.capacityUtilizationRate || undefined),
         visualCaptureRate: s.visualCaptureRate || undefined,
@@ -682,57 +773,7 @@ export async function getScopedInteractiveReportData(
     { count: number; photos: number; approved: number; hostess: number }
   > = {};
 
-  // Matchday & sports analytics aggregation
-  let totalVenueCapacity = 0;
-  let totalGateAttendance = 0;
-  let capacityUtilizationSum = 0;
-  let capacityUtilizationCount = 0;
-  let visualCaptureSum = 0;
-  let visualCaptureCount = 0;
-  let homeWins = 0;
-  let draws = 0;
-  let awayWins = 0;
-  let tempSum = 0;
-  let tempCount = 0;
-  let outdoorMatchesCount = 0;
-  let indoorMatchesCount = 0;
-
   for (const m of matchesList) {
-    const cap = m.venueCapacity && m.venueCapacity > 0 ? m.venueCapacity : 0;
-    let att = m.attendance && m.attendance > 0 ? m.attendance : 0;
-    // Physical boundary invariant: attendance cannot exceed nominal venue capacity (+10% standing allowance)
-    if (cap > 0 && att > cap * 1.1) {
-      att = cap;
-    }
-
-    if (cap > 0) {
-      totalVenueCapacity += cap;
-    }
-    if (att > 0) {
-      totalGateAttendance += att;
-    }
-    if (cap > 0 && att > 0) {
-      capacityUtilizationSum += Math.round((att / cap) * 1000) / 10;
-      capacityUtilizationCount++;
-    } else if (m.capacityUtilizationRate !== undefined && m.capacityUtilizationRate !== null) {
-      capacityUtilizationSum += m.capacityUtilizationRate;
-      capacityUtilizationCount++;
-    }
-    if (m.visualCaptureRate !== undefined && m.visualCaptureRate !== null) {
-      visualCaptureSum += m.visualCaptureRate;
-      visualCaptureCount++;
-    }
-    if (m.outcome === 'home_win') homeWins++;
-    else if (m.outcome === 'draw') draws++;
-    else if (m.outcome === 'away_win') awayWins++;
-
-    if (m.weather) {
-      tempSum += m.weather.tempC;
-      tempCount++;
-      if (m.weather.isIndoor) indoorMatchesCount++;
-      else outdoorMatchesCount++;
-    }
-
     if (!sportsMap[m.sport]) {
       sportsMap[m.sport] = { count: 0, photos: 0, approved: 0, hostess: 0 };
     }
@@ -742,26 +783,7 @@ export async function getScopedInteractiveReportData(
     sportsMap[m.sport].hostess += m.hostess;
   }
 
-  const completedMatches = homeWins + draws + awayWins;
-  const campaignCapacityUtilization = totalVenueCapacity > 0
-    ? Math.round((totalGateAttendance / totalVenueCapacity) * 1000) / 10
-    : 0;
-
-  const matchdayAnalytics = {
-    totalVenueCapacity,
-    totalGateAttendance,
-    avgCapacityUtilization: campaignCapacityUtilization,
-    avgVisualCaptureRate: visualCaptureCount > 0 ? Math.round((visualCaptureSum / visualCaptureCount) * 10) / 10 : 0,
-    homeWins,
-    draws,
-    awayWins,
-    homeWinRate: completedMatches > 0 ? Math.round((homeWins / completedMatches) * 1000) / 10 : 0,
-    drawRate: completedMatches > 0 ? Math.round((draws / completedMatches) * 1000) / 10 : 0,
-    awayWinRate: completedMatches > 0 ? Math.round((awayWins / completedMatches) * 1000) / 10 : 0,
-    avgTemperatureC: tempCount > 0 ? Math.round((tempSum / tempCount) * 10) / 10 : null,
-    outdoorMatchesCount,
-    indoorMatchesCount,
-  };
+  const matchdayAnalytics = computeMatchdayAnalytics(matchesList);
 
   const sportsBreakdown = Object.entries(sportsMap).map(([sport, d]) => ({
     sport,
@@ -853,38 +875,9 @@ export async function getScopedInteractiveReportData(
         const { drive, photos } = projectsReport.measured;
         const analysed = drive.analysed + photos.analysed;
         if (analysed > 0) {
-          const eventIds = campaignProjects.map((p) => String(p._id)).filter(Boolean);
-          const rollupRows = eventIds.length > 0
-            ? await db.collection('ai_analysis_summaries')
-                .find({ eventId: { $in: eventIds }, sourceType: 'camera_photo_pipeline' }, { projection: { summary: 1 } })
-                .toArray()
-                .catch(() => [])
-            : [];
-          const rollupBrands: Array<{ name: string; count: number }> = [];
-          const rollupClubs: Array<{ name: string; count: number }> = [];
-          for (const row of rollupRows) {
-            const s = (row.summary ?? {}) as Record<string, any>;
-            if (Array.isArray(s.brandMentions)) {
-              for (const b of s.brandMentions) {
-                const name = typeof b?.name === 'string' ? b.name.trim() : typeof b?.brand === 'string' ? b.brand.trim() : '';
-                const count = toCount(b?.count);
-                if (name && count > 0 && name.toLowerCase() !== 'brand short name') {
-                  rollupBrands.push({ name, count });
-                }
-              }
-            }
-            if (Array.isArray(s.clubMentions)) {
-              for (const c of s.clubMentions) {
-                const name = typeof c?.name === 'string' ? c.name.trim() : typeof c?.club === 'string' ? c.club.trim() : '';
-                const count = toCount(c?.count);
-                if (name && count > 0) {
-                  rollupClubs.push({ name, count });
-                }
-              }
-            }
-          }
-          const effectivePhotoBrands = photos.brands.length > 0 ? photos.brands : rollupBrands;
-          const effectivePhotoClubs = photos.clubs.length > 0 ? photos.clubs : rollupClubs;
+          // The measured layer's names already merge the Camera proof with the event rollups, drive duplicates left out
+          const effectivePhotoBrands = photos.brands;
+          const effectivePhotoClubs = photos.clubs;
 
           const addMap = (a: Record<string, number>, b: Record<string, number>) => {
             const out: Record<string, number> = { ...a };
@@ -914,7 +907,8 @@ export async function getScopedInteractiveReportData(
               .sort((a, b) => b.count - a.count)
               .map((row) => ({ [keyName]: row.name, count: row.count }) as any);
           };
-          const mktOptIn = drive.withOptIn + (photos.withMarketingOptIn ?? photos.withOptIn ?? 0);
+          // Marketing opt-in only where a photo recorded one; the photo (image-rights) opt-in is a different consent
+          const mktOptIn = photos.withMarketingOptIn ?? null;
           const ctaClicksCount = photos.withCtaClicks ?? 0;
           rawVisionDoc = {
             totalImages,
@@ -925,7 +919,7 @@ export async function getScopedInteractiveReportData(
             currentFile: '',
             lastUpdated: projectsReport.generatedAt,
             optInImages: drive.withOptIn + (photos.withOptIn ?? 0),
-            marketingOptInImages: mktOptIn,
+            ...(mktOptIn !== null ? { marketingOptInImages: mktOptIn } : {}),
             ...(ctaClicksCount > 0 ? { ctaClickImages: ctaClicksCount } : {}),
             aggregates: {
               totalPeople: drive.people + photos.people.measured,
@@ -1297,7 +1291,7 @@ export async function getScopedInteractiveReportData(
         currentFile: visionDoc.currentFile || '',
         lastUpdated: visionDoc.lastUpdated || '',
         ...(visionDoc.optIn ? { optInImages: toCount(visionDoc.optIn.images) } : visionDoc.optInImages !== undefined ? { optInImages: toCount(visionDoc.optInImages) } : {}),
-        ...(visionDoc.marketingOptInImages !== undefined ? { marketingOptInImages: toCount(visionDoc.marketingOptInImages) } : visionDoc.optIn ? { marketingOptInImages: toCount(visionDoc.optIn.images) } : {}),
+        ...(visionDoc.marketingOptInImages !== undefined ? { marketingOptInImages: toCount(visionDoc.marketingOptInImages) } : {}),
         ...(visionDoc.ctaClickImages !== undefined && toCount(visionDoc.ctaClickImages) > 0 ? { ctaClickImages: toCount(visionDoc.ctaClickImages) } : {}),
         ...(Array.isArray(visionDoc.cameraProof) && visionDoc.cameraProof.length > 0 ? { cameraProof: visionDoc.cameraProof } : {}),
         aggregates: {

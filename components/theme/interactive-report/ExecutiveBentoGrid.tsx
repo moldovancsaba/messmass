@@ -34,6 +34,8 @@ export interface ExecutiveBentoGridProps {
   indoorMatchesCount?: number;
   outdoorMatchesCount?: number;
   totalVenueCapacity?: number;
+  /** Attendance ÷ seats over matches that have both; null when unknown (owner answer 555-2). */
+  capacityUtilization?: number | null;
   totalGateAttendance?: number;
   topEmotions?: Array<{ emotion: string; count: number }>;
   onSelectBrand: (brand: CommercialBrandStat) => void;
@@ -64,6 +66,7 @@ export default function ExecutiveBentoGrid({
   indoorMatchesCount = 0,
   outdoorMatchesCount = 0,
   totalVenueCapacity = 0,
+  capacityUtilization = null,
   totalGateAttendance = 0,
   topEmotions = [],
   onSelectBrand,
@@ -246,9 +249,9 @@ export default function ExecutiveBentoGrid({
               <div className={`${styles.bentoFunnelStage} ${styles.bentoFunnelStage2}`}>
                 <div className={styles.bentoFunnelInfo}>
                   <span className={styles.bentoFunnelTitle}>Gate attendance</span>
-                  <span className={styles.bentoFunnelSub}>
-                    {Math.round((totalGateAttendance / totalVenueCapacity) * 1000) / 10}% utilization
-                  </span>
+                  {capacityUtilization !== null && (
+                    <span className={styles.bentoFunnelSub}>{capacityUtilization}% utilization</span>
+                  )}
                 </div>
                 <strong className={styles.bentoFunnelVal}>{totalGateAttendance.toLocaleString()}</strong>
               </div>

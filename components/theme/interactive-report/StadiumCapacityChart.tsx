@@ -10,17 +10,19 @@ interface StadiumCapacityChartProps {
   analytics?: {
     totalVenueCapacity: number;
     totalGateAttendance: number;
-    avgCapacityUtilization: number;
+    avgCapacityUtilization: number | null;
   };
 }
 
 export default function StadiumCapacityChart({ matches, analytics }: StadiumCapacityChartProps) {
   // Aggregate venues by unique name
-  const { venueLeaderboard, allCap, allAtt } = React.useMemo(() => {
+  const { venueLeaderboard, allSeats, allCap, allAtt } = React.useMemo(() => {
     const map = new Map<string, {
       name: string;
       capacity: number;
       cumulativeCapacity: number;
+      /** Seats of the events with a recorded attendance: the occupancy denominator. */
+      attendedCapacity: number;
       isIndoor: boolean;
       totalAttendance: number;
       totalPhotos: number;
@@ -34,8 +36,10 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
       if (!vName || !m.venueCapacity || m.venueCapacity <= 0) continue;
 
       const existing = map.get(vName);
+      const attendedCapacity = m.attendance && m.attendance > 0 ? m.venueCapacity : 0;
       if (existing) {
         existing.cumulativeCapacity += m.venueCapacity;
+        existing.attendedCapacity += attendedCapacity;
         existing.totalAttendance += m.attendance || 0;
         existing.totalPhotos += m.submitted || 0;
         existing.eventsCount += 1;
@@ -45,6 +49,7 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
           name: vName,
           capacity: m.venueCapacity,
           cumulativeCapacity: m.venueCapacity,
+          attendedCapacity,
           isIndoor: Boolean(m.weather?.isIndoor),
           sport: m.sport,
           totalAttendance: m.attendance || 0,
@@ -58,7 +63,8 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
     const allVenues = Array.from(map.values());
     return {
       venueLeaderboard: allVenues.sort((a, b) => b.capacity - a.capacity).slice(0, 8),
-      allCap: allVenues.reduce((a, b) => a + b.cumulativeCapacity, 0),
+      allSeats: allVenues.reduce((a, b) => a + b.cumulativeCapacity, 0),
+      allCap: allVenues.reduce((a, b) => a + b.attendedCapacity, 0),
       allAtt: allVenues.reduce((a, b) => a + b.totalAttendance, 0),
     };
   }, [matches]);
@@ -67,7 +73,8 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
 
   const totalCap = analytics?.totalVenueCapacity ?? allCap;
   const totalAtt = analytics?.totalGateAttendance ?? allAtt;
-  const avgFill = analytics?.avgCapacityUtilization ?? (totalCap > 0 ? Math.round((totalAtt / totalCap) * 1000) / 10 : 0);
+  // Occupancy is read over the events with a recorded attendance only; null (not shown) when there is none
+  const avgFill = analytics ? analytics.avgCapacityUtilization : (totalCap > 0 ? Math.round((totalAtt / totalCap) * 1000) / 10 : null);
 
   return (
     <article className={styles.bentoPanel}>
@@ -77,7 +84,9 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
           <h2 className={styles.gdsCardTitle}>How full are the stadiums?</h2>
         </div>
         <span className={styles.bentoPanelStatus}>
-          Avg seat occupancy {avgFill}% · {totalCap.toLocaleString()} seats
+          {avgFill !== null
+            ? `Avg seat occupancy ${avgFill}% · ${totalCap.toLocaleString()} seats`
+            : `${allSeats.toLocaleString()} seats`}
         </span>
       </header>
 
@@ -88,7 +97,7 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
         <div className={styles.bentoBarList}>
           {venueLeaderboard.map((v) => {
             const cumulativeCap = v.cumulativeCapacity;
-            const fillRate = cumulativeCap > 0 ? Math.round((v.totalAttendance / cumulativeCap) * 1000) / 10 : 0;
+            const fillRate = v.attendedCapacity > 0 ? Math.round((v.totalAttendance / v.attendedCapacity) * 1000) / 10 : null;
             return (
               <div key={v.name} className={styles.bentoVenueRow}>
                 <div className={styles.bentoVenueHead}>
@@ -108,12 +117,16 @@ export default function StadiumCapacityChart({ matches, analytics }: StadiumCapa
                     )}
                   </span>
                   <span className={`${styles.gdsCaption} ${styles.gdsNum}`}>
-                    {v.totalAttendance.toLocaleString()} / {cumulativeCap.toLocaleString()} ({fillRate}%)
+                    {fillRate !== null
+                      ? `${v.totalAttendance.toLocaleString()} / ${v.attendedCapacity.toLocaleString()} (${fillRate}%)`
+                      : `${cumulativeCap.toLocaleString()} seats`}
                   </span>
                 </div>
                 <div className={styles.bentoBarTrackWrap}>
                   <svg viewBox="0 0 100 8" preserveAspectRatio="none" className={styles.bentoBarSvg} aria-hidden="true">
-                    <rect x="0" y="0" width={Math.max(2, Math.min(100, fillRate))} height="8" rx="0" className={styles.bentoBarFillRect} />
+                    {fillRate !== null && (
+                      <rect x="0" y="0" width={Math.max(2, Math.min(100, fillRate))} height="8" rx="0" className={styles.bentoBarFillRect} />
+                    )}
                   </svg>
                 </div>
               </div>

@@ -63,6 +63,7 @@ export default function MessmassAlgorithmsSuite({
 
   const age = vision?.aggregates?.ageGroups;
   const ageTotal = age ? age.children + age.teens + age.adults + age.seniors : 0;
+  // children + teens + adults (adults = millennials and Gen X): everyone younger than about 60, not 40.
   const under40Count = age ? age.children + age.teens + age.adults : 0;
   const under40Pct = ageTotal > 0 ? Math.round((under40Count / ageTotal) * 1000) / 10 : null;
 
@@ -84,8 +85,9 @@ export default function MessmassAlgorithmsSuite({
       .sort((a, b) => b.photosPer1k - a.photosPer1k);
   }, [matches]);
 
-  // Group B: Modelled Commercial EUR Valuation (Default Messmass rates)
-  const edmValue = (resolvedOptIns > 0 ? resolvedOptIns : resolvedPhotosProcessed) * 5;
+  // Group B: Modelled Commercial EUR Valuation (Default Messmass rates). Every figure is an estimate and shows its method (owner answer 555-1).
+  // WHAT: Leads are real marketing opt-ins only; photos are never counted as leads (owner answer 555-2).
+  const edmValue = resolvedOptIns * 5;
   const adsValue = (fanAppearances ?? 0) * 3;
   const u40Value = under40Count * 4;
   const potentialMerchValue = hasMerchData ? Math.max(0, totalFansBase - merchedFans) * 10 : 0;
@@ -111,7 +113,7 @@ export default function MessmassAlgorithmsSuite({
         labels: [
           'eDM Lead Value (€5/lead)',
           'Ad Exposure (€3/fan)',
-          'Under-40 Reach (€4/fan)',
+          'Under-60 Reach (€4/fan)',
           'Potential Merch (€10/fan)',
         ],
         datasets: [
@@ -268,7 +270,7 @@ export default function MessmassAlgorithmsSuite({
                 <h2 className={styles.gdsCardTitle}>Estimated Media Value (EMV)</h2>
               </div>
               <span className={styles.bentoPanelStatus}>
-                €{totalModelledEur.toLocaleString()} estimated total
+                Estimate · €{totalModelledEur.toLocaleString()}
               </span>
             </header>
             <div className={styles.bentoPanelBody}>
@@ -279,7 +281,8 @@ export default function MessmassAlgorithmsSuite({
                 <canvas ref={valCanvasRef} />
               </div>
               <div className={styles.bentoFootnote}>
-                Illustrative modelled estimates using default Messmass unit rates (€3–€10); not realized revenue.
+                Estimate, not realized revenue. eDM leads: marketing opt-ins × €5 · Ad exposure: fans in photos × €3 ·
+                Under-60 reach: fans under about 60 × €4 · Potential merch: fans without merchandise × €10.
               </div>
             </div>
           </article>
@@ -309,13 +312,15 @@ export default function MessmassAlgorithmsSuite({
                 </div>
                 )}
                 <div className={styles.bentoSummaryStat}>
-                  <span className={styles.gdsEyebrow}>Estimated CPM &amp; Branding</span>
+                  <span className={styles.gdsEyebrow}>CPM &amp; Branding (estimate)</span>
                   <strong className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>
                     €{((cpmValue ?? 0) + (brandingValue ?? 0)).toLocaleString()}
                   </strong>
                   <span className={styles.gdsCaption}>
-                    {cpmValue !== null ? `CPM €${cpmValue.toLocaleString()} · ` : ''}
-                    {brandingValue !== null ? `Branding €${brandingValue.toLocaleString()}` : ''}
+                    {cpmValue !== null ? `CPM €${cpmValue.toLocaleString()} (link clicks × €15) · ` : ''}
+                    {brandingValue !== null
+                      ? `Branding €${brandingValue.toLocaleString()} (${summary.totalRegistered > 0 ? 'registrations' : 'QR, link and social touchpoints'} × €1)`
+                      : ''}
                   </span>
                 </div>
               </div>

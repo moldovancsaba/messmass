@@ -67,14 +67,15 @@ export default function MarketingCommercialSuite({
   // 1. Direct Marketing & Opt-in Metrics (Empirical Verified Leads)
   const effectiveFans = totalFansEngaged > 0 ? totalFansEngaged : 0;
   const effectiveOptIns = totalOptIns > 0 ? totalOptIns : 0;
-  const effectiveRegistered = totalRegistered > 0 ? totalRegistered : effectiveOptIns;
+  // WHAT: Registrations and marketing opt-ins are separate records; one never stands in for the other (owner answer 555-2).
+  const effectiveRegistered = totalRegistered > 0 ? totalRegistered : 0;
   const rightsDenom = totalPhotosProcessed > 0 ? totalPhotosProcessed : effectiveRegistered;
   const rightsConsentPct = rightsDenom > 0 && effectiveRegistered > 0
     ? Math.min(100, Math.round((effectiveRegistered / rightsDenom) * 1000) / 10)
     : null;
   const optInPct = effectiveRegistered > 0 && effectiveOptIns > 0
     ? Math.min(Math.round((effectiveOptIns / effectiveRegistered) * 10000) / 100, 100)
-    : (effectiveOptIns > 0 ? 100 : 0);
+    : null;
 
   // 2. Pop-up Performance (Empirical Digital Activation — never invent impressions)
   const bannerClicks = totalCtaClicks > 0 ? totalCtaClicks : 0;
@@ -167,6 +168,7 @@ export default function MarketingCommercialSuite({
               </div>
               )}
 
+              {optInPct !== null && (
               <div className={`${styles.executiveCard} ${styles.suiteCardColumn}`}>
                 <div className={styles.suiteCardTop}>
                   <span className={styles.gdsBody}>Marketing Opt-in Rate</span>
@@ -184,6 +186,7 @@ export default function MarketingCommercialSuite({
                   </div>
                 </div>
               </div>
+              )}
 
               <div className={`${styles.executiveCard} ${styles.suiteCardColumn}`}>
                 <div className={styles.suiteCardTop}>

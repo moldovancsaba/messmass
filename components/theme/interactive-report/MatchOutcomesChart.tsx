@@ -13,9 +13,9 @@ interface MatchOutcomesChartProps {
     homeWins: number;
     draws: number;
     awayWins: number;
-    homeWinRate: number;
-    drawRate: number;
-    awayWinRate: number;
+    homeWinRate: number | null;
+    drawRate: number | null;
+    awayWinRate: number | null;
   };
 }
 
@@ -78,7 +78,18 @@ export default function MatchOutcomesChart({ matches, scopeType, partnerName, an
     }
 
     if (analytics && (analytics.homeWins > 0 || analytics.draws > 0 || analytics.awayWins > 0)) {
-      return { ...analytics, clubMode: false };
+      // A decided match exists, so the rates are read from the counts (the stored rates are null only without one)
+      const { homeWins: hw, draws: dr, awayWins: aw } = analytics;
+      const total = hw + dr + aw;
+      return {
+        homeWins: hw,
+        draws: dr,
+        awayWins: aw,
+        homeWinRate: Math.round((hw / total) * 1000) / 10,
+        drawRate: Math.round((dr / total) * 1000) / 10,
+        awayWinRate: Math.round((aw / total) * 1000) / 10,
+        clubMode: false,
+      };
     }
     let hw = 0;
     let dr = 0;

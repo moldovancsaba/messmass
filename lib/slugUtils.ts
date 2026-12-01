@@ -120,8 +120,10 @@ async function isSlugUnique(slug: string): Promise<boolean> {
 
     return existingProject === null;
   } catch (error) {
+    // WHAT: A failed check is an error, not "taken": returning false made the generators below retry forever (a
+    // database outage looped until the process ran out of memory, found 2026-12-01).
     console.error('Error checking slug uniqueness:', error);
-    return false;
+    throw error;
   }
 }
 
