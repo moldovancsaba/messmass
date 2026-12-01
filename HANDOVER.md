@@ -1,6 +1,6 @@
 # Session Handover — messmass
 
-Last verified: 2026-12-01 evening (v12.7.0 plus the unreleased 2026-11-30/12-01 changes in `docs/operations/operations-release-notes.md`).
+Last verified: 2026-12-01 evening (v12.8.0, released 2026-12-02: the 2026-11-30 to 12-01 changes in `docs/operations/operations-release-notes.md`).
 
 **2026-12-01: state of messmass since 2026-11-21 (read this first).**
 1. **How work lands now:** the owner is the only developer. No pull requests: run `publish-gate.sh --prepare` (full CI parity) before the commit, push straight to `main`, then `publish-gate.sh --verify-remote` until GitHub Actions and Vercel are green (workspace `AGENTS.md`). Every database write goes through the preflight skill (`--audit-clusters`, `--snapshot`, field-scoped `$set`, `--verify`). No AI attribution in commit messages: on 2026-12-01 every AI attribution line was removed from `main` in all five repos (history rewritten, file trees identical, messmass `main` ee55be6d became 177d8329; commit ids quoted in the docs were switched to the new ids) and a shared commit-msg hook (`/Users/Shared/Projects/.agents/hooks/commit-msg`) strips new ones. Worktrees and branches made before that sit on the old history: move them with `git rebase --onto origin/main <old base>` before reuse.

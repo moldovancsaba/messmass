@@ -1,11 +1,12 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-01T22:00:00.000Z
+Last Updated: 2026-12-02T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
-## [Unreleased] — 2026-11-30 — Report Layout Audit Phase 1, SEYU Report Template & Theme, Admin Search
+## [v12.8.0] — 2026-12-02 — Report Layout Audit Phase 1, SEYU Report Template & Theme, Admin Search
 
+- **Fixed (data, owner answer 590, `projects` 6b0e9e86584d6d457c8bda16):** the Mr Vegas Fanzone report is dated 23 November 2026 (the stand day, owner 2026-12-02) instead of 15 November, the date of the photo event it was created beside. Field-scoped `$set` of `eventDate` matched on the old value; backup `projects_backup_20261201T2321Z`, preflight verify passed. The photo event keeps 15 November.
 - **Fixed (data, owner answer 591, `projects` 68f75aca59e5555d8ad05c17):** the European Karate Championships text boxes 1 and 6 held the same wording run together twice ("Social Media Promotion:WUKF STORIESSocial Media Promotion:WUKF STORIES- 252 clicks …"). Both now read "Social Media Promotion:", "WUKF STORIES", "- 252 clicks from Facebook", "- 233 clicks from Instagram" on separate lines; the figures are unchanged. Field-scoped `$set` matched on the old values; backup `projects_backup_20261201T2132Z`, preflight verify passed.
 - **Security (dependencies, 2026-12-01):** Dependabot alert 82 (`glob` 13.0.6 under Jest) fixed by overriding `glob` to `^14.0.6`; `minimatch` 10.2.6 under `test-exclude` and `@typescript-eslint/typescript-estree` overridden to `^11.0.8` and `cross-spawn` updated to 7.1.2, the same fixes that raised alerts in sso and Camera today. Test and lint tooling only. Alert 83 (`ws` 8.21.3 under `puppeteer-core`, high) opened right after and is fixed by updating `ws` to 8.23.1 within its range.
 - **Docs (register 545):** Camera now retries a failed counter or link stats push every 15 minutes (Camera `/api/internal/messmass-sync-retry`); the comments in `lib/cameraLinkStats.ts` and `lib/cameraPhotoStats.ts`, `docs/features/features-camera-photo-counters.md` and `docs/_audit/fleet-architecture.md` say so instead of "a lost push is repaired by the next".
