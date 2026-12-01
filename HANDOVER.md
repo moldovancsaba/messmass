@@ -172,7 +172,7 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
   v12.3.36" in the `[v12.3.37]` entry of
   [docs/operations/operations-release-notes.md](docs/operations/operations-release-notes.md).
 - **2026-09-28 alignment audit (v12.3.37)**: fanmass web crash-loop fixed
-  (fanmass 7929c5e), camera publish-selfies scoped to its event (camera
+  (fanmass f3fa7cb), camera publish-selfies scoped to its event (camera
   8b99e60), API-key management role-gated (admin/superadmin only), version
   bumps no longer rewrite doc history (`npm run version:update` edits stamp
   lines only).

@@ -125,7 +125,7 @@ The source baseline checked was the repository remote-main refs available on 202
 |---|---|
 | Messmass | 536d7ee2 |
 | Camera | 8246d899 |
-| Fanmass | 6bc1386 |
+| Fanmass | 6b169d5 |
 
 These remote-main refs were fetched again on 2026-10-19 before implementation. Implementation branches start from these refs.
 

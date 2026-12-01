@@ -749,7 +749,7 @@ notes or a version bump. Recorded here by group.
   `--gradient-primary`; slate greys are `--mm-gray-*`.
 - **Fleet architecture map re-verified** (`docs/_audit/fleet-architecture.md`),
   both sides, against current main of all four repos and re-stamped
-  `messmass ed5630b9 · camera 42dba6d · fanmass b9f26c0 · try-on c8ba623`.
+  `messmass ed5630b9 · camera 42dba6d · fanmass 1ad983e · try-on c8ba623`.
   Corrections: cross-app session minting between messmass and camera is
   bidirectional; the fanmass analytics-summary pull uses a third credential
   (`FANMASS_API_KEY`); camera never calls try-on over HTTP; Vercel Blob is the

@@ -9,7 +9,7 @@ camera/fanmass/try-on/savetheworld carry pointers to it
 design (docs:audit version gate).
 
 Verified messmass `2c05a04a` (E2 and E4 re-verified 2026-11-25, see below; earlier `832dfcee` 2026-11-14) · camera
-`8b99e60` · fanmass `7929c5e` · try-on `1ccd284` · savetheworld `d87c776`
+`8b99e60` · fanmass `f3fa7cb` · try-on `1ccd284` · savetheworld `d87c776`
 (2026-09-28). Everything else on the messmass side was last read at `7aa072cf`.
 
 **2026-10-20 integration architecture update.** Camera owns event/submission
@@ -72,7 +72,7 @@ current-HEAD markers, not fresh reads of those edges.
 - **fanmass web crash-loop, 2026-09-15 → 09-28.** `/api/health` counted `jobs`
   with a full collection scan (~13s, twice per probe) against a 15s probe
   budget, so the supervisor restarted the web process ~7,000 times. Fixed in
-  fanmass 7929c5e (metadata counts; the supervisor also catches `OSError`).
+  fanmass f3fa7cb (metadata counts; the supervisor also catches `OSError`).
   `GET /api/health` answered 200 on 2026-09-28 (14.5s).
 - **fanmass `apiKey` is unset.** `settings.json` has `apiKey: null` and neither
   `.env` nor the supervisor plist sets `FANMASS_API_KEY`, so `require_api_key`
@@ -570,9 +570,9 @@ and its commit log at `d19ec26`; its code was not read in this pass.
 State as of 2026-09-28; every item below is closed.
 - **fanmass**: fanmass#83 (0.0.0.0 bind + CORS `*` + 44 unauthenticated routes
   incl. raw fan photos and a mutating status GET) — CLOSED via fanmass#84
-  (0a5ec59, v12.2.0): bound to 127.0.0.1 with loopback-only CORS,
+  (82020ea, v12.2.0): bound to 127.0.0.1 with loopback-only CORS,
   require_api_key fails closed on an empty key, the orphan reconcile moved from
-  `GET /api/run-control/status` to a credentialed POST; then v12.2.1 (f80c8cf)
+  `GET /api/run-control/status` to a credentialed POST; then v12.2.1 (fa5aba5)
   put require_api_key on the 23 data GETs and require_image_access on the 6
   image-byte routes. Rotating the short api_key remains an operator step.
   fanmass#87 (dead pre-SPA templates/scripts cleanup) — CLOSED 2026-09-08.
