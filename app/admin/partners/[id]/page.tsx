@@ -206,11 +206,8 @@ export default function PartnerDetailPage({
           <div className={formStyles.cardHeader}>
             <h2 className={formStyles.cardTitle}>
               <MaterialIcon name="account_tree" />
-              <span>Governing Federation &amp; Brand Defaults</span>
+              <span>Governing Leagues &amp; Organizations</span>
             </h2>
-            <Link href="/admin/club-logos" className={formStyles.rowLink}>
-              Manage Crest
-            </Link>
           </div>
 
           <div className={formStyles.kvList}>
@@ -223,6 +220,25 @@ export default function PartnerDetailPage({
               ) : (
                 <span className={formStyles.kvValue}>Standalone / Unassigned</span>
               )}
+            </div>
+          </div>
+        </div>
+
+        <div className={formStyles.card}>
+          <div className={formStyles.cardHeader}>
+            <h2 className={formStyles.cardTitle}>
+              <MaterialIcon name="palette" />
+              <span>Brand Assets &amp; Theme Defaults</span>
+            </h2>
+            <Link href="/admin/club-logos" className={formStyles.rowLink}>
+              Manage Crest
+            </Link>
+          </div>
+
+          <div className={formStyles.kvList}>
+            <div className={formStyles.kvRow}>
+              <span className={formStyles.kvLabel}>Club Crest</span>
+              <span className={formStyles.kvValue}>{partner.logoUrl ? 'Set (shown in the header)' : 'Missing'}</span>
             </div>
             <div className={formStyles.kvRow}>
               <span className={formStyles.kvLabel}>Default Visual Theme</span>

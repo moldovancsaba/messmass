@@ -538,8 +538,8 @@ export default function EventEditPage() {
       </FormSection>
 
       <FormSection
-        title="Slugs &amp; Cross-App Integrations"
-        description="Public report slug, private stats recorder slug, and connected Camera event link."
+        title="Slugs &amp; Security"
+        description="Public report slug and private stats recorder slug."
       >
         <div className={formStyles.gridTwo}>
           <div className={formStyles.fieldGroup}>
@@ -567,13 +567,18 @@ export default function EventEditPage() {
             />
           </div>
         </div>
+      </FormSection>
 
-        {cameraEventId && (
-          <div className={formStyles.kvRow}>
-            <span className={formStyles.kvLabel}>Connected Camera Event ID</span>
-            <span className={formStyles.kvValue}>{cameraEventId}</span>
-          </div>
-        )}
+      {/* Issue #568 section 6. ponytail: read-only; the Camera link is set by Camera provisioning, and Fanmass
+          analysis follows the event's hashtags, so there is no per-event switch to edit here. */}
+      <FormSection
+        title="Cross-App Integrations"
+        description="The Camera event this event is linked to. Fanmass analysis follows the event's hashtags."
+      >
+        <div className={formStyles.kvRow}>
+          <span className={formStyles.kvLabel}>Connected Camera Event ID</span>
+          <span className={formStyles.kvValue}>{cameraEventId || 'Not linked to a Camera event'}</span>
+        </div>
       </FormSection>
 
       <FormSection

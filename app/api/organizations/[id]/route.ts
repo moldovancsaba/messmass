@@ -176,8 +176,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     if (typeof body.name === 'string' && body.name.trim()) {
       setFields.name = body.name.trim();
     }
-    if (typeof body.slug === 'string' && body.slug.trim()) {
-      setFields.slug = body.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+    if (typeof body.slug === 'string') {
+      const slug = body.slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      if (slug) setFields.slug = slug;
     }
     if (body.status === 'active' || body.status === 'inactive') {
       setFields.status = body.status;
