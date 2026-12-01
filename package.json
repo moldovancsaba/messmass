@@ -202,7 +202,14 @@
     "postcss": "^8.5.13",
     "@tiptap/core": "^3.30.5",
     "js-yaml": "^4.3.2",
-    "test-exclude": "^8.0.0"
+    "test-exclude": {
+      ".": "^8.0.0",
+      "minimatch": "^11.0.8"
+    },
+    "glob": "^14.0.6",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    }
   },
   "browserslist": {
     "production": [

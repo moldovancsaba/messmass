@@ -3,7 +3,8 @@
 //     visitQrCode (scans of QR codes), visitShortUrl (clicks on short links), qrscanAndroid and qrscanIphone (the device split of the QR scans).
 // WHY: Camera owns the links and counts the hits; messmass owns the analytics. A stat may already hold a number (typed in, imported from a sheet), so
 //     camera's total is ADDED to what the stat held when camera first reported, never written over it: stat = baseline + camera total. Camera sends
-//     whole totals every time, so a repeated or late report changes nothing (idempotent) and a lost one is repaired by the next.
+//     whole totals every time, so a repeated or late report changes nothing (idempotent). A failed report is sent again by Camera's 15-minute retry job
+//     (/api/internal/messmass-sync-retry, register 545) until one succeeds.
 // HOW: Two single-document updates with an aggregation pipeline, so the baseline is read inside the database and two reports arriving together cannot
 //     both take a "baseline" that already contains the other's total. The collection is a parameter so the update can be tried on a scratch collection.
 

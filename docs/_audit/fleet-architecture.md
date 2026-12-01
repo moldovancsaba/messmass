@@ -388,7 +388,7 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
     (`pushPhotoStatsToMessmass`). messmass has the receiving route since 2026-10-12
     (lib/cameraPhotoStats.ts): every counter is written to `projects.stats` under a
     name that starts with `camera_` as camera's whole running total (a repeated push
-    changes nothing, a lost one is repaired by the next) and registered in
+    changes nothing; Camera retries a failed push every 15 minutes) and registered in
     `variables_metadata` (category Camera, created once, never overwritten); no stat
     without the prefix is ever written. The pipeline in camera is still off and has
     no trigger (camera `docs/ANALYTICS.md`), so nothing arrives until the owner

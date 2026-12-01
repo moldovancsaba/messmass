@@ -4,7 +4,8 @@
 // WHY: messmass already holds variables from other sources (female, male, genAlpha, scarf, approvedImages, the fanmass* family, ...). A camera counter is a
 //     different measurement of the same thing, so it gets its own name and is never written into one of those: existing data cannot be harmed, and the
 //     team decides in a report which of the two to show. Camera sends WHOLE running totals every time, so camera_gender_female is, at the end, how many
-//     women were counted across all annotated photos of the event: a repeated or late push changes nothing and a lost one is repaired by the next.
+//     women were counted across all annotated photos of the event: a repeated or late push changes nothing, and a failed one is sent again by
+//     Camera's 15-minute retry job (/api/internal/messmass-sync-retry, register 545).
 // HOW: One `$set` on the event with a `stats.<name>` path per counter (never the whole stats object, never a read-modify-write), plus a copy of what was
 //     received (`cameraPhotoStats`) for audit. The only names ever accepted match CAMERA_STAT_NAME, so nothing without the prefix can be written, and no
 //     key is ever removed. The catalog entries are created with `$setOnInsert` only: an administrator can relabel or recategorise one and a later push
@@ -127,7 +128,7 @@ export function parsePhotoStats(body: unknown): ParsedPhotoStats {
 /**
  * Sets the counters of one event to camera's whole totals. Returns false when the event does not exist.
  * One update: a `stats.<name>` path for every total and average (nothing else in `stats` is touched, no key is removed) and the audit copy `cameraPhotoStats`,
- * replaced as a whole. The same input always gives the same stats, so a repeated push changes nothing and the next push repairs a lost one.
+ * replaced as a whole. The same input always gives the same stats, so a repeated push changes nothing; Camera retries a failed push every 15 minutes.
  */
 export async function applyPhotoStats(projects: Collection<Document>, projectId: ObjectId, input: PhotoStatsInput, now: string): Promise<boolean> {
   const set: Record<string, unknown> = {};
