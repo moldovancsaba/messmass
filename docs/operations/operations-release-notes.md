@@ -6,6 +6,8 @@ Owner: Operations
 
 ## [Unreleased] — 2026-11-30 — Report Layout Audit Phase 1, SEYU Report Template & Theme, Admin Search
 
+- **Changed (data, owner answer 583, `data_blocks` 6b0e9cc657897b36b73c9f86, `scripts/create-mr-vegas-fanzone-report.ts`):** the Mr Vegas Fanzone block "Notes for the Next Activation" is now "Notes on the Data". One field set with `$set`; backup `data_blocks_backup_20261201T1320Z`.
+- **Changed (repository history, owner answer 587/588, 2026-12-01):** every AI tool attribution line (Co-Authored-By Claude, Warp or Cursor) was removed from the commit messages on `main` and tags of messmass, camera, sso, fanmass and planetbrain; every commit id on `main` changed, every file tree is identical (checked per repo). messmass `main` moved from ee55be6d to ce7d961b. Commit ids quoted in the docs (284 ids in 45 files) were switched to their new ids, matched by tree, author and dates. A shared commit-msg hook (`/Users/Shared/Projects/.agents/hooks/commit-msg`) and the Claude Code attribution setting stop new ones.
 - **Fixed (owner answer 584, `lib/markdownUtils.ts`):** report text boxes render bold, italic, links and line breaks inside a paragraph; a custom paragraph renderer had joined the raw markdown, so clients saw `**`. Of 143 report texts, 3 now show bold instead of `**`, 9 show their line breaks, 30 change only in invisible whitespace; no wording changes. Jest maps `marked` to its CommonJS build (`jest.config.js`); test `tests/markdown-inline.test.ts`.
 - **Fixed (report content rules, report layout audit phase 1, `lib/reportChartRules.ts`, `app/report/[slug]/ReportChart.tsx`, `app/report/[slug]/ReportContent.tsx`):** donut centres show the first element's share with its label (the title's metric) instead of the biggest slice; a donut with one non-zero slice is shown as one number and its label; category bars are sorted largest first with "Other" last and drawn in one colour (age bands, totals and numbered ranges keep their order); shares use one format everywhere (whole percent from 10 up, one decimal below), percent KPIs included; KPI numbers scale with their tile's width; rows are at least as tall as their donut and bar charts need (title lines + bars, donut + legend), also on over-capacity blocks, so bars no longer fall out of the card.
 - **Changed (report layout audit phases 2 and 3, `lib/reportRowPacking.ts`, `app/report/[slug]/ReportContent.tsx`, `app/report/[slug]/ReportChart.tsx`):** a template row stays one row only while every chart keeps its smallest readable width (KPI 140px, long-titled KPI 240px, donut 280px, bars 300px, pictures and texts 260px); otherwise KPIs and larger charts wrap in separate runs, five KPIs split 3 + 2, and phones pack the whole block (two short KPIs per row). A share chart picks its drawing from its cell: a donut in a roughly square cell of 240px+, otherwise a big number with a 100% split bar. The donut centre label sits inside the hole; KPI icons step aside in tiles under 210px; stacked selfies sit side by side whenever their cell is 440px+ or on phones. Checked on 61 templates in use at 375, 600, 768, 1024 and 1440px.
@@ -15,7 +17,7 @@ Owner: Operations
 - **Fixed (owner answer 555-2):** photos are never counted as marketing leads (eDM value uses opt-ins only); registrations, marketing opt-ins and photo opt-ins no longer stand in for one another, so a rate shows only when both of its own records exist (no more automatic 100% opt-in rate) (`MessmassAlgorithmsSuite.tsx`, `MarketingCommercialSuite.tsx`, `AudienceInvolvementFunnel.tsx`, `OverviewTab.tsx`); the €4 audience bar is "Under-60 Reach" (children + teens + adults = under about 60), not under-40.
 - **Changed (owner answer 555-3):** "Generated Value" uses the same photo total as Total Photos Captured (chart `value`, 3 elements).
 - **Added (owner answer 556):** events whose attendance was typed by hand (99) or whose stadium capacity came from the venue list without a source (115) carry `unverifiedStats` (120 events, nothing else changed; backup `projects_backup_20261201T0950Z`); the event editor lists them under "Unverified figures".
-- **Fixed (owner answer 555-2, data code, `lib/hashtagReport/measured.ts`, `lib/fanmassPhotoAnalyses.ts`, `lib/interactiveReportAggregator.ts`, `lib/hashtagReport/dashboard.ts`):** Camera rows with source `local_storage` (drive duplicates, 45b4e146) are left out of every Camera count, not only opt-ins; stored rollups that include them are rebuilt in memory when read (no write). Marketing opt-in comes only from a recorded marketing consent and is unknown (not 0) when no Camera photo was analysed; drive photo consents are no longer marketing opt-ins and photo opt-ins are no longer registrations. Unknown rates are null and hidden (seat occupancy counts only matches with attendance and capacity; photo participation; win rates). A 0 : 0 score is no result: the 2026-11 import script stored the blank 0 : 0 of 29 events as draws (copied into `match`), which are dropped. Before/after on #tippmixreport2026: EMV estimate €643,835 to €615,260, marketing opt-ins 12,775 to 7,060, draws 16 to 6; Hydro Fehérvár and FTC partner reports lose a "100% opt-in rate" built from photo consents.
+- **Fixed (owner answer 555-2, data code, `lib/hashtagReport/measured.ts`, `lib/fanmassPhotoAnalyses.ts`, `lib/interactiveReportAggregator.ts`, `lib/hashtagReport/dashboard.ts`):** Camera rows with source `local_storage` (drive duplicates, f7682581) are left out of every Camera count, not only opt-ins; stored rollups that include them are rebuilt in memory when read (no write). Marketing opt-in comes only from a recorded marketing consent and is unknown (not 0) when no Camera photo was analysed; drive photo consents are no longer marketing opt-ins and photo opt-ins are no longer registrations. Unknown rates are null and hidden (seat occupancy counts only matches with attendance and capacity; photo participation; win rates). A 0 : 0 score is no result: the 2026-11 import script stored the blank 0 : 0 of 29 events as draws (copied into `match`), which are dropped. Before/after on #tippmixreport2026: EMV estimate €643,835 to €615,260, marketing opt-ins 12,775 to 7,060, draws 16 to 6; Hydro Fehérvár and FTC partner reports lose a "100% opt-in rate" built from photo consents.
 - **Added (owner, 2026-12-01): Mr Vegas Fanzone report** (`scripts/create-mr-vegas-fanzone-report.ts`): event "Mr Vegas Fanzone - Grand Slam of Darts 2026" (partner Mr Vegas, theme "Mr Vegas", no Camera event: not a photo activity) with its own template: intro, At a Glance (2,374 players, 13% marketing opt-in, 1,643 phone numbers, 18 countries), five stand pictures, players by country, home and away players, and two notes on the data (repeated sign-ups, phone numbers). The consent chart and the database value estimate were built and then removed from the template at the owner's request (charts `mr-vegas-fanzone-consent` and `mr-vegas-fanzone-database-value` stay, unused). Figures are totals counted from the stand's contact export (one person per email); no personal data is stored. Backups `*_backup_20261201T1009Z`.
 - **Fixed:** `lib/slugUtils.ts` `isSlugUnique` treated a failed database check as "slug taken", so event creation retried forever during a database outage (found while creating the Fanzone event); it now raises the error. KPI second values never render under 11px; on phones a chart's subtitle (an estimate's method line) is shown in full; the estimate line uses the theme's label colour.
 - **Removed (owner answer 557):** scripts `fix-serie-a-and-as-roma.ts`, `reorganize-hierarchy-across-fleet.ts`, `update-default-report-layouts.ts` (wrote without backup; `apply-all-photo-optins.ts` was removed earlier).
@@ -112,14 +114,14 @@ Owner: Operations
 
 ## [v12.3.47] — 2026-11-06 — Editorial report system redesign, Cloudflare R2 cold-storage recovery & Camera journey editor live preview
 
-- **Changed (reports & layout):** redesigned the reporting pipeline across Report Builder, Report Themes, Content Library, Chart Algorithm Manager, and KYC Variables (`9d6ca192`, `be37b3ec`):
+- **Changed (reports & layout):** redesigned the reporting pipeline across Report Builder, Report Themes, Content Library, Chart Algorithm Manager, and KYC Variables (`288d177b`, `f7925034`):
   - **6-unit editorial grid & row coalescing:** LayoutV2 now uses a 6-unit desktop grid (`desktopUnits: 6`, `MAX_BLOCK_UNITS = 6` in `lib/layoutV2BlockCalculator.ts`) with automatic multi-row section coalescing (`coalesceReportBlocks` in `app/report/[slug]/ReportContent.tsx`) so section titles render once per logical group instead of repeating across split rows.
   - **Content-driven row heights & compact mobile KPI grid:** eliminated the legacy `width / 4` square KPI distortion and `min-height: 250px` mobile vertical dead space; KPI rows now use a compact content-driven height (`124px` desktop, `min-height: 112px` card) and a 2-column `.metricRow` grid on mobile viewports (`<=768px`).
   - **Card anatomy (`ReportChart.tsx`, `ReportChart.module.css`):** unified KPI cards (top-left uppercase label, top-right subtle icon badge, bottom-left tabular numeral), horizontal bar cards (single-row label + track + value/share% with semantic brand tint ramp), and donut cards (top-left title, centered SVG donut with center total callout, bottom horizontal legend pills).
   - **Theme Guardian (`lib/theme/styleGuardian.ts`):** enforces a 3-tier neutral editorial ink hierarchy (`#0f172a` titles/values, `#475569` labels, `#64748b` subtitles), neutral hairline borders (`#e2e8f0`), WCAG contrast checks, and a 5-step monochromatic brand tint ramp (`deriveBrandRamp`) for bar charts.
   - **Formula Engine & Content Slots (`lib/formulaEngine.ts`, `lib/contentSlots.ts`, `lib/report-calculator.ts`):** added on-the-fly fallback derivation for `allImages`, `totalImages`, `remoteFans`, `stadium`, `totalFans`, `totalUnder40`, `totalOver40`, and `socialVisit`; mapped legacy `[TEXT_1]`..`[TEXT_20]` and `[IMAGE_1]`..`[IMAGE_20]` tokens to `reportText1`..`20` / `reportImage1`..`20`; suppressed zero-total Pie/Bar charts automatically.
   - **Database normalization:** sanitized 38 `report_styles` documents, normalized `data_blocks` chart unit widths (`1` for KPI/ValueChain, `2` for Image, `3` for Bar/Pie, `6` for Text/Table), and updated `report_templates` and `reports` to `desktopUnits: 6`.
-- **Fixed (Cloudflare R2 media recovery):** recovered all **224** cold-storage `i.ibb.co` images into Cloudflare R2 (`/reports/<sha256>.<ext>`), mapped all **7** legacy 404 partner badges to their authoritative R2 partner logos (`/logos/<sha256>.<ext>`), and updated all **511** affected fields across **172** MongoDB documents (`projects`: 171, `v3_activities`: 194, `v3_entities`: 90, `partners`: 48, `report_variants`: 7, `bitly_links`: 1) (`57ea68cf`). Confirmed **0** remaining `ibb.co` / `imgbb.com` URLs and **0** remaining `image-missing.svg` placeholders across all 71 collections, and added renderer guards in `ReportContent.tsx` and `ReportChart.tsx`.
+- **Fixed (Cloudflare R2 media recovery):** recovered all **224** cold-storage `i.ibb.co` images into Cloudflare R2 (`/reports/<sha256>.<ext>`), mapped all **7** legacy 404 partner badges to their authoritative R2 partner logos (`/logos/<sha256>.<ext>`), and updated all **511** affected fields across **172** MongoDB documents (`projects`: 171, `v3_activities`: 194, `v3_entities`: 90, `partners`: 48, `report_variants`: 7, `bitly_links`: 1) (`e93ce119`). Confirmed **0** remaining `ibb.co` / `imgbb.com` URLs and **0** remaining `image-missing.svg` placeholders across all 71 collections, and added renderer guards in `ReportContent.tsx` and `ReportChart.tsx`.
 - **Changed (guide):** the Camera journey tutorial now explains the live page preview in the shared Global, Partner, and Event editor. It describes the wide two-column layout, narrow stacked layout, Mobile/Tablet/Desktop preview sizes, and updates from supported unsaved page settings.
 - **Clarified (guide):** Camera, Submit, and frame/message-selection steps are visual placeholders. The preview is read-only and is not a substitute for trying the full event capture URL.
 - **Verified:** English and Hungarian guidance matches Camera issue #797 and merged PR #798. Camera GitHub Verify, local release checks, and the focused browser check passed; documentation and version checks passed.
@@ -182,7 +184,7 @@ The dated "Unreleased" entries below it, up to the v12.3.41 entry, are part of t
 
 - **Added (docs):** `docs/guides/guides-tutorial-camera-stadium-backgrounds-qr-texts.md` (English and Hungarian, number 26 in the tutorials index; the later entries moved down by one): Libraries > Stadium backgrounds and Libraries > QR texts (global admins), a partner's and an event's own stadium backgrounds, the **Default stage** card (**Draw the stage again**, **Pick another**), the random pick made once when an event's default slideshow is made, the QR text above the QR code that the slideshow editor can change or remove, and what never changes by itself (a stage an editor chose is never touched; an existing event keeps its stage; empty libraries change nothing).
 - **Changed (docs):** the giant-screen guide (English and Hungarian) now says how to look at the crossfade before switching it on (`?crossfade=1`, nothing saved), that a due reload waits while the browser is offline, that the welcome page picture is drawn again by itself after a change to its sources (and for which events), and how the admin card **Welcome page screens for existing events** works (dry run, choose, confirm, run; not before the match on 16 October 2026). The sample-selfies guide points to the automatic redraw.
-- **Verified:** written from the Camera app docs (`docs/SCREEN_DESIGN.md`, `docs/LIBRARIES.md`, `docs/SLIDESHOW_LOGIC.md`, `RUNBOOK.md`, its release notes) @ 80f5a394 and the labels of the pages' components. Not checked in a browser or at a live event. The Camera `docs/LIBRARIES.md` has no QR texts section yet (its "Built since" line still lists them as not done); the QR text facts come from `docs/SCREEN_DESIGN.md` and the page component.
+- **Verified:** written from the Camera app docs (`docs/SCREEN_DESIGN.md`, `docs/LIBRARIES.md`, `docs/SLIDESHOW_LOGIC.md`, `RUNBOOK.md`, its release notes) @ e5cdd222 and the labels of the pages' components. Not checked in a browser or at a live event. The Camera `docs/LIBRARIES.md` has no QR texts section yet (its "Built since" line still lists them as not done); the QR text facts come from `docs/SCREEN_DESIGN.md` and the page component.
 
 ## Unreleased — guide: every checkbox is shown or not and required or optional (camera issue 558)
 
@@ -540,7 +542,7 @@ Fleet release 12.3.37 (messmass, camera, fanmass, try-on, savetheworld) from the
   re-alignment (12.3.28), and the 2026-09-12 release-notes entry (v12.3.35).
 - README, HANDOVER, AGENTS, PROJECT_MANAGEMENT, the fleet map, version policy,
   drift register, authentication doc and API references re-verified against
-  dd34e229: SSO-only auth with four layers (stakeholder sessions added), hashed
+  a0dc38b3: SSO-only auth with four layers (stakeholder sessions added), hashed
   API keys only, vendored GDS, savetheworld as a live E7 caller, the security
   wave and Phase A routes.
 - Stale comments in `lib/apiAuth.ts` and `lib/users.ts` no longer describe the
@@ -565,60 +567,60 @@ Fleet release 12.3.37 (messmass, camera, fanmass, try-on, savetheworld) from the
   and never the raw photo.
 
 ### Also shipped since v12.3.36 (2026-09-15 → 09-17, previously unrecorded)
-The 80 commits after 85ac9011 up to 5668dde3 went to `main` without release
+The 80 commits after c89691b5 up to d802823d went to `main` without release
 notes or a version bump. Recorded here by group.
 
 **Security**
 - Admin-session cookie is HS256-verified in middleware and permissions are
-  narrowed by role (F-003/F-005, #392/#391; 71b5e23f).
-- Five routes that accepted anonymous writes closed (7d3ef3bb).
+  narrowed by role (F-003/F-005, #392/#391; 15a275f7).
+- Five routes that accepted anonymous writes closed (b9b6061f).
 - Admin-only claims already stated in comments are now enforced
-  (#400/#406/#407; c02f4b6f).
-- The server decides whether a page is protected (#393/#389; 8bb4ad2a).
+  (#400/#406/#407; e6579707).
+- The server decides whether a page is protected (#393/#389; 553cf09e).
 - 202 orphaned `page_passwords` for the deleted `/stats` route removed
-  (#390/F-007; e098deaa).
+  (#390/F-007; 53d75a38).
 - Login passwords no longer work as API keys; only the hashed `apiKeyHash` is
-  accepted (#397/F-011; 6f31990d).
+  accepted (#397/F-011; 99dd85f4).
 - v3 organization scoping enforced, plus
-  `PUT /api/admin/users/[id]/organizations` (#395/F-004; e0f0643f).
+  `PUT /api/admin/users/[id]/organizations` (#395/F-004; 08b71d31).
 - Three dead modules deleted, with the security-doc claim one of them backed
-  (#388/#394/#396; 09ac52f3).
-- All 8 Dependabot alerts cleared via overrides (23e346f4).
+  (#388/#394/#396; 9427adf8).
+- All 8 Dependabot alerts cleared via overrides (de5a699e).
 
 **Added — sponsorship platform, Phase A (issues still OPEN)**
-- Report variants workspace for hashtags and filters (#244; 37045299,
-  9724fb9f, ab1706ae).
-- Data-block duplication with lineage (#230; 9b9c785f).
-- External stakeholder access via the existing SSO OAuth flow (#231; 35bc7e3d).
-- Fan identity graph (#227; a071999d).
-- Activation templates (#228; 596f3a5b).
-- Loyalty missions: quests, scan-ins, sponsor missions (#229; 941450b3).
-- Sponsorship metric warehouse (#232; 2961e47a).
+- Report variants workspace for hashtags and filters (#244; e34db509,
+  94b47221, 71819fcc).
+- Data-block duplication with lineage (#230; 25fb15b7).
+- External stakeholder access via the existing SSO OAuth flow (#231; 7a988c2b).
+- Fan identity graph (#227; f18a1366).
+- Activation templates (#228; ccea4a66).
+- Loyalty missions: quests, scan-ins, sponsor missions (#229; b5f8f57a).
+- Sponsorship metric warehouse (#232; 2159d7f4).
 - Paid campaigns juxtaposed with organic evidence; "ROI"/"Ad Value" disclosed
-  as estimates (#226; 1bcaedbf, 77c62e7c).
-- Audience report packs (#236; f7ca4e63).
-- Partnership lifecycle workspace (#235; 5668dde3).
+  as estimates (#226; 7fac91df, f39abd75).
+- Audience report packs (#236; 7e8d0f56).
+- Partnership lifecycle workspace (#235; d802823d).
 
 **Changed**
-- Bitly device breakdown and orphaned-association cleanup (#283; 423894e2).
+- Bitly device breakdown and orphaned-association cleanup (#283; 0ce758b2).
 - The two anomaly pipelines merged; `/admin/analytics/insights` retired into
-  combined-insights (#414; 903e7c2a..4250a981).
-- Partner sheet provisioning repaired, legacy fallbacks dropped (#286; db24ef6a).
+  combined-insights (#414; 124793ed..d9394894).
+- Partner sheet provisioning repaired, legacy fallbacks dropped (#286; 11810e02).
 - Report-style theming of every client-facing surface, CSS token audit, admin
-  users-table fixes including locally pinned roles (bc07d83e..4957f043,
-  ba372fe6).
-- Dead CSS selectors removed (#412; c743b4a5); 61 applied-but-unstyled
-  classes fixed (#413; 2b26ce24).
+  users-table fixes including locally pinned roles (07dc7b2e..eba6430b,
+  601a570b).
+- Dead CSS selectors removed (#412; d52dac42); 61 applied-but-unstyled
+  classes fixed (#413; aaff7049).
 
 **Docs / CI**
 - `architecture.md`: fiction deleted and changelog archived (#408/#409;
-  b43ecbfc); route inventory and module catalogue generated from code (#410;
-  31494edc).
+  27354d2f); route inventory and module catalogue generated from code (#410;
+  c75d0499).
 - `comments:check` gate fails on comments citing paths that no longer resolve
-  (6b00f974); `comments:versions` gate added (c02f4b6f).
-- `npm run preflight` runs the whole CI gate list with one exit code (508d5fc0).
-- Fleet architecture map re-verified with a system diagram (#344; 85313661);
-  every route re-adjudicated (#345; d157b8ed).
+  (b12ef978); `comments:versions` gate added (e6579707).
+- `npm run preflight` runs the whole CI gate list with one exit code (b87f4427).
+- Fleet architecture map re-verified with a system diagram (#344; 43f11f4d);
+  every route re-adjudicated (#345; 0ef54abb).
 
 ### Process
 - Pushes to `main` bypass the branch ruleset (PR + Verify required), which is
@@ -745,7 +747,7 @@ notes or a version bump. Recorded here by group.
   `--gradient-primary`; slate greys are `--mm-gray-*`.
 - **Fleet architecture map re-verified** (`docs/_audit/fleet-architecture.md`),
   both sides, against current main of all four repos and re-stamped
-  `messmass 44e2d007 · camera 88c6839 · fanmass 5d9a032 · try-on c8ba623`.
+  `messmass f149acc6 · camera 0f012fd · fanmass 7a3058f · try-on c8ba623`.
   Corrections: cross-app session minting between messmass and camera is
   bidirectional; the fanmass analytics-summary pull uses a third credential
   (`FANMASS_API_KEY`); camera never calls try-on over HTTP; Vercel Blob is the
@@ -891,7 +893,7 @@ release closes — two real auth gaps and hardens the sweep that missed them.
 ### Summary
 messmass#349 (fleet remediation, Wave 1 — doc integration truth). Docs-only:
 three load-bearing docs were teaching a system that no longer runs. Every
-claim was re-verified against code at 62a47a0d before rewriting.
+claim was re-verified against code at 7c4d0679 before rewriting.
 
 ### Documentation
 - **Camera integration (`guides-tutorial-camera-app.md`)** claimed the link is
@@ -910,14 +912,14 @@ claim was re-verified against code at 62a47a0d before rewriting.
   denial, and JWT-HS256 sessions (the forgeable base64 token was removed in
   F-002). Removed the dead admin-login curl examples.
 - **WebSocket stack** was described as live across ~12 docs; it was fully
-  **deleted in v12.2.0** (c56e70af). Removed or relabelled "Removed in v12.2.0"
+  **deleted in v12.2.0** (06afe168). Removed or relabelled "Removed in v12.2.0"
   every live claim — start commands, port 7654, `NEXT_PUBLIC_WS_URL`, deploy
   targets, the never-used "Socket.io" stack item, NotificationPanel's
   "real-time"→polling, stale settings-inventory rows, and the roadmap item
   (relabelled abandoned, not future).
 - `docs/_audit/drift-register.md` §1b and §2 flipped to FIXED with evidence;
   §2's own stale "server/websocket-server.js exists" line corrected.
-- The three rewritten docs are stamped "verified against code @ 62a47a0d".
+- The three rewritten docs are stamped "verified against code @ 7c4d0679".
 
 ## [v12.3.18] — 2026-09-04T06:45:00.000Z
 
@@ -991,7 +993,7 @@ resolved) and fixes a rate-limiter timer that kept jest alive.
 
 ### Fixed
 - `lib/rateLimit.ts`'s hourly cleanup `setInterval` is now `unref()`'d
-  (camera's a87d78f fix, applied here): it kept any jest run that
+  (camera's 2cbcffe fix, applied here): it kept any jest run that
   imports a rate-limited route alive after all tests passed.
 
 ## [v12.3.17] — 2026-09-03T20:30:00.000Z
@@ -1046,7 +1048,7 @@ three; none contain a further behavior change of their own.
   first time anyone opened the Share dialog on them (`SharePopup`'s
   auto-protect side effect); reports are now shareable via a plain URL
   with no login, and the underlying auto-protect bug is fixed at its
-  root (commit `7418867f`).
+  root (commit `9b5c7fa5`).
 - The `GET`/`DELETE /api/page-passwords` endpoints that commit added
   authorized on session alone -- any signed-in account, any role,
   could read or strip password protection off any partner's,
@@ -1054,7 +1056,7 @@ three; none contain a further behavior change of their own.
   Both now require the caller have a genuine relationship to the
   specific page (an organization member, a holder of a page-specific
   access grant, or superadmin), failing closed on any unresolvable
-  scope (commit `f81f58d0`).
+  scope (commit `de3f1956`).
 
 ### Documentation
 - `docs/audits/lld/findings.md`'s F-001 entry described 163 unenforced
@@ -1063,7 +1065,7 @@ three; none contain a further behavior change of their own.
   supersession entry with the true counts (2 of 163 remain); the
   historical text is unchanged. Also recorded the two raw deletions
   themselves (no backup existed) and hardened `backupDatabase.ts`'s
-  header against a repeat (commit `58f0feed`).
+  header against a repeat (commit `ef6f4b47`).
 
 ## [v12.3.15] — 2026-08-27T16:50:00.000Z
 
@@ -1783,7 +1785,7 @@ actually sets.
 - `lib/config.ts` — `adminPassword` and `nextPublicWsUrl` fields and their
   resolution bindings, plus `wsUrl` from `clientConfig()`. Nothing read any of
   them: local admin login has been 410 Gone since the SSO cutover, and the
-  WebSocket stack was deleted in `c56e70af`. `NEXT_PUBLIC_WS_URL` was also
+  WebSocket stack was deleted in `06afe168`. `NEXT_PUBLIC_WS_URL` was also
   being compiled into the client bundle for no purpose.
 - `scripts/config.js` — the same two keys. Its `adminPassword` line carried a
   hardcoded `'{messmass}Admin2025!'` fallback; dead code, but a real
@@ -2278,7 +2280,7 @@ No app code changed.
 
 ### What changed
 Replaced the previous handover (last verified 2026-08-14, messmass HEAD
-`cd8ab0cb`/v12.1.53) with the current state as of HEAD `58fe9e96`
+`15466445`/v12.1.53) with the current state as of HEAD `6a08c570`
 (v12.1.82), CI confirmed green. Covers: exactly which GDS adoption plan
 phases are done vs. open (Phase 4b and 9 of 10 Phase 5 components remain),
 the AI Analytics honest-status fix and its one still-open scoping question,
@@ -3979,7 +3981,7 @@ Analytics engine TODO gaps closed (#284). Version rebased onto main after the v1
 FIX — LOGO/IMAGE UPLOAD BROKEN (#294): The public ImgBB key never reached the browser, so every direct browser→ImgBB upload (logos, report images) failed with "Image upload not configured". Fixed by reading `NEXT_PUBLIC_*` via static literal access so Next.js inlines it into the client bundle.
 
 ### Root Cause
-`clientConfig()` in `lib/config.ts` read `NEXT_PUBLIC_IMGBB_API_KEY` via `getEnv()` — a dynamic `process.env[name]` access. Next.js only inlines `NEXT_PUBLIC_*` into the browser bundle for **static literal** accesses; a dynamic access is never inlined, so `clientConfig().imgbbApiKey` was always `undefined` client-side regardless of deployment env. Regression from `ae2fb1dc` (2026-07-01, direct-to-ImgBB upload); broken since it shipped.
+`clientConfig()` in `lib/config.ts` read `NEXT_PUBLIC_IMGBB_API_KEY` via `getEnv()` — a dynamic `process.env[name]` access. Next.js only inlines `NEXT_PUBLIC_*` into the browser bundle for **static literal** accesses; a dynamic access is never inlined, so `clientConfig().imgbbApiKey` was always `undefined` client-side regardless of deployment env. Regression from `7ba68e31` (2026-07-01, direct-to-ImgBB upload); broken since it shipped.
 
 ### What Was Fixed
 **WHAT**: `clientConfig()` now reads `process.env.NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_WS_URL` / `NEXT_PUBLIC_IMGBB_API_KEY` as static literals (via a `cleanEnv` trim helper), not `getEnv()`.
@@ -4071,13 +4073,13 @@ DEFINITION-OF-DONE CLOSE-OUT: Closed the remaining low-risk gaps from the v12.1.
 ## [v12.1.17] — 2026-07-01T20:33:54.000Z
 
 ### Summary
-ENFORCEMENT & SECURITY HARDENING DELIVERY: Restored the automated guardrail gate that was removed in commit `38c87cd`, closed an unauthenticated content-asset write endpoint, fixed a leaking test connection, patched two dependency advisories, and re-synced version/handover documentation that had drifted behind the shipped baseline.
+ENFORCEMENT & SECURITY HARDENING DELIVERY: Restored the automated guardrail gate that was removed in commit `d18d3dd`, closed an unauthenticated content-asset write endpoint, fixed a leaking test connection, patched two dependency advisories, and re-synced version/handover documentation that had drifted behind the shipped baseline.
 
 ### What Was Delivered
 
 #### Restored CI guardrail gate
 **WHAT**: Added `.github/workflows/ci.yml` running `type-check`, `lint`, `test`, `style:check`, `version:verify`, `docs:audit`, the dependency and layout-grammar guardrails, and `build` on push/PR to `main`/`preview`.
-**WHY**: Commit `38c87cd` deleted all 8 guardrail workflows, leaving every check (275 tests, ESLint, design-system, version SSOT) to run only if a human remembered. Regressions could reach production ungated.
+**WHY**: Commit `d18d3dd` deleted all 8 guardrail workflows, leaving every check (275 tests, ESLint, design-system, version SSOT) to run only if a human remembered. Regressions could reach production ungated.
 **HOW**: One consolidated workflow, single `npm ci`, wiring the existing package.json scripts on Node from `.nvmrc` (24). No new checks were invented.
 
 #### ESLint re-enabled in the production build
@@ -4264,7 +4266,7 @@ REPORT VARIANT PERIOD RELIABILITY: Fixed the modal time-period selector failure,
 - `npm run gds:sync`
 - `npm run audit:report-variant-periods`
 - `npm run build`
-- GitHub Actions on `main`: Build, Lint, Type Check, and guardrails passed for `8218de8`
+- GitHub Actions on `main`: Build, Lint, Type Check, and guardrails passed for `bc100c4`
 - Vercel production deployment `dpl_GhgeythZUYDD678P7WNQFrPm1ffr` was Ready with no warning/error logs after smoke checks
 
 ### Version
@@ -5175,9 +5177,9 @@ v11.55.3 → v11.55.4 (PATCH — Google Sheets sync status refresh)
 - `app/admin/clicker-manager/page.tsx` - Chart algorithm dropdown with search
 
 **Commits:**
-- `b02cc54cc` - fix(partners): use _id instead of viewSlug for edit/report links
-- `141cdbca2` - fix(partners): also use _id for Report button link
-- `8b852ec40` - fix(clicker-manager): replace chartId text input with searchable dropdown
+- `39772145e` - fix(partners): use _id instead of viewSlug for edit/report links
+- `d487fd30f` - fix(partners): also use _id for Report button link
+- `bc16214e5` - fix(clicker-manager): replace chartId text input with searchable dropdown
 
 ### Testing
 - ✅ Partner edit links work for all partners (regardless of viewSlug format)
@@ -6556,7 +6558,7 @@ Co-Authored-By: Warp <agent@warp.dev>
 
 ### GitHub Commit
 
-**Commit**: `9562a56` - Fix pie chart percentage visibility control (v11.38.0)
+**Commit**: `e31c1e2` - Fix pie chart percentage visibility control (v11.38.0)
 
 **Version**: `11.42.1` → `11.43.0` (MINOR - Bug Fix + Feature Addition)
 
@@ -6581,32 +6583,32 @@ Co-Authored-By: Warp <agent@warp.dev>
 
 **Solution**: 5-batch refactoring targeting admin pages with repetitive inline styles:
 
-**Batch 1: Partners Page** ✅ (Commit: `4d17e7c`)
+**Batch 1: Partners Page** ✅ (Commit: `aa42a49`)
 - **File**: `app/admin/partners/page.tsx`
 - **Eliminated**: 12 inline styles
 - **Created**: `.form-hint` (9 usages), `.load-more-wrapper`, `.mt-3`, `.mb-2`
 - **Impact**: Partners page form layouts standardized
 
-**Batch 2: Analytics Page** ✅ (Commit: `290b60d`)
+**Batch 2: Analytics Page** ✅ (Commit: `781a382`)
 - **File**: `app/admin/partners/[id]/analytics/page.tsx`
 - **Eliminated**: 7 extractable inline styles
 - **Documented**: 1 legitimate dynamic style (conditional delta color with ESLint exemption)
 - **Created**: `.mt-4`, `.text-error`, `.text-gray-400`, `.text-gray-700`, `.text-sm`, `.bg-gray-50`, `.insightBox`
 - **Impact**: Analytics dashboard styling centralized
 
-**Batch 3: ImageUploader** ✅ (Commit: `8ee1d2f`)
+**Batch 3: ImageUploader** ✅ (Commit: `a96c441`)
 - **File**: `components/ImageUploader.tsx`
 - **Eliminated**: 7 inline styles
 - **Created**: `.upload-container-min`, `.image-wrapper-max`, `.h-auto`, `.upload-error-box`, `.mt-2`, `.icon-size-1`
 - **Impact**: Image upload component fully compliant
 
-**Batch 4: ChartAlgorithmManager** ✅ (Commit: `f45a8a3`)
+**Batch 4: ChartAlgorithmManager** ✅ (Commit: `7d6a80b`)
 - **File**: `components/ChartAlgorithmManager.tsx`
 - **Eliminated**: 7 inline styles
 - **Created**: `.icon-size-1-5`, `.mb-6`, `.flex-row-gap-center`, `.icon-preview-min`, `.flex-2`, `.flex-1`, `.link-primary`
 - **Impact**: Chart management UI standardized
 
-**Batch 5: Events Page** ✅ (Commit: `3f5a4d6`)
+**Batch 5: Events Page** ✅ (Commit: `cd78883`)
 - **File**: `app/admin/events/page.tsx`
 - **Eliminated**: 7 inline styles
 - **Created**: `.flex-center-padded`, `.btn-min-width`, `.pagination-info`
@@ -6673,11 +6675,11 @@ Co-Authored-By: Warp <agent@warp.dev>
 
 ### GitHub Commits (5 total)
 
-1. **`4d17e7c`** - Batch 1: Partners page (12 styles → utilities)
-2. **`290b60d`** - Batch 2: Analytics page (7 extracted + 1 documented dynamic)
-3. **`8ee1d2f`** - Batch 3: ImageUploader (7 styles → utilities)
-4. **`f45a8a3`** - Batch 4: ChartAlgorithmManager (7 styles → utilities)
-5. **`3f5a4d6`** - Batch 5: Events page (7 styles → utilities + reuse)
+1. **`aa42a49`** - Batch 1: Partners page (12 styles → utilities)
+2. **`781a382`** - Batch 2: Analytics page (7 extracted + 1 documented dynamic)
+3. **`a96c441`** - Batch 3: ImageUploader (7 styles → utilities)
+4. **`7d6a80b`** - Batch 4: ChartAlgorithmManager (7 styles → utilities)
+5. **`cd78883`** - Batch 5: Events page (7 styles → utilities + reuse)
 
 **Version**: `11.40.0` → `11.41.0` (MINOR - Style System Hardening Phase 3)
 
@@ -6702,44 +6704,44 @@ Co-Authored-By: Warp <agent@warp.dev>
 
 **Solution**: 6-batch systematic refactoring plan targeting highest offenders:
 
-**Batch 1: KYC Data Pages** ✅ (Commit: `96fd199`)
+**Batch 1: KYC Data Pages** ✅ (Commit: `a618c46`)
 - **Files**: `app/admin/kyc/data/page.tsx`, `app/admin/kyc/data/EventDataTableClient.tsx`
 - **Eliminated**: 37 inline styles
 - **Created**: `app/styles/kyc-data.module.css` (330 lines)
 - **Impact**: KYC data table now 100% design token compliant
 
-**Batch 2: Partner Analytics** ✅ (Commits: `c09e8a1`, `febb83f`)
+**Batch 2: Partner Analytics** ✅ (Commits: `73e6a9f`, `47d719f`)
 - **Files**: `app/admin/partners/[id]/analytics/page.tsx`
 - **Eliminated**: 20 inline styles
 - **Created**: `app/admin/partners/[id]/analytics/analytics.module.css` (271 lines)
 - **Bonus Fix**: Route conflict resolved (partnerId → id for consistency)
 - **Impact**: Partner analytics dashboard fully compliant
 
-**Batch 3: Component Utilities** ✅ (Commit: `f7257e0`)
+**Batch 3: Component Utilities** ✅ (Commit: `96290b2`)
 - **Files**: `ImageUploader.tsx`, `ReportContentManager.tsx`, `ChartAlgorithmManager.tsx`, `StylePreview.tsx`
 - **Eliminated**: 14 inline styles
 - **Enhanced**: `app/styles/components.css` with utility classes
 - **Impact**: Core admin components refactored
 
-**Batch 4: Admin Pages** ✅ (Commit: `f8c6f21`)
+**Batch 4: Admin Pages** ✅ (Commit: `1ea5954`)
 - **Files**: `app/admin/users/page.tsx`, `app/admin/categories/page.tsx`, `app/admin/design/page.tsx`
 - **Eliminated**: 18 inline styles
 - **Created**: `app/styles/admin-pages.module.css` (97 lines)
 - **Impact**: Admin CRUD pages standardized
 
-**Batch 5/6: Miscellaneous** ✅ (Commit: `55f4f0f`)
+**Batch 5/6: Miscellaneous** ✅ (Commit: `e143fb3`)
 - **Files**: `DataQualityInsights.tsx`, `EditorDashboard.tsx`
 - **Eliminated**: 6 inline styles
 - **Enhanced**: Utility classes in `components.css`
 - **Impact**: Cleanup of remaining easy extractions
 
-**ESLint Enforcement** ✅ (Commit: `12d77b3`)
+**ESLint Enforcement** ✅ (Commit: `24f2457`)
 - **Rule**: `react/forbid-dom-props` with custom error message
 - **Status**: Active in `.eslintrc.js` (lines 12-19)
 - **Documented**: 8 legitimate dynamic styles in DataQualityInsights.tsx with WHAT/WHY comments
 - **Pattern**: `// eslint-disable-line react/forbid-dom-props` with explanations
 
-**Final Cleanup** ✅ (Commit: `2cc23b8`)
+**Final Cleanup** ✅ (Commit: `bc196a3`)
 - **Deleted**: 3 backup files (9 inline styles removed)
   - `app/admin/categories/page-original.tsx`
   - `app/admin/events/page-original.tsx`
@@ -6837,14 +6839,14 @@ Co-Authored-By: Warp <agent@warp.dev>
 
 ### GitHub Commits (8 total)
 
-1. **`96fd199`** - Batch 1: KYC Data Pages (37 styles)
-2. **`c09e8a1`** - Critical route fix (partnerId → id)
-3. **`febb83f`** - Batch 2: Partner Analytics (20 styles)
-4. **`f7257e0`** - Batch 3: Component Utilities (14 styles)
-5. **`f8c6f21`** - Batch 4: Admin Pages (18 styles)
-6. **`55f4f0f`** - Batch 5/6: Miscellaneous (6 styles)
-7. **`12d77b3`** - ESLint exemptions documentation (8 styles)
-8. **`2cc23b8`** - Final cleanup: Delete backups + document legitimate styles (9 styles)
+1. **`a618c46`** - Batch 1: KYC Data Pages (37 styles)
+2. **`73e6a9f`** - Critical route fix (partnerId → id)
+3. **`47d719f`** - Batch 2: Partner Analytics (20 styles)
+4. **`96290b2`** - Batch 3: Component Utilities (14 styles)
+5. **`1ea5954`** - Batch 4: Admin Pages (18 styles)
+6. **`e143fb3`** - Batch 5/6: Miscellaneous (6 styles)
+7. **`24f2457`** - ESLint exemptions documentation (8 styles)
+8. **`bc196a3`** - Final cleanup: Delete backups + document legitimate styles (9 styles)
 
 **Version**: `11.39.0` → `11.40.0` (MINOR - Style System Hardening Phase 2)
 
@@ -8802,11 +8804,11 @@ For Event Reports (unchanged):
 - Search operations: Silent fetch without spinner (<300ms perceived)
 
 **Commits** (5 commits):
-1. `361af41` - Added partner report page and API endpoint
-2. `bc3ee1d` - Added Report button to partnersAdapter and viewSlug field to Partner interface
-3. `2fd771d` - Refactored partners page to use UnifiedAdminPage system
-4. `a7138e9` - Added viewSlug auto-generation in partners API (POST and PUT)
-5. `1b84681` - Fixed search UX (removed loading spinner during search)
+1. `757230d` - Added partner report page and API endpoint
+2. `fcaf947` - Added Report button to partnersAdapter and viewSlug field to Partner interface
+3. `080e451` - Refactored partners page to use UnifiedAdminPage system
+4. `e9fc163` - Added viewSlug auto-generation in partners API (POST and PUT)
+5. `9c74f9c` - Fixed search UX (removed loading spinner during search)
 
 **Why MINOR Version (10.6.0 → 10.7.0)**:
 - New user-facing feature: Partner report pages

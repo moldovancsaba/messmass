@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-11T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app code @ 2e6d10d (camera#463); the picture button @ ad7d2ba (camera#376); the follow-up e-mail and the removal of the two try-on e-mails @ c40aad85 (camera#559, camera#557)
+Verified against the Camera app code @ 64415da (camera#463); the picture button @ d205fe3 (camera#376); the follow-up e-mail and the removal of the two try-on e-mails @ 6a74c78c (camera#559, camera#557)
 
 > Audience: The people who set up an event in the Camera app (editors, operators) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner (a global admin can do everything here) · Related: [Approving photos at an event](guides-tutorial-approving-photos.md), [Layouts, messages and the dark area](guides-tutorial-camera-layouts-messages.md), [Camera app integration](guides-tutorial-camera-app.md)
 

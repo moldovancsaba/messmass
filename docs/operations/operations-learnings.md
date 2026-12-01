@@ -4625,7 +4625,7 @@ User reported on production (https://www.messmass.com):
 **Diagnosis Process**:
 
 1. **Production error report**: User reported "Invalid CSRF token" when editing partners
-2. **Reverted to known-good commit**: `git reset --hard a0d9a8b` (v6.31.0)
+2. **Reverted to known-good commit**: `git reset --hard f6be225` (v6.31.0)
 3. **Reviewed CSRF implementation**:
    - Read `lib/csrf.ts` - generation and validation logic correct
    - Read `middleware.ts` - CSRF middleware properly integrated
@@ -4722,7 +4722,7 @@ export function setCsrfTokenCookie(response: NextResponse, token: string): NextR
    - **Lesson**: Test with actual client code (React components), not just API testing tools
 
 7. **Version Control Saved Production**:
-   - Could revert to known-good commit (`a0d9a8b`) immediately
+   - Could revert to known-good commit (`f6be225`) immediately
    - Isolated problem to recent changes
    - Fixed issue without losing other work
    - **Lesson**: Frequent commits + tags = safety net for production issues

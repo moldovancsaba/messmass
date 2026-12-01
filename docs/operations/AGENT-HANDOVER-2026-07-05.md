@@ -15,15 +15,15 @@ Owner: Product
 
 A cloud sandbox session performed an issue audit and a board consolidation, and shipped
 three code fixes. All of it lives on branch **`claude/repo-sandbox-issue-audit-1b6wvq`**
-(HEAD `723bc2e`), pushed to `origin`, **not yet merged to `main`** and **no PR opened**.
+(HEAD `f5a2c8e`), pushed to `origin`, **not yet merged to `main`** and **no PR opened**.
 
 Commits on the branch (oldest→newest):
-- `403adcc` docs: GitHub issue audit (`docs/audits/issue-audit-2026-06-30.md`)
-- `056093c` docs+ci: issue-audit remediation (restored 8 `.github/workflows/*.yml`; fixed SSOT docs)
-- `41487a6` / `e434b78` docs: board-migration record + correction (`docs/operations/board-migration-2026-07-03.md`)
-- `e79cdab` fix: content-asset `uploadedBy` + native `confirm()`→GDS `ConfirmDialog` (**#287, closed**)
-- `3b1e7c0` refactor: remove dead logger file/external sink stubs (**#285, closed**)
-- `723bc2e` refactor: type analytics aggregation input, drop `project:any` (**#284, partial**)
+- `463861a` docs: GitHub issue audit (`docs/audits/issue-audit-2026-06-30.md`)
+- `e4720b1` docs+ci: issue-audit remediation (restored 8 `.github/workflows/*.yml`; fixed SSOT docs)
+- `6d4037c` / `6c7b2e4` docs: board-migration record + correction (`docs/operations/board-migration-2026-07-03.md`)
+- `16cf2d0` fix: content-asset `uploadedBy` + native `confirm()`→GDS `ConfirmDialog` (**#287, closed**)
+- `e7e05d2` refactor: remove dead logger file/external sink stubs (**#285, closed**)
+- `f5a2c8e` refactor: type analytics aggregation input, drop `project:any` (**#284, partial**)
 
 Board state now: `moldovancsaba/messmass` holds only messmass issues; all non-messmass
 work was reverted to `moldovancsaba/mvp-factory-control`. GitHub Project 8 attachment and
@@ -111,7 +111,7 @@ Remaining, each verified against seeded/prod data because they change dashboard 
 - Never commit `.env.local` or `.vercel/` (already gitignored).
 
 ### 5. Open decisions to raise with the PO (don't guess)
-- **Issue #88** — restore the re-added CI workflows as-is, or replace them? They are on the branch but the deletion in `38c87cd` looked intentional.
+- **Issue #88** — restore the re-added CI workflows as-is, or replace them? They are on the branch but the deletion in `d18d3dd` looked intentional.
 - **Open a PR** to land the branch on `main` (the sandbox was not authorized to). Check for a PR template at `.github/pull_request_template.md` and mirror its structure.
 - **Project 8 board** — attach the messmass issues and set Status/Product/DoD/Agent fields (API can't; do it in the board UI). Labels `priority:*`/`type:*`/`dod:*`/`agent:*` carry the values.
 

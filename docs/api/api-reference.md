@@ -39,11 +39,11 @@ Being signed in is not always enough. `requireAdmin` in `lib/apiGuards.ts` also 
 Send `Authorization: Bearer <api-key>`. The key is matched against the user's bcrypt
 `apiKeyHash`, and the account must have `apiKeyEnabled: true`. A request that carries any
 `Cookie` header is rejected (401 `COOKIES_NOT_ALLOWED`). Login passwords are not accepted as
-API keys (6f31990d, #397). Keys are issued by `POST /api/admin/local-users/[id]/api-access`,
+API keys (99dd85f4, #397). Keys are issued by `POST /api/admin/local-users/[id]/api-access`,
 which is admin/superadmin only; only a superadmin can manage a superadmin's key. The plaintext
 key is returned once. `PUT` on the same path toggles `apiKeyEnabled`. `apiWriteEnabled` gates
 writes through `requireAPIWriteAuth` (403 `WRITE_ACCESS_DISABLED`), but no route calls it at
-dd34e229: every `/api/public/*` route is read-only. Full flow and error codes:
+a0dc38b3: every `/api/public/*` route is read-only. Full flow and error codes:
 [api-public.md](api-public.md).
 
 ### Stakeholder session (#231)
@@ -67,7 +67,7 @@ but on a separate flow that never creates an admin session:
 
 The guard for this session is `requireStakeholderRole(request, roles)` in `lib/apiGuards.ts`.
 It returns 401 without a valid session and 403 when the role is not allowed. The calling
-route must still compare `session.scopeId` with the resource it serves. At dd34e229 no API
+route must still compare `session.scopeId` with the resource it serves. At a0dc38b3 no API
 route calls this guard, so a stakeholder session does not unlock any endpoint yet.
 
 **See**: [AUTHENTICATION.md](../features/features-authentication.md) for details

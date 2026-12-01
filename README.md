@@ -182,7 +182,7 @@ Main system areas:
 
 Current UI foundation note:
 - Root Mantine runtime is now installed and active through `app/providers.tsx` and `lib/ui/mantineTheme.ts`
-- GDS 6.3.0 (`@sovereignsquad/gds-{core,theme,admin,compliance}`) installs from vendored release tarballs under `vendor/gds/` via `file:` specs plus `overrides` in `package.json`; CI needs no registry token (v12.3.29, 61c27e79).
+- GDS 6.3.0 (`@sovereignsquad/gds-{core,theme,admin,compliance}`) installs from vendored release tarballs under `vendor/gds/` via `file:` specs plus `overrides` in `package.json`; CI needs no registry token (v12.3.29, 06016ddf).
 - Legacy local wrappers and CSS systems still exist as compatibility layers until the board-tracked Mantine migration chain is completed
 - Old local `@gds/*` package folders (pre-vendoring) are no longer active package authority
 

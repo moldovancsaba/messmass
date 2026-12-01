@@ -1,6 +1,6 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (255 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ dd34e229 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (255 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ a0dc38b3 (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
 Coverage: 255 of 255 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
@@ -25,12 +25,12 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | `requireOrgEditPageAccess` / `requirePartnerEditPageAccess` | route-local (`organizations/edit/[id]`, `partners/edit/[slug]`) | If the page (or any alias / variant key of it) is password-protected: admin session or an `organization-edit` / `partner-edit` grant for one of those keys; an unprotected page is open (messmass#386). |
 | `requireFanmassIntegrationAuth` | `lib/fanmassIntegration` | `FANMASS_INTEGRATION_TOKEN` via Bearer or `x-api-key`; 503 when unconfigured. |
 | `assertCameraSecret` | `lib/cameraClient` | Camera provision token via Bearer or `x-camera-secret`; 503 when unconfigured. |
-| `requireAPIAuth` | `lib/apiAuth` | Machine Bearer key matched against the user's bcrypt `apiKeyHash` and requiring `apiKeyEnabled`; rejects any request carrying cookies. Backs `/api/public/*` only; login passwords are not accepted (6f31990d). |
+| `requireAPIAuth` | `lib/apiAuth` | Machine Bearer key matched against the user's bcrypt `apiKeyHash` and requiring `apiKeyEnabled`; rejects any request carrying cookies. Backs `/api/public/*` only; login passwords are not accepted (99dd85f4). |
 | `CRON_SECRET` | env, inline | `Authorization: Bearer <CRON_SECRET>`. |
 | SSO bearer | inline, `POST <SSO_BASE_URL>/api/validate` | SSO access token validated against the SSO service. |
 | `withOrgContext` | `lib/middleware/v3/orgContext`, `lib/v3/middleware` | getAdminUser + injects `x-v3-org-id` scoping header. |
 | `validateOrganizationAccess` | `lib/auth/orgGuard` | getAdminUser + org membership check for the requested org. |
-| `requireStakeholderRole` | `lib/apiGuards`, `lib/auth/stakeholderSession` | Valid `stakeholder-session` cookie (HS256 JWT, `JWT_SECRET`, 30 days, minted by `/api/auth/sso/stakeholder-callback` from a non-revoked `stakeholder_grants` row) with an allowed role; the route must compare `session.scopeId` itself (messmass#231). No route calls it @ dd34e229. |
+| `requireStakeholderRole` | `lib/apiGuards`, `lib/auth/stakeholderSession` | Valid `stakeholder-session` cookie (HS256 JWT, `JWT_SECRET`, 30 days, minted by `/api/auth/sso/stakeholder-callback` from a non-revoked `stakeholder_grants` row) with an allowed role; the route must compare `session.scopeId` itself (messmass#231). No route calls it @ a0dc38b3. |
 
 ## /api/admin (36 routes)
 
@@ -56,7 +56,7 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/landing-projects | GET | getAdminUser | — | `{success,projects[]}` | reads `projects` |
 | /api/admin/landing-settings | GET, PUT | getAdminUser | PUT `{landingReportSlug,…}` | `{success,settings}` | updates `settings` (landing doc) |
 | /api/admin/landing-static-generate | POST | getAdminUser | — | `{success,generatedAt}` | reads `report_templates`,`data_blocks`,`partners`,`chart_configurations`; self-fetch of own config API; writes snapshot into `settings` |
-| /api/admin/local-users/[id]/api-access | POST, PUT | getAdminUser + admin/superadmin role; a superadmin's key only by a superadmin (dd34e229) | POST none (rotate key); PUT `{enabled: boolean}` | POST `{success,apiKey (plaintext, shown once),user}`; PUT `{success,message,recommendation?,user}` (409 if API calls in the last 5 min) | POST sets `users.apiKeyHash` (bcrypt of a new random key); PUT sets `users.apiKeyEnabled` |
+| /api/admin/local-users/[id]/api-access | POST, PUT | getAdminUser + admin/superadmin role; a superadmin's key only by a superadmin (a0dc38b3) | POST none (rotate key); PUT `{enabled: boolean}` | POST `{success,apiKey (plaintext, shown once),user}`; PUT `{success,message,recommendation?,user}` (409 if API calls in the last 5 min) | POST sets `users.apiKeyHash` (bcrypt of a new random key); PUT sets `users.apiKeyEnabled` |
 | /api/admin/local-users/[id] | PUT, DELETE | getAdminUser | PUT `{name,role,…}` | `{success}` | update/delete `users` |
 | /api/admin/local-users/[id]/send-email | POST | getAdminUser | `{…email params}` | `{success}` | reads `users`; outbound email via camera service |
 | /api/admin/local-users | GET, POST | getAdminUser | GET `?search&limit&offset`; POST `{email,name,role,…}` | `{success,users[]/user}` | inserts `users` |
@@ -222,13 +222,13 @@ All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token)
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
-| /api/hashtag-categories | GET, POST, PUT, DELETE | GET none (public read for rendering); POST/PUT/DELETE requireAdmin (7d3ef3bb) | `?search&limit&offset`; bodies; DELETE `?id` | `{success,categories[]}` | insert/update/delete `hashtag_categories`; reads `projects` |
-| /api/hashtag-colors | GET, POST, PUT, DELETE | GET none (public read); POST/PUT/DELETE requireAdmin (7d3ef3bb) | POST `{name,color}`; PUT `{_id,name,color}`; DELETE `?id` | `{success,colors[]}` | insert/update/delete `hashtag_colors` |
+| /api/hashtag-categories | GET, POST, PUT, DELETE | GET none (public read for rendering); POST/PUT/DELETE requireAdmin (b9b6061f) | `?search&limit&offset`; bodies; DELETE `?id` | `{success,categories[]}` | insert/update/delete `hashtag_categories`; reads `projects` |
+| /api/hashtag-colors | GET, POST, PUT, DELETE | GET none (public read); POST/PUT/DELETE requireAdmin (b9b6061f) | POST `{name,color}`; PUT `{_id,name,color}`; DELETE `?id` | `{success,colors[]}` | insert/update/delete `hashtag_colors` |
 | /api/hashtag-report/[hashtag] | GET | requirePageAccess('hashtag', hashtag) (public unless the hashtag has a page password) | path hashtag, with or without `#` | `{scope, measured, calculated, coverage}`: the unified hashtag report, Fanmass-measured data and Messmass calculations only | reads `projects` (event identity and allowlisted `camera_*` counters only) and `ai_analysis_summaries` |
 | /api/hashtags/[hashtag] | GET | none (public-by-design per `KNOWN_UNGUARDED_READS`; note it applies no page password, unlike filter-by-slug) | `?variant` | aggregated hashtag stats | reads `projects`, `hashtag_slugs` |
 | /api/hashtags/filter | GET, POST | requireSession (both methods) | GET `?tags=`; POST `{hashtags[]}` | filtered aggregate stats | reads `projects` |
 | /api/hashtags/filter-by-slug/[slug] | GET | requirePageAccess('filter', slug) | `?variant` | filter stats | reads `projects` |
-| /api/hashtags | GET, POST, DELETE | GET none (read-only counts, editor autocomplete); POST requireEditorAccess; DELETE requireAdmin (cascade-capable) (7d3ef3bb) | GET `?search&limit&offset`; POST `{hashtag}`; DELETE `?hashtag&mode=cascade` | `{success,hashtags[]}`; POST `{success,hashtag}`, 401 `EDIT_ACCESS_REQUIRED` without a session or edit grant | DELETE cascade: updateMany `projects`/`partners`, deletes `hashtag_colors`, `hashtags`, `hashtag_slugs` |
+| /api/hashtags | GET, POST, DELETE | GET none (read-only counts, editor autocomplete); POST requireEditorAccess; DELETE requireAdmin (cascade-capable) (b9b6061f) | GET `?search&limit&offset`; POST `{hashtag}`; DELETE `?hashtag&mode=cascade` | `{success,hashtags[]}`; POST `{success,hashtag}`, 401 `EDIT_ACCESS_REQUIRED` without a session or edit grant | DELETE cascade: updateMany `projects`/`partners`, deletes `hashtag_colors`, `hashtags`, `hashtag_slugs` |
 | /api/hashtags/slugs | GET | requireSession (lazily inserts missing slugs) | — | hashtag→slug map | reads `projects`; inserts missing `hashtag_slugs` |
 
 ## /api/partners (17 routes)
@@ -259,7 +259,7 @@ All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token)
 |---|---|---|---|---|---|
 | /api/projects/[id] | GET, PUT, DELETE | requireAdmin (all methods; messmass#386) | PUT full update body | `{success,project}` | update/delete `projects` |
 | /api/projects/edit/[slug] | GET | requirePageAccessDecision('edit', [slug, editSlug, _id]) (admin session or a current grant when any address has a password), 401 `PAGE_PASSWORD_REQUIRED`; opened by the public _id without a session or current grant, 403 `EDIT_LINK_REQUIRED` | path slug (editSlug UUID, or _id) | `{success,project,canSave}` | sets the `page-access` cookie: issues `edit:<editSlug>` when no address has a password and the UUID edit link was used, or when the caller holds a current grant for the _id; renews current grants the caller holds; none on the admin path |
-| /api/projects | GET, POST, PUT, DELETE | GET/POST/DELETE requireAdmin (c02f4b6f); PUT requireProjectWriteAccess (admin/superadmin session: every field; a current `edit:<editSlug>` grant or a signed-in account below admin: stats and hashtags only, eventName/eventDate/style/template/partner refs ignored in either body form), 401 `EDIT_ACCESS_REQUIRED`. `maxDuration` 20 s | GET `?projectId&limit&cursor&q&offset&sort…`; POST/PUT project bodies (PUT: `projectId` a 24-hex string; legacy `stats`, or field-level `statsChanges` with null = remove / `statsRemoved` / `statsIncrements` (whole-number counts, `$inc`, need the guard); keys no `.`/`$`, max 100 chars; values number/string/null; optional `tabId`+`clientSeq` late-write guard; POST/PUT hashtag lists shape-checked before any write); DELETE `?projectId` | `{success,projects[]/project}`; PUT `{success,modified}`, or `{success,stale:true}` when a newer (or the same) save from the same tab is already stored; 400 on an invalid projectId, stat key/value/count, tabId/clientSeq or hashtag list | insert/update/delete `projects` (PUT field-level: only the named `stats.<key>` paths (`$inc` for counts, clamped at 0) plus changed derived totals; `editorSeq.<tabId>`); maintains `hashtags` counts (PUT: only hashtags the save added or removed, after the write landed, then deletes the count docs of removed ones no project uses, max 20 checks); reads `partners`, `report_styles` |
+| /api/projects | GET, POST, PUT, DELETE | GET/POST/DELETE requireAdmin (e6579707); PUT requireProjectWriteAccess (admin/superadmin session: every field; a current `edit:<editSlug>` grant or a signed-in account below admin: stats and hashtags only, eventName/eventDate/style/template/partner refs ignored in either body form), 401 `EDIT_ACCESS_REQUIRED`. `maxDuration` 20 s | GET `?projectId&limit&cursor&q&offset&sort…`; POST/PUT project bodies (PUT: `projectId` a 24-hex string; legacy `stats`, or field-level `statsChanges` with null = remove / `statsRemoved` / `statsIncrements` (whole-number counts, `$inc`, need the guard); keys no `.`/`$`, max 100 chars; values number/string/null; optional `tabId`+`clientSeq` late-write guard; POST/PUT hashtag lists shape-checked before any write); DELETE `?projectId` | `{success,projects[]/project}`; PUT `{success,modified}`, or `{success,stale:true}` when a newer (or the same) save from the same tab is already stored; 400 on an invalid projectId, stat key/value/count, tabId/clientSeq or hashtag list | insert/update/delete `projects` (PUT field-level: only the named `stats.<key>` paths (`$inc` for counts, clamped at 0) plus changed derived totals; `editorSeq.<tabId>`); maintains `hashtags` counts (PUT: only hashtags the save added or removed, after the write landed, then deletes the count docs of removed ones no project uses, max 20 checks); reads `partners`, `report_styles` |
 | /api/projects/stats/[slug] | GET | requirePageAccess('event-report', slug) | path slug | event stats payload | none |
 
 ## /api/public (4 routes) — machine-token API
@@ -338,7 +338,7 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/fan-identities/merge-candidates | GET, POST | requireAdmin | POST `{identityIdA,identityIdB,evidence}` | `{success,candidate\|candidates}` | reads/writes `fan_identity_merge_candidates` -- flags only, never merges |
 | /api/fan-identities/merge-candidates/[id]/approve | POST | requireSuperadmin | — | `{success}` | the one action that actually merges two identities |
 | /api/fan-identities/merge-candidates/[id]/reject | POST | requireAdmin | — | `{success}` | closes the candidate without merging |
-| /api/auto-generate-chart-block | POST | requireEditorAccess (7d3ef3bb), 401 `EDIT_ACCESS_REQUIRED` | `{type:'image'\|'text',index,value}` | `{success,action,chartId,blockId?}` | insert/update `chart_configurations`, `data_blocks` |
+| /api/auto-generate-chart-block | POST | requireEditorAccess (b9b6061f), 401 `EDIT_ACCESS_REQUIRED` | `{type:'image'\|'text',index,value}` | `{success,action,chartId,blockId?}` | insert/update `chart_configurations`, `data_blocks` |
 | /api/available-fonts | GET, POST, PUT, DELETE | requireSession (all methods) | `?includeInactive`; bodies; `?id&hardDelete` | `{success,fonts[]}` | insert/update/delete `available_fonts` |
 | /api/cities | GET | requireSession | `?countryId` | city list | reads `cities` |
 | /api/clicker-sets | GET, POST, PUT, DELETE | GET none (page-password editor read; lazily inserts the default set); POST/PUT/DELETE requireAdmin | bodies; `?clickerSetId` | `{success,sets[]}` | insert/update/delete clicker sets + groups collections |
@@ -383,13 +383,13 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/stakeholder/invite | POST | requireAdmin | `{email,role,scopeType,scopeId}` | `{success,grant,loginUrl}` | writes `stakeholder_grants` (messmass#231) |
 | /api/stats | GET | requireSession | `?slug\|id` | redirect or basic info | none |
 | /api/user-preferences | GET, PUT | getAdminUser | PUT preferences body | `{success,preferences}` | upserts `user_preferences` |
-| /api/variables-config | GET, POST, PUT, DELETE | GET none (read-only metadata, editor read); POST/PUT/DELETE requireAdmin (7d3ef3bb) | bodies; `?action`/`?name` | `{success,variables[]}` | update/delete `variables_metadata` store |
+| /api/variables-config | GET, POST, PUT, DELETE | GET none (read-only metadata, editor read); POST/PUT/DELETE requireAdmin (b9b6061f) | bodies; `?action`/`?name` | `{success,variables[]}` | update/delete `variables_metadata` store |
 | /api/variables-groups | GET, POST, DELETE | GET none (editor read; lazy default-set insert + legacy backfill); POST/DELETE requireAdmin | `?clickerSetId`; POST body; DELETE `?clickerSetId&groupOrder` | `{success,groups[]}` | insert/update/delete variable groups (+ clicker-set seed) |
 
 ## Adjudication of routes with no auth guard
 
 Re-run 2026-09-16 against current code, per HTTP method rather than per file.
-Existing buckets re-checked @ dd34e229 (2026-09-28); the two Camera reconciliation
+Existing buckets re-checked @ a0dc38b3 (2026-09-28); the two Camera reconciliation
 endpoints added 2026-10-20 are fully guarded by `requireFanmassIntegrationAuth`.
 CSRF is never counted as a guard: any anonymous caller can fetch the token from
 `GET /api/csrf-token`, which is the whole reason `lib/apiGuards.ts` exists.
@@ -404,7 +404,7 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first
 tranche, #400 added role checks to routes that authenticated but authorised
-nothing, and 7d3ef3bb closed the last five — `/api/hashtag-colors`,
+nothing, and b9b6061f closed the last five — `/api/hashtag-colors`,
 `/api/hashtags`, `/api/hashtag-categories`, `/api/variables-config` and
 `/api/auto-generate-chart-block`, three of which were demonstrated live,
 not inferred. Of those, `/api/hashtag-categories` was the instructive one: it
@@ -466,6 +466,6 @@ protected data via `requirePageAccess` — not by these.
 
 - `/api/admin/project-partners`: marker said getAdminUser, but the function was imported and never called — both methods were unauthenticated. Since fixed: both are requireAdmin.
 - `/api/content-assets`: marker said getAdminUser, but only POST called it; PUT and DELETE were unauthenticated. Since fixed: POST/PUT/DELETE are requireSession.
-- `/api/admin/permissions`, `/api/admin/projects/[id]`: marker scan shows none/getAdminUser, but these actually validate an SSO bearer token against the SSO service — they are guarded. (`/api/admin/projects` and `/api/admin/users` were deleted in 62a47a0d.)
+- `/api/admin/permissions`, `/api/admin/projects/[id]`: marker scan shows none/getAdminUser, but these actually validate an SSO bearer token against the SSO service — they are guarded. (`/api/admin/projects` and `/api/admin/users` were deleted in 7c4d0679.)
 - `/api/report-templates` and all `/api/v3/*` routes: guarded via `withOrgContext`/`validateOrganizationAccess` wrappers (both call getAdminUser), which marker scans that look for direct calls can miss.
 - `/api/admin/filter-style`, `/api/admin/hashtag-style`, `/api/admin/ui-settings`, `/api/data-blocks`, `/api/filter-slug`, `/api/partners/upload-logo`, `/api/partners/[id]/google-sheet/*`: guarded by `requireSession` (marker list did not track that guard). The first four have since moved to `requireAdmin` (#400).

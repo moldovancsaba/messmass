@@ -3544,7 +3544,7 @@ A change is “done” only when it is:
 - [x] Remove any unsafe `dangerouslySetInnerHTML` usage
 - [x] Test XSS prevention
 - **Status:** ✅ **COMPLETE** (2025-12-29T21:20:11+01:00)
-- **Commit:** `dc9a3ed` - feat(phase0): Secure markdown rendering - Task 0.1 complete
+- **Commit:** `98c7525` - feat(phase0): Secure markdown rendering - Task 0.1 complete
 
 ### Task 0.2: Input Validation Framework
 - [x] Create `lib/layoutGrammarValidation.ts`
@@ -3556,7 +3556,7 @@ A change is “done” only when it is:
 - [x] Implement `validateBlockCells()`
 - [x] Add security validation (XSS pattern detection)
 - **Status:** ✅ **COMPLETE** (2025-12-29T21:25:20+01:00)
-- **Commit:** `2c7d289` - feat(phase0): Input validation framework - Task 0.2 complete
+- **Commit:** `d8fc664` - feat(phase0): Input validation framework - Task 0.2 complete
 
 ### Task 0.3: Remove Deprecated Code
 - [x] Find all imports of `DynamicChart.tsx` (verified: no imports found)
@@ -3983,7 +3983,7 @@ A change is “done” only when it is:
 - [x] Add npm script: `npm run migrate:layout-grammar`
 - [x] Pure, deterministic script (no side effects, no network, no DB writes)
 - **Status:** ✅ **COMPLETE** (2026-01-02T18:55:50+01:00)
-- **Commits:** `636d873ec` (2026-01-02T18:55:50+01:00)
+- **Commits:** `73729d92b` (2026-01-02T18:55:50+01:00)
 - **Completed By:** Cursora
 - **Note:**
   - Created `scripts/migrate-reports-to-layout-grammar.ts` as pure, deterministic migration analysis script
@@ -4009,7 +4009,7 @@ A change is “done” only when it is:
 - [x] Deterministic, fast, CI-friendly (no DOM, no network)
 - [ ] Achieve >80% coverage (30 tests passing, coverage pending)
 - **Status:** ✅ **COMPLETE** (2026-01-02T13:34:38+01:00)
-- **Commit:** `728a68344` (2026-01-02T13:34:38+01:00) - feat(phase6): Task 6.2 - Create validation test suite
+- **Commit:** `497c23865` (2026-01-02T13:34:38+01:00) - feat(phase6): Task 6.2 - Create validation test suite
 - **Completed By:** Cursora
 - **Note:** Comprehensive test suite with 30 tests covering all Layout Grammar modules. Tests validate height resolution priorities, element fit validation, editor validation API, type contracts, adapter boundary normalization, and edge cases. All tests passing. DoD Profile: CRITICAL (Infrastructure & Operations / Validation).
 
@@ -4024,7 +4024,7 @@ A change is “done” only when it is:
 - [x] Document CI enforcement (guardrails, test suite, editor integration)
 - [x] Document migration (migration script usage)
 - **Status:** ✅ **COMPLETE** (2026-01-02T19:09:25+01:00)
-- **Commits:** `4c55606ff` (2026-01-02T19:09:25+01:00)
+- **Commits:** `e6a1be770` (2026-01-02T19:09:25+01:00)
 - **Completed By:** Cursora
 - **Note:**
   - Created `docs/LAYOUT_GRAMMAR.md` as the single canonical document for Layout Grammar
@@ -4420,9 +4420,9 @@ Current focus:
   - Updated tracker: Phase 6 marked as COMPLETE (3/3 tasks)
   - Updated Overall Progress: 28/28 tasks (100%)
 - **Verified:**
-  - Task 6.1: Migration script complete (`636d873ec`)
-  - Task 6.2: Validation test suite complete (`728a68344`)
-  - Task 6.3: Documentation complete (`4c55606ff`)
+  - Task 6.1: Migration script complete (`73729d92b`)
+  - Task 6.2: Validation test suite complete (`497c23865`)
+  - Task 6.3: Documentation complete (`e6a1be770`)
   - All Layout Grammar modules documented and tested
 - **CI Status:**
   - All local gates passing (npm install, build, type-check)

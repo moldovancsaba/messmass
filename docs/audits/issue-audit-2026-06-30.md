@@ -37,32 +37,32 @@ already-delivered work** — not about missing features.
 | 58 | V3 Admin & Designer Alignment (Phase 3) | 2026-03-13 | Narrative comment only, no commit/validation | none |
 | 59 | V3 Quantitative Data Migration (Phase 4) | 2026-03-13 | Narrative comment only | none |
 | 60 | V3 Legacy Sync Hook & Stability (Phase 5) | 2026-03-13 | Narrative comment only | none |
-| 64 | Admin UX: Mobile action contract — shared GDS action rail | 2026-06-24 | Commit `ea9bd63` + full gate list + Vercel Ready | p0, refactor, gds, a11y, mobile |
-| 65 | Admin UX: Unified list/card actions — mobile visibility | 2026-06-24 | (cluster of `ea9bd63`) | p0, refactor, gds, a11y, mobile |
+| 64 | Admin UX: Mobile action contract — shared GDS action rail | 2026-06-24 | Commit `af8ae0b` + full gate list + Vercel Ready | p0, refactor, gds, a11y, mobile |
+| 65 | Admin UX: Unified list/card actions — mobile visibility | 2026-06-24 | (cluster of `af8ae0b`) | p0, refactor, gds, a11y, mobile |
 | 66 | Admin Entities: Mobile-safe action surface policy | 2026-06-24 | (cluster) | p0, refactor, gds, a11y, mobile |
 | 67 | Organizations: Mobile management cards | 2026-06-24 | (cluster) | p0, refactor, gds, a11y, mobile |
 | 68 | Admin Workspaces: Custom mobile action surfaces | 2026-06-24 | (cluster) | p1, refactor, gds, a11y, mobile |
 | 69 | Quality: Mobile action visibility regression suite | 2026-06-24 | (cluster) | p1, test, validation |
 | 70 | Release: Mobile admin action UX gate | 2026-06-24 | (cluster) | p1, validation, docs |
-| 71 | Report Variants: Period API contract | 2026-06-24 | Commit `8218de8` + full gate list + Vercel Ready | p0, bug, api, report-variants |
-| 72 | Report Variants: Modal select contract | 2026-06-24 | (cluster of `8218de8`) | p0, bug, refactor, report-variants |
+| 71 | Report Variants: Period API contract | 2026-06-24 | Commit `bc100c4` + full gate list + Vercel Ready | p0, bug, api, report-variants |
+| 72 | Report Variants: Modal select contract | 2026-06-24 | (cluster of `bc100c4`) | p0, bug, refactor, report-variants |
 | 73 | Report Variants: Create form UX | 2026-06-24 | (cluster) | p0, bug, report-variants |
 | 74 | Report Variants: Period data integrity | 2026-06-24 | (cluster) | p1, validation, data-integrity |
 | 75 | Report Variants: Period selector regression suite | 2026-06-24 | (cluster) | p1, test, validation |
 | 76 | Report Variants: Period selector release gate | 2026-06-24 | (cluster) | p1, validation, docs |
 | 77 | Docs: synchronize v12.1.13 release, architecture, LLD | 2026-06-24 | Doc updates | docs |
-| 78 | [MF-101] Messmass event context API for Fanmass | 2026-06-26 | Commit `fb5acf2`, `dod:passed` | p0, api, integration |
+| 78 | [MF-101] Messmass event context API for Fanmass | 2026-06-26 | Commit `62886f9`, `dod:passed` | p0, api, integration |
 | 79 | [MF-103] Fanmass link registry and sync state | 2026-06-26 | `dod:passed` | p0, api, integration, ops |
 | 80 | [MF-107] Fanmass analytics ingestion / stats namespace | 2026-06-26 | `dod:passed` | p0, api, integration, ops |
-| 81 | [MF-108] Report variables / analytics mapping for Fanmass | 2026-06-26 | Commit `cdaab89`, `dod:passed` | p0, api, integration, docs |
+| 81 | [MF-108] Report variables / analytics mapping for Fanmass | 2026-06-26 | Commit `b5cf1ef`, `dod:passed` | p0, api, integration, docs |
 | 82 | [MF-109] GDS admin UX for Fanmass sync controls | 2026-06-26 | `dod:passed` | p0, integration, frontend, ops |
 | 83 | [MF-111] Cross-project release gate for Fanmass MVP | 2026-06-26 | `dod:passed` | p0, integration, ops, docs |
 
 ### Thematic clusters
 
 - **V3 platform migration (Phases 3–5)** — #58, #59, #60
-- **Mobile admin action UX / GDS action rail** — #64–#70 (7 issues, one delivery `ea9bd63`)
-- **Report-variant period selector reliability** — #71–#76 (6 issues, one delivery `8218de8`)
+- **Mobile admin action UX / GDS action rail** — #64–#70 (7 issues, one delivery `af8ae0b`)
+- **Report-variant period selector reliability** — #71–#76 (6 issues, one delivery `bc100c4`)
 - **Documentation sync** — #77
 - **Fanmass integration MVP (MF-101…MF-111)** — #78–#83 (6 issues)
 
@@ -82,11 +82,11 @@ Each closed issue's claimed artifact was located in the working tree. All presen
 | 71–74 | Period API contract, modal fix, data-integrity audit | `app/api/report-variants/**`; `scripts/audit-report-variant-periods.ts` (`npm run audit:report-variant-periods`) |
 | 78 | Event context API (MF-101) | `app/api/integrations/fanmass/events/[eventId]/context/route.ts` |
 | 79 | Link registry + sync state (MF-103) | `app/api/integrations/fanmass/events/[eventId]/{link,sync}/route.ts`; `lib/fanmassIntegration.ts` |
-| 80, 81 | Analytics ingestion + report variables (MF-107/108) | `lib/fanmassIntegration.ts`; `tests/fanmass-report-variables.test.ts`; commit `cdaab89` |
+| 80, 81 | Analytics ingestion + report variables (MF-107/108) | `lib/fanmassIntegration.ts`; `tests/fanmass-report-variables.test.ts`; commit `b5cf1ef` |
 | 83 | Cross-project release gate (MF-111) | `scripts/verify-fanmass-integration-contracts.ts` (`npm run test:fanmass`) |
 
-Referenced closure commits all resolve in history: `ea9bd63`, `8218de8`,
-`fb5acf2`, `cdaab89`.
+Referenced closure commits all resolve in history: `af8ae0b`, `bc100c4`,
+`62886f9`, `b5cf1ef`.
 
 **Verdict:** No phantom closures. The 23-issue backlog is genuinely delivered.
 
@@ -96,7 +96,7 @@ Referenced closure commits all resolve in history: `ea9bd63`, `8218de8`,
 
 ### Finding 1 — Release-gate CI cited as DoD was deleted after the issues closed (HIGH)
 
-Commit `38c87cd` ("Remove GitHub Actions workflows", **2026-06-29** — the current
+Commit `d18d3dd` ("Remove GitHub Actions workflows", **2026-06-29** — the current
 repo HEAD) deleted **all 8** workflows:
 
 ```
@@ -168,7 +168,7 @@ at all**. Per `PROJECT_MANAGEMENT.md` §5, every card should carry `Status`,
 
 #81 was first commented *"Partially unblocked … remaining acceptance requires
 report-template adoption, GDS operator UI, and live E2E"* and only later fully
-delivered (`cdaab89`) and closed. The end state is correct, but the intermediate
+delivered (`b5cf1ef`) and closed. The end state is correct, but the intermediate
 "partial" status on a still-open issue is the kind of ambiguity §1 of the PM doc
 warns against. Informational — flagging the pattern, not a defect.
 
@@ -214,9 +214,9 @@ run the audit from a session scoped to them).
 
 | Finding | Action taken |
 |---------|--------------|
-| 1 — CI removed | All 8 workflows restored verbatim from `38c87cd^` on branch `claude/repo-sandbox-issue-audit-1b6wvq`; decision tracked in issue **#88** (restore vs. documented replacement is the PO's call). |
+| 1 — CI removed | All 8 workflows restored verbatim from `d18d3dd^` on branch `claude/repo-sandbox-issue-audit-1b6wvq`; decision tracked in issue **#88** (restore vs. documented replacement is the PO's call). |
 | 2 — SSOT contradiction | `PROJECT_MANAGEMENT.md` §2/§3/§7 updated: issue SSOT is `moldovancsaba/messmass`; `mvp-factory-control` references marked historical. |
-| 3/4 — Weak V3 closures | #58, #59, #60 backfilled with code-verification comments naming the verified artifacts and the earliest traceable commit `e7aaf59` (2026-05-21; original delivering commits predate a history rewrite and are not individually traceable). |
+| 3/4 — Weak V3 closures | #58, #59, #60 backfilled with code-verification comments naming the verified artifacts and the earliest traceable commit `d2d1e7c` (2026-05-21; original delivering commits predate a history rewrite and are not individually traceable). |
 | 5 — Missing labels | #58–#60 retro-labeled (`product:messmass`, priority, type). |
 | 8 — Untracked TODOs | Tracked in issue **#89**; `HANDOVER.md` baseline synced to `v12.1.16`. |
 | 7 — Board access | Unchanged — requires access to Project 8 / `mvp-factory-control`. |
@@ -230,7 +230,7 @@ run the audit from a session scoped to them).
   cluster (#58, #60, #64, #71, #81).
 - Cross-checked each claimed deliverable against the working tree (component files,
   API routes, scripts, tests) and confirmed every cited commit
-  (`ea9bd63`, `8218de8`, `fb5acf2`, `cdaab89`) exists in history.
-- Confirmed CI state by inspecting commit `38c87cd` (`git show --stat`).
+  (`af8ae0b`, `bc100c4`, `62886f9`, `b5cf1ef`) exists in history.
+- Confirmed CI state by inspecting commit `d18d3dd` (`git show --stat`).
 - Cross-read `docs/PROJECT_MANAGEMENT.md`, `docs/HANDOVER.md`, and
   `docs/NEXT_AGENT_PROMPT.md` for governance/SSOT rules.

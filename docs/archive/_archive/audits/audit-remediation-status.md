@@ -215,7 +215,7 @@ Phase E — Reporting
 - DONE: **Feature flag enforcement at startup**: fail fast if required security flags are missing
   - Required: `ENABLE_BCRYPT_AUTH`, `ENABLE_JWT_SESSIONS`, `ENABLE_HTML_SANITIZATION`
   - Output: clear startup error message with remediation
-  - **Commit:** `b5ce1f70d` (2026-01-02T19:30:00+01:00)
+  - **Commit:** `2c86b0f11` (2026-01-02T19:30:00+01:00)
   - **Verification:** 
     - ✅ Type check passes
     - ✅ Build passes (validation skipped during build phase)
@@ -267,17 +267,17 @@ Phase E — Reporting
 
 - DONE: Enable + verify all security feature flags in production
   - **Status:** ⚠️ REQUIRES MANUAL ACTION IN VERCEL
-  - **Commit:** `7372f8915` (2026-01-02T19:45:00+01:00)
+  - **Commit:** `e89f50fe5` (2026-01-02T19:45:00+01:00)
   - **Verification:**
     - ✅ Verification script created (`scripts/verify-production-flags.ts`)
     - ✅ Startup validation will fail if flags missing (P0 feature flag enforcement)
     - ✅ Documentation created (`docs/archive/_archive/audits/archive-audits-misc-pack.md#p0-1-production-flags-setup`)
     - ⚠️ **Manual action required:** Set flags in Vercel Production environment
     - ⚠️ **Verification pending:** Production startup verification after flags are set
-- DONE: Enforce startup validation for required flags (`b5ce1f70d`)
+- DONE: Enforce startup validation for required flags (`2c86b0f11`)
 - DONE: Material Icons render as icons (not text labels)
   - **Status:** ✅ COMPLETE (code + verified)
-  - **Commits:** `367bf1d4c` (fix), `e1c9dc361` (tracker update)
+  - **Commits:** `32f0c9279` (fix), `a1e5d1783` (tracker update)
   - **Root Cause:** CSP blocked Material Icons stylesheet from `fonts.googleapis.com`
   - **Fix:** Updated CSP in `middleware.ts`:
     - Added `https://fonts.googleapis.com` to `style-src` directive

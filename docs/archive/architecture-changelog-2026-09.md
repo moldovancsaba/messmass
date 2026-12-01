@@ -88,7 +88,7 @@ const allContent = [...partnerContent, ...eventContent];
 
 #### TextChart Vertical Centering Fix
 
-**Problem** (commit cb867f5):
+**Problem** (commit 231978b):
 - TEXT chart content not vertically centered in grid cells
 - Different aspect ratios caused misalignment
 - Chart looked "floated" to top of container
@@ -111,7 +111,7 @@ const allContent = [...partnerContent, ...eventContent];
 
 #### Report Image Variables Fix
 
-**Problem** (commit 880e439):
+**Problem** (commit fe046d6):
 - Chart configurations referenced wrong variable names for report images
 - `reportImage` vs `reportImage1` naming inconsistency
 - Broken image display in reports

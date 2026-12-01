@@ -30,7 +30,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `hooks/useReportExport.ts`
 - `tests/export-validation.test.ts` (new)
 
-**Commit:** `03ae7a80a`
+**Commit:** `983b9780e`
 
 ---
 
@@ -42,7 +42,7 @@ This is a historical release checklist. It is archived and not an executable bac
 **Files Changed:**
 - `docs/archive/_archive/investigations/archive-investigations-pack-2026.md#a-r-08-render-determinism` (new)
 
-**Commit:** `4350215b5`
+**Commit:** `efdba4179`
 
 ---
 
@@ -76,7 +76,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `app/report/[slug]/ReportContent.tsx`
 - `tests/formula-error-handling.test.ts` (new)
 
-**Commit:** `a4c11e36c`
+**Commit:** `54ed33d4c`
 
 ---
 
@@ -91,7 +91,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `app/report/[slug]/page.tsx`
 - `tests/template-compatibility.test.ts` (new)
 
-**Commit:** `8662f0bbf`
+**Commit:** `f5e4874e9`
 
 ---
 
@@ -108,7 +108,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `app/report/[slug]/ReportContent.tsx`
 - `tests/chart-data-validation.test.ts` (new)
 
-**Commit:** `adcea2138`
+**Commit:** `1c3e4893c`
 
 ---
 
@@ -121,7 +121,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `ACTION_PLAN.md`
 - `ROADMAP.md`
 
-**Commit:** `7e58521fe`
+**Commit:** `9ca718231`
 
 ---
 
@@ -135,7 +135,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `lib/export/csv.ts`
 - `tests/export-csv-formatting.test.ts` (new)
 
-**Commit:** `def750c40`
+**Commit:** `c9fbc4519`
 
 ---
 
@@ -149,7 +149,7 @@ This is a historical release checklist. It is archived and not an executable bac
 - `docs/archive/_archive/investigations/archive-investigations-pack-2026.md#a-r-16-reporting-release-verification-pack` (new)
 - `ACTION_PLAN.md`
 
-**Commits:** `8b0568a99`, `053cd04a3`, `09792a912`, `3a020628e`
+**Commits:** `ffb162f51`, `49ba454f3`, `7a65c9b7a`, `69c808329`
 
 ---
 

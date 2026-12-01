@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-02T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app code @ 9696a554 (camera#776).
+Verified against the Camera app code @ 5b7bff9e (camera#776).
 
 > Audience: The people who set up an event in the Camera app (editors, operators) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner · Related: [E-mails to the users](guides-tutorial-camera-emails.md), [Approving photos at an event](guides-tutorial-approving-photos.md), [Camera app integration](guides-tutorial-camera-app.md)
 

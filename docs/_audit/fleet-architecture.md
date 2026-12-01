@@ -8,9 +8,9 @@ camera/fanmass/try-on/savetheworld carry pointers to it
 (savetheworld: `docs/_audit/savetheworld-in-the-fleet.md`). Header-less by
 design (docs:audit version gate).
 
-Verified messmass `0d8c1063` (E2 and E4 re-verified 2026-11-25, see below; earlier `cc6f1a23` 2026-11-14) · camera
-`ccd77d5` · fanmass `7268cf7` · try-on `1ccd284` · savetheworld `d87c776`
-(2026-09-28). Everything else on the messmass side was last read at `dd34e229`.
+Verified messmass `13ae239c` (E2 and E4 re-verified 2026-11-25, see below; earlier `b7e908c4` 2026-11-14) · camera
+`114ede7` · fanmass `8834351` · try-on `1ccd284` · savetheworld `d87c776`
+(2026-09-28). Everything else on the messmass side was last read at `a0dc38b3`.
 
 **2026-10-20 integration architecture update.** Camera owns event/submission
 records, consent, identity, retention, and vetting; Camera does not enqueue or
@@ -25,7 +25,7 @@ event-level analytics surfaces. The production archive cleanup has not yet been
 applied. Event matching was verified at 438/438 linked events with no duplicate
 or unmatched Camera event IDs.
 
-**2026-10-11 pass (camera 12.3.41, `c40aad85`; the other repos were not re-read).**
+**2026-10-11 pass (camera 12.3.41, `6a74c78c`; the other repos were not re-read).**
 camera removed the try-on integration (camera issue 557; record: camera
 `docs/TRYON_REMOVED.md`, git tag `tryon-integration-final`). Gone from camera:
 every `/admin/tryon/*` page, `/api/admin/tryon-*`, `/api/internal/tryon/*`,
@@ -43,16 +43,16 @@ database, unreferenced. The cross-event vetting page moved from
 the link on messmass's events list now points to it directly). E3 (the media
 feed), E4 (new calls both ways, below), the camera lines of E6 and the crons in
 the runtime topology were re-read. On the messmass side, E2's files have no
-commit since `dd34e229` (checked with `git log`) and E4's line references were
+commit since `a0dc38b3` (checked with `git log`) and E4's line references were
 re-checked and still hold; the camera, fanmass, try-on and savetheworld sides of E2
 and E5, and E7, were not re-read (E7 only for the try-on lines), and the messmass
 line references of E5 and of the security notes (`lib/auth/ssoOAuth.ts`,
-`lib/pageAccess.ts`, `lib/apiGuards.ts`) may have moved since `dd34e229`. Their
+`lib/pageAccess.ts`, `lib/apiGuards.ts`) may have moved since `a0dc38b3`. Their
 earlier stamps stand.
 
 **2026-09-28 pass.** Re-read on the messmass side: E2's analytics-summary pull
 (`lib/fanmassIntegration.ts:258`, `:343`), the E5 stakeholder login added by
-35bc7e3d, and the 2026-09-16/17 security wave (below). Re-read on both sides:
+7a988c2b, and the 2026-09-16/17 security wave (below). Re-read on both sides:
 E7 (savetheworld `src/lib/pledges/camera.ts`, `src/lib/camera/adminList.ts`,
 `src/lib/sportEvents/actions.ts`; camera `app/api/internal/savetheworld/**`,
 `lib/savetheworld/provision.ts`). Everything else carries the 2026-09-16
@@ -72,7 +72,7 @@ current-HEAD markers, not fresh reads of those edges.
 - **fanmass web crash-loop, 2026-09-15 → 09-28.** `/api/health` counted `jobs`
   with a full collection scan (~13s, twice per probe) against a 15s probe
   budget, so the supervisor restarted the web process ~7,000 times. Fixed in
-  fanmass 7268cf7 (metadata counts; the supervisor also catches `OSError`).
+  fanmass 8834351 (metadata counts; the supervisor also catches `OSError`).
   `GET /api/health` answered 200 on 2026-09-28 (14.5s).
 - **fanmass `apiKey` is unset.** `settings.json` has `apiKey: null` and neither
   `.env` nor the supervisor plist sets `FANMASS_API_KEY`, so `require_api_key`
@@ -195,7 +195,7 @@ Messmass. E2's event-summary integration remains for non-Camera Fanmass batches.
 > which a separate add-on will be rebuilt. The try-on repository keeps its own
 > contract document (`docs/TRYON_ATLAS_CONTRACT.md` there).
 
-Verified messmass n/a · camera `88c6839` · try-on `c8ba623`.
+Verified messmass n/a · camera `0f012fd` · try-on `c8ba623`.
 - **Transport**: shared Atlas DB only — **camera never calls try-on over HTTP**
   (no try-on host/port anywhere in camera lib/app/scripts) and nothing in the
   fleet reaches the try-on app-server (loopback `127.0.0.1:7860`, origin guard,
@@ -249,7 +249,7 @@ Camera deletion/ineligibility uses the matching photo tombstone. Authentication
 uses `FANMASS_INTEGRATION_TOKEN`. Messmass checks the exact Camera event ID and
 partner ID against the linked Messmass event before it stores the result.
 
-Re-verified at messmass `0d8c1063` (2026-11-25; earlier `cc6f1a23`, 2026-11-14). Fanmass creates no partners,
+Re-verified at messmass `13ae239c` (2026-11-25; earlier `b7e908c4`, 2026-11-14). Fanmass creates no partners,
 report variables or event summaries and sends no projected reach, completion or
 coverage values. Messmass owns the event aggregate and report variables, derived
 from received photo rows only. Since 2026-11-14 Fanmass also calls, all with the
@@ -337,11 +337,11 @@ the staged Camera/Fanmass source branches. The shared-secret email route is
 unrelated and remains.
 
 ### E4 · messmass ↔ camera (master data + session + email)
-Verified messmass `0d8c1063` (2026-11-25: `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
-`lib/cameraPartnerSync.ts`, `lib/cameraThemeNotify.ts`, `app/api/integrations/camera/*` and `app/api/auth/sso/*` re-checked against `cc6f1a23`; auth and payload contracts unchanged) · camera `06f3029` (both sides re-read 2026-09-16;
-messmass side re-checked 2026-09-28; re-read 2026-10-11 at messmass `5cc610c2`:
+Verified messmass `13ae239c` (2026-11-25: `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
+`lib/cameraPartnerSync.ts`, `lib/cameraThemeNotify.ts`, `app/api/integrations/camera/*` and `app/api/auth/sso/*` re-checked against `b7e908c4`; auth and payload contracts unchanged) · camera `9b75414` (both sides re-read 2026-09-16;
+messmass side re-checked 2026-09-28; re-read 2026-10-11 at messmass `13577acf`:
 the line references below still hold, the only changes are the additions listed
-under "Added since"; camera side re-read 2026-10-11 at `c40aad85` for
+under "Added since"; camera side re-read 2026-10-11 at `6a74c78c` for
 `lib/messmassClient.ts` and `app/api/internal/messmass/*`). **Bidirectional.**
 - **messmass → camera (master, outbound)**: messmass is master; provisions
   organizations/partners/events into camera via
@@ -369,8 +369,8 @@ under "Added since"; camera side re-read 2026-10-11 at `c40aad85` for
   :59-78; messmass route :35, :60, :70, :81). messmass → camera `POST /api/internal/messmass/sso-session`
   (messmass app/api/auth/sso/callback → lib/cameraClient.ts:76-80; camera route
   :36, :47, :67). Shared cookie domain via SESSION_COOKIE_DOMAIN on camera.
-- **Added since the 2026-09-16 read (re-read at messmass `5cc610c2` and camera
-  `c40aad85`, 2026-10-11)**, all with the same shared secret:
+- **Added since the 2026-09-16 read (re-read at messmass `13577acf` and camera
+  `6a74c78c`, 2026-10-11)**, all with the same shared secret:
   - *camera → messmass*: `GET /api/integrations/camera/events/{id}/frame-context`
     (the event's resolved look for camera's default frame: teams with logos,
     partner, report template and style, font; messmass
@@ -417,7 +417,7 @@ Verified consumer-side only (SSO repo not in scope).
   (app/api/admin/projects/[id]/route.ts:16, app/api/admin/permissions/route.ts:16
   — obsoletion candidates); the two collection routes and lib/ssoClient.ts were
   deleted under messmass#386.
-- **messmass stakeholder login** (messmass#231, 35bc7e3d): a second flow on the
+- **messmass stakeholder login** (messmass#231, 7a988c2b): a second flow on the
   SAME confidential client — `/api/auth/sso/stakeholder-login` →
   `/api/auth/sso/stakeholder-callback` (`getStakeholderOAuthCallbackRedirectUri`
   in lib/auth/ssoOAuth.ts). It does not consult the SSO per-app permission
@@ -463,7 +463,7 @@ Verified consumer-side only (SSO repo not in scope).
   docs/current-implementation.md and docs/entity-resolution.md).
 
 ### E7 · savetheworld ↔ camera (pledge wall, provisioning, selfie publishing)
-Verified camera `ccd77d5` · savetheworld `d87c776` (both sides re-read 2026-09-28).
+Verified camera `114ede7` · savetheworld `d87c776` (both sides re-read 2026-09-28).
 Mostly savetheworld-calls, plus one browser redirect camera → savetheworld.
 - **Caller**: savetheworld `src/lib/pledges/camera.ts` — `GET
   {CAMERA_BASE_URL}/api/internal/savetheworld/pledges?eventId=<CAMERA_PLEDGE_EVENT_ID>&limit=<n>`
@@ -483,7 +483,7 @@ Mostly savetheworld-calls, plus one browser redirect camera → savetheworld.
   `publishEventSelfies()` (`src/lib/sportEvents/actions.ts:106-118`) POSTs
   `/api/internal/savetheworld/events/{eventId}/publish-selfies`, which sets
   `isShareVisible` on that event's submissions. Scoped to the event since
-  camera 12.3.37 (ccd77d5); before that a second `$or` key overwrote the event
+  camera 12.3.37 (114ede7); before that a second `$or` key overwrote the event
   filter, so a call would have published not-yet-visible selfies across all
   events. Production forensics showed it had never been triggered.
 - **Post-selfie redirect (camera → savetheworld, browser)**: when
@@ -509,7 +509,7 @@ Mostly savetheworld-calls, plus one browser redirect camera → savetheworld.
 > untouched and meet no other fleet app. The text below is the plan and state as of
 > 2026-10-02.
 
-Camera side read at `bdd2d7b` (contract `docs/IMAGE_DIRECT_INTEGRATION.md`, callback
+Camera side read at `8b8b87a` (contract `docs/IMAGE_DIRECT_INTEGRATION.md`, callback
 route, env gate, release notes). The image.direct side is taken from that contract
 and its commit log at `d19ec26`; its code was not read in this pass.
 - **Purpose.** Replace the local try-on worker and the shared-Atlas queue (E1) with
@@ -570,9 +570,9 @@ and its commit log at `d19ec26`; its code was not read in this pass.
 State as of 2026-09-28; every item below is closed.
 - **fanmass**: fanmass#83 (0.0.0.0 bind + CORS `*` + 44 unauthenticated routes
   incl. raw fan photos and a mutating status GET) — CLOSED via fanmass#84
-  (10613ab, v12.2.0): bound to 127.0.0.1 with loopback-only CORS,
+  (05a5e2c, v12.2.0): bound to 127.0.0.1 with loopback-only CORS,
   require_api_key fails closed on an empty key, the orphan reconcile moved from
-  `GET /api/run-control/status` to a credentialed POST; then v12.2.1 (da82c5a)
+  `GET /api/run-control/status` to a credentialed POST; then v12.2.1 (4e9351b)
   put require_api_key on the 23 data GETs and require_image_access on the 6
   image-byte routes. Rotating the short api_key remains an operator step.
   fanmass#87 (dead pre-SPA templates/scripts cleanup) — CLOSED 2026-09-08.
@@ -582,31 +582,31 @@ State as of 2026-09-28; every item below is closed.
   `x-tryon-local-secret` on `POST /api/tryon/run` and
   `POST /api/worker/service-action` (28a76c2); the other routes stay
   loopback+origin-guard by design.
-- **camera**: camera#119 — CLOSED (2f0c088): sync GET requires the try-on
+- **camera**: camera#119 — CLOSED (b4cdaed): sync GET requires the try-on
   secret or Bearer CRON_SECRET (the route itself was removed with the try-on
   integration, issue 557); `PATCH /api/submissions/[submissionId]` allows
   the public first write only, admin appRole thereafter. camera#122 — CLOSED
-  (74265ba, v12.2.23): session cookie HMAC-signed, unsigned cookies rejected.
-- **messmass**: messmass#347 — CLOSED (52cff59e): `development_secret` cron
+  (5a3ba5f, v12.2.23): session cookie HMAC-signed, unsigned cookies rejected.
+- **messmass**: messmass#347 — CLOSED (67176b78): `development_secret` cron
   fallback removed (analytics-aggregation fails closed), the 8 google-sheet
   routes + `POST /api/admin/hashtag-style` require a session. messmass#348 —
-  CLOSED (9eccf118, v12.3.17): the two remaining fail-open cron variants
+  CLOSED (6a6f21cf, v12.3.17): the two remaining fail-open cron variants
   (`/api/bitly/sync`, `/api/cron/bitly-refresh`) fail closed and the Bitly cron
-  actually fires. messmass#386 — CLOSED (62a47a0d, v12.3.18): every debt read
+  actually fires. messmass#386 — CLOSED (7c4d0679, v12.3.18): every debt read
   route guarded per verified caller, the two stale-SSO admin collection routes
   + lib/ssoClient.ts deleted. Page-password-protected pages now issue a signed
   HttpOnly grant cookie and their data routes call requirePageAccess
   (lib/pageAccess.ts:2-12, :125).
 - **messmass security wave 2026-09-16/17** (#388–#397, all CLOSED):
   admin-session cookie HS256-verified in middleware and permissions narrowed by
-  role (#392/#391, 71b5e23f); the server decides page protection (#393/#389,
-  8bb4ad2a); 202 orphaned `page_passwords` removed (#390, e098deaa); three dead
-  modules deleted (#388/#394/#396, 09ac52f3); v3 organization scoping enforced
-  (#395, e0f0643f); login passwords no longer work as API keys (#397,
-  6f31990d). Alongside: five anonymous-write routes closed (7d3ef3bb) and
-  admin-only comments enforced (#400/#406/#407, c02f4b6f). 12.3.37 then
+  role (#392/#391, 15a275f7); the server decides page protection (#393/#389,
+  553cf09e); 202 orphaned `page_passwords` removed (#390, 53d75a38); three dead
+  modules deleted (#388/#394/#396, 9427adf8); v3 organization scoping enforced
+  (#395, 08b71d31); login passwords no longer work as API keys (#397,
+  99dd85f4). Alongside: five anonymous-write routes closed (b9b6061f) and
+  admin-only comments enforced (#400/#406/#407, e6579707). 12.3.37 then
   role-gated API-key management (`/api/admin/local-users/[id]/api-access`,
-  dd34e229).
+  a0dc38b3).
 
 ## How to keep this true (P6)
 Any change to a shared collection, cross-app endpoint, or integration token

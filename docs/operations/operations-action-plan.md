@@ -273,7 +273,7 @@ Historical entries follow below.
   - `mvp-factory-control#345` partner report related-event cards must show Total Fans Engaged
   - `mvp-factory-control#346` production delete-project failure path
 - BOARD: `#345` is `In Progress (NOW)`; `#346` is `Ready (NEXT)`.
-- CODE: hotfix code is already on `landing-overhaul` (`31978dfd6`); remaining work is documentation/version alignment and full evidence capture.
+- CODE: hotfix code is already on `landing-overhaul` (`48e45972f`); remaining work is documentation/version alignment and full evidence capture.
 - NEXT: finish docs + version bump to `11.60.1`, run gates, post SSOT evidence, then continue with the next tracked item.
 
 2026-02-24

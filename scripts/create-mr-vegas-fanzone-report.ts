@@ -411,7 +411,7 @@ export const BLOCKS: { name: string; charts: [string, number, string?][] }[] = [
     ],
   },
   {
-    name: "Notes for the Next Activation",
+    name: "Notes on the Data",
     charts: [
       ["report-text-2", 2],
       ["report-image-5", 2, "1:1"],

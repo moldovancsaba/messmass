@@ -123,9 +123,9 @@ The source baseline checked was the repository remote-main refs available on 202
 
 | Repository | Source baseline |
 |---|---|
-| Messmass | 181e49d5 |
-| Camera | 2e6c1eb8 |
-| Fanmass | 7032843 |
+| Messmass | cc38ce80 |
+| Camera | 11cee48f |
+| Fanmass | 751eed6 |
 
 These remote-main refs were fetched again on 2026-10-19 before implementation. Implementation branches start from these refs.
 

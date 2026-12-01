@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-09T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app code @ 2bc1aee (camera#491, camera#490)
+Verified against the Camera app code @ 7ef56bf (camera#491, camera#490)
 
 > Audience: The people who set up an event in the Camera app (editors, operators) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner · Related: [Layouts, messages and the dark area](guides-tutorial-camera-layouts-messages.md), [The giant screen](guides-tutorial-camera-giant-screen.md), [Camera app integration](guides-tutorial-camera-app.md)
 

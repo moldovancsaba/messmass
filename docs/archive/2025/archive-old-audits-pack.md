@@ -797,7 +797,7 @@ Comprehensive database cleanup and optimization completed across 30 MongoDB coll
 
 **Resolution:**
 1. Fixed `lib/users.ts` line 27: `'local_users'` → `'users'`
-2. Committed fix: `9dc45b5`
+2. Committed fix: `855520a`
 3. Pushed to GitHub → Vercel auto-deployment
 4. Auth restored within **5 minutes**
 
@@ -1458,10 +1458,10 @@ The {messmass} documentation suite has **significant inconsistencies** between t
    - Content visibility fixes not documented
 
 3. **Recent Fixes** (from git history)
-   - `cb867f5` - TextChart vertical centering with aspect ratio support
-   - `880e439` - Fix report image variables in chart configuration
-   - `bb4c965` - Fix template dropdown and add debugging
-   - `58aa0a0` - Fix partner-level content visibility
+   - `231978b` - TextChart vertical centering with aspect ratio support
+   - `fe046d6` - Fix report image variables in chart configuration
+   - `5c51204` - Fix template dropdown and add debugging
+   - `115f2a5` - Fix partner-level content visibility
 
 **Current State in ARCHITECTURE.md:**
 - Section exists: "Template System Architecture (v11.29.0)" (lines 562-638)
@@ -1594,12 +1594,12 @@ The {messmass} documentation suite has **significant inconsistencies** between t
 
 **From Git History:**
 ```
-19f3cfe feat: Major API enhancement and testing infrastructure (v11.29.0)
-cb867f5 Fix TextChart vertical centering with aspect ratio support
-880e439 Fix report image variables in chart configuration
-bb4c965 Fix template dropdown and debugging
-58aa0a0 Fix partner-level content visibility
-9e4496b feat: Complete partner report system with custom templates
+d0601aa feat: Major API enhancement and testing infrastructure (v11.29.0)
+231978b Fix TextChart vertical centering with aspect ratio support
+fe046d6 Fix report image variables in chart configuration
+5c51204 Fix template dropdown and debugging
+115f2a5 Fix partner-level content visibility
+39f6b0a feat: Complete partner report system with custom templates
 ```
 
 **Fix Required:**
@@ -1716,8 +1716,8 @@ bb4c965 Fix template dropdown and debugging
 
 **From Git History:**
 ```
-c7010e0 perf: Fix Material Icons font preload warnings
-1b3df10 fix: Properly fix Material Icons preload warnings + bump to v11.29.0
+128026e perf: Fix Material Icons font preload warnings
+f799722 fix: Properly fix Material Icons preload warnings + bump to v11.29.0
 ```
 
 **Current Documentation:**

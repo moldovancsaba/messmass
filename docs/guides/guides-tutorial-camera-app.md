@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-11T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Integration flow verified against code @ 62a47a0d (messmass#349); the numbers and look-change endpoints re-checked on 2026-10-11 against messmass and the Camera app (camera 12.3.41)
+Integration flow verified against code @ 7c4d0679 (messmass#349); the numbers and look-change endpoints re-checked on 2026-10-11 against messmass and the Camera app (camera 12.3.41)
 
 > Audience: Operators + technical implementers · Prerequisites: You can create partners and events in messmass · Related: [Events](guides-tutorial-events.md) · [Partners](guides-tutorial-partners.md) · [Organisations](guides-tutorial-organisations.md) · [Fanmass](guides-tutorial-fanmass.md)
 

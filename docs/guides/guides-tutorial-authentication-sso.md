@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-09-04T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-SSO/auth flow verified against code @ 62a47a0d (messmass#349)
+SSO/auth flow verified against code @ 7c4d0679 (messmass#349)
 
 > Audience: Operators and technical implementers · Prerequisites: Admin sign-in for most tasks; environment access for setup · Related: [Sharing & access](guides-tutorial-sharing-access.md), [Organisations](guides-tutorial-organisations.md), [Bitly integration](guides-tutorial-bitly.md)
 

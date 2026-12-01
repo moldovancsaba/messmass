@@ -11,7 +11,7 @@ History: `12.2.0` was adopted by all four on 2026-08-20, but the apps then
 bumped independently (messmass reached 12.3.27, camera 12.2.24, fanmass and
 try-on 12.2.3) because the rule below was documented, not enforced. On
 2026-09-08 the three siblings rose to messmass's next number, 12.3.28, in one
-coordinated change (a2e6cb39). Highest-wins again: messmass's `version:verify`
+coordinated change (96c48d6c). Highest-wins again: messmass's `version:verify`
 gate only moves forward. savetheworld joined the fleet at 12.3.31. The rule
 slipped once more: 12.3.36 (2026-09-14/15) reached messmass, camera and
 savetheworld but not fanmass or try-on, which stayed on 12.3.35 until 12.3.37.

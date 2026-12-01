@@ -99,7 +99,7 @@ Current organization management behavior verified in code:
 
 - Bootstrap the V3 master organization: `npx tsx scripts/v3/bootstrap-org.ts`
 - Verify V3 organization RBAC logic: `npx tsx scripts/v3/test-permissions.ts`
-- V3 organization scoping (`resolveV3OrgId`, `lib/middleware/v3/orgContext.ts`): `npx jest tests/v3-org-scoping.test.ts`. (`scripts/verify-v3-middleware.ts` no longer runs: it imports `lib/v3/middleware.ts`, deleted in e0f0643f.)
+- V3 organization scoping (`resolveV3OrgId`, `lib/middleware/v3/orgContext.ts`): `npx jest tests/v3-org-scoping.test.ts`. (`scripts/verify-v3-middleware.ts` no longer runs: it imports `lib/v3/middleware.ts`, deleted in 08b71d31.)
 
 ## Report And Data Diagnostics
 

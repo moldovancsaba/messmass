@@ -29,7 +29,7 @@ This document serves as the single canonical closure record for all completed an
 
 **Status:** ✅ DONE + VERIFIED  
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
-**Commit:** `d8eacd430` - "fix(layout-grammar): Remove overflow scrolling from PIE legends and code blocks"  
+**Commit:** `00facb07f` - "fix(layout-grammar): Remove overflow scrolling from PIE legends and code blocks"  
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app`  
 **Preview Verification:** ✅ Complete - All 4 fixes verified, CSS changes confirmed, deployment successful
 
@@ -50,7 +50,7 @@ This document serves as the single canonical closure record for all completed an
 
 **Status:** ✅ DONE + VERIFIED  
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
-**Commit:** `da4645f75` (included in `5dd8e1b1`)  
+**Commit:** `d6b4fbe96` (included in `d0effec8`)  
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app`  
 **Preview Verification:** ✅ Complete - All 4 fixes verified, content wraps instead of truncating
 
@@ -72,7 +72,7 @@ This document serves as the single canonical closure record for all completed an
 
 **Status:** ✅ DONE + VERIFIED  
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
-**Commit:** `da4645f75` (included in `5dd8e1b1`)  
+**Commit:** `d6b4fbe96` (included in `d0effec8`)  
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app`  
 **Preview Verification:** ✅ Complete - All 2 fixes verified, content visible through reflow without clipping
 
@@ -102,11 +102,11 @@ This document serves as the single canonical closure record for all completed an
 - Phase 5: [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)
 
 **Commits:**
-- Phase 1: `257fed9ac`, `15d76b326`, `df3ef2df0`
-- Phase 2: `942a4e642`, `fb75d13c3`, `2b0d7f50e`
-- Phase 3: `c5a39f725`, `c8050e2e8`, `16b819b54`
-- Phase 4: `2c312f57f`, `0b234300d`, `02ed61f57`
-- Phase 5: `ddadbe978`, `85ba3a1ec`, `54452bd12`, `3f331c889`
+- Phase 1: `11a9cce13`, `3a3713530`, `ba2ef1bd7`
+- Phase 2: `5e4c9e44a`, `0acf7f05f`, `c89a96d23`
+- Phase 3: `b2804c43d`, `f00176940`, `10fa3f1c7`
+- Phase 4: `2b1b8e788`, `6f1b2a53e`, `95dfeec29`
+- Phase 5: `4e24bb4be`, `76f11e956`, `df98149f2`, `e51cdee9c`
 
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app/`  
 **Preview Verification:** ✅ All checks passed (no console warnings, no layout shifts, no clipping/truncation, heights remain deterministic)
@@ -143,9 +143,9 @@ This document serves as the single canonical closure record for all completed an
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
 **Solution Design:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
 **Commits:**
-- Phase 1: `fafe7e891`, `6341f78c8`
-- Phase 2: `e69a28d4f`
-- Phase 3: `a8d872d9e`, `f16341416`, `0b8d58256`, `fd040559a`
+- Phase 1: `7328f85b1`, `35ddc367b`
+- Phase 2: `4deff729a`
+- Phase 3: `c9545206f`, `4d83daf68`, `bed039c3f`, `efdcc6811`
 - BAR chart remediation: multiple commits
 
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app/`  
@@ -183,7 +183,7 @@ This document serves as the single canonical closure record for all completed an
 
 **Status:** ✅ DONE + VERIFIED  
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
-**Commits:** `fd040559a` (investigation), `72859a15b` (remediation)  
+**Commits:** `efdcc6811` (investigation), `35dc91ecc` (remediation)  
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app/`  
 **Preview Verification:** Verdict: CLIPPING = YES (preventive fix applied). Code analysis revealed `overflow: hidden` violates Layout Grammar rule for content layers. Remediation applied before visual verification.
 
@@ -210,7 +210,7 @@ This document serves as the single canonical closure record for all completed an
 
 **Status:** ✅ DONE + VERIFIED  
 **Investigation:** [docs/audits/audits-audit-evidence-index.md](docs/audits/audits-audit-evidence-index.md)  
-**Commits:** `1ef0372cf` (investigation), `ae374d37a` (remediation)  
+**Commits:** `47e36d311` (investigation), `a55801b2f` (remediation)  
 **Preview URL:** `https://messmass-git-preview-2026-01-02-agentic-coordination-narimato.vercel.app/`  
 **Preview Verification:** Verdict: COMPRESSION = YES (code analysis indicated risk, remediation applied). Enhanced `validatePieElementFit()` to calculate required height based on legend item count, added PIE chart height adjustment to `resolveBlockHeightWithDetails()`, added `legendItemCount` to `contentMetadata` for PIE charts.
 

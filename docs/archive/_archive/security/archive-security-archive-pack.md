@@ -2659,7 +2659,7 @@ Owner: Security
 
 **Status:** ✅ **COMPLETE**  
 **Date:** 2025-01-XX  
-**Commit:** `5f9da39`  
+**Commit:** `2caedab`  
 **Branch:** `main`
 
 ---
@@ -2871,7 +2871,7 @@ if (FEATURE_FLAGS.USE_SANITIZED_HTML) {
 
 ## Commit History
 
-- `5f9da39` - feat(security): Implement HTML sanitization for XSS protection (Phase 3)
+- `2caedab` - feat(security): Implement HTML sanitization for XSS protection (Phase 3)
 
 ---
 
@@ -2893,7 +2893,7 @@ Owner: Security
 
 **Status:** ✅ **COMPLETE**  
 **Date:** 2025-01-XX  
-**Commit:** `0e8d2b4`  
+**Commit:** `104207d`  
 **Branch:** `main`
 
 ---
@@ -3112,7 +3112,7 @@ if (FEATURE_FLAGS.USE_SAFE_FORMULA_PARSER) {
 
 ## Commit History
 
-- `0e8d2b4` - feat(security): Implement safe formula parser to replace Function() constructor (Phase 4)
+- `104207d` - feat(security): Implement safe formula parser to replace Function() constructor (Phase 4)
 
 ---
 

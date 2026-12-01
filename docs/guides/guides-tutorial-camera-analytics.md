@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-12T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app code @ c40aad85 (camera#521, phase 1: the numbers of the existing data; phase 2: the Journey tab and its anonymous recording); the decline reasons from the list and the vetting words @ a991758c (camera#628, camera pull request 629, not merged yet)
+Verified against the Camera app code @ 6a74c78c (camera#521, phase 1: the numbers of the existing data; phase 2: the Journey tab and its anonymous recording); the decline reasons from the list and the vetting words @ a991758c (camera#628, camera pull request 629, not merged yet)
 
 > Audience: The people who run an event in the Camera app (event managers, operators) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner (or you are a global admin) · Related: [Approving photos at an event](guides-tutorial-approving-photos.md) · Magyar változat: [lent / below](#magyar-valtozat)
 

@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-09-28T12:00:00.000Z
 Canonical: Yes
 Owner: Security
-Auth flow verified against code @ dd34e229 (messmass#349; re-verified 2026-09-28)
+Auth flow verified against code @ a0dc38b3 (messmass#349; re-verified 2026-09-28)
 
 **Version:** 12.7.0
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
@@ -263,13 +263,13 @@ All prompts submit to `PUT /api/page-passwords`, which mints the `page-access` g
 - Successful login mints a JWT signed HS256 with `JWT_SECRET` (`lib/sessionTokens.ts:2`); the old unsigned base64 format was removed (F-002)
 - Payload: `{userId, role, expiresAt, token}` plus the standard `iat`/`exp` claims
 - Cookie: HttpOnly, SameSite=Lax, Secure (production), 7-day expiration
-- `middleware.ts` verifies the signature and expiry of this cookie with Web Crypto (`lib/edgeSessionToken.ts`) before any `/admin/**` page loads (F-003, #392, 71b5e23f); user existence and role are checked per route by `getAdminUser()` / `requireAdmin()`
+- `middleware.ts` verifies the signature and expiry of this cookie with Web Crypto (`lib/edgeSessionToken.ts`) before any `/admin/**` page loads (F-003, #392, 15a275f7); user existence and role are checked per route by `getAdminUser()` / `requireAdmin()`
 
-**Stakeholder Session (messmass#231, 35bc7e3d):**
+**Stakeholder Session (messmass#231, 7a988c2b):**
 - An admin invites an external sponsor/agency/media/operator with `POST /api/stakeholder/invite`, which writes a grant (email, role, scope) to the `stakeholder_grants` collection (`lib/stakeholderGrants.ts`).
 - The stakeholder signs in through the same SSO client via `GET /api/auth/sso/stakeholder-login`; `GET /api/auth/sso/stakeholder-callback` exchanges the code exactly like the admin callback, then looks the verified email up in `stakeholder_grants` instead of the SSO per-app permission store, so no SSO staff permission is needed.
 - On a match it sets a separate HttpOnly `stakeholder-session` cookie (JWT HS256, `JWT_SECRET`, 30 days; `lib/auth/stakeholderSession.ts`) scoped to one report.
-- `requireStakeholderRole` (`lib/apiGuards.ts`) is the guard for it; as of dd34e229 no route consumes it yet. The `stakeholder-callback` redirect_uri must be registered on SSO before the flow is reachable.
+- `requireStakeholderRole` (`lib/apiGuards.ts`) is the guard for it; as of a0dc38b3 no route consumes it yet. The `stakeholder-callback` redirect_uri must be registered on SSO before the flow is reachable.
 
 **Page-Specific Passwords:**
 - Each page (`event-report`, `partner-report`, `organization-report`, `edit`, `partner-edit`, `organization-edit`, `filter`, `hashtag`, `global-report`) can have a unique MD5-style token (32 hex chars)
@@ -1200,10 +1200,10 @@ Public REST callers (`/api/public/*` only) authenticate with a per-user Bearer k
   exactly once.
 - **Enable / disable**: `PUT` on the same route with `{ enabled: boolean }` toggles
   `apiKeyEnabled` (same role rule). `apiWriteEnabled` is checked only by
-  `requireAPIWriteAuth`, which no route calls as of dd34e229, and no admin endpoint
+  `requireAPIWriteAuth`, which no route calls as of a0dc38b3, and no admin endpoint
   sets it (`toggleAPIWriteAccess` in `lib/users.ts` has no route caller).
 - **No password fallback**: login passwords are never accepted as API keys; the legacy
-  password-as-key path was removed (6f31990d, #397/F-011). An account without an
+  password-as-key path was removed (99dd85f4, #397/F-011). An account without an
   `apiKeyHash` has no working key until an admin rotates one.
 - **Error codes** (`lib/apiAuth.ts`): `MISSING_TOKEN`, `INVALID_TOKEN`,
   `API_ACCESS_DISABLED`, `AUTH_ERROR` and `COOKIES_NOT_ALLOWED` (all 401),
