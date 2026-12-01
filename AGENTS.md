@@ -41,8 +41,8 @@ default behavior is not a valid reason to violate it.
 - **Commit identity and history (owner answers 587, 592 and 593, 2026-12-01):** every commit
   on `main` in messmass, camera, sso, fanmass and planetbrain was rewritten so no commit
   message carries an AI attribution line and no commit names an AI tool as author or
-  committer (196 `Claude <noreply@anthropic.com>` identities became the owner's); the
-  quoted Warp trailers in the release notes and archive docs were removed. The shared
+  committer (196 AI tool identities became the owner's); the
+  quoted AI attribution lines in the release notes and archive docs were removed. The shared
   commit-msg hook `/Users/Shared/Projects/.agents/hooks/commit-msg` (linked into each
   repo's hooks folder) strips such lines and refuses a commit whose author or committer is
   an AI tool. A PR opened through a GitHub App can still carry a platform "via ..." badge
