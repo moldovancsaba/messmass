@@ -18,19 +18,9 @@ const renderer = new marked.Renderer();
 // HOW: Use default heading renderer (preserves h1, h2, h3, h4, h5, h6)
 // NOTE: Heading levels are preserved, CSS will style them with relative sizes
 
-// WHAT: Override paragraph renderer to preserve line breaks
-// WHY: Ensure single line breaks create <br> tags, not just paragraph breaks
-// HOW: Custom paragraph renderer - marked with breaks:true already handles this
-// NOTE: The paragraph renderer receives a Paragraph token object, not a string
-renderer.paragraph = ({ tokens }: any) => {
-  // WHAT: Render paragraph tokens and ensure line breaks are preserved
-  // WHY: Preserve user's line breaks from Enter key
-  // HOW: marked with breaks:true should already convert \n to <br>
-  // NOTE: We just ensure the paragraph wraps correctly
-  if (!tokens || tokens.length === 0) return '<p></p>';
-  // Let marked handle the rendering, we just wrap it
-  return '<p>' + (tokens.map((t: any) => t.raw || '').join('') || '') + '</p>';
-};
+// WHAT: Paragraphs use marked's default renderer (owner answer 584, 2026-12-01).
+// WHY: A custom override joined the raw tokens, so **bold**, *italic*, links and line breaks inside a paragraph
+// reached clients as raw markdown. The default renders the inline tokens; breaks:true turns \n into <br>.
 
 // WHAT: Enable all markdown features (blockquotes, code, strikethrough, etc.)
 // WHY: Full markdown support for universal text decoration

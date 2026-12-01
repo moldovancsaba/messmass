@@ -16,6 +16,8 @@ const customJestConfig = {
     // ESM-only and next/jest's transform config can't be overridden to parse
     // it (transformIgnorePatterns alone did not work here).
     '^uuid$': '<rootDir>/tests/__mocks__/uuid.js',
+    // marked's "node" export is ESM-only too; its UMD build is CommonJS-loadable.
+    '^marked$': '<rootDir>/node_modules/marked/lib/marked.umd.js',
   },
   testMatch: [
     '**/tests/**/*.test.ts',
