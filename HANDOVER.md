@@ -1,9 +1,9 @@
 # Session Handover — messmass
 
-Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes in `docs/operations/operations-release-notes.md`; `main` 16ac44d2).
+Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes in `docs/operations/operations-release-notes.md`; `main` 6226b124).
 
 **2026-12-01: state of messmass since 2026-11-21 (read this first).**
-1. **How work lands now:** the owner is the only developer. No pull requests: run `publish-gate.sh --prepare` (full CI parity) before the commit, push straight to `main`, then `publish-gate.sh --verify-remote` until GitHub Actions and Vercel are green (workspace `AGENTS.md`). Every database write goes through the preflight skill (`--audit-clusters`, `--snapshot`, field-scoped `$set`, `--verify`). No AI attribution in commit messages: on 2026-12-01 every Claude/Warp/Cursor line was removed from `main` in all five repos (history rewritten, file trees identical, messmass `main` ee55be6d became ce7d961b; commit ids quoted in the docs were switched to the new ids) and a shared commit-msg hook (`/Users/Shared/Projects/.agents/hooks/commit-msg`) strips new ones. Worktrees and branches made before that sit on the old history: move them with `git rebase --onto origin/main <old base>` before reuse.
+1. **How work lands now:** the owner is the only developer. No pull requests: run `publish-gate.sh --prepare` (full CI parity) before the commit, push straight to `main`, then `publish-gate.sh --verify-remote` until GitHub Actions and Vercel are green (workspace `AGENTS.md`). Every database write goes through the preflight skill (`--audit-clusters`, `--snapshot`, field-scoped `$set`, `--verify`). No AI attribution in commit messages: on 2026-12-01 every Claude/Warp/Cursor line was removed from `main` in all five repos (history rewritten, file trees identical, messmass `main` ee55be6d became 177d8329; commit ids quoted in the docs were switched to the new ids) and a shared commit-msg hook (`/Users/Shared/Projects/.agents/hooks/commit-msg`) strips new ones. Worktrees and branches made before that sit on the old history: move them with `git rebase --onto origin/main <old base>` before reuse.
 2. **One database cluster:** since 2026-11-23 (v12.3.52) production and local both use `messmass-cluster.r96vlxs` (database `messmass`); the dual-cluster wording in the 2026-11-20 and 2026-11-21 entries below and in older docs is out of date. The `messmass` database password and the Camera database password were rotated on 2026-11-29/30 after they leaked in public commits; a gitleaks secret scan with a MongoDB-URI rule runs in CI.
 3. **Shipped 2026-11-24 to 2026-11-27 (v12.3.52 to v12.7.0):** club and brand logo registries, club clusters, partner directory deduplication (37 groups marked `merged`, nothing deleted), the 15-item sidebar, the event, partner and organization hubs and full-page editors (milestone 16, issues #565 to #574: built; on 2026-12-01 the boxes the code and tests prove were ticked, the rest wait for a signed-in look or have open gaps, see each issue), modal accessibility, proof-review page on GDS#81.
 4. **Shipped 2026-11-29 to 2026-12-01 (unreleased section of the release notes):** review of the 125 unreviewed commits (register 541 to 559) and its fixes: open admin write routes closed, the bulk consent stamp of 2026-11-21 repaired on both sides, dangerous scripts deleted, Bitly connector removed (its numbers stay, nothing syncs). Reports: the layout audit (rows wrap by readable width, five widths checked on 61 templates), the SEYU Report Template and Theme with the admin preview page `/admin/report-preview`, the admin home search, "Total Photos Captured" = the larger of the typed tallies and the reviewed (approved + refused) count, every euro figure labelled "Estimate" with its method, drive and Camera photos no longer counted twice, unknown rates hidden instead of 0, registrations no longer used as opt-ins, 0:0 without a recorded result no longer a draw, hand-typed attendance and unsourced capacities flagged as "Unverified figures" in the event editor (field `unverifiedStats` on 120 events), bold/italic/links/line breaks in report text boxes, the Mr Vegas Fanzone report (Grand Slam of Darts 2026, from a contacts CSV, no personal data stored; `scripts/create-mr-vegas-fanzone-report.ts`).
@@ -43,14 +43,14 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
 
 **2026-11-06:**
 1. **Done (merged, deployed to `messmass.com`):**
-   - **Editorial Report System Redesign (`288d177b`, `f7925034`):**
+   - **Editorial Report System Redesign (`eaaa5276`, `e491790d`):**
      - Upgraded LayoutV2 block calculation (`lib/layoutV2BlockCalculator.ts`) to a 6-unit desktop grid (`MAX_BLOCK_UNITS = 6`) with content-driven row heights (`124px` compact KPI rows, `340px` bar/pie rows, `380px` image rows) and multi-row block coalescing (`coalesceReportBlocks` in `app/report/[slug]/ReportContent.tsx`).
      - Eliminated mobile KPI vertical dead space (`min-height: 250px` bug) and activated a 2-column `.metricRow` mobile KPI grid (`app/report/[slug]/ReportContent.module.css`).
      - Redesigned KPI, horizontal bar, and donut card anatomy (`app/report/[slug]/ReportChart.tsx`, `app/report/[slug]/ReportChart.module.css`, `components/CellWrapper.module.css`).
      - Added `StyleGuardian` (`lib/theme/styleGuardian.ts`, `tests/theme/styleGuardian.test.ts`) enforcing a 3-tier neutral ink hierarchy, hairline borders, WCAG contrast checks, and a 5-step monochromatic brand tint ramp (`deriveBrandRamp`) for bar charts.
      - Upgraded `evaluateFormula()` (`lib/formulaEngine.ts`) and `lib/contentSlots.ts` with on-the-fly derived KYC metrics (`allImages`, `totalImages`, `remoteFans`, `stadium`, `totalFans`, `totalUnder40`, `totalOver40`, `socialVisit`), legacy `[TEXT_1]`/`[IMAGE_1]` slot resolution, and automatic zero-total Pie/Bar suppression (`lib/report-calculator.ts`).
      - Sanitized 38 `report_styles`, normalized chart unit widths across `data_blocks`, and updated `report_templates` and `reports` to `desktopUnits: 6` in MongoDB Atlas.
-   - **Cloudflare R2 Complete Image Recovery (`e93ce119`):**
+   - **Cloudflare R2 Complete Image Recovery (`0e0c0ffd`):**
      - Recovered all 224 cold-storage `i.ibb.co` URLs into Cloudflare R2 (`/reports/<sha256>.<ext>`), mapped all 7 legacy 404 partner badges to their authoritative R2 partner logos (`/logos/<sha256>.<ext>`), and updated all 511 affected fields across 172 MongoDB documents (`projects`: 171, `v3_activities`: 194, `v3_entities`: 90, `partners`: 48, `report_variants`: 7, `bitly_links`: 1).
      - Confirmed **0** remaining `ibb.co` / `imgbb.com` URLs and **0** remaining `/assets/placeholders/image-missing.svg` references across all 71 MongoDB collections.
 
@@ -68,7 +68,7 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
 **2026-10-12, end of day: what messmass did, what is next, what is open.** The camera handover (`HANDOVER.md` in the camera repo, "Status 2026-10-12, end of day") is the one page for the whole fleet; this is messmass's part.
 1. **Done since the 2026-10-11 pass (merged, live):**
    - Partner template (PR 474, issue 430): the report template and style find an event's partner through `partner1Id` (`lib/projectPartnerRef.ts`; the legacy `partner1` stays as a fallback because `/admin/project-partners` still writes it). **Visible change:** an event whose partner has a template or style and that has none of its own now shows the partner's.
-   - Rate limits and drift (PR 475, issue 470): reads 500 to 120 a minute per IP and path; report pages (`/report/`, `/partner-report/`, `/filter/`, `/hashtag/`) are the public class at 60 a minute; about 15 wrong statements in `docs/architecture.md`, the READMEs and comments fixed; the drift register is at 85 entries (stamp `f12cdb26`).
+   - Rate limits and drift (PR 475, issue 470): reads 500 to 120 a minute per IP and path; report pages (`/report/`, `/partner-report/`, `/filter/`, `/hashtag/`) are the public class at 60 a minute; about 15 wrong statements in `docs/architecture.md`, the READMEs and comments fixed; the drift register is at 85 entries (stamp `9544f766`).
    - Dependencies (PRs 478, 479, 476, 477): unused test and lint packages and a dead Google Sheets client removed; ESLint 8 to 9 with `eslint.config.mjs`; the sprintf-js chain gone (alert 47 closed at the root); `lib/clipboard.ts` replaces `document.execCommand('copy')` in two admin dialogs; `npm test` runs `node --no-sparkplug` because of a V8 garbage-collector bug in Node 24.19.0 on macOS arm64 (SIGSEGV in a jest worker; documented in `AGENTS.md` and `docs/architecture.md`, retire the flag after a Node update); `jest.setup.js` mocks the Mongo client for every suite. Packages 885 to 835; `npm audit` 5 high (dev only, no patched release: `braces` through `eslint-config-next`), 0 in production.
    - The CI actions run on the Node 24 versions and the workflow ran green on `ubuntu-26.04`.
 2. **Next:** nothing in messmass is needed for the match on 2026-10-16. The owner looks at one event whose partner has a report template (camera test plan T50) and at one report under the new limits (T48, T49). After the match: the messmass route and triggers for the journey counters camera computes (they stay off until the owner decides).
@@ -91,9 +91,9 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
 **2026-10-02 status (verified against git, GitHub, Vercel and the local Mac)**
 *(Since 2026-10-10 camera has no try-on integration and no image.direct callback any more, camera issue 557, so the try-on and image.direct statements in this block are history; see the 2026-10-11 pass in `docs/_audit/fleet-architecture.md`.)*
 - **Versions and production.** messmass, camera, fanmass, try-on and savetheworld
-  are on 12.3.40 (sso 5.41.0). messmass `f3815189`, savetheworld `052ef84` and
-  sso `6670e7fe` are what production serves; CI is green on every `main`. camera
-  `main` is at `8b8b87a` (live) with five commits after 12.3.40 and no version bump
+  are on 12.3.40 (sso 5.41.0). messmass `f0225e24`, savetheworld `052ef84` and
+  sso `5f2bc1fe` are what production serves; CI is green on every `main`. camera
+  `main` is at `b842d32` (live) with five commits after 12.3.40 and no version bump
   (see "image.direct" below).
 - **Editor fix is working in use.** 32 saves landed on the second event that had
   been all zeros after the 2026-09-30 deploy; it now holds 18 non-zero values.
@@ -139,7 +139,7 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
 - **Event editor incident and fix (v12.3.39, PR #417).** An event with no edit
   password opened its editor for the operator, but every `PUT /api/projects`
   answered 401 and the editor showed "Save Error" for 3 seconds, then "Ready"
-  (PZPN x Bosnia and Herzegovina, 2026-09-27; the cause landed in 553cf09e on
+  (PZPN x Bosnia and Herzegovina, 2026-09-27; the cause landed in 243b9088 on
   09-16). The loader now issues a signed grant when the editor is opened by its
   edit link and has no password, editors show a persistent "Not saved" status and
   keep unsaved values on the device, an editor that cannot save is read-only,
@@ -164,7 +164,7 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
   cleared and the compliance check made blocking (#387, v12.3.26), GDS
   installed from vendored tarballs (v12.3.29), fleet version re-aligned
   (12.3.28), savetheworld added to the fleet map (v12.3.31).
-- **2026-09-09**: API keys decoupled from login passwords (5b2e3fc5, #397);
+- **2026-09-09**: API keys decoupled from login passwords (5e0405d7, #397);
   the docs gate hard-fails on stale or unresolvable contract stamps (#346).
 - **2026-09-16/17**: sponsorship platform Phase A (#226–#236, #244) and a
   security wave (#388–#397, #400/#406/#407) went to `main` as 80 commits
@@ -172,13 +172,13 @@ Last verified: 2026-12-01 (v12.7.0 plus the unreleased 2026-11-30/12-01 changes 
   v12.3.36" in the `[v12.3.37]` entry of
   [docs/operations/operations-release-notes.md](docs/operations/operations-release-notes.md).
 - **2026-09-28 alignment audit (v12.3.37)**: fanmass web crash-loop fixed
-  (fanmass 8834351), camera publish-selfies scoped to its event (camera
-  114ede7), API-key management role-gated (admin/superadmin only), version
+  (fanmass 7929c5e), camera publish-selfies scoped to its event (camera
+  8b99e60), API-key management role-gated (admin/superadmin only), version
   bumps no longer rewrite doc history (`npm run version:update` edits stamp
   lines only).
 - **Open**: messmass#343 (needs a live SSO browser session; fanmass is paused
   by the owner); the stakeholder flow needs its `stakeholder-callback` redirect_uri
-  registered on SSO before it is reachable (7a988c2b), no route consumes the
+  registered on SSO before it is reachable (0a0e9f49), no route consumes the
   `stakeholder-session` yet, and its error redirect `/stakeholder-access` has
   no page; fanmass has no `apiKey` configured, so its key-gated routes
   (including the analytics-summary pull messmass makes) answer 401
@@ -195,7 +195,7 @@ was deleted — it had been turning every protected report's 401 into
 Details: release notes `[v12.3.22]`, `docs/audits/lld/findings.md` F-001
 (2026-09-07 addendum), `docs/operations/operations-learnings.md`. CI's
 `Verify` job was failing at `npm ci` with a GitHub Packages 403
-(sovereignsquad org billing limit); resolved in v12.3.29 (06016ddf) by
+(sovereignsquad org billing limit); resolved in v12.3.29 (174f80ed) by
 installing GDS from vendored tarballs under `vendor/gds/`.
 
 **Fanmass Unified Dashboard & Settings v1 shipped this session**
@@ -205,8 +205,8 @@ dashboard (Executive Dashboard, Analytics, Run Control, Entity Curation,
 Settings) fed by a new asynchronous push/poll channel — Fanmass has no
 public URL and is the caller on every channel except one: messmass's
 `/sync` and `/callbacks` pull the analytics summary from `FANMASS_BASE_URL`
-(blocking, 15s timeout; 788ab899). *(Superseded, note added 2026-11-15: since
-e43a25da, 2026-10-20, both routes answer 410 Gone and call nothing, so Fanmass
+(blocking, 15s timeout; 405d673d). *(Superseded, note added 2026-11-15: since
+8b264603, 2026-10-20, both routes answer 410 Gone and call nothing, so Fanmass
 is now the caller on every channel; the dashboard snapshot and rescan channels
 of this block answer 410 as well. The pull code (`syncFanmassAnalytics` in
 `lib/fanmassIntegration.ts`, `FANMASS_BASE_URL`, `FANMASS_API_KEY`) was removed on 2026-11-15.)* The new channel mirrors the existing
@@ -346,7 +346,7 @@ Deferred/out of scope: `GdsAccessGate` for
 
 **Open — Phase 6, strict mode only**: the non-strict `npx gds-compliance
 check` baseline is 0 and blocking in CI. All 71 `forbidden-color` findings
-were cleared in v12.3.26 (d71beefb, #387): UI colours moved to `theme.css`
+were cleared in v12.3.26 (b34f723a, #387): UI colours moved to `theme.css`
 tokens and data colours to `lib/theme/*.ts`, the checker's exempt lane.
 Strict mode (`compliance.strictMode: true`; **~486** findings across 12 rule
 families on 2026-08-17 — `strict.raw-color` 110, `strict.raw-control` 105,

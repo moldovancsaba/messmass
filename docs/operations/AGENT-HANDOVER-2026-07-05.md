@@ -15,15 +15,15 @@ Owner: Product
 
 A cloud sandbox session performed an issue audit and a board consolidation, and shipped
 three code fixes. All of it lives on branch **`claude/repo-sandbox-issue-audit-1b6wvq`**
-(HEAD `f5a2c8e`), pushed to `origin`, **not yet merged to `main`** and **no PR opened**.
+(HEAD `aa5e87e`), pushed to `origin`, **not yet merged to `main`** and **no PR opened**.
 
 Commits on the branch (oldest→newest):
-- `463861a` docs: GitHub issue audit (`docs/audits/issue-audit-2026-06-30.md`)
-- `e4720b1` docs+ci: issue-audit remediation (restored 8 `.github/workflows/*.yml`; fixed SSOT docs)
-- `6d4037c` / `6c7b2e4` docs: board-migration record + correction (`docs/operations/board-migration-2026-07-03.md`)
-- `16cf2d0` fix: content-asset `uploadedBy` + native `confirm()`→GDS `ConfirmDialog` (**#287, closed**)
-- `e7e05d2` refactor: remove dead logger file/external sink stubs (**#285, closed**)
-- `f5a2c8e` refactor: type analytics aggregation input, drop `project:any` (**#284, partial**)
+- `883d272` docs: GitHub issue audit (`docs/audits/issue-audit-2026-06-30.md`)
+- `d8b41a8` docs+ci: issue-audit remediation (restored 8 `.github/workflows/*.yml`; fixed SSOT docs)
+- `8d8bbe0` / `3f0dba8` docs: board-migration record + correction (`docs/operations/board-migration-2026-07-03.md`)
+- `c6d1430` fix: content-asset `uploadedBy` + native `confirm()`→GDS `ConfirmDialog` (**#287, closed**)
+- `5a7bf64` refactor: remove dead logger file/external sink stubs (**#285, closed**)
+- `aa5e87e` refactor: type analytics aggregation input, drop `project:any` (**#284, partial**)
 
 Board state now: `moldovancsaba/messmass` holds only messmass issues; all non-messmass
 work was reverted to `moldovancsaba/mvp-factory-control`. GitHub Project 8 attachment and

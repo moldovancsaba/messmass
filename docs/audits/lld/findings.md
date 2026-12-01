@@ -42,24 +42,24 @@ claim is structural rather than demonstrated, it says so.
 | [F-013](#f-013) | Medium | **Fixed** | Page gate prompts for pages that have no password | 2 |
 | [F-014](#f-014) | Low | **Fixed** | Documented formula-parser rollback has no effect | 2 |
 | [F-011](#f-011) | High | **Fixed** — plaintext removed from all accounts; legacy password-as-key path deleted | Public API keys are users' plaintext passwords | 4 |
-| [F-003](#f-003) | High | **Fixed** `15a275f7` | Middleware admin gate checks cookie presence, never validity | 4 |
-| [F-004](#f-004) | High | Partly fixed `15a275f7` — predicate corrected; org resolution blocked on tenancy policy | v3 organisation scoping is not enforced | 4 |
-| [F-005](#f-005) | Medium | **Fixed** `15a275f7` | Identical-branch ternary grants every user the same permissions | 4 |
+| [F-003](#f-003) | High | **Fixed** `502b72f6` | Middleware admin gate checks cookie presence, never validity | 4 |
+| [F-004](#f-004) | High | Partly fixed `502b72f6` — predicate corrected; org resolution blocked on tenancy policy | v3 organisation scoping is not enforced | 4 |
+| [F-005](#f-005) | Medium | **Fixed** `502b72f6` | Identical-branch ternary grants every user the same permissions | 4 |
 | [F-006](#f-006) | Medium | **Fixed — routes removed** | Two routes read cookie names nothing ever sets | 4 |
 | [F-007](#f-007) | Low | **Fixed** — 202 rows removed with backup | 202 orphaned page passwords for a deleted route | 4 |
 | [F-008](#f-008) | Low | **Fixed — deleted** | `lib/authLockout.ts` is dead code | 4 |
-| [F-025](#f-025) | **High** | **Fixed** — [#400](https://github.com/moldovancsaba/messmass/issues/400) `e6579707` | Routes documented "admin only" enforce no role check | 5 |
-| [F-033](#f-033) | Medium | **Fixed** — [#408](https://github.com/moldovancsaba/messmass/issues/408) `27354d2f` | architecture.md documents APIs, hooks and a parser that do not exist | 5 |
-| [F-028](#f-028) | Medium | **Fixed** — [#403](https://github.com/moldovancsaba/messmass/issues/403) `9e5af6c2` | Password gate lost its theming; a 404 from a deleted route is swallowed | 5 |
-| [F-026](#f-026) | Medium | **Fixed** — [#401](https://github.com/moldovancsaba/messmass/issues/401) `82f541dc` | Design page tells users the style editor is disabled while it is live | 5 |
-| [F-027](#f-027) | Medium | **Fixed** — [#402](https://github.com/moldovancsaba/messmass/issues/402) `b12ef978` | Help page and metadata promise real-time collaboration deleted in v12.2.0 | 5 |
-| [F-036](#f-036) | Low | **Fixed** — [#411](https://github.com/moldovancsaba/messmass/issues/411) `be7a0c28` | Dead layout-unit trio and dead CSS carry authoritative-sounding comments | 5 |
-| [F-034](#f-034) | Low | **Fixed** — [#409](https://github.com/moldovancsaba/messmass/issues/409) `27354d2f` | ~900 changelog lines sit inside the living architecture document | 5 |
-| [F-035](#f-035) | Low | **Fixed** — [#410](https://github.com/moldovancsaba/messmass/issues/410) `c75d0499` | Route inventory and module catalogue are hand-maintained and ~85% wrong | 5 |
-| [F-029](#f-029) | Low | **Fixed** — [#404](https://github.com/moldovancsaba/messmass/issues/404) `68bf4eeb` | No gate stops a comment citing a file path that no longer resolves | 5 |
-| [F-030](#f-030) | Low | **Fixed** — [#405](https://github.com/moldovancsaba/messmass/issues/405) `68bf4eeb` | Hardcoded counts in comments drift from the collections they describe | 5 |
-| [F-031](#f-031) | Low | **Fixed** — [#406](https://github.com/moldovancsaba/messmass/issues/406) `e6579707` | Version stamps and tombstone comments are never revisited | 5 |
-| [F-032](#f-032) | Low | **Fixed** — [#407](https://github.com/moldovancsaba/messmass/issues/407) `e6579707` | Security comments state a policy without naming the guard enforcing it | 5 |
+| [F-025](#f-025) | **High** | **Fixed** — [#400](https://github.com/moldovancsaba/messmass/issues/400) `c193e331` | Routes documented "admin only" enforce no role check | 5 |
+| [F-033](#f-033) | Medium | **Fixed** — [#408](https://github.com/moldovancsaba/messmass/issues/408) `856339cf` | architecture.md documents APIs, hooks and a parser that do not exist | 5 |
+| [F-028](#f-028) | Medium | **Fixed** — [#403](https://github.com/moldovancsaba/messmass/issues/403) `9b222eb4` | Password gate lost its theming; a 404 from a deleted route is swallowed | 5 |
+| [F-026](#f-026) | Medium | **Fixed** — [#401](https://github.com/moldovancsaba/messmass/issues/401) `732a896d` | Design page tells users the style editor is disabled while it is live | 5 |
+| [F-027](#f-027) | Medium | **Fixed** — [#402](https://github.com/moldovancsaba/messmass/issues/402) `8f11b52e` | Help page and metadata promise real-time collaboration deleted in v12.2.0 | 5 |
+| [F-036](#f-036) | Low | **Fixed** — [#411](https://github.com/moldovancsaba/messmass/issues/411) `d2485e09` | Dead layout-unit trio and dead CSS carry authoritative-sounding comments | 5 |
+| [F-034](#f-034) | Low | **Fixed** — [#409](https://github.com/moldovancsaba/messmass/issues/409) `856339cf` | ~900 changelog lines sit inside the living architecture document | 5 |
+| [F-035](#f-035) | Low | **Fixed** — [#410](https://github.com/moldovancsaba/messmass/issues/410) `96272f70` | Route inventory and module catalogue are hand-maintained and ~85% wrong | 5 |
+| [F-029](#f-029) | Low | **Fixed** — [#404](https://github.com/moldovancsaba/messmass/issues/404) `acf498b6` | No gate stops a comment citing a file path that no longer resolves | 5 |
+| [F-030](#f-030) | Low | **Fixed** — [#405](https://github.com/moldovancsaba/messmass/issues/405) `acf498b6` | Hardcoded counts in comments drift from the collections they describe | 5 |
+| [F-031](#f-031) | Low | **Fixed** — [#406](https://github.com/moldovancsaba/messmass/issues/406) `c193e331` | Version stamps and tombstone comments are never revisited | 5 |
+| [F-032](#f-032) | Low | **Fixed** — [#407](https://github.com/moldovancsaba/messmass/issues/407) `c193e331` | Security comments state a policy without naming the guard enforcing it | 5 |
 
 **Deviation from rule R6, declared.** R6 says findings become issues and are not
 fixed on the audit branch. F-001, F-002 and F-009 were fixed immediately on the
@@ -794,7 +794,7 @@ the v2 lookup misses, then calls `.json()` on the response without checking
 has `route.ts` and `[id]/participants/`, but no `[id]/route.ts` — so Next.js
 returns a 404 HTML page and `JSON.parse` throws on the doctype.
 
-Untouched by this session (0 commits since `92ec79dc` modify that file). Found
+Untouched by this session (0 commits since `96be6357` modify that file). Found
 because a mistyped slug of mine produced it, which is exactly the situation a real
 user hits with a stale link.
 
@@ -1098,7 +1098,7 @@ it works.
 **Severity: Medium — functional, fails closed. Fixed — both routes removed.**
 
 Re-verified 2026-09-08: `app/api/me/route.ts` and `app/api/images/route.ts` no
-longer exist. Both were deleted in `06afe168` (2026-08-20, "remove vestigial
+longer exist. Both were deleted in `03b3fde6` (2026-08-20, "remove vestigial
 WebSocket stack + dead code"), which is on `main`. The description below is
 kept for the record and describes the code as it stood before that commit.
 
@@ -1251,7 +1251,7 @@ and 83. That route does not exist; it returns 404 with `content-type: text/html`
 silent, and both assignments to `bg` sit behind it — the gate's background is
 always null.
 
-This also rendered inert the contrast fix shipped the same day (`080f966b`):
+This also rendered inert the contrast fix shipped the same day (`eaccfd75`):
 the luminance-derived palette is correct in mechanism and measured from 1.00:1
 to 16.24:1, but runs only inside `if (bg)`. The measurement tested the palette,
 not the rendered gate. `docs/architecture.md:1174, 842, 1514` still documents

@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-11
 Canonical: Yes
 Owner: Documentation
-Verified against Camera package 12.3.47 source snapshot at commit `b85e8118` on 2026-11-11. This is a source review; the current production deployment and event configuration were not inspected.
+Verified against Camera package 12.3.47 source snapshot at commit `f1a7c82c` on 2026-11-11. This is a source review; the current production deployment and event configuration were not inspected.
 
 > Audience: Event reviewers and operators · Prerequisites: You have access to the event, photo vetting is enabled, and the photo has passed Camera's consent and retention eligibility checks · Related: [Camera app integration](guides-tutorial-camera-app.md) · [Events](guides-tutorial-events.md) · [Partners](guides-tutorial-partners.md) · [The Analytics view of an event](guides-tutorial-camera-analytics.md) · Magyar változat: [lent / below](#magyar-valtozat)
 
@@ -65,7 +65,7 @@ Open **Photo analysis** to see the per-photo Fanmass result, detection boxes, an
 
 ### Fotók ellenőrzése egy eseményen (Camera alkalmazás)
 
-A leírás a Camera 12.3.47-es csomagjának `b85e8118` forráskódja alapján készült 2026. 11. 11-én. Ez forráskód-ellenőrzés; az éles környezetben futó verziót és az esemény beállításait nem vizsgáltuk.
+A leírás a Camera 12.3.47-es csomagjának `f1a7c82c` forráskódja alapján készült 2026. 11. 11-én. Ez forráskód-ellenőrzés; az éles környezetben futó verziót és az esemény beállításait nem vizsgáltuk.
 
 A **Vetting** emberi publikálási döntést jelent: az ellenőr jóváhagyja vagy elutasítja a jogosult fotót. Itt nem jelölünk be embereket, és nem fut Fanmass-képelemzés. A Fanmass eredményeit, felismerési kereteit és az emberi javításokat az esemény **Photo analysis** részén lehet megtekinteni és szerkeszteni.
 

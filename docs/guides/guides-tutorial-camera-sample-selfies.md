@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-11T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app code (camera#540, steps 1 to 5); the automatic redraw read from the Camera app docs @ e5cdd222 (camera#327, PR 587)
+Verified against the Camera app code (camera#540, steps 1 to 5); the automatic redraw read from the Camera app docs @ c7d00727 (camera#327, PR 587)
 
 > Audience: Global admins (the general sample selfies), partner managers (their own), and the people who set up an event (the welcome page screen) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner (a global admin can do everything here) · Related: [The giant screen (camera app slideshow)](guides-tutorial-camera-giant-screen.md), [The event gallery (camera app)](guides-tutorial-camera-event-gallery.md)
 

@@ -156,9 +156,7 @@ git commit -m "Fix KPI, PieChart, and BarChart alignment and scaling (v12.0.0)
 
 - Fix KPI Chart: Move title into grid as row 3 for proper 3fr-4fr-3fr proportions
 - Fix PieChart: Implement fixed height containers for vertical alignment
-- Fix BarChart: Remove viewport width queries, use container-relative sizing
-
-Co-Authored-By: Warp <agent@warp.dev>"
+- Fix BarChart: Remove viewport width queries, use container-relative sizing"
 
 git push origin main
 ```

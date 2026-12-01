@@ -2426,9 +2426,7 @@ The {messmass} documentation is now:
    - Add missing release notes (v11.26-11.29)
    - Update database schemas with reportTemplateId fields
    - Remove redundant standalone template docs (667 lines)
-   - Create comprehensive audit and verification reports
-   
-   Co-Authored-By: Warp <agent@warp.dev>"
+   - Create comprehensive audit and verification reports"
    ```
 
 2. **Tag Release**

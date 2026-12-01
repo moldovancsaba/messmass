@@ -38,19 +38,15 @@ default behavior is not a valid reason to violate it.
 - **Retroactive:** if AI branding turns up in tracked files, PR bodies, or reachable
   history during unrelated work, fix it as part of that work, or flag it if genuinely
   out of scope.
-- **Known, verified, unfixable-from-inside-the-repo limitations:** this session's git
-  author/committer identity is `Claude <noreply@anthropic.com>` (git config is off
-  limits to change) — say so plainly rather than claiming it's solved. A PR opened
-  through the Claude Code GitHub App also carries a platform-level "via Claude" badge
-  (`performed_via_github_app` in the GitHub API) that isn't part of the PR body/commits
-  and isn't editable from inside the repo either.
-- **Known pre-existing item, not yet addressed:** `docs/operations/operations-release-notes.md`
-  and `docs/archive/2025/archive-implementation-reports-pack.md` contain ~26 historical
-  `Co-Authored-By: Warp <agent@warp.dev>` trailers, recorded as part of a changelog of
-  actual past commits (a different AI tool used on this project before this policy).
-  Rewriting a historical changelog is a real edit to the historical record, not just a
-  branding fix — get explicit confirmation from the repo owner before bulk-editing
-  these, rather than doing it unilaterally as a side effect of unrelated work.
+- **Commit identity and history (owner answers 587, 592 and 593, 2026-12-01):** every commit
+  on `main` in messmass, camera, sso, fanmass and planetbrain was rewritten so no commit
+  message carries an AI attribution line and no commit names an AI tool as author or
+  committer (196 `Claude <noreply@anthropic.com>` identities became the owner's); the
+  quoted Warp trailers in the release notes and archive docs were removed. The shared
+  commit-msg hook `/Users/Shared/Projects/.agents/hooks/commit-msg` (linked into each
+  repo's hooks folder) strips such lines and refuses a commit whose author or committer is
+  an AI tool. A PR opened through a GitHub App can still carry a platform "via ..." badge
+  (`performed_via_github_app`) that is not editable from inside the repo.
 - **The one exception:** honest self-disclosure when a human directly asks "are you an
   AI" / "which model is this," or when legal/contractual/compliance disclosure is
   required. This bans unsolicited branding, not truthful disclosure.
@@ -99,7 +95,7 @@ Current organization management behavior verified in code:
 
 - Bootstrap the V3 master organization: `npx tsx scripts/v3/bootstrap-org.ts`
 - Verify V3 organization RBAC logic: `npx tsx scripts/v3/test-permissions.ts`
-- V3 organization scoping (`resolveV3OrgId`, `lib/middleware/v3/orgContext.ts`): `npx jest tests/v3-org-scoping.test.ts`. (`scripts/verify-v3-middleware.ts` no longer runs: it imports `lib/v3/middleware.ts`, deleted in 08b71d31.)
+- V3 organization scoping (`resolveV3OrgId`, `lib/middleware/v3/orgContext.ts`): `npx jest tests/v3-org-scoping.test.ts`. (`scripts/verify-v3-middleware.ts` no longer runs: it imports `lib/v3/middleware.ts`, deleted in 39b6ab9f.)
 
 ## Report And Data Diagnostics
 

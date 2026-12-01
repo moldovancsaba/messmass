@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-10-11T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
-Verified against the Camera app docs and code @ e5cdd222 (camera#326, camera#327; stadium backgrounds, QR texts and the redraw of the welcome page screen), read from the pages' own texts; not checked at a live event
+Verified against the Camera app docs and code @ c7d00727 (camera#326, camera#327; stadium backgrounds, QR texts and the redraw of the welcome page screen), read from the pages' own texts; not checked at a live event
 
 > Audience: Global admins (the two general libraries), partner managers (their own stadium backgrounds), and the people who set up an event (the Default stage card and the slideshow editor) · Prerequisites: The event exists in the Camera app, and your e-mail address has the **Manager** role for its partner (a global admin can do everything here) · Related: [The giant screen (camera app slideshow)](guides-tutorial-camera-giant-screen.md), [Sample selfies and the photo window of the welcome page screen (camera app)](guides-tutorial-camera-sample-selfies.md)
 
