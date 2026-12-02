@@ -4,7 +4,7 @@ Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.8.1
+Version: 12.8.2
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 144 | `components/` |
-| **Utility Modules** | 272 | `lib/` |
+| **Utility Modules** | 273 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -153,14 +153,14 @@ largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 135 | 185 |
-| `lib/mongodb.ts` | 119 | 112 |
+| `lib/config.ts` | 134 | 185 |
+| `lib/mongodb.ts` | 117 | 112 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/apiGuards.ts` | 96 | 390 |
-| `lib/logger.ts` | 94 | 392 |
+| `lib/logger.ts` | 96 | 392 |
+| `lib/db.ts` | 47 | 17 |
 | `lib/apiClient.ts` | 46 | 258 |
 | `lib/fanmassIntegration.ts` | 46 | 331 |
-| `lib/db.ts` | 45 | 17 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 202 |
@@ -4133,5 +4133,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.8.1*
+*Version: 12.8.2*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*
