@@ -4,7 +4,7 @@ Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.8.2
+Version: 12.8.3
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 144 | `components/` |
-| **Utility Modules** | 273 | `lib/` |
+| **Utility Modules** | 277 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -153,12 +153,12 @@ largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 134 | 185 |
-| `lib/mongodb.ts` | 117 | 112 |
-| `lib/auth.ts` | 96 | 118 |
+| `lib/config.ts` | 132 | 185 |
+| `lib/mongodb.ts` | 115 | 112 |
+| `lib/logger.ts` | 107 | 392 |
 | `lib/apiGuards.ts` | 96 | 390 |
-| `lib/logger.ts` | 96 | 392 |
-| `lib/db.ts` | 47 | 17 |
+| `lib/auth.ts` | 93 | 118 |
+| `lib/db.ts` | 54 | 17 |
 | `lib/apiClient.ts` | 46 | 258 |
 | `lib/fanmassIntegration.ts` | 46 | 331 |
 | `components/ColoredCard.tsx` | 39 | 52 |
@@ -1449,9 +1449,9 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/hashtags` | GET, POST, DELETE | `requireAdmin` |
-| `/api/hashtags/[hashtag]` | GET | — |
+| `/api/hashtags/[hashtag]` | GET | `gateScope` |
 | `/api/hashtags/filter` | GET, POST | `requireSession` |
-| `/api/hashtags/filter-by-slug/[slug]` | GET | `requirePageAccess` |
+| `/api/hashtags/filter-by-slug/[slug]` | GET | `filterAccess` |
 | `/api/hashtags/slugs` | GET | `requireSession` |
 
 #### `/api/integrations`
@@ -1505,9 +1505,9 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/interactive-report/[partnerSlug]` | GET | — |
+| `/api/interactive-report/[partnerSlug]` | GET | `interactiveScopeAccess` |
 | `/api/interactive-report/brand-evidence` | GET | — |
-| `/api/interactive-report/partner-selfies` | GET | — |
+| `/api/interactive-report/partner-selfies` | GET | `partnerReportAccess` |
 
 #### `/api/landing-static`
 
@@ -1543,8 +1543,8 @@ means the route calls none — public by construction, or a gap.
 | `/api/organizations` | GET | `requireSession` |
 | `/api/organizations/[id]` | GET, PUT | `requireAdmin` |
 | `/api/organizations/edit/[id]` | GET, PUT | `getAdminUser` |
-| `/api/organizations/report/[id]` | GET | — |
-| `/api/organizations/report/[id]/activities` | GET | — |
+| `/api/organizations/report/[id]` | GET | `reportApiDenied` |
+| `/api/organizations/report/[id]/activities` | GET | `reportApiDenied` |
 
 #### `/api/page-passwords`
 
@@ -1579,7 +1579,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/partners/[id]/lifecycle` | GET, PUT | `requireAdmin` |
 | `/api/partners/edit/[slug]` | GET, PUT | `getAdminUser, requirePageAccess, requirePartnerWrite` |
 | `/api/partners/link-football-data` | POST | `getAdminUser` |
-| `/api/partners/report/[slug]` | GET | — |
+| `/api/partners/report/[slug]` | GET | `reportApiDenied` |
 | `/api/partners/upload-logo` | POST | `requireSession` |
 
 #### `/api/projects`
@@ -1702,7 +1702,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/variables-groups` | GET, POST, DELETE | `requireAdmin` |
+| `/api/variables-groups` | GET, POST, DELETE | `getAdminUser, requireAdmin` |
 <!-- /GENERATED:routes -->
 
 ---
@@ -4133,5 +4133,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.8.2*
+*Version: 12.8.3*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*
