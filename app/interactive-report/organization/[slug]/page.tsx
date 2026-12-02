@@ -9,8 +9,8 @@ import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCo
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
 import ServerPageGate from '@/components/ServerPageGate';
-import { getAdminUser } from '@/lib/auth';
-import { hasPageAccess, isPageProtected } from '@/lib/pageAccess';
+import { gateScope } from '@/lib/pageAccess';
+import { organizationReportAccessIds } from '@/lib/reportAccessIds';
 import styles from '@/components/theme/interactive-report/interactive-report.module.css';
 
 export const maxDuration = 60;
@@ -35,17 +35,17 @@ export default async function OrganizationInteractiveReportPage({ params, search
   if (!slug) notFound();
 
   const decoded = decodeURIComponent(slug);
-  const user = await getAdminUser();
-  const isAdmin = Boolean(user && (user.role === 'admin' || user.role === 'superadmin'));
-  if (!isAdmin) {
-    if (await isPageProtected('organization-report', decoded)) {
-      if (!(await hasPageAccess('organization-report', decoded))) {
-        return <ServerPageGate pageId={decoded} pageType="organization-report" />;
-      }
-    }
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  // One gate over the organization's _id, slug and URL id, and the variant (security-embargo issue 9).
+  const { ids } = await organizationReportAccessIds((await clientPromise).db(config.dbName) as never, decoded);
+  const gate = await gateScope({
+    targets: [{ pageType: 'organization-report', baseIds: ids }],
+    variant: resolvedSearchParams.variant || null,
+  });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="organization-report" />;
   }
 
-  const resolvedSearchParams = searchParams ? await searchParams : {};
   const data = await getScopedInteractiveReportData({
     type: 'organization',
     identifier: decoded,

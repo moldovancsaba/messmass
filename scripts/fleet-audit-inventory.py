@@ -82,6 +82,8 @@ AUTH_MARKERS = [
     "withErrorHandler", "assertAdmin", "requireSession", "requireAdmin",
     "assertInternalSavetheworldSecret", "assertCameraSecret", "requirePartnerWrite",
     "assertImageDirectCallbackSecret",
+    # messmass report gate (lib/pageAccess.ts gateScope and its wrappers)
+    "gateScope", "filterAccess", "interactiveScopeAccess", "partnerReportAccess",
     "requireProjectWrite", "validateOrganizationAccess",
 ]
 

@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import getDb from '@/lib/db';
 import { resolvePartnerIdentifier } from '@/lib/partnerIdentifier';
-import { isPageProtected, requirePageAccessDecision } from '@/lib/pageAccess';
+import { gateScope } from '@/lib/pageAccess';
+import { partnerAliasIds } from '@/lib/reportAccessIds';
 import { PartnerReportView } from '../PartnerReportView';
 import ServerPageGate from '@/components/ServerPageGate';
 
@@ -33,15 +34,14 @@ export default async function PartnerReportPage({
   //     so the check happens before any partner data is fetched or streamed; there
   //     is no client gate to bypass because the data never leaves the server on the
   //     unauthorised path. A partner with no password configured is unaffected.
-  const variantPageId = variant ? `${canonicalSlug}::variant=${variant}` : null;
-  const candidateIds = variantPageId ? [variantPageId, canonicalSlug] : [canonicalSlug];
-  const decision = await requirePageAccessDecision('partner-report', candidateIds);
-  if (!decision.allowed) {
-    const gatePageId =
-      variantPageId && (await isPageProtected('partner-report', variantPageId))
-        ? variantPageId
-        : canonicalSlug;
-    return <ServerPageGate pageId={gatePageId} pageType="partner-report" />;
+  //     One gate (security-embargo issue 9) over every alias of the partner and the variant,
+  //     the same list its data feed /api/partners/report/[slug] checks.
+  const gate = await gateScope({
+    targets: [{ pageType: 'partner-report', baseIds: partnerAliasIds(resolved?.partner ?? null, canonicalSlug) }],
+    variant: variant || null,
+  });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="partner-report" />;
   }
 
   return <PartnerReportView slug={canonicalSlug} variant={variant || null} />;

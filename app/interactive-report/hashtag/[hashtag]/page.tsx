@@ -2,9 +2,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
-import { getAdminUser } from '@/lib/auth';
-import { hasPageAccess, isPageProtected } from '@/lib/pageAccess';
-import { getScopedInteractiveReportData, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
+import { gateScope } from '@/lib/pageAccess';
+import { getScopedInteractiveReportData, hashtagGateIds, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import { buildHashtagReport } from '@/lib/hashtagReport';
 import type { ReportDb } from '@/lib/hashtagReport/measured';
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
@@ -46,11 +45,11 @@ export default async function HashtagInteractiveReportPage({ params, searchParam
     );
   }
 
-  // Public unless the hashtag has a page password, like every other hashtag report; an admin session always passes
-  const user = await getAdminUser();
-  const isAdmin = Boolean(user && (user.role === 'admin' || user.role === 'superadmin'));
-  if (!isAdmin && (await isPageProtected('hashtag', hashtag)) && !(await hasPageAccess('hashtag', hashtag))) {
-    return <ServerPageGate pageId={hashtag} pageType="hashtag" />;
+  // Public unless the hashtag has a page password, like every other hashtag report: one gate (security-embargo
+  // issue 9) over the hashtag's ids. This page cannot show a variant, so only the base is gated.
+  const gate = await gateScope({ targets: [{ pageType: 'hashtag', baseIds: hashtagGateIds(hashtag) }] });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="hashtag" />;
   }
 
   const client = await clientPromise;

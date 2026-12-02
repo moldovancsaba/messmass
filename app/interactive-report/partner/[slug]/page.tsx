@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
 import { resolvePartnerIdentifier } from '@/lib/partnerIdentifier';
-import { requirePageAccessDecision } from '@/lib/pageAccess';
+import { gateScope } from '@/lib/pageAccess';
+import { partnerAliasIds } from '@/lib/reportAccessIds';
+import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCompetitions';
 import ServerPageGate from '@/components/ServerPageGate';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
@@ -19,7 +21,7 @@ export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ report?: string }>;
+  searchParams?: Promise<{ report?: string; variant?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -39,9 +41,13 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
   const db = client.db(config.dbName);
   const resolvedPartner = await resolvePartnerIdentifier(db as any, slug);
   const canonicalSlug = resolvedPartner?.canonicalSlug || slug;
-  const accessDecision = await requirePageAccessDecision('partner-report', [canonicalSlug, slug]);
-  if (!accessDecision.allowed) {
-    return <ServerPageGate pageId={canonicalSlug} pageType="partner-report" />;
+  // One gate over every alias of the partner and the variant (security-embargo issue 9).
+  const gate = await gateScope({
+    targets: [{ pageType: 'partner-report', baseIds: partnerAliasIds(resolvedPartner?.partner ?? null, slug) }],
+    variant: resolvedSearchParams.variant || null,
+  });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="partner-report" />;
   }
 
   const data = await getScopedInteractiveReportData({
@@ -60,7 +66,29 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
   }
 
   const scope = await resolveScopeProjectIds('partner', slug, undefined, db);
-  const report = await buildProjectsReport(db as unknown as ReportDb, scope.campaignProjects, data.partner?.name || slug);
 
-  return <FanmassDashboardPage report={report} base={data} />;
+  // A variant link shows the variant's events, as the organization page does (security-embargo issue 9: the
+  // variant was gated by its own password but its event filter was never applied here).
+  let targetProjects = scope.campaignProjects;
+  let scopedBase = data;
+  if (resolvedSearchParams.variant && resolvedPartner?.partner?._id) {
+    const variantDoc = await db.collection('report_variants').findOne({
+      ownerType: 'partner',
+      ownerId: String(resolvedPartner.partner._id),
+      slug: resolvedSearchParams.variant,
+    });
+    if (variantDoc?.eventFilter) {
+      const evFilter = variantDoc.eventFilter as CompetitionFilter;
+      targetProjects = scope.campaignProjects.filter((p) => matchesVariantEventFilter(p, evFilter));
+      const allowedIds = new Set(targetProjects.map((p) => String(p._id)));
+      const allowedNames = new Set(targetProjects.map((p) => String(p.eventName || '').toLowerCase().trim()));
+      scopedBase = {
+        ...data,
+        matches: data.matches.filter((m) => allowedIds.has(m.id) || allowedNames.has((m.matchName || '').toLowerCase().trim())),
+      };
+    }
+  }
+  const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, data.partner?.name || slug);
+
+  return <FanmassDashboardPage report={report} base={scopedBase} />;
 }

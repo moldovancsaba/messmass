@@ -13,6 +13,7 @@ import { ReportCalculator } from '@/lib/report-calculator';
 import { exportReportToPDF } from '@/lib/export/pdf';
 import { useReportStyle } from '@/hooks/useReportStyle';
 import PagePasswordLogin, { clearAuthentication } from '@/components/PagePasswordLogin';
+import type { PageType } from '@/lib/pagePassword';
 import styles from '@/app/styles/report-page.module.css';
 
 interface FilterReportData {
@@ -48,6 +49,9 @@ export default function FilterReportPage() {
   
   // Authentication state
   const [isAuthorized, setIsAuthorized] = useState(false);
+  // WHAT: The password that protects this page, as the server's 401 names it (security-embargo issue 9).
+  // WHY: A bare hashtag can be protected by its hashtag password, which the filter prompt never accepted.
+  const [gate, setGate] = useState<{ pageType: PageType; pageId: string } | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   
   // Data state
@@ -92,6 +96,7 @@ export default function FilterReportPage() {
       //     response to PAGE_PASSWORD_REQUIRED, not an error screen.
       if (dataRes.status === 401 && data?.code === 'PAGE_PASSWORD_REQUIRED') {
         clearAuthentication(variant ? `${filterSlug}::variant=${variant}` : filterSlug, 'filter');
+        if (data?.gate?.pageType && data?.gate?.pageId) setGate({ pageType: data.gate.pageType, pageId: data.gate.pageId });
         setIsAuthorized(false);
         setLoading(false);
         return;
@@ -196,7 +201,13 @@ export default function FilterReportPage() {
   }
   
   if (!isAuthorized) {
-    return <PagePasswordLogin pageId={variant ? `${filterSlug}::variant=${variant}` : filterSlug} pageType="filter" onSuccess={handleLoginSuccess} />;
+    return (
+      <PagePasswordLogin
+        pageId={gate?.pageId ?? (variant ? `${filterSlug}::variant=${variant}` : filterSlug)}
+        pageType={gate?.pageType ?? 'filter'}
+        onSuccess={handleLoginSuccess}
+      />
+    );
   }
   
   // Loading state

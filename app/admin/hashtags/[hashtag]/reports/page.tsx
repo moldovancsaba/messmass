@@ -22,10 +22,9 @@ const CONFIG: OwnerConfig = {
     slug
       ? `/filter/${encodeURIComponent(tag)}?variant=${encodeURIComponent(slug)}`
       : `/filter/${encodeURIComponent(tag)}`,
-  interactiveReportHref: (tag, slug) =>
-    slug
-      ? `/interactive-report/hashtag/${encodeURIComponent(tag)}?variant=${encodeURIComponent(slug)}`
-      : `/interactive-report/hashtag/${encodeURIComponent(tag)}`,
+  // The hashtag AI dashboard has no variants (it would show the default report under the
+  // variant's link and password), so a variant gets no AI Dashboard button (security-embargo issue 9).
+  interactiveReportHref: (tag, slug) => (slug ? null : `/interactive-report/hashtag/${encodeURIComponent(tag)}`),
 };
 
 export default function HashtagReportsWorkspacePage() {

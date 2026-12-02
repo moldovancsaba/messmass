@@ -27,6 +27,11 @@ const AUTH_PRIMITIVES = [
   'requireProjectWrite',
   'requirePartnerWrite',
   'requirePageAccess',
+  // the one report gate and its wrappers (security-embargo issues 6, 7, 9, 49)
+  'gateScope',
+  'filterAccess',
+  'interactiveScopeAccess',
+  'partnerReportAccess',
   'validateAnyPassword',
   'validateOrganizationAccess',
   // Route-local page-password gates on the two editor loaders (messmass#386):

@@ -15,7 +15,24 @@ jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: Promise.resolve({
 jest.mock('@/lib/config', () => ({ __esModule: true, default: { dbName: 'test' } }));
 jest.mock('next/navigation', () => ({ notFound: () => notFound() }));
 jest.mock('@/lib/auth', () => ({ getAdminUser: () => getAdminUser() }));
-jest.mock('@/lib/pageAccess', () => ({ isPageProtected: (...a: unknown[]) => isPageProtected(...a), hasPageAccess: (...a: unknown[]) => hasPageAccess(...a) }));
+// gateScope modelled on the two primitives this test drives (the real rule is tested in tests/gate-scope.test.ts)
+const gateScope = async ({ targets }: { targets: Array<{ pageType: string; baseIds: string[] }> }) => {
+  for (const t of targets) {
+    for (const id of t.baseIds) {
+      if (!(await isPageProtected(t.pageType, id))) continue;
+      if (await hasPageAccess(t.pageType, id)) return { allowed: true, via: 'grant' };
+      const user = await getAdminUser();
+      if (user && (user.role === 'admin' || user.role === 'superadmin')) return { allowed: true, via: 'admin' };
+      return { allowed: false, prompt: { pageType: t.pageType, pageId: id } };
+    }
+  }
+  return { allowed: true, via: 'unprotected' };
+};
+jest.mock('@/lib/pageAccess', () => ({
+  isPageProtected: (...a: unknown[]) => isPageProtected(...a),
+  hasPageAccess: (...a: unknown[]) => hasPageAccess(...a),
+  gateScope: (input: any) => gateScope(input),
+}));
 jest.mock('@/components/ServerPageGate', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/theme/interactive-report/InteractiveReportDashboard', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/theme/interactive-report/interactive-report.module.css', () => ({ __esModule: true, default: {} }), { virtual: true });

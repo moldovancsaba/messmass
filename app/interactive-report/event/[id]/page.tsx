@@ -2,8 +2,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
-import { isPageProtected, requirePageAccessDecision } from '@/lib/pageAccess';
+import { gateScope } from '@/lib/pageAccess';
+import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import ServerPageGate from '@/components/ServerPageGate';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ report?: string }>;
+  searchParams?: Promise<{ report?: string; variant?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -37,25 +37,11 @@ export default async function EventInteractiveReportPage({ params, searchParams 
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const client = await clientPromise;
   const db = client.db(config.dbName);
-  const projectFilter = ObjectId.isValid(id)
-    ? { $or: [{ _id: new ObjectId(id) }, { viewSlug: id }] }
-    : { viewSlug: id };
-  const projectDoc = await db.collection('projects').findOne(projectFilter, { projection: { _id: 1, viewSlug: 1 } });
-  const candidateIds = [
-    ...(projectDoc?.viewSlug ? [String(projectDoc.viewSlug)] : []),
-    ...(projectDoc?._id ? [String(projectDoc._id)] : []),
-    id,
-  ];
-  const accessDecision = await requirePageAccessDecision('event-report', candidateIds);
-  if (!accessDecision.allowed) {
-    let gatePageId = projectDoc?.viewSlug ? String(projectDoc.viewSlug) : id;
-    for (const candidate of candidateIds) {
-      if (await isPageProtected('event-report', candidate)) {
-        gatePageId = candidate;
-        break;
-      }
-    }
-    return <ServerPageGate pageId={gatePageId} pageType="event-report" />;
+  // One gate over the event's aliases and its variant (security-embargo issue 9).
+  const { ids } = await eventReportAccessIds(db as never, id);
+  const gate = await gateScope({ targets: [{ pageType: 'event-report', baseIds: ids }], variant: resolvedSearchParams.variant || null });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="event-report" />;
   }
 
   const data = await getScopedInteractiveReportData({

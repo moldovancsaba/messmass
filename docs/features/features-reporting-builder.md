@@ -28,6 +28,10 @@ All chart builders now:
 | Image       | `reportImage*` → ImageUploader; others → text input (URL or value). |
 | Value chain | One input per variable (number or textarea). |
 
+## Report access (one gate)
+
+Every report page and its data feed check the page password through one gate, `gateScope` (`lib/pageAccess.ts`), over every id the report answers to and its variant id. See `docs/features/features-authentication.md`, "One read gate for every report", for the rule, the session bypass and the `PAGE_ACCESS_SESSION_BYPASS` rollout.
+
 ## Components and references
 - **Container:** `components/BuilderMode.tsx` — switch on `chart.type`; includes `valuechain`.
 - **Builders:** `ChartBuilderKPI`, `ChartBuilderBar`, `ChartBuilderPie`, `ChartBuilderText`, `ChartBuilderTable`, `ChartBuilderImage`, `ChartBuilderValueChain`.

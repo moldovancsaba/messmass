@@ -60,7 +60,10 @@ export interface OwnerConfig {
   /** Public report URL. `slug` is the variant slug, absent for the default. */
   reportHref: (publicSlug: string, slug?: string) => string;
   /** Optional interactive dashboard URL for real-time analytics. */
-  interactiveReportHref?: (publicSlug: string, slug?: string) => string;
+  // WHAT: Link to the AI dashboard of the default report or of one variant.
+  // WHY: null hides the button and badge for a variant the dashboard cannot show
+  //     (security-embargo issue 9: the hashtag dashboard has no variants).
+  interactiveReportHref?: (publicSlug: string, slug?: string) => string | null;
   /** Editor URL, or undefined for owners that have no editor. */
   editorHref?: (publicSlug: string, slug?: string) => string;
 }
@@ -91,6 +94,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
   const { user, loading: authLoading } = useAdminAuth();
   const [ownerName, setOwnerName] = useState<string>('');
   const [publicSlug, setPublicSlug] = useState<string>(id);
+  const baseAiHref = config.interactiveReportHref?.(publicSlug) ?? null;
   const [variants, setVariants] = useState<ReportVariantSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -228,8 +232,8 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
             { label: 'Setup & Members', href: `/admin/organizations/${id}/edit`, icon: 'settings' },
             { label: 'Reports & Variants', href: `/admin/organizations/${id}/reports`, icon: 'view_list' },
             { label: 'Classic Report', href: config.reportHref(publicSlug), icon: 'bar_chart', external: true },
-            ...(config.interactiveReportHref
-              ? [{ label: 'AI Dashboard', href: config.interactiveReportHref(publicSlug), icon: 'insights', external: true }]
+            ...(baseAiHref
+              ? [{ label: 'AI Dashboard', href: baseAiHref, icon: 'insights', external: true }]
               : []),
             ...(config.editorHref
               ? [{ label: 'Organization Editor', href: config.editorHref(publicSlug), icon: 'edit', external: true }]
@@ -246,8 +250,8 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           </p>
         </div>
         <div className={styles.headerActions}>
-          {config.interactiveReportHref && (
-            <Link href={config.interactiveReportHref(publicSlug)} className={styles.secondaryButton} target="_blank" title="Open automated Fanmass AI photo & brand exposure dashboard">
+          {baseAiHref && (
+            <Link href={baseAiHref} className={styles.secondaryButton} target="_blank" title="Open automated Fanmass AI photo & brand exposure dashboard">
               📸 AI Photo Dashboard
             </Link>
           )}
@@ -289,6 +293,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
         {variants.map((variant) => {
           const slug = variant.isDefault ? undefined : variant.slug;
           const reportHref = config.reportHref(publicSlug, slug);
+          const variantAiHref = config.interactiveReportHref?.(publicSlug, slug) ?? null;
           const editorHref = config.editorHref
             ? config.editorHref(publicSlug, variant.slug === 'default' ? undefined : variant.slug)
             : null;
@@ -306,7 +311,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                         {variant.isDefault ? 'DEFAULT' : 'CUSTOM'}
                       </span>
                       <span className={styles.engineClassicBadge}>Classic Report</span>
-                      {config.interactiveReportHref && (
+                      {variantAiHref && (
                         <span className={styles.engineAiBadge}>AI Dashboard</span>
                       )}
                       <span className={styles.statusBadge}>{variant.status}</span>
@@ -315,9 +320,9 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                     <p className={styles.variantMeta}>{formatPeriodLabel(variant)}</p>
                   </div>
                   <div className={styles.variantActions}>
-                    {config.interactiveReportHref && (
+                    {variantAiHref && (
                       <Link
-                        href={config.interactiveReportHref(publicSlug, slug)}
+                        href={variantAiHref}
                         className={styles.secondaryButton}
                         target="_blank"
                         title="Open automated Fanmass AI photo & brand exposure dashboard"

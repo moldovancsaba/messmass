@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { getScopedInteractiveReportData, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
 import ServerPageGate from '@/components/ServerPageGate';
-import { getAdminUser } from '@/lib/auth';
-import { hasPageAccess, isPageProtected } from '@/lib/pageAccess';
+import { filterAccess } from '@/lib/reportAccessIds';
+import type { PageType } from '@/lib/pagePassword';
 import styles from '@/components/theme/interactive-report/interactive-report.module.css';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
@@ -34,19 +34,18 @@ export default async function FilterInteractiveReportPage({ params, searchParams
   const { slug } = await params;
   if (!slug) notFound();
 
-  const user = await getAdminUser();
-  const isAdmin = Boolean(user && (user.role === 'admin' || user.role === 'superadmin'));
-  if (!isAdmin) {
-    if (await isPageProtected('filter', slug)) {
-      if (!(await hasPageAccess('filter', slug))) {
-        return <ServerPageGate pageId={slug} pageType="filter" />;
-      }
-    }
+  // One gate (security-embargo issue 9): the saved filter's aliases and its variant, or, for a bare hashtag, the
+  // hashtag's own password too; an unsaved list of hashtags needs every protected one unlocked.
+  const { report, variant } = await searchParams;
+  const gateDb = (await clientPromise).db(config.dbName);
+  const access = await filterAccess(gateDb as never, decodeURIComponent(slug), variant);
+  if (!access.allowed) {
+    if ('invalid' in access) notFound();
+    return <ServerPageGate pageId={access.prompt.pageId} pageType={access.prompt.pageType as PageType} />;
   }
 
   // The unified report, like every hashtag and the global report (owner 2026-11-14: "this filter should be built
   // exactly the same way as everything"). The previous one stays at `?report=classic`; a saved variant is its layout.
-  const { report, variant } = await searchParams;
   if (report !== 'classic' && !variant) {
     const db = (await clientPromise).db(config.dbName) as unknown as ReportDb;
     const tags = await filterSlugHashtags(db, decodeURIComponent(slug));

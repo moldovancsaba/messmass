@@ -55,17 +55,34 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Every identifier the SZRT / Tippmix campaign answers to. The one alias list for the pages, the catch-all
+ * and the feed gate (security-embargo issue 10): a password on any of them protects all of them.
+ */
+export const SZRT_HASHTAG_ALIASES = [
+  'tippmixreport2026',
+  'szrt',
+  'szerencsejatek',
+  'ec9bb989-cb0f-4d5a-b22b-c3a1829cd3fd',
+  '694a96990ad78323bea10660',
+] as const;
+
 /** True when the identifier names the SZRT / Tippmix campaign scope. */
 export function isSzrtScopeIdentifier(identifier: string): boolean {
   const id = (identifier || '').trim().replace(/^#/, '');
   const low = id.toLowerCase();
-  return (
-    low === 'szrt' ||
-    low === 'szerencsejatek' ||
-    low === 'tippmixreport2026' ||
-    id === 'ec9bb989-cb0f-4d5a-b22b-c3a1829cd3fd' ||
-    id === '694a96990ad78323bea10660'
-  );
+  return (SZRT_HASHTAG_ALIASES as readonly string[]).some((alias) => alias === id || alias === low);
+}
+
+/**
+ * The page ids a hashtag report's password may be stored under: every SZRT alias for the campaign, otherwise
+ * the hashtag as written and in lower case (the workspace stores it as it received it).
+ */
+export function hashtagGateIds(hashtag: string): string[] {
+  const tag = (hashtag || '').trim().replace(/^#/, '');
+  if (!tag) return [];
+  if (isSzrtScopeIdentifier(tag)) return Array.from(new Set([tag, ...SZRT_HASHTAG_ALIASES]));
+  return Array.from(new Set([tag, tag.toLowerCase()]));
 }
 
 export type ScopeType = 'hashtag' | 'partner' | 'event' | 'global' | 'filter' | 'organization';

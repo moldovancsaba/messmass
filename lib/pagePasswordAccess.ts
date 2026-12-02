@@ -10,94 +10,17 @@
 //     "any admin session passes" shortcut, since that shortcut is exactly the
 //     unscoped-authorization bug this closes.
 
-import { ObjectId, type Db } from 'mongodb';
 import { NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
-import config from '@/lib/config';
 import { getAdminUser } from '@/lib/auth';
 import { hasPageAccess } from '@/lib/pageAccess';
 import { validateOrganizationAccess } from '@/lib/auth/orgGuard';
-import { resolvePartnerIdentifier } from '@/lib/partnerIdentifier';
+import { resolveOwnerScope } from '@/lib/pageOwnerScope';
 import { warn as logWarn } from '@/lib/logger';
 import type { PageType } from '@/lib/pagePassword';
 
-export interface OwnerScope {
-  kind: 'organization' | 'partner' | 'project' | 'unresolved';
-  organizationId?: string;
-  partnerId?: string;
-  projectId?: string;
-}
-
-function stripVariant(pageId: string): string {
-  return pageId.split('::variant=')[0];
-}
-
-async function getDb(): Promise<Db> {
-  const client = await clientPromise;
-  return client.db(config.dbName) as unknown as Db;
-}
-
-// WHAT: Branches on pageType exactly like resolveCanonicalPageId does, but
-//     resolves to an owning scope rather than a canonical slug.
-// WHY: partner-report/partner-edit share resolvePartnerIdentifier's dispatch;
-//     organization-report/organization-edit are keyed directly by the
-//     organization's _id; event-report/edit are keyed by a project's
-//     viewSlug/editSlug. filter and hashtag pageIds are a saved hashtag
-//     combination and a raw hashtag string respectively -- neither maps to a
-//     single partner/organization/project, so they resolve unresolved and fall
-//     to the fail-closed path (superadmin only) below.
-export async function resolveOwnerScope(pageId: string, pageType: PageType): Promise<OwnerScope> {
-  const basePageId = stripVariant(pageId);
-  const db = await getDb();
-
-  switch (pageType) {
-    case 'partner-report':
-    case 'partner-edit': {
-      const resolved = await resolvePartnerIdentifier(db, basePageId);
-      if (!resolved?.partner) return { kind: 'unresolved' };
-
-      const partner = resolved.partner as { _id: ObjectId; organizationId?: ObjectId };
-      const partnerId = partner._id.toString();
-
-      if (partner.organizationId) {
-        return { kind: 'organization', organizationId: partner.organizationId.toString(), partnerId };
-      }
-      return { kind: 'partner', partnerId };
-    }
-
-    case 'organization-report':
-    case 'organization-edit': {
-      if (!ObjectId.isValid(basePageId)) return { kind: 'unresolved' };
-
-      const organization = await db.collection('organizations').findOne(
-        { _id: new ObjectId(basePageId) },
-        { projection: { _id: 1 } }
-      );
-      if (!organization) return { kind: 'unresolved' };
-
-      return { kind: 'organization', organizationId: organization._id.toString() };
-    }
-
-    case 'event-report':
-    case 'edit': {
-      const slugField = pageType === 'edit' ? 'editSlug' : 'viewSlug';
-      const query: Record<string, unknown> = ObjectId.isValid(basePageId)
-        ? { $or: [{ _id: new ObjectId(basePageId) }, { [slugField]: basePageId }] }
-        : { [slugField]: basePageId };
-
-      const project = await db.collection('projects').findOne(query, { projection: { _id: 1 } });
-      if (!project) return { kind: 'unresolved' };
-
-      return { kind: 'project', projectId: project._id.toString() };
-    }
-
-    case 'filter':
-    case 'hashtag':
-    case 'global-report': // everything Messmass holds: no single owner, so only a superadmin manages its password
-    default:
-      return { kind: 'unresolved' };
-  }
-}
+// The owner resolution moved to lib/pageOwnerScope.ts (security-embargo issue 9) so the read
+// gate in lib/pageAccess.ts can use it without an import cycle; re-exported for existing callers.
+export { resolveOwnerScope, type OwnerScope } from '@/lib/pageOwnerScope';
 
 function forbidden(): NextResponse {
   return NextResponse.json(

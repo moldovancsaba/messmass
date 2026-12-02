@@ -21,6 +21,7 @@ import { NextResponse } from 'next/server';
 import type { PageType } from './pagePassword';
 import { getAdminUser } from './auth';
 import { isUuidV4 } from './partnerIdentifier';
+import { info as logInfo } from './logger';
 
 export const PAGE_ACCESS_COOKIE = 'page-access';
 
@@ -230,8 +231,9 @@ function passwordSetAtSeconds(createdAt: unknown): number {
 //     change to any of them cuts off grants for all of them. At worst that
 //     re-prompts a holder of an older, still valid password; it never lets
 //     anyone in.
-async function newestPasswordAt(pageType: PageType | string, pageIds: string[]): Promise<number | null> {
-  if (pageIds.length === 0) return null;
+// WHAT: The ids among these that carry a password, each with when it was set, in input order.
+async function passwordRows(pageType: PageType | string, pageIds: string[]): Promise<Array<{ pageId: string; at: number }>> {
+  if (pageIds.length === 0) return [];
   const { getDb } = await import('./fanmassIntegration');
   const db = await getDb();
   const rows = await Promise.all(
@@ -242,13 +244,16 @@ async function newestPasswordAt(pageType: PageType | string, pageIds: string[]):
       )
     )
   );
-  let newest: number | null = null;
-  for (const row of rows) {
-    if (!row) continue;
-    const at = passwordSetAtSeconds((row as { createdAt?: unknown }).createdAt);
-    newest = newest === null ? at : Math.max(newest, at);
-  }
-  return newest;
+  const out: Array<{ pageId: string; at: number }> = [];
+  rows.forEach((row, index) => {
+    if (row) out.push({ pageId: pageIds[index], at: passwordSetAtSeconds((row as { createdAt?: unknown }).createdAt) });
+  });
+  return out;
+}
+
+async function newestPasswordAt(pageType: PageType | string, pageIds: string[]): Promise<number | null> {
+  const rows = await passwordRows(pageType, pageIds);
+  return rows.length === 0 ? null : Math.max(...rows.map((r) => r.at));
 }
 
 function uniqueIds(pageIds: string[]): string[] {
@@ -324,26 +329,126 @@ export type PageAccessDecision =
   | { allowed: true; via: 'admin' }
   | { allowed: false; response: NextResponse };
 
-function pagePasswordRequired(): NextResponse {
+export interface GatePrompt {
+  pageType: PageType | string;
+  pageId: string;
+}
+
+// WHAT: The 401 every gated page feed returns. `gate` names the page type and the
+//     id that carries the password, so a client page can prompt for the right one
+//     (security-embargo issue 9: the hashtag workspace protects `hashtag:<tag>`
+//     while /filter/<tag> used to prompt for `filter:<tag>`). Additive: existing
+//     clients read `code` only.
+export function pagePasswordRequired(prompt?: GatePrompt): NextResponse {
   return NextResponse.json(
     {
       success: false,
       error: 'This page is password protected.',
       code: 'PAGE_PASSWORD_REQUIRED',
+      ...(prompt ? { gate: { pageType: prompt.pageType, pageId: prompt.pageId } } : {}),
     },
-    { status: 401 }
+    { status: 401, headers: { 'Cache-Control': 'no-store' } }
   );
 }
 
+// WHAT: One page (or feed) answers to one or more page types, each with its aliases.
+export type GateTarget = { pageType: PageType | string; baseIds: string[] };
+
+export type GateResult =
+  | { allowed: true; via: 'unprotected' | 'grant' | 'admin' | 'scope'; heldPageIds?: string[] }
+  | { allowed: false; prompt: GatePrompt; response: NextResponse };
+
+// WHAT: How a signed-in session that is neither admin nor in the owner's scope is treated.
+// WHY: security-embargo issue 9: any approved account (role user or guest included)
+//     skipped every page password. The narrower rule ships log-only first, so the
+//     accounts it would turn away show up in the logs before anyone is refused
+//     (page_access.session_bypass_would_deny). `enforce` refuses them.
+export function sessionBypassMode(): 'log' | 'enforce' {
+  return process.env.PAGE_ACCESS_SESSION_BYPASS === 'enforce' ? 'enforce' : 'log';
+}
+
+type ProtectedTarget = { pageType: PageType | string; ids: string[]; setAt: number; protectedIds: string[] };
+
+async function ownerInUserScope(organizationIds: string[] | undefined, targets: ProtectedTarget[]): Promise<{ inScope: boolean; scopeKind: string }> {
+  const { resolveOwnerScope } = await import('./pageOwnerScope');
+  let scopeKind = 'unresolved';
+  const orgs = new Set((organizationIds ?? []).map(String));
+  for (const t of targets) {
+    for (const id of t.ids) {
+      const scope = await resolveOwnerScope(id, t.pageType);
+      if (scope.kind !== 'unresolved') scopeKind = scope.kind;
+      const owned = [scope.organizationId, ...(scope.organizationIds ?? [])].filter(Boolean) as string[];
+      if (orgs.size > 0 && owned.some((o) => orgs.has(String(o)))) return { inScope: true, scopeKind: scope.kind };
+    }
+  }
+  return { inScope: false, scopeKind };
+}
+
+// WHAT: The one read gate for every report page and report feed (security-embargo issue 9).
+// WHY: Pages decided access three ways, each with a hole: variant passwords were not
+//     checked on some pages, a hashtag password did not protect the bare-hashtag filter
+//     page, and any signed-in session skipped every password. Here, in cost order:
+//     1. no id of any target (aliases plus their `::variant=` ids) has a password: allow;
+//     2. the caller holds a grant newer than the password on any id of a protected target;
+//     3. an admin or superadmin session;
+//     4. a session whose organizations include the page owner's (lib/pageOwnerScope.ts);
+//     5. any other session: allowed and logged in `log` mode, refused in `enforce` mode.
+//     A variant id only adds protection: a password on the base still applies.
+// NOTE: `acceptUndated` is true for read gates (see requirePageAccess) and false for
+//     the editor loaders, which renew what they admit.
+export async function gateScope(input: {
+  targets: GateTarget[];
+  variant?: string | null;
+  acceptUndated?: boolean;
+}): Promise<GateResult> {
+  const { targets, variant } = input;
+  const acceptUndated = input.acceptUndated ?? true;
+  let variantId: ((base: string) => string) | null = null;
+  if (variant && variant !== 'default') {
+    const { getReportVariantPageId } = await import('./reportVariants');
+    variantId = (base: string) => getReportVariantPageId(base, variant);
+  }
+
+  const protectedTargets: ProtectedTarget[] = [];
+  for (const t of targets) {
+    const base = uniqueIds(t.baseIds);
+    const ids = uniqueIds([...base, ...(variantId ? base.map(variantId) : [])]);
+    const rows = await passwordRows(t.pageType, ids);
+    if (rows.length > 0) {
+      protectedTargets.push({ pageType: t.pageType, ids, setAt: Math.max(...rows.map((r) => r.at)), protectedIds: rows.map((r) => r.pageId) });
+    }
+  }
+  if (protectedTargets.length === 0) return { allowed: true, via: 'unprotected' };
+
+  for (const t of protectedTargets) {
+    const held = (await heldGrantsFor(t.pageType, t.ids)).filter((g) => isCurrentGrant(g, t.setAt, acceptUndated));
+    if (held.length > 0) return { allowed: true, via: 'grant', heldPageIds: held.map((g) => g.pageId) };
+  }
+
+  const prompt: GatePrompt = { pageType: protectedTargets[0].pageType, pageId: protectedTargets[0].protectedIds[0] };
+  const user = await getAdminUser();
+  if (user) {
+    if (user.role === 'admin' || user.role === 'superadmin') return { allowed: true, via: 'admin' };
+    const { inScope, scopeKind } = await ownerInUserScope(user.organizationIds, protectedTargets);
+    if (inScope) return { allowed: true, via: 'scope' };
+    const fields = { context: 'page-access', role: user.role, pageType: String(prompt.pageType), scopeKind };
+    if (sessionBypassMode() === 'log') {
+      logInfo('page_access.session_bypass_would_deny', fields);
+      return { allowed: true, via: 'admin' };
+    }
+    logInfo('page_access.session_bypass_denied', fields);
+  }
+
+  logInfo('page_access.denied', { context: 'page-access', pageType: String(prompt.pageType), variant: Boolean(variantId) });
+  return { allowed: false, prompt, response: pagePasswordRequired(prompt) };
+}
+
 // WHAT: The page gate, evaluated across every identifier one page answers to.
-// WHY: Three ways to pass, in cost order: no identifier of the page has a
-//     password; the caller holds a grant for any of them that is newer than
-//     the page's current password; the caller holds an admin session. A
-//     password on any alias protects the page, so a page cannot be read around
-//     its password through a different URL for the same thing. `heldPageIds`
-//     lists only grants issued after the current password (see
-//     currentPageGrants), so a loader that renews them never renews one the
-//     password was set or regenerated to cut off.
+// WHY: A thin wrapper over gateScope with one target, so every existing caller follows
+//     the one rule. `heldPageIds` lists only grants issued after the current password
+//     (see currentPageGrants), so a loader that renews them never renews one the
+//     password was set or regenerated to cut off. A session admitted by scope reports
+//     `via: 'admin'`: it authorises like a session and needs no grant.
 export async function requirePageAccessDecision(
   pageType: PageType | string,
   pageIds: string[]
@@ -356,19 +461,11 @@ async function pageAccessDecision(
   pageIds: string[],
   acceptUndated: boolean
 ): Promise<PageAccessDecision> {
-  const ids = uniqueIds(pageIds);
-
-  const passwordSetAt = await newestPasswordAt(pageType, ids);
-  if (passwordSetAt === null) return { allowed: true, via: 'unprotected' };
-
-  const heldPageIds = (await heldGrantsFor(pageType, ids))
-    .filter((g) => isCurrentGrant(g, passwordSetAt, acceptUndated))
-    .map((g) => g.pageId);
-  if (heldPageIds.length > 0) return { allowed: true, via: 'grant', heldPageIds };
-
-  if (await getAdminUser()) return { allowed: true, via: 'admin' };
-
-  return { allowed: false, response: pagePasswordRequired() };
+  const result = await gateScope({ targets: [{ pageType, baseIds: pageIds }], acceptUndated });
+  if (!result.allowed) return { allowed: false, response: result.response };
+  if (result.via === 'grant') return { allowed: true, via: 'grant', heldPageIds: result.heldPageIds ?? [] };
+  if (result.via === 'unprotected') return { allowed: true, via: 'unprotected' };
+  return { allowed: true, via: 'admin' };
 }
 
 // WHAT: Guard for routes that serve or mutate a page's data.

@@ -4,7 +4,7 @@ import { getScopedInteractiveReportData } from '@/lib/interactiveReportAggregato
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
 import ServerPageGate from '@/components/ServerPageGate';
 import { getAdminUser } from '@/lib/auth';
-import { hasPageAccess, isPageProtected } from '@/lib/pageAccess';
+import { gateScope, isPageProtected } from '@/lib/pageAccess';
 import styles from '@/components/theme/interactive-report/interactive-report.module.css';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
@@ -39,7 +39,8 @@ export default async function GlobalInteractiveReportPage({ searchParams }: Page
   if (!isAdmin) {
     // No password issued yet means it was never shared: there is nothing to show, not even a login
     if (!(await isPageProtected('global-report', GLOBAL_PAGE_ID))) notFound();
-    if (!(await hasPageAccess('global-report', GLOBAL_PAGE_ID))) {
+    const gate = await gateScope({ targets: [{ pageType: 'global-report', baseIds: [GLOBAL_PAGE_ID] }] });
+    if (!gate.allowed) {
       return <ServerPageGate pageId={GLOBAL_PAGE_ID} pageType="global-report" />;
     }
   }

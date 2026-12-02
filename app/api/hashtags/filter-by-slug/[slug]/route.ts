@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requirePageAccess } from '@/lib/pageAccess';
+import { filterAccess } from '@/lib/reportAccessIds';
 import { findHashtagsByFilterSlug } from '@/lib/slugUtils';
 import { getAllHashtagRepresentations } from '@/lib/hashtagCategoryUtils';
 import clientPromise from '@/lib/mongodb';
@@ -29,9 +29,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // WHY: F-001 — this endpoint returned a whole filter's aggregated data to any
     //     unauthenticated caller while the page above it showed a password prompt.
     //     The guard is a no-op for filters that have no password set.
-    const denied = await requirePageAccess('filter', slug);
-    if (denied) return denied;
+    //     One gate (security-embargo issue 9): the saved filter's aliases and the variant, or
+    //     a bare hashtag's own password; the 401 names the password to ask for (`gate`).
     const variantSlug = new URL(request.url).searchParams.get('variant');
+    const access = await filterAccess((await clientPromise).db(MONGODB_DB) as never, slug || '', variantSlug);
+    if (!access.allowed) {
+      if ('invalid' in access) {
+        return NextResponse.json({ success: false, error: access.invalid === 'empty' ? 'Filter slug is required' : 'Too many hashtags' }, { status: 400 });
+      }
+      return access.response;
+    }
 
     if (!slug) {
       return NextResponse.json(

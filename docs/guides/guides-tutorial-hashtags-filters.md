@@ -90,6 +90,8 @@ Say you tag events with a `city` category (`budapest`, `vienna`) and a general t
 **What the CSV contains.** The filter **Export CSV** writes a header block (the filter tags joined with AND, the projects-matched count, the date range, and a generated timestamp) followed by category/metric/count rows across Images, Fans, Gender, Age, Merchandise, and Success-Manager metrics — the same numbers shown on screen, ready for a spreadsheet.
 
 ## Gotchas & good practice
+
+- **One password rule for every report link.** A password set on a hashtag in its Reports workspace also protects `/filter/<hashtag>` and `/interactive-report/filter/<hashtag>` when no saved filter has that name; the prompt asks for the hashtag password. A variant's own password protects that variant everywhere it can be opened. The hashtag AI dashboard cannot show variants, so a hashtag variant has no "AI Dashboard" button. Signed-in accounts skip a report password only as admin or superadmin, or when the report belongs to one of their organizations (rolled out log-only first).
 - **Admin-only pages.** All three surfaces require an admin/superadmin session; there is no partner self-serve here.
 - **Category names are strict.** Lowercase alphanumerics with `_`/`-`, ≤ 50 chars, and no reserved words — the form rejects anything else.
 - **More tags = fewer results.** Because the filter is an AND, over-selecting can return zero projects. Start broad and add tags one at a time.

@@ -511,6 +511,10 @@ export async function DELETE() {
 
 ## Page-Level Access Control
 
+### One read gate for every report: `gateScope` (`lib/pageAccess.ts`)
+
+Every report page and report feed decides access through `gateScope` (security-embargo issue 9). It checks every id the report answers to (`lib/reportAccessIds.ts`: an event's `viewSlug`, `_id` and URL id; a partner's canonical slug, `_id`, view and legacy slugs; an organization's `_id`, slug and URL id; a saved filter's slug and `_id`) and, with `?variant=`, each of those ids with `::variant=<slug>`. A variant password only adds protection; a base password still applies. A bare-hashtag filter page (`/filter/<tag>`) is also protected by the hashtag's own password, and an unsaved list of hashtags needs every protected one unlocked. Order of checks: no password on any id → open; a grant newer than the password on any id → open; an admin or superadmin session → open; a session whose `organizationIds` contain the report owner's organization → open (hashtag, filter and global reports have no owner, so never by scope); any other signed-in session → **`PAGE_ACCESS_SESSION_BYPASS`**: `log` (default for the first release: let through and logged as `page_access.session_bypass_would_deny` with role and page type only) or `enforce` (asked for the password). The 401 body adds `gate: { pageType, pageId }`, the password to ask for. After the 7-day log review the variable is set to `enforce` (code-free change; rollback: set it back to `log`).
+
 ### Generate Password: `POST /api/page-passwords`
 
 **File:** `app/api/page-passwords/route.ts`

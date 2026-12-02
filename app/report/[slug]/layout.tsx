@@ -3,8 +3,9 @@
  * HOW: Set Cache-Control headers to disable all caching mechanisms */
 
 import { headers } from 'next/headers';
-import { getAdminUser } from '@/lib/auth';
-import { hasPageAccess, isPageProtected } from '@/lib/pageAccess';
+import getDb from '@/lib/db';
+import { gateScope } from '@/lib/pageAccess';
+import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import ServerPageGate from '@/components/ServerPageGate';
 
 export const dynamic = 'force-dynamic';
@@ -22,11 +23,13 @@ export default async function StatsLayout({
   //     F-001 fix, but this page never had a prompt, so a guest with the shared
   //     link and the password had nowhere to enter it. Same gate as
   //     app/partner-report/[slug]/page.tsx; admins bypass like the API does.
+  //     Every alias of the event (viewSlug, _id, the slug in the URL) is checked through
+  //     the one gate, gateScope (security-embargo issue 9).
   const { slug } = await params;
-  if (await isPageProtected('event-report', slug)) {
-    if (!(await hasPageAccess('event-report', slug)) && !(await getAdminUser())) {
-      return <ServerPageGate pageId={slug} pageType="event-report" />;
-    }
+  const { ids } = await eventReportAccessIds(await getDb(), decodeURIComponent(slug));
+  const gate = await gateScope({ targets: [{ pageType: 'event-report', baseIds: ids }] });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="event-report" />;
   }
 
   /* WHAT: Force Next.js to set no-cache headers on every request
