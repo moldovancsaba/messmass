@@ -125,7 +125,7 @@ Then click **Pull All Events** on the partner page. messmass creates three event
 
 ### The nightly sync in detail
 
-A daily cron runs at 3:00 AM UTC against `POST /api/cron/google-sheets-sync`, authorised by an `Authorization: Bearer <CRON_SECRET>` header (the schedule is defined as `0 3 * * *`). It processes every partner whose Google Sheet connection is enabled and whose sync mode is `auto`, pulling each partner's sheet into messmass. Sync results and errors are logged so failures can be reviewed, and superadmins are notified when a scheduled sync fails. Partners set to manual mode are skipped by the job and only sync when someone clicks a button.
+**Switched off since 2026-12-02 (messmass#581):** the nightly job replaced the whole `stats` of every linked event with the sheet's columns, which removed Camera and Fanmass figures each night, so its entry was taken out of `vercel.json`. It comes back once the field-level pull is live and checked. Until then partners in `auto` mode are pulled only when someone clicks the button. When it is on, the job runs at 04:30 UTC (`30 4 * * *`) against `GET /api/cron/google-sheets-sync`, authorised by an `Authorization: Bearer <CRON_SECRET>` header. It processes every partner whose Google Sheet connection is enabled and whose sync mode is `auto`, pulling each partner's sheet into messmass. Sync results and errors are logged so failures can be reviewed, and superadmins are notified when a scheduled sync fails. Partners set to manual mode are skipped by the job and only sync when someone clicks a button.
 
 ### Manual vs auto sync mode
 

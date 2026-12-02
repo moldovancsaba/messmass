@@ -4,6 +4,10 @@ Last Updated: 2026-12-02T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.8.1] — 2026-12-02 — Google Sheets Nightly Pull Switched Off
+
+- **Fixed (containment, messmass#581, `vercel.json`):** the nightly Google Sheets cron (`/api/cron/google-sheets-sync`, `30 4 * * *`) is switched off. Each run replaced the whole `stats` of every sheet-linked event with the sheet's columns, removing the `camera_*` counters, Fanmass figures and every other key the sheet has no column for. The manual pull button is unchanged for now; the field-level pull follows, and the cron comes back only after that is live and checked.
+
 ## [v12.8.0] — 2026-12-02 — Report Layout Audit Phase 1, SEYU Report Template & Theme, Admin Search
 
 - **Fixed (data, owner answer 590, `projects` 6b0e9e86584d6d457c8bda16):** the Mr Vegas Fanzone report is dated 23 November 2026 (the stand day, owner 2026-12-02) instead of 15 November, the date of the photo event it was created beside. Field-scoped `$set` of `eventDate` matched on the old value; backup `projects_backup_20261201T2321Z`, preflight verify passed. The photo event keeps 15 November.

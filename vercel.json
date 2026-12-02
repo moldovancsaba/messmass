@@ -3,10 +3,6 @@
     {
       "path": "/api/cron/analytics-aggregation",
       "schedule": "30 3 * * *"
-    },
-    {
-      "path": "/api/cron/google-sheets-sync",
-      "schedule": "30 4 * * *"
     }
   ]
 }
