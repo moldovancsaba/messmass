@@ -1,9 +1,13 @@
 // app/interactive-report/[partnerSlug]/map/page.tsx
 // Dedicated venue and territory map page for one report scope
 
-import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { getInteractiveReportData } from '@/lib/interactiveReportAggregator';
+import ServerPageGate from '@/components/ServerPageGate';
+import { interactiveScopeGate } from '@/lib/interactiveReportAccess';
+import { getDb } from '@/lib/db';
+import { info as logInfo } from '@/lib/logger';
+import type { PageType } from '@/lib/pagePassword';
 import TerritoryMapCanvas from '@/components/theme/interactive-report/TerritoryMapCanvas';
 import { getReportSlug } from '@/components/theme/interactive-report/reportSlug';
 
@@ -16,31 +20,13 @@ interface MapPageProps {
   params: Promise<{ partnerSlug: string }>;
 }
 
-// generateMetadata and the page render in the same request and share one lookup
-const loadReport = cache(getInteractiveReportData);
-
-export async function generateMetadata({ params }: MapPageProps) {
-  const { partnerSlug } = await params;
-
-  let scopeName: string | undefined;
-  try {
-    const data = await loadReport(partnerSlug);
-    scopeName = data?.scope?.name || data?.partner?.name || undefined;
-  } catch {
-    scopeName = undefined;
-  }
-
-  // The title names the resolved scope; without one it stays generic rather than echoing the URL slug
-  if (!scopeName) {
-    return {
-      title: 'Territory & Venues Map • {messmass}',
-      description: 'Interactive venue and territory map.',
-    };
-  }
-
+// WHAT: Static metadata only (messmass issue 582).
+// WHY: generateMetadata loaded the report to put its scope name in the title, before and without any page gate, so
+//     the name of a protected report reached anyone through the <title>.
+export function generateMetadata() {
   return {
-    title: `Territory & Venues Map • ${scopeName} • {messmass}`,
-    description: `Interactive venue and territory map for ${scopeName}.`,
+    title: 'Territory & Venues Map • {messmass}',
+    description: 'Interactive venue and territory map.',
   };
 }
 
@@ -51,7 +37,15 @@ export default async function InteractiveReportMapPage({ params }: MapPageProps)
     notFound();
   }
 
-  const data = await loadReport(partnerSlug);
+  // The page password of the report this slug resolves to, before any data is read (messmass issue 582).
+  const gate = await interactiveScopeGate(await getDb(), decodeURIComponent(partnerSlug));
+  if (!gate.allowed) {
+    if ('invalid' in gate) notFound();
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType={gate.prompt.pageType as PageType} />;
+  }
+  logInfo('interactive_report.catchall_hit', { context: 'interactive-report', type: gate.scopeType, subpage: 'map' });
+
+  const data = await getInteractiveReportData(partnerSlug);
   if (!data) {
     notFound();
   }

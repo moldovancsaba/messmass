@@ -1,12 +1,18 @@
 // tests/szrt-partner-redirect.test.ts
 // WHAT: /interactive-report/szrt (and the other SZRT partner links) open the automatic campaign report.
-// WHY: The previous SZRT partner report is partly typed in by hand (owner 2026-11-14); it stays at ?report=classic.
+// WHY: The previous SZRT partner report is partly typed in by hand (owner 2026-11-14); it stays at ?report=classic,
+//     served only by the gated hashtag page (security-embargo issue 10).
 
 const redirect = jest.fn((url: string) => { throw new Error(`REDIRECT ${url}`); });
 const getData = jest.fn();
 
 jest.mock('next/navigation', () => ({ notFound: () => { throw new Error('NEXT_NOT_FOUND'); }, redirect: (url: string) => redirect(url) }));
-jest.mock('@/lib/interactiveReportAggregator', () => ({ getInteractiveReportData: (...a: unknown[]) => getData(...a) }));
+jest.mock('@/lib/interactiveReportAggregator', () => ({
+  ...jest.requireActual('@/lib/interactiveReportAggregator'),
+  getInteractiveReportData: (...a: unknown[]) => getData(...a),
+}));
+jest.mock('@/lib/db', () => ({ __esModule: true, getDb: jest.fn(async () => ({})) }));
+jest.mock('@/lib/interactiveReportAccess', () => ({ __esModule: true, interactiveScopeGate: jest.fn(async () => ({ allowed: true, scopeType: 'partner' })) }));
 jest.mock('@/components/theme/interactive-report/InteractiveReportDashboard', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/theme/interactive-report/interactive-report.module.css', () => ({ __esModule: true, default: {} }), { virtual: true });
 
@@ -24,8 +30,10 @@ it('sends every SZRT partner link to the automatic campaign report', async () =>
   expect(getData).not.toHaveBeenCalled();
 });
 
-it('keeps the previous report at ?report=classic, and leaves other partners alone', async () => {
-  expect((await open('szrt', 'classic')).type).toBe('main');
+it('sends ?report=classic to the gated hashtag page, and leaves other partners alone', async () => {
+  await expect(open('szrt', 'classic')).rejects.toThrow('REDIRECT /report/hashtag/tippmixreport2026?report=classic');
+  expect(getData).not.toHaveBeenCalled();
+  redirect.mockClear();
   expect((await open('other-partner')).type).toBe('main');
   expect(redirect).not.toHaveBeenCalled();
 });

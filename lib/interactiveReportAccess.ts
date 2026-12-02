@@ -10,7 +10,7 @@
 
 import type { Db } from 'mongodb';
 import { NextResponse } from 'next/server';
-import { gateScope, type GateTarget } from '@/lib/pageAccess';
+import { gateScope, type GatePrompt, type GateTarget } from '@/lib/pageAccess';
 import { hashtagGateIds, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import {
   eventReportAccessIds,
@@ -66,15 +66,16 @@ function noStore(response: NextResponse): NextResponse {
   return response;
 }
 
-// WHAT: The feed's gate: null to proceed, or the 400/401 to return before any report data is read.
-export async function interactiveScopeAccess(db: Db, slug: string): Promise<NextResponse | null> {
+export type InteractiveScopeGate =
+  | { allowed: true; scopeType: InteractiveScopeType }
+  | { allowed: false; invalid: 'empty' | 'too_many_tags' }
+  | { allowed: false; prompt: GatePrompt; response: NextResponse; scopeType: InteractiveScopeType };
+
+// WHAT: The gate of the report behind one catch-all slug, for the feed and for the catch-all pages
+//     (security-embargo issue 6, messmass issue 582).
+export async function interactiveScopeGate(db: Db, slug: string): Promise<InteractiveScopeGate> {
   const res = await resolveInteractiveScopeTargets(db, slug);
-  if (res.kind === 'invalid') {
-    return noStore(NextResponse.json(
-      { success: false, error: res.reason === 'empty' ? 'Slug is required' : 'Too many hashtags' },
-      { status: 400 }
-    ));
-  }
+  if (res.kind === 'invalid') return { allowed: false, invalid: res.reason };
   for (const group of res.groups) {
     const decision = await gateScope({ targets: group });
     if (!decision.allowed) {
@@ -84,10 +85,23 @@ export async function interactiveScopeAccess(db: Db, slug: string): Promise<Next
         pageType: String(decision.prompt.pageType),
         aliasCount: group.reduce((n, t) => n + t.baseIds.length, 0),
       });
-      return noStore(decision.response);
+      return { allowed: false, prompt: decision.prompt, response: decision.response, scopeType: res.scopeType };
     }
   }
-  return null;
+  return { allowed: true, scopeType: res.scopeType };
+}
+
+// WHAT: The feed's gate: null to proceed, or the 400/401 to return before any report data is read.
+export async function interactiveScopeAccess(db: Db, slug: string): Promise<NextResponse | null> {
+  const gate = await interactiveScopeGate(db, slug);
+  if (gate.allowed) return null;
+  if ('invalid' in gate) {
+    return noStore(NextResponse.json(
+      { success: false, error: gate.invalid === 'empty' ? 'Slug is required' : 'Too many hashtags' },
+      { status: 400 }
+    ));
+  }
+  return noStore(gate.response);
 }
 
 // WHAT: May the caller see this partner's own report (security-embargo issue 49)?

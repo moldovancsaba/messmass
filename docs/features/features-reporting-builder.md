@@ -32,6 +32,8 @@ All chart builders now:
 
 Every report page and its data feed check the page password through one gate, `gateScope` (`lib/pageAccess.ts`), over every id the report answers to and its variant id. See `docs/features/features-authentication.md`, "One read gate for every report", for the rule, the session bypass and the `PAGE_ACCESS_SESSION_BYPASS` rollout.
 
+The catch-all interactive pages (`/interactive-report/<slug>`, `/map`, `/territory`) apply the same gate as their feed before any data is read, and the map page's title no longer names the scope (messmass#582). They are gated for one release; the next release turns them into redirects to the typed `/report/{event,organization,filter,hashtag,partner}/...` routes. The SZRT slugs already redirect to `/report/hashtag/tippmixreport2026` (with `?report=classic` kept), which is gated by the campaign hashtag's password.
+
 ## Components and references
 - **Container:** `components/BuilderMode.tsx` — switch on `chart.type`; includes `valuechain`.
 - **Builders:** `ChartBuilderKPI`, `ChartBuilderBar`, `ChartBuilderPie`, `ChartBuilderText`, `ChartBuilderTable`, `ChartBuilderImage`, `ChartBuilderValueChain`.
