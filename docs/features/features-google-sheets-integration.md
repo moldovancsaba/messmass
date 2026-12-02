@@ -195,8 +195,8 @@ Owner: Product
 3. **Read sheet rows** using `readSheetRows(sheetId, sheetName, 2)`
 4. **Parse each row** into structured data using column map
 5. **Detect event type** based on Partner 1/2/Title columns
-6. **Find or create event** by UUID (column A)
-7. **Update event stats** from sheet columns
+6. **Find or create event** by UUID (column A), only among the events of the partner whose sheet is pulled (`partnerId`, `partner1Id`, `partner1` or `partnerContext.partnerId`). A row whose UUID belongs to another partner's event is skipped and listed in the summary as `skippedForeignUuid` (row number and UUID); it is neither updated nor created (messmass#581).
+7. **Update event stats field by field**: `buildSheetEventUpdate` (`lib/googleSheets/sheetEventUpdate.ts`) writes `stats.<key>` only for mapped, non-computed columns with a value in that row. Empty cells and columns the sheet does not have leave the stored value untouched, so `camera_*` counters, Fanmass figures, report images and texts are never removed by a pull. `stats` is never replaced as a whole and nothing is unset.
 8. **Write UUID back** to sheet if new event
 9. **Update sync metadata** (timestamps, status, counters)
 10. **Return result** with created/updated counts
@@ -539,21 +539,23 @@ Use the partner route to pull or push all sheet-backed events for that partner. 
 
 ### Cron Job
 
-**Daily Sync (3 AM UTC)**
+**Daily Sync (04:30 UTC), switched off since 2026-12-02 (messmass#581).** The entry is out of `vercel.json` until the field-level pull is live and a dry-run pull of one auto-sync partner was compared with the stored stats. When it is on, it is:
 ```http
-POST /api/cron/google-sheets-sync
+GET /api/cron/google-sheets-sync
 Authorization: Bearer <CRON_SECRET>
 ```
 
-**Vercel cron.json**:
+**`vercel.json`** (to add back after that check):
 ```json
 {
   "crons": [{
     "path": "/api/cron/google-sheets-sync",
-    "schedule": "0 3 * * *"
+    "schedule": "30 4 * * *"
   }]
 }
 ```
+
+The cron and the manual pull use the same partner-scoped, field-level database adapter (`createSheetSyncDbAccess`) and the configured database (`MONGODB_DB`, through `getDb()`). Each partner run logs `sheets_pull.partner_done` (counts only) and each skipped foreign row `sheets_pull.row_skipped_foreign_uuid` (partner id, row number, owner partner id; never cell values).
 
 ---
 

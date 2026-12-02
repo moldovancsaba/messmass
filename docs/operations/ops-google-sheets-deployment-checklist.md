@@ -96,6 +96,8 @@ Execute on staging environment with a real partner and test sheet.
 | Step | Action | Expected |
 |------|--------|----------|
 | 16 | Trigger `/api/cron/google-sheets-sync` (with cron secret) | 200; partners with auto sync run; errors logged |
+| 17 | Pull with `dryRun: true`, compare the planned `stats.<key>` writes with the event's stored `stats` | Only mapped, non-empty columns appear; `camera_*` and Fanmass keys are never in the plan (messmass#581) |
+| 18 | Paste another partner's UUID into a row, then Pull | The row is listed in `skippedForeignUuid`; the other partner's event is unchanged |
 
 ---
 
@@ -104,7 +106,7 @@ Execute on staging environment with a real partner and test sheet.
 - [ ] All staging checklist items passed
 - [ ] Production env vars set (service account, private key)
 - [ ] Partners using sheets have shared their sheets with production service account email
-- [ ] Cron (e.g. Vercel cron `0 3 * * *`) configured and verified once
+- [ ] Cron (`30 4 * * *`) added back to `vercel.json` only after steps 17-18 passed on production with `dryRun: true` (it was switched off on 2026-12-02, messmass#581)
 - [ ] Signoff: _________________ Date: __________
 
 ---

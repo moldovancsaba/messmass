@@ -16,9 +16,9 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
+import { getDb } from '@/lib/db';
 import { pullEventsFromSheet } from '@/lib/googleSheets/pullEvents';
-import { ObjectId } from 'mongodb';
+import { createSheetSyncDbAccess } from '@/lib/googleSheets/sheetEventUpdate';
 import { error as logError, warn as logWarn } from '@/lib/logger';
 
 // Use Node.js runtime (not edge) because googleapis requires Node.js modules
@@ -47,8 +47,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const client = await clientPromise;
-    const db = client.db();
+    // WHY: messmass#581 / MB-017: the configured database (config.dbName),
+    //     never the URI's default database.
+    const db = await getDb();
     const partnersCollection = db.collection('partners');
     const projectsCollection = db.collection('projects');
 
@@ -93,82 +94,14 @@ export async function GET(request: NextRequest) {
       const cfg = partner.googleSheetConfig;
 
       try {
-        // Create database access functions (same as pull endpoint)
-        const dbAccess = {
-          getEventsByUuids: async (uuids: string[]) => {
-            const projects = await projectsCollection.find({
-              googleSheetUuid: { $in: uuids }
-            }).toArray();
-            return projects.map(p => ({
-              id: p._id.toString(),
-              uuid: p.googleSheetUuid,
-              data: p
-            }));
-          },
-          createEvents: async (events: any[]) => {
-            const projects = events.map(event => ({
-              ...event,
-              _id: new ObjectId(),
-              partnerId: partner._id,  // WHAT: Use actual partner ObjectId from DB. WHY: Ensures proper partner association.
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
-            }));
-            const result = await projectsCollection.insertMany(projects);
-            return Object.values(result.insertedIds).map((id, index) => ({
-              id: id.toString(),
-              data: projects[index]
-            }));
-          },
-          updateEvents: async (updates: Array<{ uuid: string; data: any }>) => {
-            const updateResults = [];
-            for (const update of updates) {
-              const result = await projectsCollection.updateOne(
-                { googleSheetUuid: update.uuid },
-                {
-                  $set: {
-                    ...update.data,
-                    updatedAt: new Date().toISOString(),
-                    googleSheetSyncedAt: new Date().toISOString()
-                  }
-                }
-              );
-              if (result.matchedCount > 0) {
-                updateResults.push({ id: update.uuid, data: update.data });
-              }
-            }
-            return updateResults;
-          },
-          updateSheetWithUuid: async () => ({ success: true }),
-          updatePartnerSyncStats: async (syncStats: any) => {
-            const now = new Date().toISOString();
-            await partnersCollection.updateOne(
-              { _id: partner._id },
-              {
-                $set: {
-                  'googleSheetStats': syncStats,
-                  'googleSheetConfig.lastSyncAt': now,
-                  'googleSheetConfig.lastSyncStatus': 'success',
-                  'googleSheetConfig.lastSyncError': null,
-                  updatedAt: now
-                }
-              }
-            );
-            return { success: true };
-          },
-          updatePartnerError: async (error: string) => {
-            await partnersCollection.updateOne(
-              { _id: partner._id },
-              {
-                $set: {
-                  'googleSheetConfig.lastSyncStatus': 'error',
-                  'googleSheetConfig.lastSyncError': error,
-                  updatedAt: new Date().toISOString()
-                }
-              }
-            );
-            return { success: true };
-          }
-        };
+        // WHAT: Partner-scoped, field-level database access (messmass#581),
+        //     the same adapter the manual pull uses.
+        const dbAccess = createSheetSyncDbAccess({
+          projects: projectsCollection,
+          partners: partnersCollection,
+          partnerId: partner._id,
+          dryRun: false,
+        });
 
         // Execute pull
         const pullResult = await pullEventsFromSheet(
@@ -198,7 +131,8 @@ export async function GET(request: NextRequest) {
             summary: {
               eventsCreated: pullResult.eventsCreated,
               eventsUpdated: pullResult.eventsUpdated,
-              eventsFailed: pullResult.errors?.length || 0
+              eventsFailed: pullResult.errors?.length || 0,
+              skippedForeignUuid: pullResult.skippedForeignUuid ?? []
             }
           });
         } else {
@@ -249,8 +183,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        error: 'Internal server error'
       },
       { status: 500 }
     );

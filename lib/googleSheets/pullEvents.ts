@@ -10,7 +10,8 @@ import { rowsToEvents } from './rowMapper';
 import { generateDynamicColumnMap } from './dynamicMapping';
 import { visualizeColumnMapping, visualizeRowMapping, analyzeStatsMapping } from './columnMappingVisualizer';
 import type { IndexBasedColumnMap } from './dynamicMapping';
-import type { GoogleSheetConfig, PullSummary, SyncDbAccess, PullOptions } from './types';
+import type { GoogleSheetConfig, PullSummary, SyncDbAccess, PullOptions, SheetEventUpdate } from './types';
+import { buildSheetEventUpdate, isStatsObject, logPartnerDone, logRowSkippedForeignUuid } from './sheetEventUpdate';
 
 /**
  * WHAT: Pull all events from Google Sheet to {messmass}
@@ -29,6 +30,7 @@ export async function pullEventsFromSheet(
   db: SyncDbAccess,
   options: PullOptions
 ): Promise<PullSummary> {
+  const startedAt = Date.now();
   const summary: PullSummary = {
     success: true,
     totalRows: 0,
@@ -182,29 +184,39 @@ export async function pullEventsFromSheet(
       eventsToProcess.push({ ...event, rowIndex });
     }
     
-    // Batch fetch existing events
+    // WHAT: Existing events of THIS partner, and UUIDs held by another partner.
+    // WHY: messmass#581. A UUID pasted into another partner's sheet used to
+    //     overwrite that partner's event; such rows are now skipped and listed.
     const existingEvents = await db.getEventsByUuids(uuidsToFetch);
-    const existingMap = new Map(existingEvents.map(e => [e.uuid, e]));
-    
+    const existingByUuid = new Map<string, any[]>();
+    for (const e of existingEvents) {
+      const list = existingByUuid.get(e.uuid) ?? [];
+      list.push(e);
+      existingByUuid.set(e.uuid, list);
+    }
+    const foreign = await db.getForeignUuids(uuidsToFetch);
+    const foreignByUuid = new Map(foreign.map((f) => [f.uuid, f]));
+    summary.skippedForeignUuid = [];
+
     const toCreate = [];
-    const toUpdate = [];
-    
+    const toUpdate: Array<{ id: string; uuid: string; update: SheetEventUpdate; statsIsObject: boolean }> = [];
+    const now = new Date().toISOString();
+
     for (const event of eventsToProcess) {
-      const existing = existingMap.get(event.googleSheetUuid);
-      
-      if (existing) {
-        toUpdate.push({
-          uuid: event.googleSheetUuid,
-          data: {
-            eventName: event.eventName,
-            eventDate: event.eventDate,
-            stats: event.stats,
-            googleSheetModifiedAt: event.googleSheetModifiedAt,
-            googleSheetSource: 'sheet',
-            updatedAt: new Date().toISOString()
-          }
-        });
+      const existing = existingByUuid.get(event.googleSheetUuid) ?? [];
+
+      if (existing.length > 0) {
+        // WHAT: Field-scoped update per matched document, by _id.
+        // WHY: Only mapped, non-empty columns are written as stats.<key>;
+        //     every other stat (camera_*, Fanmass figures, report content) stays.
+        const update = buildSheetEventUpdate(event, now);
+        for (const e of existing) {
+          toUpdate.push({ id: e.id, uuid: event.googleSheetUuid, update, statsIsObject: isStatsObject(e.data?.stats) });
+        }
         summary.eventsUpdated++;
+      } else if (foreignByUuid.has(event.googleSheetUuid)) {
+        summary.skippedForeignUuid.push({ row: event.rowIndex, uuid: event.googleSheetUuid });
+        logRowSkippedForeignUuid(options.partnerId, event.rowIndex, foreignByUuid.get(event.googleSheetUuid)?.ownerPartnerId ?? null);
       } else {
         toCreate.push({
           eventName: event.eventName,
@@ -213,11 +225,11 @@ export async function pullEventsFromSheet(
           googleSheetUuid: event.googleSheetUuid,
           isSyncedFromSheet: true,
           googleSheetModifiedAt: event.googleSheetModifiedAt,
-          googleSheetSyncedAt: new Date().toISOString(),
+          googleSheetSyncedAt: now,
           googleSheetSource: 'sheet',
-          partnerId: new ObjectId(options.partnerId), // Use ObjectId locally but logic handles string
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          partnerId: new ObjectId(options.partnerId),
+          createdAt: now,
+          updatedAt: now
         });
         summary.eventsCreated++;
       }
@@ -254,6 +266,18 @@ export async function pullEventsFromSheet(
       totalEvents: summary.eventsCreated + summary.eventsUpdated
     });
     
+    logPartnerDone({
+      partnerId: options.partnerId,
+      mode: options.context?.operation === 'cron-pull' ? 'cron' : 'manual',
+      dryRun: options.dryRun === true,
+      rows: summary.totalRows,
+      updated: summary.eventsUpdated,
+      created: summary.eventsCreated,
+      skippedForeignUuid: summary.skippedForeignUuid.length,
+      errors: summary.errors.length,
+      durationMs: Date.now() - startedAt,
+    });
+
     console.log(`\n📊 Pull Summary:`);
     console.log(`   Created: ${summary.eventsCreated}`);
     console.log(`   Updated: ${summary.eventsUpdated}`);
@@ -335,20 +359,14 @@ export async function pullSingleEvent(
     
     // WHAT: Update event in database
     // WHY: Apply latest sheet data
+    // WHY: messmass#581: the same field-scoped update as the bulk pull; the
+    //     stats object is never replaced as a whole.
     const updated = events[0];
-    await projectsCollection.updateOne(
-      { _id: new ObjectId(eventId) },
-      {
-        $set: {
-          eventName: updated.eventName,
-          eventDate: updated.eventDate,
-          stats: updated.stats,
-          googleSheetModifiedAt: updated.googleSheetModifiedAt,
-          googleSheetSource: 'sheet',
-          updatedAt: new Date().toISOString()
-        }
-      }
-    );
+    const _id = new ObjectId(eventId);
+    if (!isStatsObject(event.stats)) {
+      await projectsCollection.updateOne({ _id, stats: { $not: { $type: 'object' } } }, { $set: { stats: {} } });
+    }
+    await projectsCollection.updateOne({ _id }, buildSheetEventUpdate(updated, new Date().toISOString()));
     
     console.log(`✅ Pulled single event: ${updated.eventName}`);
     return true;

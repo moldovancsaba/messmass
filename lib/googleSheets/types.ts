@@ -193,10 +193,32 @@ export interface SyncConflict {
  * WHAT: Database access abstraction for sync logic
  * WHY: Enable dry-run mode and separation of concerns
  */
+// WHAT: The field-scoped update a sheet pull writes into one existing event
+//     (built only by buildSheetEventUpdate, lib/googleSheets/sheetEventUpdate.ts).
+// WHY: messmass#581: `stats` as a whole object never appears in a pull's $set.
+export type SheetEventUpdate = {
+  $set: Record<`stats.${string}`, number | string> & {
+    eventName?: string;
+    eventDate?: string;
+    googleSheetModifiedAt: string;
+    googleSheetSource: 'sheet';
+    googleSheetSyncedAt: string;
+    updatedAt: string;
+  };
+};
+
+/** A row UUID that already belongs to an event of another partner. */
+export type ForeignUuidRow = { uuid: string; ownerPartnerId: string | null };
+
 export interface SyncDbAccess {
+  /** Existing events of THIS partner with these UUIDs. */
   getEventsByUuids(uuids: string[]): Promise<any[]>;
+  /** UUIDs that already belong to another partner's events; such rows are skipped. */
+  getForeignUuids(uuids: string[]): Promise<ForeignUuidRow[]>;
   createEvents(events: any[]): Promise<Array<{ id: string; data: any }>>;
-  updateEvents(updates: Array<{ uuid: string; data: any }>): Promise<Array<{ id: string; data: any }>>;
+  updateEvents(
+    updates: Array<{ id: string; uuid: string; update: SheetEventUpdate; statsIsObject: boolean }>
+  ): Promise<Array<{ id: string; data: any }>>;
   updateSheetWithUuid(rowNumber: number, uuid: string): Promise<{ success: boolean; message?: string }>;
   updatePartnerSyncStats(syncStats: any): Promise<{ success: boolean; message?: string }>;
   updatePartnerError(error: string): Promise<{ success: boolean; message?: string }>;
@@ -231,6 +253,8 @@ export interface PullSummary {
   eventsUpdated: number;
   errors: Array<{ row: number; error: string }>;
   results?: Array<{ id: string; data: any; action: 'created' | 'updated' }>; // Added results detail
+  /** Rows not written because their UUID belongs to another partner's event (messmass#581). */
+  skippedForeignUuid?: Array<{ row: number; uuid: string }>;
 }
 
 export interface PushSummary {
