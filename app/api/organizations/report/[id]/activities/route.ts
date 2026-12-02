@@ -8,6 +8,7 @@ import V3Organization from '@/lib/models/v3/Organization';
 import mongoose from 'mongoose';
 import { resolveReportVariant, resolveOrganizationReportScope } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
+import { reportApiDenied } from '@/lib/reportAccessIds';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -33,6 +34,14 @@ export async function GET(
       : await db.collection<OrganizationRecord>('organizations').findOne({ slug: id } as any);
 
     if (organization) {
+      // The organization report's page password over _id, slug and the URL id, and the variant,
+      // before any event is read (security-embargo issue 7).
+      const denied = await reportApiDenied(
+        'organization-report',
+        Array.from(new Set([organization._id.toString(), organization.slug, id].filter((v): v is string => Boolean(v)))),
+        variantSlug
+      );
+      if (denied) return denied;
       const organizationId = organization._id;
       const resolvedVariant = await resolveReportVariant(db, 'organization', organizationId.toString(), variantSlug);
       const { projects } = await resolveOrganizationReportScope(db, organization, resolvedVariant.variant);
@@ -106,7 +115,10 @@ export async function GET(
     console.error('Failed to fetch organization activities:', error);
     return NextResponse.json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch organization activities',
+      // A 4xx the code raised (a missing variant) keeps its message; a 500 never echoes internals.
+      error: (error as { status?: number })?.status && (error as { status: number }).status < 500 && error instanceof Error
+        ? error.message
+        : 'Failed to fetch organization activities',
     }, { status: (error as { status?: number })?.status ?? 500 });
   }
 }

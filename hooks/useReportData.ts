@@ -231,6 +231,12 @@ export function usePartnerReportData(slug: string | null, variantSlug?: string |
 
       const partnerData = await partnerRes.json();
 
+      // A 401 means this report's password is needed (the grant ran out or the password changed):
+      // not a reason to try the V3 entity fallback (security-embargo issue 7).
+      if (partnerRes.status === 401) {
+        throw new Error('This report is password protected. Reload the page to enter the password.');
+      }
+
       if (!partnerData.success) {
         // WHAT: Fallback to V3 Entity if V2 Partner not found
         // WHY: Support V3-native entities on the partner report page
@@ -343,10 +349,15 @@ export function useOrganizationReportData(id: string | null, variantSlug?: strin
           activitiesRes.json(),
         ]);
 
-        return { reportResult, activitiesResult };
+        return { reportResult, activitiesResult, passwordRequired: reportRes.status === 401 || activitiesRes.status === 401 };
       };
 
-      let { reportResult, activitiesResult } = await fetchOrganizationBundle('/api/organizations/report');
+      let { reportResult, activitiesResult, passwordRequired } = await fetchOrganizationBundle('/api/organizations/report');
+
+      // A 401 means this report's password is needed: not a reason to try the V3 fallback (security-embargo issue 7).
+      if (passwordRequired) {
+        throw new Error('This report is password protected. Reload the page to enter the password.');
+      }
 
       if (!reportResult.success) {
         ({ reportResult, activitiesResult } = await fetchOrganizationBundle('/api/v3/organizations/report'));

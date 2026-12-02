@@ -10,6 +10,7 @@ import { addDerivedMetrics } from '@/lib/projectStatsUtils';
 import { resolveReportVariant, filterEventsByReportVariant } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
+import { partnerAliasIds, reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 
 export const dynamic = 'force-dynamic';
@@ -57,6 +58,11 @@ const db = client.db(config.dbName);
         { status: 404 }
       );
     }
+
+    // WHAT: The partner report's page password, over every alias and the variant, before any
+    //     event is read (security-embargo issue 7). Same rule as /partner-report/[slug].
+    const denied = await reportApiDenied('partner-report', partnerAliasIds(partner, slug), variantSlug);
+    if (denied) return denied;
 
     const [resolvedVariant, clubRegistry] = await Promise.all([
       resolveReportVariant(db as any, 'partner', partner._id.toString(), variantSlug),
@@ -243,7 +249,7 @@ const db = client.db(config.dbName);
     return NextResponse.json(
       { 
         success: false, 
-        error: error instanceof Error ? error.message : 'Failed to fetch partner report' 
+        error: 'Failed to fetch partner report' 
       },
       { status: (error as { status?: number })?.status ?? 500 }
     );

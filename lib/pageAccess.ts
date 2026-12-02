@@ -421,7 +421,11 @@ export async function gateScope(input: {
   if (protectedTargets.length === 0) return { allowed: true, via: 'unprotected' };
 
   for (const t of protectedTargets) {
-    const held = (await heldGrantsFor(t.pageType, t.ids)).filter((g) => isCurrentGrant(g, t.setAt, acceptUndated));
+    // A variant with its own password is unlocked only by that password: a grant for the base
+    // report (or another alias) does not open it.
+    const variantProtected = t.protectedIds.some((id) => id.includes('::variant='));
+    const candidates = variantProtected ? t.protectedIds : t.ids;
+    const held = (await heldGrantsFor(t.pageType, candidates)).filter((g) => isCurrentGrant(g, t.setAt, acceptUndated));
     if (held.length > 0) return { allowed: true, via: 'grant', heldPageIds: held.map((g) => g.pageId) };
   }
 

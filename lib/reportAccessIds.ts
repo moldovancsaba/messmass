@@ -99,3 +99,19 @@ export async function filterAccess(db: Db, slug: string, variant?: string | null
   }
   return last;
 }
+
+// WHAT: The gate of a report's data feed: null to proceed, or the 401 (no-store) to return
+//     before any event is read (security-embargo issue 7).
+// WHY: /api/partners/report/[slug] and /api/organizations/report/[id] (+ /activities) served
+//     every linked event's stats while only their pages asked for the password.
+export async function reportApiDenied(
+  pageType: 'partner-report' | 'organization-report',
+  ids: string[],
+  variant: string | null
+): Promise<import('next/server').NextResponse | null> {
+  const decision = await gateScope({ targets: [{ pageType, baseIds: ids }], variant });
+  if (decision.allowed) return null;
+  const { info } = await import('@/lib/logger');
+  info('report_api.access_denied', { context: pageType, variant: Boolean(variant), aliasCount: ids.length });
+  return decision.response;
+}

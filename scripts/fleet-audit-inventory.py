@@ -83,7 +83,7 @@ AUTH_MARKERS = [
     "assertInternalSavetheworldSecret", "assertCameraSecret", "requirePartnerWrite",
     "assertImageDirectCallbackSecret",
     # messmass report gate (lib/pageAccess.ts gateScope and its wrappers)
-    "gateScope", "filterAccess", "interactiveScopeAccess", "partnerReportAccess",
+    "gateScope", "filterAccess", "interactiveScopeAccess", "partnerReportAccess", "reportApiDenied",
     "requireProjectWrite", "validateOrganizationAccess",
 ]
 

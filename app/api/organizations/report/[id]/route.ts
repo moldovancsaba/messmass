@@ -7,6 +7,7 @@ import V3Entity from '@/lib/models/v3/Entity';
 import { V3ReportResolver } from '@/lib/v3/reporting/reportResolver';
 import { resolveReportVariant, resolveOrganizationReportScope } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
+import { reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 
 type OrganizationRecord = {
@@ -71,6 +72,14 @@ export async function GET(
       : await organizations.findOne({ slug: id });
 
     if (organization) {
+      // The organization report's page password over _id, slug and the URL id, and the variant,
+      // before any event is read (security-embargo issue 7).
+      const denied = await reportApiDenied(
+        'organization-report',
+        Array.from(new Set([organization._id.toString(), organization.slug, id].filter((v): v is string => Boolean(v)))),
+        variantSlug
+      );
+      if (denied) return denied;
       const orgId = organization._id;
       const orgIdStr = orgId.toString();
 
@@ -221,7 +230,10 @@ export async function GET(
     }
     return NextResponse.json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch organization report',
+      // A 4xx the code raised (a missing variant) keeps its message; a 500 never echoes internals.
+      error: (error as { status?: number })?.status && (error as { status: number }).status < 500 && error instanceof Error
+        ? error.message
+        : 'Failed to fetch organization report',
       code: (error as { code?: string })?.code,
     }, { status });
   }

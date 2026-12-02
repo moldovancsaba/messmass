@@ -211,6 +211,12 @@ Every feed behind a report page applies that page's password through the one gat
 ### GET /api/interactive-report/[slug]
 The interactive report feed the AI dashboards poll. The slug's prefix picks the report and its gate: `event-<_id|viewSlug>` (event report: viewSlug, _id), `organization-<_id|slug>` (organization report: _id, slug), `hashtag-<tag>` / `#tag` / an SZRT alias (hashtag report: the tag, every SZRT alias), `filter-<saved slug|_id>` (saved filter: slug, _id), `filter-a,b,c` (every protected hashtag must be unlocked; at most 20, else 400 `Too many hashtags`), anything else a partner (canonical slug, _id, view and legacy slugs). 200 the report data; 401 as above; 404 `Report not found` only after the gate; 500 generic. A dashboard that gets 401 stops polling and keeps what it shows.
 
+### GET /api/partners/report/[slug] (`?variant=`)
+The partner report page's data. Gated by the partner report password over the canonical slug, `_id`, view and legacy slugs, and the variant id, before any event is read: 401 as above; 404 `Partner not found` only for an identifier that resolves to nothing; 500 generic.
+
+### GET /api/organizations/report/[id] and /activities (`?variant=`)
+The organization report page's data. Gated by the organization report password over `_id`, slug and the URL id, and the variant id: 401 as above. The report page `/organization-report/[id]` checks the same ids, so a slug link is gated by a password stored on the `_id`. `useReportData` shows "password protected" on a 401 instead of trying the V3 fallback.
+
 ## Hashtags API
 
 ### GET /api/hashtags
