@@ -250,7 +250,8 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
         brand_scan: 'completed',
       },
       status: 'completed',
-      optIn: { received: true, basis: 'camera_consent_audit', recordedAt: '2026-11-01T10:00:00.000Z', kinds: ['privacy', 'terms'] },
+      // A pre-cutoff record (messmass issue 628): stored, counted as an opt-in, then tombstoned by erasure like any other.
+      optIn: { received: true, basis: 'camera_pre_cutoff_policy', recordedAt: '2026-11-23T18:40:11.000Z' },
       summary: {
         peopleCounts: { measured: 2 },
         genderProjection: { male: 1, female: 1 },

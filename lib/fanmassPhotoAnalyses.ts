@@ -10,6 +10,7 @@ import { pushEventStats } from './fanmassMapping';
 import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHashtags';
 import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
+import { info as logInfo } from './logger';
 
 export const PHOTO_ANALYSIS_CONTRACT = 'fanmass.messmass.photo-analysis.v2';
 export const PHOTO_ANALYSIS_COLLECTION = 'fanmass_camera_photo_analyses';
@@ -61,7 +62,21 @@ type PhotoInput = {
  *   implied by the photo being here. It holds no consent text and no identity: only that it was received, on what basis,
  *   when, and which kinds of consent (terms, privacy, marketing, ...) were accepted.
  */
-export type PhotoOptIn = { received: true; basis: 'camera_consent_audit'; recordedAt: string; kinds: string[] };
+export type PhotoOptIn = { received: true; basis: CameraOptInBasis; recordedAt: string; kinds: string[] };
+
+// WHAT: The owner's opt-in cutoff: every Camera photo taken before this instant counts as opt-in (INV-A4).
+export const OPT_IN_CUTOFF_ISO = '2026-12-01T00:00:00.000Z';
+
+// WHAT: The bases a Camera photo result's opt-in may rest on (messmass issue 628).
+// WHY: camera_consent_audit is the user's recorded consent; camera_owner_media_use is the event owner's media-use
+//   authorization; camera_pre_cutoff_policy is the owner's rule that a photo taken before OPT_IN_CUTOFF_ISO is opt-in.
+//   Anything else (local_drive_policy included: drive photos use their own route) is refused, never stored as unknown.
+export const CAMERA_OPT_IN_BASES = ['camera_consent_audit', 'camera_owner_media_use', 'camera_pre_cutoff_policy'] as const;
+export type CameraOptInBasis = (typeof CAMERA_OPT_IN_BASES)[number];
+
+function isCameraOptInBasis(value: unknown): value is CameraOptInBasis {
+  return typeof value === 'string' && (CAMERA_OPT_IN_BASES as readonly string[]).includes(value);
+}
 
 function invalid(status: number, code: string, message: string): never {
   throw Object.assign(new Error(message), { status, code });
@@ -90,18 +105,27 @@ export function parsePhotoOptIn(raw: unknown): PhotoOptIn {
   if (!optIn || optIn.received !== true) {
     invalid(400, 'MISSING_OPT_IN', 'A photo result is stored only with a recorded opt-in (optIn.received must be true).');
   }
-  if (optIn.basis !== 'camera_consent_audit') {
-    invalid(400, 'INVALID_OPT_IN', 'optIn.basis must be camera_consent_audit.');
+  const basis = optIn.basis;
+  if (!isCameraOptInBasis(basis)) {
+    invalid(400, 'INVALID_OPT_IN', `optIn.basis must be one of ${CAMERA_OPT_IN_BASES.join(', ')}.`);
   }
   const recordedAt = typeof optIn.recordedAt === 'string' ? optIn.recordedAt.trim() : '';
-  if (!recordedAt || !Number.isFinite(Date.parse(recordedAt))) {
+  const at = Date.parse(recordedAt);
+  if (!recordedAt || !Number.isFinite(at)) {
     invalid(400, 'INVALID_OPT_IN', 'optIn.recordedAt must be the ISO time the opt-in was given.');
+  }
+  // Strict: a record at exactly the cutoff is not before it (the same rule fanmass applies).
+  if (basis === 'camera_pre_cutoff_policy' && !(at < Date.parse(OPT_IN_CUTOFF_ISO))) {
+    invalid(400, 'INVALID_OPT_IN', 'optIn.recordedAt of a pre-cutoff record must be before 2026-12-01T00:00:00Z.');
   }
   const kinds = optIn.kinds === undefined ? [] : optIn.kinds;
   if (!Array.isArray(kinds) || kinds.length > 8 || kinds.some((kind) => typeof kind !== 'string' || !/^[a-z_]{1,32}$/.test(kind))) {
     invalid(400, 'INVALID_OPT_IN', 'optIn.kinds must be a short list of consent kind names.');
   }
-  return { received: true, basis: 'camera_consent_audit', recordedAt, kinds: [...new Set(kinds as string[])].sort() };
+  if (basis !== 'camera_consent_audit' && kinds.length > 0) {
+    invalid(400, 'INVALID_OPT_IN', 'optIn.kinds is given only with a consent audit.');
+  }
+  return { received: true, basis, recordedAt, kinds: [...new Set(kinds as string[])].sort() };
 }
 
 function parseInput(body: Record<string, unknown>, expectedMessmassEventId: string): PhotoInput {
@@ -646,6 +670,8 @@ export async function storeFanmassPhotoAnalysis(
     };
   }
 
+  // Basis only: no ids, times or kinds (messmass issue 628).
+  logInfo('fanmass_photo_opt_in_accepted', { context: 'fanmass-integration', basis: input.optIn.basis });
   const aggregate = await rebuildFanmassPhotoEventSummary(eventId);
   return {
     eventId,

@@ -4073,7 +4073,12 @@ The active integration is photo-first and ID-bound:
 The result contract is `fanmass.messmass.photo-analysis.v2`. It is identity-free
 and includes normalized photo findings, boxes, source revision, analysis
 generation and the opt-in record of the photo (`optIn`: received, basis, time,
-consent kinds; no consent text). A result without a recorded opt-in is refused,
+consent kinds; no consent text). The basis is one of `CAMERA_OPT_IN_BASES`
+(`lib/fanmassPhotoAnalyses.ts`): `camera_consent_audit` (the user's recorded consent, the only basis
+that carries kinds), `camera_owner_media_use` (the event owner's media-use authorization) or
+`camera_pre_cutoff_policy` (a photo taken before `OPT_IN_CUTOFF_ISO`, 2026-12-01T00:00:00Z, strictly
+before). Any other basis, a pre-cutoff time at or after the cutoff, or kinds on a basis without a
+consent audit is refused with 400 `INVALID_OPT_IN`. A result without a recorded opt-in is refused,
 and the event stat `fanmassOptInPhotos` counts the stored results that carry one. A per-photo tombstone permanently fences the exact event/photo
 key so no later analysis generation can recreate a deleted or newly ineligible
 photo. A successful acknowledgement is sent only after
