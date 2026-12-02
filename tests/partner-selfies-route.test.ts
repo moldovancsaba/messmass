@@ -23,6 +23,8 @@ jest.mock('@/lib/mongodb', () => ({
   }),
 }));
 jest.mock('@/lib/config', () => ({ __esModule: true, default: { dbName: 'test' } }));
+// The partner-report gate is tested in tests/partner-selfies-access.test.ts; here the caller may see the partner.
+jest.mock('@/lib/interactiveReportAccess', () => ({ __esModule: true, partnerReportAccess: jest.fn(async () => true) }));
 
 import { NextRequest } from 'next/server';
 import { GET } from '@/app/api/interactive-report/partner-selfies/route';

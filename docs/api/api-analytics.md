@@ -384,7 +384,11 @@ snapshots so the change shows at once, and answers `409 NO_FIGURES_DELIVERED` wh
 rerun delivered figures, so the retired worker's numbers can never become visible. Withdrawing (`approved: false`) is
 always accepted.
 
-`GET /api/interactive-report/partner-selfies` serves the partner record's own details and no analysed selfie: it no
+`GET /api/interactive-report/partner-selfies` returns the partner record only to a caller who may open that partner's
+own report (its page password over the canonical slug, `_id`, view and legacy slugs, `lib/interactiveReportAccess.ts`
+`partnerReportAccess`); otherwise, and for an unknown partner, `partner` is `null` with the same body. `club` matches a
+whole name or `sportsDb.strTeam` (case-insensitive), never a fragment. Every answer is `Cache-Control: no-store`; a 500
+is generic. It serves the partner record's own details and no analysed selfie: it no
 longer reads `szrt_vision_analysis` (the retired worker's per-image brand lists and scene text). Remove that data with
 `scripts/purge-szrt-legacy-vision.ts` (dry run by default; `--apply` backs both legacy collections up to `backups/`
 before deleting).
