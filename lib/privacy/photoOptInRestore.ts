@@ -2,7 +2,9 @@
  * The opt-in a Fanmass photo analysis should carry, for analyses left without one after the bulk stamp was undone (2026-11-30).
  *
  * WHY here and not a Fanmass redelivery: these analyses never went through Fanmass's delivery outbox with an opt-in (the 100 Camera
- * ones are marked as sent, the 10,837 local-storage ones were imported directly), so `camera_redeliver_opt_in.py` finds none of them.
+ * ones are marked as sent, the 10,837 local-storage ones were imported directly by
+ * the local photo bridge script, scripts/bridgeLocalStoragePhotosToEvents.ts, removed in messmass issue 627 because it also wrote
+ * moderation results and people boxes nobody measured), so `camera_redeliver_opt_in.py` finds none of them.
  * The rules are Fanmass's own (fanmass services/opt_in.py), so the result is the same record a redelivery would carry:
  *   Camera photo  - `cameraOptInRecord`: only Camera's explicit `received` status with a complete, timestamped consent audit gives a
  *                   record (basis `camera_consent_audit`); anything else gives none and the photo stays without an opt-in.
