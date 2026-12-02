@@ -30,10 +30,15 @@ If either fails, fix before committing.
 
 ## 4. Commit and push
 
-- Stage all changed files (code, docs, version bumps).
-- Commit with a clear message (e.g. `v11.56.X: Short description`).
-- Push to a **non-protected** branch (e.g. `preview`, or `release/v11.56.X`). Do not push directly to `main` if branch protection requires a PR.
-- If the repo uses PRs for `main`, tell the user to open a PR from the pushed branch.
+- Stage the intended files explicitly, run `publish-gate.sh --prepare` (full CI parity), commit, then push straight to `main` (the owner is the only developer; no pull requests).
+- `main` is protected (since 2026-12-02, messmass#580): no force-push, no branch deletion, the rules apply to admins too. Never force-push; on a rejected push, `git fetch && git rebase origin/main`, re-run the gate and push again.
+- Run `publish-gate.sh --verify-remote` after the push.
+
+## 5. Production gate (Vercel Deployment Checks)
+
+- The Vercel project `messmass` promotes a production deployment only after the GitHub check named **`Verify`** (the job in `.github/workflows/ci.yml`) is green on that commit (messmass#580). A push therefore builds at once but goes live only when `Verify` passes; a red `Verify` leaves the previous deployment live.
+- Do not rename the `Verify` job: the gate matches the check by name.
+- **Rollback of the gate** (only if it blocks an emergency fix and the owner agrees): Vercel > project `messmass` > Settings > Build and Deployment > Deployment Checks > remove `Verify`. Add it back right after.
 
 ## Reference
 

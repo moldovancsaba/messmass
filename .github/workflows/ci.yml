@@ -12,6 +12,10 @@ on:
 
 jobs:
   verify:
+    # Do not rename: the Vercel project's production gate (Settings > Build and
+    # Deployment > Deployment Checks, messmass#580) requires a check with this exact
+    # name before it promotes a production deployment. A renamed job leaves every
+    # production deployment unpromoted.
     name: Verify
     runs-on: ubuntu-latest
     env:
