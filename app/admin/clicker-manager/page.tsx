@@ -159,8 +159,9 @@ export default function ClickerManagerPage() {
   const deleteAllGroups = async () => {
     try {
       setSaving(true);
-      const url = selectedSetId ? `/api/variables-groups?clickerSetId=${selectedSetId}` : '/api/variables-groups';
-      await apiDelete(url); // scoped delete when set selected
+      // Never without a set: the route refuses it, and it once meant "every group of every set".
+      if (!selectedSetId) return;
+      await apiDelete(`/api/variables-groups?clickerSetId=${encodeURIComponent(selectedSetId)}`);
       await loadData(selectedSetId);
     } finally {
       setSaving(false);
@@ -207,13 +208,15 @@ export default function ClickerManagerPage() {
           { label: 'Refresh Variables', onClick: refreshVariables, variant: 'info', disabled: saving, icon: '🔄' },
           { label: 'Seed Defaults', onClick: seedDefaults, variant: 'secondary', disabled: saving },
           { label: 'Delete All', onClick: async () => {
+            if (!selectedSetId) return;
+            const setName = clickerSets.find((s) => s._id === selectedSetId)?.name || 'this set';
             const ok = await confirm({
               title: 'Delete All Groups',
-              message: 'Delete all variable groups in this clicker set? This will reset the clicker layout for this set only.',
+              message: `Delete all groups in the clicker set ${setName}? The layout of this set is reset; other sets are not touched.`,
               danger: true,
             });
             if (ok) await deleteAllGroups();
-          }, variant: 'danger', disabled: saving },
+          }, variant: 'danger', disabled: saving || !selectedSetId, title: selectedSetId ? undefined : 'Select a clicker set first.' },
         ]}
       />
 

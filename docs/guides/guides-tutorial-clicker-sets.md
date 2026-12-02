@@ -65,7 +65,8 @@ Reordering is done by editing a group's **Group Order** number.
 
 ### 6. Housekeeping
 - **Refresh Variables** (🔄) — forces the shared KYC variable cache to refresh, so a variable you just created in KYC becomes available to add here.
-- **Delete All** — removes every group in the **currently selected set only** (with confirmation). It resets that set's layout; other sets are untouched.
+- **Delete All** — removes every group in the **currently selected set only** (with confirmation, which names the set). It resets that set's layout; other sets are untouched. The button is disabled until a set is selected ("Select a clicker set first.").
+- **Deleting is reversible.** Delete and Delete All only mark the groups as deleted (`deletedAt`, `deletedBy`); they disappear from the editor, the clicker and set clones. Saving a group with the same order number brings it back; an administrator can restore a whole set's groups by removing `deletedAt` from them (through the data-safety preflight, after showing the owner the counts).
 
 ### 7. Assign the set to a partner
 A layout only reaches an event through its partner. On the [Partners](guides-tutorial-partners.md) edit form, choose this clicker set. Events under that partner then render its layout in the editor. Leave a partner's set unassigned and its events use the Default Clicker.

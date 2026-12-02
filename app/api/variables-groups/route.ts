@@ -6,6 +6,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { ObjectId } from 'mongodb'
 import { getDb } from '@/lib/db'
 import { requireAdmin } from '@/lib/apiGuards'
+import { getAdminUser } from '@/lib/auth'
+import { info as logInfo, warn as logWarn } from '@/lib/logger'
 
 export const runtime = 'nodejs'
 
@@ -21,7 +23,14 @@ interface VariableGroupDoc {
   createdAt?: string
   updatedAt?: string
   clickerSetId?: string // stored as string for deterministic matching
+  deletedAt?: string // ISO time of the soft delete (security-embargo issue 14)
+  deletedBy?: string // admin user id, never an e-mail
 }
+
+// WHAT: The condition every read, upsert and clone of groups adds: not soft-deleted.
+// WHY: A delete marks groups (deletedAt) instead of removing them, so a wrong delete
+//     is undone with one $unset of deletedAt on the same documents.
+const NOT_DELETED = { deletedAt: { $exists: false } } as const
 
 const COLLECTION = 'variablesGroups'
 const CLICKER_SETS_COLLECTION = 'clickerSets'
@@ -93,7 +102,7 @@ export async function GET(req: NextRequest) {
         }
 
     const groups = await db.collection<VariableGroupDoc>(COLLECTION)
-      .find(matchFilter)
+      .find({ ...matchFilter, ...NOT_DELETED })
       .sort({ groupOrder: 1 })
       .toArray()
 
@@ -130,7 +139,8 @@ export async function POST(req: NextRequest) {
         $or: [
           { clickerSetId: clickerSetIdStr },
           { clickerSetId: clickerSetObjId }
-        ]
+        ],
+        ...NOT_DELETED,
       })
       if (existingCount === 0) {
         const seed: VariableGroupDoc[] = [
@@ -149,7 +159,8 @@ export async function POST(req: NextRequest) {
         $or: [
           { clickerSetId: clickerSetIdStr },
           { clickerSetId: clickerSetObjId }
-        ]
+        ],
+        ...NOT_DELETED,
       }).sort({ groupOrder: 1 }).toArray()
       return NextResponse.json({ success: true, groups })
     }
@@ -184,9 +195,10 @@ export async function POST(req: NextRequest) {
       clickerSetId: clickerSetIdStr,
       updatedAt: now,
     }
-    const result = await db.collection(COLLECTION).updateOne(
+    // Re-saving a soft-deleted group restores it (the delete is only a mark).
+    await db.collection(COLLECTION).updateOne(
       filter,
-      { $set: setDoc, $setOnInsert: { createdAt: now } },
+      { $set: setDoc, $setOnInsert: { createdAt: now }, $unset: { deletedAt: '', deletedBy: '' } },
       { upsert: true }
     )
     const saved = await db.collection(COLLECTION).findOne(filter)
@@ -197,52 +209,50 @@ export async function POST(req: NextRequest) {
   }
 }
 
+function refuse(reason: 'missing_set' | 'unknown_set' | 'bad_group_order', status: number, error: string) {
+  logWarn('variables_groups.delete_refused', { context: 'variables-groups', reason })
+  return NextResponse.json({ success: false, error }, { status })
+}
+
+// WHAT: Soft delete of one group or of every group of ONE existing clicker set.
+// WHY: security-embargo issue 14. Without a clickerSetId this ran deleteMany({}) on every
+//     clicker and manual layout of every event, and a non-hex id built a filter that also
+//     matched every legacy group with no set ({ clickerSetId: null }). Now a delete needs a
+//     24-hex id of an existing set, never builds a null or empty filter, and only marks
+//     the groups (deletedAt), so it can be undone.
 export async function DELETE(req: NextRequest) {
-  // SECURITY (messmass#386): admin-only, as above — this handler can
-  // deleteMany({}) every variable group.
   const __denied = await requireAdmin()
   if (__denied) return __denied
 
   try {
     const db = await getDb()
     const url = new URL(req.url)
-    const clickerSetIdParam = url.searchParams.get('clickerSetId')
+    const raw = url.searchParams.get('clickerSetId')?.trim() ?? ''
+    if (!/^[0-9a-f]{24}$/i.test(raw)) return refuse('missing_set', 400, 'clickerSetId is required')
+    const oid = new ObjectId(raw)
+    const str = oid.toHexString()
+
     const groupOrderParam = url.searchParams.get('groupOrder')
-
-    const clickerSetIdStr = normalizeClickerSetIdToString(clickerSetIdParam)
-    const clickerSetObjId = clickerSetIdStr && ObjectId.isValid(clickerSetIdStr) ? new ObjectId(clickerSetIdStr) : null
-
-    // Delete single group (scoped to clicker set)
-    if (groupOrderParam) {
-      const groupOrder = parseInt(groupOrderParam, 10)
-      if (Number.isNaN(groupOrder)) {
-        return NextResponse.json({ success: false, error: 'Invalid groupOrder' }, { status: 400 })
-      }
-      if (!clickerSetIdStr) {
-        return NextResponse.json({ success: false, error: 'clickerSetId is required' }, { status: 400 })
-      }
-      const result = await db.collection(COLLECTION).deleteOne({
-        groupOrder,
-        $or: [
-          { clickerSetId: clickerSetIdStr },
-          { clickerSetId: clickerSetObjId }
-        ]
-      })
-      return NextResponse.json({ success: true, deletedCount: result.deletedCount })
+    let groupOrder: number | null = null
+    if (groupOrderParam !== null) {
+      if (!/^-?\d+$/.test(groupOrderParam.trim())) return refuse('bad_group_order', 400, 'Invalid groupOrder')
+      groupOrder = Number.parseInt(groupOrderParam, 10)
     }
 
-    // Delete all groups for a set (or all legacy)
-    if (clickerSetIdStr) {
-      await db.collection(COLLECTION).deleteMany({
-        $or: [
-          { clickerSetId: clickerSetIdStr },
-          { clickerSetId: clickerSetObjId }
-        ]
-      })
-    } else {
-      await db.collection(COLLECTION).deleteMany({})
-    }
-    return NextResponse.json({ success: true })
+    const set = await db.collection(CLICKER_SETS_COLLECTION).findOne({ _id: oid }, { projection: { _id: 1 } })
+    if (!set) return refuse('unknown_set', 404, 'Clicker set not found')
+
+    const user = await getAdminUser()
+    const base = { $or: [{ clickerSetId: str }, { clickerSetId: oid }], ...NOT_DELETED }
+    const mark = { $set: { deletedAt: new Date().toISOString(), deletedBy: user?.id ? String(user.id) : 'unknown' } }
+    const result = groupOrder !== null
+      ? await db.collection(COLLECTION).updateOne({ ...base, groupOrder }, mark)
+      : await db.collection(COLLECTION).updateMany(base, mark)
+
+    logInfo('variables_groups.soft_deleted', {
+      context: 'variables-groups', clickerSetId: str, groupOrder, count: result.modifiedCount, userId: user?.id ?? null,
+    })
+    return NextResponse.json({ success: true, deletedCount: result.modifiedCount })
   } catch (e) {
     console.error('❌ variables-groups DELETE failed', e)
     return NextResponse.json({ success: false, error: 'Failed to delete variable groups' }, { status: 500 })

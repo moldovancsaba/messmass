@@ -80,6 +80,8 @@ export async function POST(req: NextRequest) {
       const sourceId = new ObjectId(cloneFromId);
       const groups = await db.collection(GROUPS_COLLECTION).find({
         $or: [{ clickerSetId: sourceId }, { clickerSetId: sourceId.toString() }],
+        // Soft-deleted groups (deletedAt, security-embargo issue 14) are not cloned.
+        deletedAt: { $exists: false },
       }).toArray();
       if (groups.length > 0) {
         const cloned = groups.map((g: any) => ({

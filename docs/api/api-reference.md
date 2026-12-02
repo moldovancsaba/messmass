@@ -235,7 +235,14 @@ Delete custom variable.
 Fetch variable groups for Editor layout.
 
 ### POST /api/variables-groups
-Create/update groups.
+Create/update groups. Re-saving a `groupOrder` that was soft-deleted restores it.
+
+### DELETE /api/variables-groups
+Soft-delete one group (`?clickerSetId=<24 hex>&groupOrder=<int>`) or every group of one set (`?clickerSetId=<24 hex>`). Admin only. The groups get `deletedAt` and `deletedBy` (admin id) and disappear from reads and clones; nothing is removed.
+
+- 200 `{ success: true, deletedCount }`
+- 400 `clickerSetId is required` (missing or not 24 hex) or `Invalid groupOrder`
+- 404 `Clicker set not found`
 
 **See**: [VARIABLE_SYSTEM_HISTORY.md](../archive/2025/deprecated-guides/archive-variable-system-history.md) for background and migration context
 
