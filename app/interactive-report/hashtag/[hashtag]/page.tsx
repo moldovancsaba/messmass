@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
 import { gateScope } from '@/lib/pageAccess';
+import { info as logInfo } from '@/lib/logger';
 import { getScopedInteractiveReportData, hashtagGateIds, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import { buildHashtagReport } from '@/lib/hashtagReport';
 import type { ReportDb } from '@/lib/hashtagReport/measured';
@@ -33,9 +34,20 @@ export default async function HashtagInteractiveReportPage({ params, searchParam
   const hashtag = decodeURIComponent((await params).hashtag || '').trim().replace(/^#/, '');
   if (!hashtag) notFound();
 
+  // Public unless the hashtag has a page password, like every other hashtag report: one gate (security-embargo
+  // issue 9) over the hashtag's ids (every SZRT alias for the campaign). This page cannot show a variant, so only
+  // the base is gated. The gate comes first: the SZRT classic view below used to be served before it
+  // (security-embargo issue 10).
+  const gate = await gateScope({ targets: [{ pageType: 'hashtag', baseIds: hashtagGateIds(hashtag) }] });
+  if (!gate.allowed) {
+    return <ServerPageGate pageId={gate.prompt.pageId} pageType="hashtag" />;
+  }
+
   // Every hashtag, the SZRT campaign included, gets the unified report: Fanmass data and Messmass calculations only
-  // (owner 2026-11-14). The previous SZRT report, partly typed in by hand, stays reachable at `?report=classic`.
+  // (owner 2026-11-14). The previous SZRT report, partly typed in by hand, stays reachable at `?report=classic`
+  // behind the same gate, until decision 628 retires it.
   if (isSzrtScopeIdentifier(hashtag) && (await searchParams).report === 'classic') {
+    logInfo('szrt_classic.served', { context: 'interactive-report', via: gate.via });
     const data = await getScopedInteractiveReportData({ type: 'hashtag', identifier: hashtag });
     if (!data) notFound();
     return (
@@ -43,13 +55,6 @@ export default async function HashtagInteractiveReportPage({ params, searchParam
         <InteractiveReportDashboard initialData={data} />
       </main>
     );
-  }
-
-  // Public unless the hashtag has a page password, like every other hashtag report: one gate (security-embargo
-  // issue 9) over the hashtag's ids. This page cannot show a variant, so only the base is gated.
-  const gate = await gateScope({ targets: [{ pageType: 'hashtag', baseIds: hashtagGateIds(hashtag) }] });
-  if (!gate.allowed) {
-    return <ServerPageGate pageId={gate.prompt.pageId} pageType="hashtag" />;
   }
 
   const client = await clientPromise;

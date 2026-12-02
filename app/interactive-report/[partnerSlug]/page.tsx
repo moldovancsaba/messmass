@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { getInteractiveReportData } from '@/lib/interactiveReportAggregator';
+import { getInteractiveReportData, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
 import styles from '@/components/theme/interactive-report/interactive-report.module.css';
 
@@ -14,8 +14,8 @@ interface PageProps {
   searchParams: Promise<{ report?: string }>;
 }
 
-const SZRT_SLUGS = new Set(['szrt', 'szerencsejatek', 'ec9bb989-cb0f-4d5a-b22b-c3a1829cd3fd']);
-const isSzrtSlug = (slug: string) => SZRT_SLUGS.has(slug.toLowerCase());
+// The one SZRT alias list lives next to isSzrtScopeIdentifier (SZRT_HASHTAG_ALIASES, security-embargo issue 10).
+const isSzrtSlug = (slug: string) => isSzrtScopeIdentifier(decodeURIComponent(slug));
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { partnerSlug } = await params;
@@ -37,9 +37,11 @@ export default async function InteractiveReportPage({ params, searchParams }: Pa
     notFound();
   }
   // The SZRT campaign's report is the automatic hashtag report (owner 2026-11-14); the previous one, partly typed in
-  // by hand, stays at `?report=classic`
-  if (isSzrtSlug(partnerSlug) && (await searchParams).report !== 'classic') {
-    redirect('/report/hashtag/tippmixreport2026');
+  // by hand, stays at `?report=classic`. Both are served only by the hashtag page, behind the campaign hashtag's
+  // password (security-embargo issue 10): this page never renders an SZRT scope itself.
+  if (isSzrtSlug(partnerSlug)) {
+    const classic = (await searchParams).report === 'classic';
+    redirect(`/report/hashtag/tippmixreport2026${classic ? '?report=classic' : ''}`);
   }
 
   const data = await getInteractiveReportData(partnerSlug);

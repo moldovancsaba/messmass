@@ -89,4 +89,24 @@ describe('the hashtag report page', () => {
     expect(previous.type).toBe('main');
     expect(previous.props.children.type).toBe(InteractiveReportDashboard);
   });
+
+  // security-embargo issue 10: the SZRT classic view is behind the campaign hashtag's password.
+  it.each(['tippmixreport2026', 'szrt', 'szerencsejatek'])(
+    'with a password on any SZRT alias, /hashtag/%s?report=classic shows the gate and loads no data',
+    async (alias) => {
+      isPageProtected.mockImplementation(async (_type: string, id: string) => id === 'szrt');
+      const page: any = await open(alias, 'classic');
+      expect(page.type).toBe(ServerPageGate);
+      expect(page.props).toMatchObject({ pageId: 'szrt', pageType: 'hashtag' });
+      expect(getScoped).not.toHaveBeenCalled();
+    }
+  );
+
+  it('with the hashtag password, the classic view renders unchanged', async () => {
+    isPageProtected.mockImplementation(async (_type: string, id: string) => id === 'szrt');
+    hasPageAccess.mockImplementation(async (_type: string, id: string) => id === 'szrt');
+    const page: any = await open('tippmixreport2026', 'classic');
+    expect(page.type).toBe('main');
+    expect(page.props.children.type).toBe(InteractiveReportDashboard);
+  });
 });
