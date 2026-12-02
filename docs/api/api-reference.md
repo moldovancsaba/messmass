@@ -223,7 +223,7 @@ The organization report page's data. Gated by the organization report password o
 List all hashtags with project counts.
 
 ### GET /api/hashtags/[hashtag]
-Get aggregated stats for specific hashtag.
+Legacy aggregated stats for one hashtag (or a `hashtag_slugs` UUID), `?variant=` optional. The hashtag is matched as a literal (case-insensitive, array or comma-string form; regex characters have no meaning), the hashtag's page password applies (401 as above), and the answer lists events by name and date only (no `_id`, no `viewSlug`, no `debug`). Stats are summed from finite numbers only. 400 `Invalid hashtag` (empty or over 100 characters); 404 when nothing matches; 500 generic.
 
 ### POST /api/hashtags/filter
 Filter projects by hashtags (admin).

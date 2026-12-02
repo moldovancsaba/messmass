@@ -26,7 +26,10 @@ function matches(doc: Record<string, unknown>, query: Record<string, unknown>): 
       const c = cond as Record<string, unknown>;
       if ('$in' in c) return (c.$in as unknown[]).some((v) => String(v) === String(value));
       if ('$exists' in c) return (value !== undefined) === c.$exists;
-      if ('$regex' in c) return typeof value === 'string' && new RegExp(String(c.$regex), String(c.$options ?? '')).test(value);
+      if ('$regex' in c) {
+        const re = new RegExp(String(c.$regex), String(c.$options ?? ''));
+        return (Array.isArray(value) ? value : [value]).some((v) => typeof v === 'string' && re.test(v));
+      }
       return false;
     }
     if (Array.isArray(value)) return value.some((v) => String(v) === String(cond));

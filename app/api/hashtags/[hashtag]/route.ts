@@ -3,6 +3,16 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { resolveReportVariant } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
+import { gateScope } from '@/lib/pageAccess';
+import { escapeRegex } from '@/lib/regex';
+import { info as logInfo, error as logError } from '@/lib/logger';
+
+const NO_STORE = { 'Cache-Control': 'no-store' };
+
+// Legacy hashtag lookup (no in-repo caller; external links may still use it). security-embargo issue 8:
+// the hashtag is matched as a literal (it used to reach the database as a raw pattern, so `.*` listed every
+// event of every client), the hashtag's page password applies as on /api/hashtag-report/[hashtag], and the
+// answer no longer carries event ids, view slugs or a debug block.
 
 export async function GET(
   request: NextRequest,
@@ -10,11 +20,17 @@ export async function GET(
 ) {
   try {
     const resolvedParams = await params;
-    const hashtagOrSlug = decodeURIComponent(resolvedParams.hashtag);
+    let hashtagOrSlug: string;
+    try {
+      hashtagOrSlug = decodeURIComponent(resolvedParams.hashtag).trim().replace(/^#/, '');
+    } catch {
+      return NextResponse.json({ success: false, error: 'Invalid hashtag' }, { status: 400, headers: NO_STORE });
+    }
+    if (!hashtagOrSlug || hashtagOrSlug.length > 100) {
+      return NextResponse.json({ success: false, error: 'Invalid hashtag' }, { status: 400, headers: NO_STORE });
+    }
     const variantSlug = new URL(request.url).searchParams.get('variant');
-    
-    console.log('📊 Fetching aggregated stats for hashtag/slug:', hashtagOrSlug);
-    
+
     const client = await clientPromise;
 const db = client.db(config.dbName);
     const projectsCollection = db.collection('projects');
@@ -25,7 +41,6 @@ const db = client.db(config.dbName);
     // Check if this is a UUID slug - UUIDs are 36 characters with hyphens
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (uuidRegex.test(hashtagOrSlug)) {
-      console.log('🔍 Parameter appears to be a UUID slug, looking up hashtag name...');
       const slugDoc = await hashtagSlugsCollection.findOne({ slug: hashtagOrSlug });
       if (!slugDoc) {
         return NextResponse.json({
@@ -33,20 +48,29 @@ const db = client.db(config.dbName);
           error: 'Hashtag not found for this slug'
         }, { status: 404 });
       }
-      actualHashtag = slugDoc.hashtag;
-      console.log('✅ Found hashtag for slug:', actualHashtag);
-    } else {
-      console.log('📝 Parameter appears to be a hashtag name, using directly');
+      actualHashtag = String(slugDoc.hashtag);
     }
 
-    // Find all projects with this hashtag (case insensitive)
+    // The hashtag's page password (stored as the workspace received it, so the lower-case form too),
+    // and the variant's, before any event is read.
+    const gate = await gateScope({
+      targets: [{ pageType: 'hashtag', baseIds: [actualHashtag, actualHashtag.toLowerCase(), hashtagOrSlug] }],
+      variant: variantSlug,
+    });
+    if (!gate.allowed) {
+      logInfo('hashtag_legacy.access_denied', { context: 'hashtags-legacy', variant: Boolean(variantSlug) });
+      return gate.response;
+    }
+
+    // Find all projects with this hashtag (case insensitive), matched as a literal.
     // Handle both array format and comma-separated string format
+    const literal = escapeRegex(actualHashtag);
     const matchingProjects = await projectsCollection.find({
       $or: [
         // Array format
-        { hashtags: { $regex: new RegExp(`^${actualHashtag}$`, 'i') } },
+        { hashtags: { $regex: `^${literal}$`, $options: 'i' } },
         // Comma-separated string format
-        { hashtags: { $regex: new RegExp(`(^|,)\\s*${actualHashtag}\\s*(,|$)`, 'i') } }
+        { hashtags: { $regex: `(^|,)\\s*${literal}\\s*(,|$)`, $options: 'i' } }
       ]
     }).toArray();
 
@@ -57,22 +81,16 @@ const db = client.db(config.dbName);
     
     // Create project list for display
     const projectList = projects.map(project => ({
-      _id: project._id,
       eventName: project.eventName,
       eventDate: project.eventDate,
-      viewSlug: project.viewSlug,
-      createdAt: project.createdAt,
-      updatedAt: project.updatedAt
     })).sort((a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime());
 
     if (projects.length === 0) {
       return NextResponse.json({
         success: false,
         error: 'No projects found with this hashtag'
-      }, { status: 404 });
+      }, { status: 404, headers: NO_STORE });
     }
-
-    console.log(`✅ Found ${projects.length} projects with hashtag: ${actualHashtag}`);
 
     // Calculate aggregated statistics
     const aggregatedStats: Record<string, number | string> = {
@@ -130,10 +148,13 @@ const db = client.db(config.dbName);
         newestDate = projectDate;
       }
 
-      // Aggregate all stats
+      // Aggregate all stats: finite numbers only, so a text value is never concatenated (MB-041)
       Object.keys(aggregatedStats).forEach(key => {
-        if (project.stats[key] !== undefined) {
-          (aggregatedStats as any)[key] += project.stats[key] || 0;
+        const n = Number(project.stats?.[key]);
+        const current = aggregatedStats[key];
+        if (project.stats?.[key] !== undefined && project.stats?.[key] !== null && project.stats?.[key] !== ''
+          && Number.isFinite(n) && typeof current === 'number') {
+          aggregatedStats[key] = current + n;
         }
       });
     });
@@ -156,6 +177,7 @@ const db = client.db(config.dbName);
       updatedAt: new Date().toISOString()
     };
 
+    logInfo('hashtag_legacy.served', { context: 'hashtags-legacy', projectCount: projects.length });
     return NextResponse.json({
       success: true,
       project: aggregatedProject,
@@ -166,19 +188,13 @@ const db = client.db(config.dbName);
         ...resolvedVariant.variant,
         period: resolvedVariant.period,
       },
-      debug: {
-        projectsFound: projects.length,
-        hashtag: actualHashtag,
-        dateRange: aggregatedProject.dateRange,
-        inputWasSlug: uuidRegex.test(hashtagOrSlug)
-      }
-    });
+    }, { headers: NO_STORE });
 
   } catch (error) {
-    console.error('❌ Failed to fetch hashtag statistics:', error);
+    logError('Failed to fetch hashtag statistics', { context: 'hashtags-legacy' }, error instanceof Error ? error : new Error(String(error)));
     return NextResponse.json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch hashtag statistics'
-    }, { status: 500 });
+      error: 'Failed to fetch hashtag statistics'
+    }, { status: 500, headers: NO_STORE });
   }
 }

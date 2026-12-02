@@ -11,6 +11,7 @@
 // the rejection stays on record, otherwise the next delivery of the same region would bring it back.
 
 import { randomUUID } from 'node:crypto';
+import { escapeRegex } from './regex';
 import {
   EVIDENCE_MEDIA_FOLDER,
   ORIGIN,
@@ -50,9 +51,6 @@ const KINDS = new Set(['brand', 'club']);
 const REVIEW_FILTERS = new Set(['needs_review', 'needs_investigation', 'confirmed', 'rejected', 'corrected', 'human', 'all']);
 const ACTIONS = new Set(['confirm', 'reject', 'correct', 'investigate', 'restore']);
 
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function cleanName(value: unknown): string {
   const name = text(value, 100);

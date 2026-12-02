@@ -121,7 +121,6 @@ const KNOWN_UNGUARDED_READS = new Set<string>([
   'app/api/chart-config/public/route.ts',
   'app/api/derived-variable-config/route.ts',
   'app/api/export/pdf/route.ts',
-  'app/api/hashtags/[hashtag]/route.ts',
   'app/api/landing-static/route.ts',
   'app/api/interactive-report/brand-evidence/route.ts',
   'app/api/report-config/[identifier]/route.ts',

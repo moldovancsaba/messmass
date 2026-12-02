@@ -4,6 +4,7 @@ import config from '@/lib/config';
 import { ObjectId } from 'mongodb';
 import { SZRT_ORGANIZATION_ID } from '@/lib/interactiveReportAggregator';
 import { partnerReportAccess } from '@/lib/interactiveReportAccess';
+import { escapeRegex } from '@/lib/regex';
 import { info as logInfo, error as logError } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
@@ -16,9 +17,6 @@ export const dynamic = 'force-dynamic';
 // record's own data and stay.
 const MAX_FILTER_LENGTH = 100;
 
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 /** Case-insensitive whole-name matcher for user-supplied text (never a raw pattern, never a substring). */
 function exactText(text: string) {

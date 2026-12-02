@@ -1,4 +1,5 @@
 import clientPromise from '@/lib/mongodb';
+import { escapeRegex } from './regex';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
@@ -50,10 +51,6 @@ const campaignNames = SZRT_CAMPAIGN_NAMES;
 /** Tenant that owns the SZRT / Tippmix campaign data and its vision analysis. */
 export const SZRT_ORGANIZATION_ID = 'org_szrt';
 
-/** Escapes user-supplied text before it is placed inside a RegExp. */
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 /**
  * Every identifier the SZRT / Tippmix campaign answers to. The one alias list for the pages, the catch-all
