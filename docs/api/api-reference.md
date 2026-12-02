@@ -202,6 +202,15 @@ Trigger date range and cache refresh.
 
 ---
 
+## Report feeds and page passwords
+
+Every feed behind a report page applies that page's password through the one gate (`gateScope`, `lib/pageAccess.ts`; see `docs/features/features-authentication.md`), over every alias of the report, before any data is read. A caller with no grant and no admin session gets:
+
+`401 { success: false, error: 'This page is password protected.', code: 'PAGE_PASSWORD_REQUIRED', gate: { pageType, pageId } }` with `Cache-Control: no-store`.
+
+### GET /api/interactive-report/[slug]
+The interactive report feed the AI dashboards poll. The slug's prefix picks the report and its gate: `event-<_id|viewSlug>` (event report: viewSlug, _id), `organization-<_id|slug>` (organization report: _id, slug), `hashtag-<tag>` / `#tag` / an SZRT alias (hashtag report: the tag, every SZRT alias), `filter-<saved slug|_id>` (saved filter: slug, _id), `filter-a,b,c` (every protected hashtag must be unlocked; at most 20, else 400 `Too many hashtags`), anything else a partner (canonical slug, _id, view and legacy slugs). 200 the report data; 401 as above; 404 `Report not found` only after the gate; 500 generic. A dashboard that gets 401 stops polling and keeps what it shows.
+
 ## Hashtags API
 
 ### GET /api/hashtags

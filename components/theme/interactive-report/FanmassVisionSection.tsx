@@ -71,6 +71,12 @@ export default function FanmassVisionSection({
     const interval = setInterval(async () => {
       try {
         const res = await fetch(`/api/interactive-report/${reportSlug}`);
+        // A 401 means the page grant ran out or the password changed: stop polling and keep what is on
+        // screen; a reload shows the page's own password gate (security-embargo issue 6).
+        if (res.status === 401) {
+          clearInterval(interval);
+          return;
+        }
         if (res.ok) {
           const json = await res.json();
           const liveVision = json.vision || json.data?.vision;
