@@ -2,8 +2,8 @@
 // WHAT: Delete or update a single brand asset.
 
 import { NextRequest, NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
-import config from '@/lib/config';
+import { getDb } from '@/lib/db';
+import { info as logInfo, error as logError } from '@/lib/logger';
 import { ObjectId } from 'mongodb';
 import { requireSession } from '@/lib/apiGuards';
 
@@ -17,8 +17,9 @@ export async function DELETE(
   if (authError) return authError;
   try {
     const { id } = await params;
-    const client = await clientPromise;
-    const db = client.db(config.dbName);
+    // WHY: messmass issue 621: one configured database only (getDb); the second delete on a
+    //     hardcoded 'messmass' database reached production from any local or preview run.
+    const db = await getDb();
 
     const query = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { canonicalSlug: id };
 
@@ -33,16 +34,12 @@ export async function DELETE(
       }).catch(() => {});
     }
 
-    await db.collection('brand_assets').deleteOne(query);
-    try {
-      await client.db('messmass').collection('brand_assets').deleteOne(query);
-    } catch {
-      // Best effort
-    }
+    const result = await db.collection('brand_assets').deleteOne(query);
+    logInfo('brand_assets.deleted', { context: 'brand-assets', deletedCount: result.deletedCount });
 
-    return NextResponse.json({ success: true, deletedId: id });
-  } catch (err: any) {
-    console.error('Failed to delete brand asset:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ success: true, deletedId: id, deletedCount: result.deletedCount });
+  } catch (err: unknown) {
+    logError('Failed to delete brand asset', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

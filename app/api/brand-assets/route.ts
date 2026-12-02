@@ -4,8 +4,8 @@
 //      When an official logo is uploaded or updated here, all reports reflect it automatically.
 
 import { NextRequest, NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
-import config from '@/lib/config';
+import { getDb } from '@/lib/db';
+import { info as logInfo, error as logError } from '@/lib/logger';
 import { ObjectId } from 'mongodb';
 import { requireSession } from '@/lib/apiGuards';
 import { CHART_COLOR } from '@/lib/theme/chartPalette';
@@ -30,8 +30,8 @@ export async function GET() {
   if (authError) return authError;
 
   try {
-    const client = await clientPromise;
-    const db = client.db(config.dbName);
+    // WHY: messmass issue 621: one configured database only (getDb), never a second hardcoded one.
+    const db = await getDb();
 
     // 1. Fetch all registered brand assets and mappings
     const [registeredAssets, canonicalMappings, reclassifiedClubs] = await Promise.all([
@@ -51,9 +51,7 @@ export async function GET() {
     }
 
     // 2. Discover brands from Vision progress (to show newly detected brands needing logos)
-    const visionDoc =
-      (await db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any })) ||
-      (await client.db('messmass').collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any }));
+    const visionDoc = await db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any });
 
     const discoveredBrands: string[] = [];
     if (visionDoc?.aggregates?.topBrands) {
@@ -113,8 +111,8 @@ export async function GET() {
       totalDiscovered: discoveredBrands.length,
     });
   } catch (err: any) {
-    console.error('Failed to fetch brand assets:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'Internal server error' }, { status: 500 });
+    logError('Failed to fetch brand assets', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
@@ -127,8 +125,8 @@ export async function POST(request: NextRequest) {
   if (authError) return authError;
 
   try {
-    const client = await clientPromise;
-    const db = client.db(config.dbName);
+    // WHY: messmass issue 621: one configured database only (getDb), never a second hardcoded one.
+    const db = await getDb();
 
     const contentType = request.headers.get('content-type') || '';
     let name = '';
@@ -440,23 +438,14 @@ export async function POST(request: NextRequest) {
       { upsert: true }
     );
 
-    // Also mirror to secondary messmass db in cluster if exists
-    try {
-      await client.db('messmass').collection('brand_assets').updateOne(
-        { canonicalSlug },
-        { $set: doc },
-        { upsert: true }
-      );
-    } catch {
-      // Best effort
-    }
+    logInfo('brand_assets.saved', { context: 'brand-assets', canonicalSlug, upserted: Boolean(result.upsertedId) });
 
     return NextResponse.json({
       success: true,
       asset: { ...doc, _id: result.upsertedId || canonicalSlug },
     });
-  } catch (err: any) {
-    console.error('Failed to save brand asset:', err);
-    return NextResponse.json({ success: false, error: err?.message || 'Internal server error' }, { status: 500 });
+  } catch (err: unknown) {
+    logError('Failed to save brand asset', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
