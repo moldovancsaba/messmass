@@ -90,6 +90,9 @@ export default function UnifiedAdminHeroWithSearch({
     styles[`badge${variant.charAt(0).toUpperCase() + variant.slice(1)}`];
 
   const actionButtonClass = (variant?: ActionButton['variant']) => `btn btn-small btn-${variant || 'primary'}`;
+  // WHAT: A disabled button's reason (its title) is also given to screen readers through aria-describedby, since a
+  // tooltip alone is not reliably announced (security-embargo issue 14: "Delete All" without a clicker set).
+  const reasonIdBase = React.useId();
 
   return (
     <div className={`${styles.heroContainer} ${className}`}>
@@ -155,12 +158,14 @@ export default function UnifiedAdminHeroWithSearch({
             <Group gap="sm" className={styles.actionButtons}>
               {actionButtons.map((btn, idx) => {
                 const isMaterialLigature = Boolean(btn.icon && /^[a-z0-9_]+$/.test(btn.icon));
+                const reasonId = btn.disabled && btn.title ? `${reasonIdBase}-reason-${idx}` : undefined;
                 return (
+                  <React.Fragment key={idx}>
                   <Button
-                    key={idx}
                     onClick={btn.onClick}
                     disabled={!!btn.disabled}
                     title={btn.title}
+                    aria-describedby={reasonId}
                     className={actionButtonClass(btn.variant)}
                     variant="filled"
                     size="sm"
@@ -176,6 +181,8 @@ export default function UnifiedAdminHeroWithSearch({
                   >
                     {btn.label}
                   </Button>
+                  {reasonId && <span id={reasonId} className="sr-only">{btn.title}</span>}
+                  </React.Fragment>
                 );
               })}
             </Group>

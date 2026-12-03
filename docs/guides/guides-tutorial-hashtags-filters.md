@@ -59,7 +59,7 @@ Open **🔍 Hashtag Filter** ("Filter projects by multiple hashtags and generate
 Below the stats, a **📊 Matching Projects** list links each contributing event to its own report.
 
 ### 4. Open a single-hashtag report
-For one tag: the clicker report at `/hashtag/{hashtag}` (e.g. `/hashtag/budapest`), the Fanmass report at `/report/hashtag/{hashtag}`. Both are gated by the hashtag's page password when it has one. The SZRT campaign (`#tippmixreport2026`) opens its Fanmass report; its earlier mixed report stays at `?report=classic`.
+For one tag: the clicker report at `/hashtag/{hashtag}` (e.g. `/hashtag/budapest`), the Fanmass report at `/report/hashtag/{hashtag}`. Both are gated by the hashtag's page password when it has one. The SZRT campaign (`#tippmixreport2026`) opens its Fanmass report; its earlier mixed report stays at `?report=classic`, behind the same campaign hashtag password (any SZRT alias carries it), and is scheduled for removal (decision 628). Old `/interactive-report/<slug>` links redirect to these typed `/report/...` addresses.
 
 **What every Fanmass report shows** (hashtag, filter and `/report/global`):
 - **Photos with opt-in** in the header: the share of the report's photos (drive photos and Camera photo results) that carry a stored opt-in record, with the two counts under it ("5 of 6 photos"). It reads **Not measured** when no photo of the report has an opt-in record. A marketing opt-in typed for a campaign is never part of it.

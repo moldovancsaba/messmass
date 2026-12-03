@@ -4,7 +4,7 @@ Last Updated: 2026-01-11T22:28:38.000Z
 Canonical: Yes
 Owner: Product
 
-**Version:** 12.8.3
+**Version:** 12.8.4
 **Last Updated:** 2026-01-11T22:28:38.000Z (UTC)
 **Status:** Production
 
@@ -160,6 +160,10 @@ const {
   getCategoryColor
 } = useHashtags();
 ```
+
+### Legacy hashtag API
+
+`GET /api/hashtags/[hashtag]` is a legacy route kept for old callers: it matches the hashtag literally, honours the hashtag's page password (401 without the grant) and returns event names and dates only, with summed numbers (security-embargo#8). New pages use the unified hashtag report at `/report/hashtag/<tag>`.
 
 ### Legacy Component Updates
 
