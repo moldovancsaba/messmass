@@ -4,6 +4,11 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.8.5] — 2026-12-03 — Only Positive KPI Comparisons, No Empty Second Values
+
+- **Changed (owner answers 673 and 674, `lib/reportComparison.ts`):** the partner's average of earlier events stays the comparison for every KPI (673). A KPI reference line is shown only when the KPI is at or above that average ("+12% vs partner avg", "Same as partner avg"); below the average, or without a reference value, the tile shows nothing. The headline row is shown only when at least one KPI is above the average ("3 key figures above <partner>'s average of earlier events") and is hidden otherwise. One automatic rule, no per-event or per-template setting.
+- **Fixed (owner answer 674, `lib/report-calculator.ts`):** a KPI's second value that is missing, zero or negative is left out instead of showing "0" beside the main value. Already automatic before this release and unchanged: KPI tiles without a positive value, pie, bar and value charts without a positive element, empty text, image, table and value-chain cards, and blocks whose charts are all empty are hidden on every report (`hasValidChartData` in `app/report/[slug]/ReportContent.tsx`); zero and negative bars or slices are left out inside a shown chart; broken pictures hide everywhere.
+
 ## [v12.8.4] — 2026-12-03 — Columns for Wide Bar Charts, KPI Reference Values and Headline Row, Typed Report Redirects, Report Layout Checker
 
 - **Changed (report layout audit, register 664, `lib/reportChartRules.ts` `barFormFor`, `app/report/[slug]/ReportChart.tsx`):** category bars follow their cell (the owner's idea: same data, the form follows the cell's size and shape). 3 to 8 categories in a wide and short cell (width at least 2.5 x height, at least 220px tall, 96px per column) are drawn as vertical columns with the value above and the label under each column; balanced, narrow and tall cells keep horizontal bars. Order, colour and "Other" last are unchanged.

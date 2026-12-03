@@ -4,7 +4,7 @@ Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.8.4
+Version: 12.8.5
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -167,7 +167,7 @@ largest, and the ones to read first:
 | `hooks/useAdminAuth.ts` | 23 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 257 |
 | `lib/mongoose-v3.ts` | 21 | 66 |
-| `lib/report-calculator.ts` | 20 | 1020 |
+| `lib/report-calculator.ts` | 20 | 1021 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -4133,5 +4133,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.8.4*
+*Version: 12.8.5*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*
