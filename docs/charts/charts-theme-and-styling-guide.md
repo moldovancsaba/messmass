@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Design System / Frontend
-Version: 12.9.4
+Version: 12.9.5
 
 ## 1. Dynamic Brand Styles (`useReportStyle`)
 

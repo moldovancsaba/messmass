@@ -4,6 +4,10 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.5] — 2026-12-03 — Uploaded Photos Are the Event's Photo Numbers
+
+- **Changed (owner answer 682):** for an event with uploaded photo zips, the report's photo numbers come from the uploads: the match card's submitted photos (and the headline total that adds them up) are the uploaded photos, and with approved / declined zips its approved, declined and approval rate too (PZPN: 493 submitted, 432 approved, 61 declined, 88% on the card, 87.6% in the headline). The hand-entered photo counts stay stored but are not shown for these numbers; events without uploads keep them. Report snapshots move to schema 13.
+
 ## [v12.9.4] — 2026-12-03 — Approved or Declined Photo Zips, Report Counts Every Uploaded Photo
 
 - **Added (owner answer 678):** "Upload photos (.zip)" asks whether the zip holds **Approved** or **Declined** photos (the owner zips them separately); no choice, no upload (`approval` on `POST /api/photo-uploads`, 400 `APPROVAL_REQUIRED`). The upload list shows the choice. The two existing PZPN uploads were set by their names: "PZPN refused photos .zip" declined (61), "PZPN approved photos.zip" approved (432) (field-scoped `$set`, preflight snapshot `photo_uploads_backup_20261203T1336Z`, verify PASS).

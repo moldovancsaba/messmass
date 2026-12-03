@@ -39,8 +39,10 @@ export interface SnapshotResult {
  *  - 11: full Messmass report_styles colors & partner.logoUrl propagated into InteractiveReportData.
  *  - 12: photo-vetting rate from uploaded approved / declined zips where an event has them, and the image total counts
  *        every uploaded photo (owner answers 680, 681, 2026-12-03).
+ *  - 13: an event with uploaded zips shows the uploaded photos as its submitted / approved / declined photos and headline
+ *        photo total (owner answer 682).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 12;
+export const SNAPSHOT_SCHEMA_VERSION = 13;
 
 // In-flight request stampede deduplication lock (INV-003)
 const inFlightSnapshots = new Map<string, Promise<SnapshotResult>>();

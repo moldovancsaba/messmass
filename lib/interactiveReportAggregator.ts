@@ -749,34 +749,43 @@ export async function getScopedInteractiveReportData(
   const urlTotal = monthlyPeriods.reduce((acc, cur) => acc + cur.url, 0);
   const socialTotal = monthlyPeriods.reduce((acc, cur) => acc + cur.social, 0);
 
-  // Fallback for non-monthly campaign scopes
-  const matchSubmitted = matchesList.reduce((acc, cur) => acc + cur.submitted, 0);
-  const matchHostess = matchesList.reduce((acc, cur) => acc + cur.hostess, 0);
-
-  // Owner answer 680 (2026-12-03): an event with uploaded zips marked approved / declined takes its photo-vetting
-  // figures from those photos instead of its hand-entered counts; the hand-entered figures stay as they are.
+  // Owner answers 680 and 682 (2026-12-03): an event with uploaded photo zips takes its photo numbers from them: the
+  // match's submitted photos are the uploaded photos, and, when the zips were marked approved / declined, its approved,
+  // declined and approval rate too. Its hand-entered photo counts stay stored but are not shown for these numbers.
   let uploadVetting = new Map<string, UploadVetting>();
   try {
     uploadVetting = await loadUploadVetting(db as any, campaignProjects.map((p: any) => String(p._id)));
   } catch {
     // a mocked database in unit tests has no photo_uploads
   }
-  const uploadVettedKeys = new Set<string>();
-  let uploadApproved = 0;
-  let uploadVetted = 0;
+  // The vetting rate's base for an uploaded event: its photos marked approved or declined (an unmarked zip has none).
+  const vettedApprovalBase = new Map<string, number>();
   for (const p of campaignProjects as any[]) {
     const v = uploadVetting.get(String(p._id));
-    if (!v || v.approved + v.declined <= 0) continue;
+    if (!v || v.photos <= 0) continue;
     const date = (p.eventDate || '').replace(/\./g, '-').replace(/-$/, '').trim();
-    uploadVettedKeys.add(`${String(p.eventName || '').toLowerCase().replace(/[^a-z0-9]/g, '')}__${date}`);
-    uploadApproved += v.approved;
-    uploadVetted += v.approved + v.declined;
+    const key = `${String(p.eventName || '').toLowerCase().replace(/[^a-z0-9]/g, '')}__${date}`;
+    const m = matchesList.find((item) => item.id === key);
+    if (!m) continue;
+    m.submitted = v.photos;
+    m.selfies = Math.max(0, v.photos - (m.hostess || 0));
+    if (v.approved + v.declined > 0) {
+      m.approved = v.approved;
+      m.rejected = v.declined;
+      m.approvalRate = Math.round((v.approved / (v.approved + v.declined)) * 100);
+      vettedMatchKeys.add(key);
+      vettedApprovalBase.set(key, v.approved + v.declined);
+    }
   }
 
+  // Fallback for non-monthly campaign scopes
+  const matchSubmitted = matchesList.reduce((acc, cur) => acc + cur.submitted, 0);
+  const matchHostess = matchesList.reduce((acc, cur) => acc + cur.hostess, 0);
+
   // Photo vetting: only matches that recorded an approved count take part in the rate
-  const vettedMatches = matchesList.filter((m) => vettedMatchKeys.has(m.id) && !uploadVettedKeys.has(m.id));
-  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + cur.submitted, 0) + uploadVetted;
-  const vettedApproved = vettedMatches.reduce((acc, cur) => acc + cur.approved, 0) + uploadApproved;
+  const vettedMatches = matchesList.filter((m) => vettedMatchKeys.has(m.id));
+  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + (vettedApprovalBase.get(cur.id) ?? cur.submitted), 0);
+  const vettedApproved = vettedMatches.reduce((acc, cur) => acc + cur.approved, 0);
 
   const totalPhotos = computedTotalPhotos > 0 ? computedTotalPhotos : matchSubmitted;
   const hostessPhotos = computedHostessPhotos > 0 ? computedHostessPhotos : matchHostess;
