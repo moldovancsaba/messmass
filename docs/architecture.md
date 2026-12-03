@@ -4,7 +4,7 @@ Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.8.3
+Version: 12.8.4
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 144 | `components/` |
-| **Utility Modules** | 277 | `lib/` |
+| **Utility Modules** | 280 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -155,19 +155,19 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 115 | 112 |
-| `lib/logger.ts` | 107 | 392 |
+| `lib/logger.ts` | 106 | 392 |
 | `lib/apiGuards.ts` | 96 | 390 |
 | `lib/auth.ts` | 93 | 118 |
-| `lib/db.ts` | 54 | 17 |
+| `lib/db.ts` | 53 | 17 |
 | `lib/apiClient.ts` | 46 | 258 |
 | `lib/fanmassIntegration.ts` | 46 | 331 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
-| `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 202 |
+| `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 257 |
 | `lib/mongoose-v3.ts` | 21 | 66 |
-| `lib/permissions.ts` | 19 | 153 |
+| `lib/report-calculator.ts` | 20 | 1020 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -4133,5 +4133,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.8.3*
+*Version: 12.8.4*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*
