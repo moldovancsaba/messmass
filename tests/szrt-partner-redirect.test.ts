@@ -30,10 +30,8 @@ it('sends every SZRT partner link to the automatic campaign report', async () =>
   expect(getData).not.toHaveBeenCalled();
 });
 
-it('sends ?report=classic to the gated hashtag page, and leaves other partners alone', async () => {
+it('sends ?report=classic to the gated hashtag page, and other partners to their typed report (messmass issue 582)', async () => {
   await expect(open('szrt', 'classic')).rejects.toThrow('REDIRECT /report/hashtag/tippmixreport2026?report=classic');
+  await expect(open('other-partner')).rejects.toThrow('REDIRECT /report/partner/other-partner?report=classic');
   expect(getData).not.toHaveBeenCalled();
-  redirect.mockClear();
-  expect((await open('other-partner')).type).toBe('main');
-  expect(redirect).not.toHaveBeenCalled();
 });

@@ -3,7 +3,6 @@
 
 import React, { useState } from 'react';
 import { InteractiveReportData } from './types';
-import { getReportSlug } from './reportSlug';
 import type { DashboardTab } from './InteractiveReportDashboard';
 import type { HashtagReport } from '@/lib/hashtagReport/types';
 import { proofNameKey } from '@/lib/hashtagReport/cameraProof';
@@ -49,9 +48,8 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
       ? `Fan engagement, photo volume and marketing opt-in metrics across ${summary.totalMatches.toLocaleString()} ${summary.totalMatches === 1 ? 'event' : 'events'}.`
       : null);
 
-  const reportSlug = getReportSlug(data);
-  // The dedicated map page reads the clicker matches; the Fanmass report keeps its map in the Territory tab
-  const mapHref = reportSlug && !fanmass ? `/interactive-report/${reportSlug}/map` : null;
+  // The catch-all map page now redirects to the typed report (messmass issue 582), so the header has no map link;
+  // the map is reached through the typed report's Territory tab.
   const emoji = scope?.emoji || partner.emoji;
 
   const handleCopyLink = () => {
@@ -162,15 +160,6 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
 
           {/* Quick Action Buttons */}
           <div className={styles.actionsGroup}>
-            {mapHref && (
-              <a
-                href={mapHref}
-                className={styles.mapActionBtn}
-                title="Open dedicated full-screen territory and venue analytics map"
-              >
-                🗺️ Territory Map ➔
-              </a>
-            )}
             <button onClick={handleCopyLink} className={styles.shareActionBtn}>
               🔗 {copied ? 'Copied Link!' : 'Share Report'}
             </button>

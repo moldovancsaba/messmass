@@ -52,3 +52,24 @@ describe('the opt-in highlight of the funnel', () => {
     expect(html).toContain('Rate not shown');
   });
 });
+
+// messmass issue 582: the catch-all map page redirects to the typed report, so the header links to no map page;
+// its remaining controls keep their order (share, then print).
+describe('the header has no catch-all map link', () => {
+  it.each([
+    ['event', { type: 'event', id: 'e1', viewSlug: 'view-e1', name: 'Cup' }],
+    ['partner', { type: 'partner', id: 'p1', viewSlug: 'view-p1', name: 'Club' }],
+  ])('%s scope renders no /interactive-report/.../map link', (_n, scope) => {
+    const html = renderToStaticMarkup(
+      <InteractiveReportHeader
+        activeTab="overview"
+        onTabChange={() => undefined}
+        data={{ scope, partner: { name: 'Club', viewSlug: 'view-p1' }, summary: summary(), matches: [], vision: null } as never}
+      />,
+    );
+    expect(html).not.toMatch(/href="\/interactive-report\/[^"]*\/map"/);
+    expect(html).not.toContain('Territory Map');
+    expect(html.indexOf('Share Report')).toBeGreaterThan(-1);
+    expect(html.indexOf('Share Report')).toBeLessThan(html.indexOf('Print / PDF'));
+  });
+});

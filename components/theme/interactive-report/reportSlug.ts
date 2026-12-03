@@ -1,7 +1,9 @@
 import { InteractiveReportData } from './types';
 
 /**
- * Slug understood by /interactive-report/[partnerSlug] and /api/interactive-report/[partnerSlug].
+ * Slug understood by /api/interactive-report/[partnerSlug] (the dashboards' polling feed). The catch-all page
+ * /interactive-report/[partnerSlug] only redirects to the typed /report/... routes since messmass issue 582
+ * (lib/reportPaths.ts), so links built from this slug land there after one redirect.
  *
  * Those routes read a bare slug as a partner, so filter, organization, hashtag, and event scopes
  * carry their prefix ("filter-<slug>", "organization-<slug>", "hashtag-<name>", "event-<slug>");

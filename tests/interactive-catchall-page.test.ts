@@ -1,6 +1,7 @@
 // tests/interactive-catchall-page.test.ts
 // WHAT: The catch-all /interactive-report/[slug] never renders an SZRT scope itself: it redirects to the
-//     gated hashtag page, the classic view included (security-embargo issue 10).
+//     gated hashtag page, the classic view included (security-embargo issue 10). Since messmass issue 582 every
+//     scope redirects to its typed, gated route.
 
 import fs from 'fs';
 import path from 'path';
@@ -24,7 +25,6 @@ jest.mock('@/components/theme/interactive-report/interactive-report.module.css',
 import Page from '@/app/interactive-report/[partnerSlug]/page';
 import MapPage, { generateMetadata as mapMetadata } from '@/app/interactive-report/[partnerSlug]/map/page';
 import TerritoryPage from '@/app/interactive-report/[partnerSlug]/territory/page';
-import ServerPageGate from '@/components/ServerPageGate';
 
 const open = (partnerSlug: string, report?: string) =>
   Page({ params: Promise.resolve({ partnerSlug }), searchParams: Promise.resolve({ report }) });
@@ -55,34 +55,45 @@ describe('catch-all interactive page and the SZRT scope', () => {
   });
 });
 
-// messmass issue 582, gate half: the catch-all pages are gated for one release, then they redirect.
-describe('catch-all interactive pages are gated before any data is read', () => {
-  const denied = { allowed: false, prompt: { pageType: 'event-report', pageId: 'view-e1' }, scopeType: 'event' };
-  const mapOpen = (Comp: typeof MapPage, partnerSlug: string) => Comp({ params: Promise.resolve({ partnerSlug }) });
+// messmass issue 582: the catch-all pages redirect (307) to the typed, gated routes and read no data.
+describe('catch-all interactive pages redirect to the typed routes', () => {
+  const mapOpen = (Comp: typeof MapPage, partnerSlug: string, variant?: string) =>
+    Comp({ params: Promise.resolve({ partnerSlug }), searchParams: Promise.resolve({ variant }) });
 
-  it('root page: a protected report shows the password gate and loads nothing', async () => {
-    scopeGate.mockResolvedValue(denied);
-    const page: any = await open('event-65a0000000000000000000e1');
-    expect(page.type).toBe(ServerPageGate);
-    expect(page.props).toMatchObject({ pageId: 'view-e1', pageType: 'event-report' });
+  it.each([
+    ['event-65a0000000000000000000e1', '/report/event/65a0000000000000000000e1?report=classic'],
+    ['organization-chl', '/report/organization/chl?report=classic'],
+    ['filter-abc123', '/report/filter/abc123?report=classic'],
+    ['view-p1', '/report/partner/view-p1?report=classic'],
+    ['hashtag-mtkfans', '/report/hashtag/mtkfans'],
+  ])('root %s -> %s, nothing loaded, no gate rendered here', async (slug, target) => {
+    await expect(open(slug)).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith(target);
+    expect(getData).not.toHaveBeenCalled();
+    expect(scopeGate).not.toHaveBeenCalled();
+  });
+
+  it.each([['map', MapPage], ['territory', TerritoryPage]])('%s page redirects to the typed report without loading data', async (_n, Comp) => {
+    await expect(mapOpen(Comp as typeof MapPage, 'event-view-e1', 'v2')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith('/report/event/view-e1?variant=v2');
     expect(getData).not.toHaveBeenCalled();
   });
 
-  it('root page: a visitor who passed the gate gets the dashboard', async () => {
-    const page: any = await open('event-view-e1');
-    expect(page.type).toBe('main');
-    expect(getData).toHaveBeenCalledWith('event-view-e1');
-  });
-
-  it.each([['map', MapPage], ['territory', TerritoryPage]])('%s page: gated, loads nothing when denied', async (_n, Comp) => {
-    scopeGate.mockResolvedValue(denied);
-    const page: any = await mapOpen(Comp as typeof MapPage, 'event-view-e1');
-    expect(page.type).toBe(ServerPageGate);
-    expect(getData).not.toHaveBeenCalled();
+  it('an empty slug is not found', async () => {
+    await expect(open('')).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
   it('map metadata names no scope and reads no data', async () => {
     expect(mapMetadata()).toEqual({ title: 'Territory & Venues Map • {messmass}', description: 'Interactive venue and territory map.' });
     expect(getData).not.toHaveBeenCalled();
+  });
+
+  it('no file under app/interactive-report/[partnerSlug] imports getInteractiveReportData', () => {
+    const dir = path.join(process.cwd(), 'app/interactive-report/[partnerSlug]');
+    const files: string[] = [];
+    const walk = (d: string) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : files.push(path.join(d, e.name))));
+    walk(dir);
+    expect(files.length).toBeGreaterThanOrEqual(4);
+    for (const f of files) expect(fs.readFileSync(f, 'utf8')).not.toContain('getInteractiveReportData');
   });
 });
