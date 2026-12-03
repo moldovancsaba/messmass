@@ -4,6 +4,10 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.1] — 2026-12-03 — Photo Upload Also on Setup & Edit
+
+- **Changed (owner 2026-12-03):** the event's **Setup & Edit** page (`/admin/events/<id>/edit`) has a section "Photos for Fanmass analysis" with the same Drive Folders and Upload photos (.zip) boxes as the Edit dialog on the Events list. Both save by themselves, not with the page's Save Changes. Guide `docs/guides/guides-tutorial-fanmass.md` names both places.
+
 ## [v12.9.0] — 2026-12-03 — Photo Upload (.zip) on an Event for Fanmass Analysis
 
 - **Added (owner request 2026-12-03, answers 675 and 676; contract `_specs/photo-upload-zip.md`):** in the event box of `/admin/events`, below Drive Folders, "Upload photos (.zip)" (`components/PhotoUploadsEditor.tsx`): choose a zip, tick "The people in these photos agreed to the analysis." (required: no tick, no upload; the tick is stored with the upload, who and when), Upload. The zip goes up in parts of 4,000,000 bytes (Vercel caps a body at 4.5 MB; at most 2 GB), each part retried up to 3 times, with "Uploading part 12 of 140" while it runs. The event's uploads are listed with file name, size, date and state: Uploading, Waiting for Fanmass, Received N photos, analysing, Analysed X of N, Failed: reason.

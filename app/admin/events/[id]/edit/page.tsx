@@ -10,6 +10,8 @@ import FormSection from '@/components/admin/FormSection';
 import AdminEditorScaffold from '@/components/admin/AdminEditorScaffold';
 import PartnerSelector from '@/components/PartnerSelector';
 import UnifiedHashtagInput from '@/components/UnifiedHashtagInput';
+import DriveFoldersEditor from '@/components/DriveFoldersEditor';
+import PhotoUploadsEditor from '@/components/PhotoUploadsEditor';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
 interface PartnerOption {
@@ -580,6 +582,18 @@ export default function EventEditPage() {
           <span className={formStyles.kvValue}>{cameraEventId || 'Not linked to a Camera event'}</span>
         </div>
       </FormSection>
+
+      {/* Same two boxes as the Edit dialog on the Events list, so Drive folders and zip uploads are reachable from
+          Setup & Edit too (owner 2026-12-03). They save on their own, not with this form's Save. */}
+      {id && (
+        <FormSection
+          title="Photos for Fanmass analysis"
+          description="Link a Google Drive folder or upload a .zip of photos; Fanmass analyses them for this event's report."
+        >
+          <DriveFoldersEditor projectId={id} projectName={eventName} />
+          <PhotoUploadsEditor projectId={id} />
+        </FormSection>
+      )}
 
       <FormSection
         title="Hashtags"
