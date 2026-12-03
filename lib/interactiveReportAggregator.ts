@@ -4,6 +4,7 @@ import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
 import { consistentRate } from '@/lib/consistentRate';
+import { loadUploadVetting, type UploadVetting } from '@/lib/photoUploads';
 import {
   InteractiveReportData,
   MatchItem,
@@ -752,10 +753,30 @@ export async function getScopedInteractiveReportData(
   const matchSubmitted = matchesList.reduce((acc, cur) => acc + cur.submitted, 0);
   const matchHostess = matchesList.reduce((acc, cur) => acc + cur.hostess, 0);
 
+  // Owner answer 680 (2026-12-03): an event with uploaded zips marked approved / declined takes its photo-vetting
+  // figures from those photos instead of its hand-entered counts; the hand-entered figures stay as they are.
+  let uploadVetting = new Map<string, UploadVetting>();
+  try {
+    uploadVetting = await loadUploadVetting(db as any, campaignProjects.map((p: any) => String(p._id)));
+  } catch {
+    // a mocked database in unit tests has no photo_uploads
+  }
+  const uploadVettedKeys = new Set<string>();
+  let uploadApproved = 0;
+  let uploadVetted = 0;
+  for (const p of campaignProjects as any[]) {
+    const v = uploadVetting.get(String(p._id));
+    if (!v || v.approved + v.declined <= 0) continue;
+    const date = (p.eventDate || '').replace(/\./g, '-').replace(/-$/, '').trim();
+    uploadVettedKeys.add(`${String(p.eventName || '').toLowerCase().replace(/[^a-z0-9]/g, '')}__${date}`);
+    uploadApproved += v.approved;
+    uploadVetted += v.approved + v.declined;
+  }
+
   // Photo vetting: only matches that recorded an approved count take part in the rate
-  const vettedMatches = matchesList.filter((m) => vettedMatchKeys.has(m.id));
-  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + cur.submitted, 0);
-  const vettedApproved = vettedMatches.reduce((acc, cur) => acc + cur.approved, 0);
+  const vettedMatches = matchesList.filter((m) => vettedMatchKeys.has(m.id) && !uploadVettedKeys.has(m.id));
+  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + cur.submitted, 0) + uploadVetted;
+  const vettedApproved = vettedMatches.reduce((acc, cur) => acc + cur.approved, 0) + uploadApproved;
 
   const totalPhotos = computedTotalPhotos > 0 ? computedTotalPhotos : matchSubmitted;
   const hostessPhotos = computedHostessPhotos > 0 ? computedHostessPhotos : matchHostess;
@@ -904,7 +925,10 @@ export async function getScopedInteractiveReportData(
           const male = genders.male ?? 0;
           const female = genders.female ?? 0;
           const pct = (n: number) => (male + female > 0 ? Math.round((n / (male + female)) * 1000) / 10 : 0);
-          const totalImages = drive.photos + photos.analysed;
+          // Owner answer 681: every uploaded photo counts in the total, also before Fanmass has sent its result.
+          let uploadedNotYetSent = 0;
+          for (const v of uploadVetting.values()) uploadedNotYetSent += Math.max(0, v.photos - v.delivered);
+          const totalImages = drive.photos + photos.analysed + uploadedNotYetSent;
           const mergeLists = <K extends string>(
             dList: Array<{ name: string; count: number }>,
             pList: Array<{ name: string; count: number }>,

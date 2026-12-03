@@ -80,3 +80,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Approved / declined choice (owner answer 678) */
+.approvalGroup {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2, 0.5rem) var(--mm-space-4, 1rem);
+  align-items: center;
+}

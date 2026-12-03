@@ -31,6 +31,7 @@ interface PhotoUploadRow {
   partCount: number;
   partsReceived?: number[];
   status: 'uploading' | 'ready' | 'transferred' | 'failed' | 'cancelled';
+  approval?: 'approved' | 'declined';
   createdAt: string;
   fanmass?: {
     status: 'received' | 'analysing' | 'done' | 'failed';
@@ -106,6 +107,8 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
   const [loading, setLoading] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
+  // Owner answer 678: approved and declined photos are zipped separately; the uploader says which this zip holds.
+  const [approval, setApproval] = useState<'' | 'approved' | 'declined'>('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
@@ -178,7 +181,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
   }
 
   async function handleUpload() {
-    if (!file || !consent || busy) return;
+    if (!file || !consent || !approval || busy) return;
     setError('');
     setSuccess('');
     setBusy(true);
@@ -188,6 +191,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
         fileName: file.name,
         sizeBytes: file.size,
         consent: true,
+        approval,
       });
       if (!started?.success) throw new Error(started?.error || 'The upload could not be started.');
       const { uploadId, partSize, partCount } = started as { uploadId: string; partSize: number; partCount: number };
@@ -202,6 +206,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
       if (!activeUpload.current?.cancelled) setSuccess('Upload complete. Fanmass will pick it up within a minute.');
       setFile(null);
       setConsent(false);
+      setApproval('');
       setInputKey((key) => key + 1);
     } catch (err) {
       if (!activeUpload.current?.cancelled) setError(err instanceof Error ? err.message : 'Network error. Please try again.');
@@ -245,6 +250,17 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
             {file.name} · {formatSize(file.size)}
           </p>
         )}
+        <fieldset className={styles.approvalGroup} disabled={busy}>
+          <legend className={styles.fieldLabel}>These photos were</legend>
+          <label className={styles.consentLabel}>
+            <input type="radio" name={`${consentId}-approval`} value="approved" checked={approval === 'approved'} onChange={() => setApproval('approved')} required />
+            {' '}Approved
+          </label>
+          <label className={styles.consentLabel}>
+            <input type="radio" name={`${consentId}-approval`} value="declined" checked={approval === 'declined'} onChange={() => setApproval('declined')} />
+            {' '}Declined
+          </label>
+        </fieldset>
         <div className={styles.consentRow}>
           <input
             id={consentId}
@@ -264,7 +280,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
             type="button"
             className={drive.submitButton}
             onClick={handleUpload}
-            disabled={!file || !consent || busy}
+            disabled={!file || !consent || !approval || busy}
           >
             {busy ? 'Uploading…' : 'Upload'}
           </button>
@@ -289,6 +305,12 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
                   <div className={drive.linkMeta}>
                     <span className={`${drive.statusBadge} ${drive[`status_${state.tone}`] || ''}`}>{state.text}</span>
                     <span className={drive.separator} aria-hidden="true">•</span>
+                    {upload.approval && (
+                      <>
+                        <span>{upload.approval === 'approved' ? 'Approved photos' : 'Declined photos'}</span>
+                        <span className={drive.separator} aria-hidden="true">•</span>
+                      </>
+                    )}
                     <span>{formatSize(upload.sizeBytes)}</span>
                     <span className={drive.separator} aria-hidden="true">•</span>
                     <span>{formatDate(upload.createdAt)}</span>

@@ -171,7 +171,7 @@ beforeEach(() => {
 });
 
 async function startOk(sizeBytes: number) {
-  const res = await adminPost({ projectId: EVENT_ID, fileName: 'photos.zip', sizeBytes, consent: true });
+  const res = await adminPost({ projectId: EVENT_ID, fileName: 'photos.zip', sizeBytes, consent: true, approval: 'approved' });
   expect(res.status).toBe(201);
   return res.json() as Promise<{ uploadId: string; partSize: number; partCount: number }>;
 }
@@ -194,11 +194,23 @@ describe('POST /api/photo-uploads', () => {
     expect(store.photo_uploads ?? []).toHaveLength(0);
   });
 
+  it('refuses an upload without the approved / declined choice (400) and stores the choice', async () => {
+    for (const approval of [undefined, '', 'maybe']) {
+      const res = await adminPost({ projectId: EVENT_ID, fileName: 'a.zip', sizeBytes: 10, consent: true, approval });
+      expect(res.status).toBe(400);
+      expect((await res.json()).code).toBe('APPROVAL_REQUIRED');
+    }
+    expect(store.photo_uploads ?? []).toHaveLength(0);
+    const res = await adminPost({ projectId: EVENT_ID, fileName: 'declined.zip', sizeBytes: 10, consent: true, approval: 'declined' });
+    expect(res.status).toBe(201);
+    expect(store.photo_uploads[0].approval).toBe('declined');
+  });
+
   it('refuses a non-zip name, a bad size and an unknown event with 400', async () => {
-    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.jpg', sizeBytes: 10, consent: true })).status).toBe(400);
-    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.zip', sizeBytes: 0, consent: true })).status).toBe(400);
-    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.zip', sizeBytes: 2_147_483_649, consent: true })).status).toBe(400);
-    expect((await adminPost({ projectId: new ObjectId().toString(), fileName: 'a.zip', sizeBytes: 10, consent: true })).status).toBe(400);
+    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.jpg', sizeBytes: 10, consent: true, approval: 'approved' })).status).toBe(400);
+    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.zip', sizeBytes: 0, consent: true, approval: 'approved' })).status).toBe(400);
+    expect((await adminPost({ projectId: EVENT_ID, fileName: 'a.zip', sizeBytes: 2_147_483_649, consent: true, approval: 'approved' })).status).toBe(400);
+    expect((await adminPost({ projectId: new ObjectId().toString(), fileName: 'a.zip', sizeBytes: 10, consent: true, approval: 'approved' })).status).toBe(400);
   });
 
   it('starts an upload and stores the consent with who ticked it', async () => {

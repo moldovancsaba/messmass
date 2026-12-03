@@ -4,6 +4,12 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.4] — 2026-12-03 — Approved or Declined Photo Zips, Report Counts Every Uploaded Photo
+
+- **Added (owner answer 678):** "Upload photos (.zip)" asks whether the zip holds **Approved** or **Declined** photos (the owner zips them separately); no choice, no upload (`approval` on `POST /api/photo-uploads`, 400 `APPROVAL_REQUIRED`). The upload list shows the choice. The two existing PZPN uploads were set by their names: "PZPN refused photos .zip" declined (61), "PZPN approved photos.zip" approved (432) (field-scoped `$set`, preflight snapshot `photo_uploads_backup_20261203T1336Z`, verify PASS).
+- **Changed (owner answers 679, 680):** declined photos still count in the audience figures (the people were there); an event with approved / declined uploads takes its photo-vetting rate from them (approved ÷ approved + declined; PZPN 432 of 493 = 87.6%) instead of its hand-entered counts, which stay untouched (`loadUploadVetting` in `lib/photoUploads.ts`, `lib/interactiveReportAggregator.ts`).
+- **Fixed (owner answer 681):** the interactive report showed "109/109 images" while 493 photos were uploaded: it counted only the photos Fanmass had already sent back. The image total now counts every uploaded photo, so it reads 109 of 493 and rises to 493 of 493. Report snapshots move to schema 12 so the new figures show at once.
+
 ## [v12.9.3] — 2026-12-03 — Uploaded Photos Reach Their Event, AI Analytics Lists Running Analyses
 
 - **Fixed (owner 2026-12-03):** results of photos uploaded as a zip never reached Messmass: Fanmass reported only the upload's status. Fanmass now sends each analysed upload photo through the existing `POST /api/integrations/fanmass/events/<id>/drive-photos` route, the same way the drive library's photos reach their events, so they count in AI Analytics and the event's hashtag report. The route accepts the opt-in basis `messmass_upload_consent` (the uploader's consent tick, owner answer 675) next to `local_drive_policy` (`lib/fanmassDrivePhotos.ts`); any other basis is still refused. Only measured figures are sent, with the drive library's own rules (real people, gender, age group, emotion, and brand or club names only when read from the picture with proof).

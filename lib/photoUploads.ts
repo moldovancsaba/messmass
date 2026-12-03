@@ -23,6 +23,9 @@ const FANMASS_LIST_LIMIT = 20;
 const MAX_ERROR_LENGTH = 500;
 
 export type PhotoUploadStatus = 'uploading' | 'ready' | 'transferred' | 'failed' | 'cancelled';
+// Owner answer 678: the uploader says whether the zip holds approved or declined photos (they zip them separately).
+export type PhotoUploadApproval = 'approved' | 'declined';
+export const PHOTO_UPLOAD_APPROVALS: PhotoUploadApproval[] = ['approved', 'declined'];
 export type FanmassUploadStatus = 'received' | 'analysing' | 'done' | 'failed';
 const FANMASS_STATUSES: FanmassUploadStatus[] = ['received', 'analysing', 'done', 'failed'];
 
@@ -42,6 +45,8 @@ export interface PhotoUpload {
   partCount: number;
   partsReceived: number[];
   status: PhotoUploadStatus;
+  /** Missing only on uploads made before 2026-12-03 afternoon. */
+  approval?: PhotoUploadApproval;
   consent: PhotoUploadConsent;
   createdBy: { id: string; email: string };
   createdAt: string;
@@ -121,10 +126,14 @@ export async function createPhotoUpload(input: {
   fileName: unknown;
   sizeBytes: unknown;
   consent: unknown;
+  approval: unknown;
   user: { id: string; email: string };
 }): Promise<PhotoUpload> {
   // Consent first: no tick, no upload (owner answer 675).
   if (input.consent !== true) fail(400, 'CONSENT_REQUIRED', 'Tick the box to confirm the people in these photos agreed to the analysis.');
+  if (!PHOTO_UPLOAD_APPROVALS.includes(input.approval as PhotoUploadApproval)) {
+    fail(400, 'APPROVAL_REQUIRED', 'Choose whether the zip holds approved or declined photos.');
+  }
   if (typeof input.projectId !== 'string' || !ObjectId.isValid(input.projectId)) fail(400, 'INVALID_EVENT_ID', 'Invalid event id.');
   const fileName = typeof input.fileName === 'string' ? input.fileName.split(/[\\/]/).pop()!.trim() : '';
   // eslint-disable-next-line no-control-regex
@@ -151,6 +160,7 @@ export async function createPhotoUpload(input: {
     partCount: partCountFor(sizeBytes),
     partsReceived: [],
     status: 'uploading',
+    approval: input.approval as PhotoUploadApproval,
     consent: { agreed: true, byUserId: input.user.id, byEmail: input.user.email, at: timestamp },
     createdBy: { id: input.user.id, email: input.user.email },
     createdAt: timestamp,
@@ -332,4 +342,41 @@ export async function applyFanmassUploadStatus(uploadId: string, body: unknown):
     fail(409, 'INVALID_TRANSITION', `Upload is '${existing.status}'; this report does not apply.`);
   }
   return toPublic(updated);
+}
+
+// WHAT: Per event, the photos Fanmass took in from uploads, split by the uploader's approval, and how many of them
+//     Fanmass has already sent back as results (photo ids `Upload/upload_<uploadId>_...` on the event drive-photos route).
+// WHY: Owner answers 680 and 681 (2026-12-03): the report's photo-vetting rate comes from the uploaded approved and
+//     declined zips when an event has them, and the image total counts every uploaded photo, not only those already sent.
+export interface UploadVetting { approved: number; declined: number; photos: number; delivered: number }
+
+export async function loadUploadVetting(db: Db, eventIds: string[]): Promise<Map<string, UploadVetting>> {
+  const out = new Map<string, UploadVetting>();
+  const ids = [...new Set(eventIds.filter((id) => ObjectId.isValid(id)))];
+  if (ids.length === 0) return out;
+  const [uploads, delivered] = await Promise.all([
+    db.collection(PHOTO_UPLOADS_COLLECTION)
+      .find({ projectId: { $in: ids }, status: 'transferred' }, { projection: { projectId: 1, approval: 1, 'fanmass.photoCount': 1 } })
+      .toArray(),
+    db.collection('fanmass_event_drive_photos')
+      .aggregate<{ _id: string; n: number }>([
+        { $match: { eventId: { $in: ids }, 'optIn.basis': 'messmass_upload_consent' } },
+        { $group: { _id: '$eventId', n: { $sum: 1 } } },
+      ])
+      .toArray(),
+  ]);
+  for (const upload of uploads) {
+    const id = String(upload.projectId);
+    const row = out.get(id) ?? { approved: 0, declined: 0, photos: 0, delivered: 0 };
+    const n = Math.max(0, Math.round(Number(upload.fanmass?.photoCount) || 0));
+    row.photos += n;
+    if (upload.approval === 'approved') row.approved += n;
+    if (upload.approval === 'declined') row.declined += n;
+    out.set(id, row);
+  }
+  for (const d of delivered) {
+    const row = out.get(String(d._id));
+    if (row) row.delivered = Math.max(0, Math.round(Number(d.n) || 0));
+  }
+  return out;
 }

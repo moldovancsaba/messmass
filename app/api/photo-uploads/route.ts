@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
       fileName: body.fileName,
       sizeBytes: body.sizeBytes,
       consent: body.consent,
+      approval: body.approval,
       user: { id: String(user.id), email: String(user.email || '') },
     });
     return NextResponse.json(

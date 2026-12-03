@@ -37,8 +37,10 @@ export interface SnapshotResult {
  *  - 10: explicit separation of PP, GTC & image usage rights (100% consent) vs. optional marketing communication opt-ins
  *        and Camera in-flow CTA popup clicks.
  *  - 11: full Messmass report_styles colors & partner.logoUrl propagated into InteractiveReportData.
+ *  - 12: photo-vetting rate from uploaded approved / declined zips where an event has them, and the image total counts
+ *        every uploaded photo (owner answers 680, 681, 2026-12-03).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 11;
+export const SNAPSHOT_SCHEMA_VERSION = 12;
 
 // In-flight request stampede deduplication lock (INV-003)
 const inFlightSnapshots = new Map<string, Promise<SnapshotResult>>();
