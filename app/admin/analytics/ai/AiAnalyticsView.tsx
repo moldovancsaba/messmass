@@ -53,6 +53,7 @@ interface AiPhotoEvent {
   moderationPhotosReviewed: number;
   moderationFlaggedPhotos: number;
   lastAnalyzedAt: string | null;
+  analysisInProgress?: { photos: number; analysed: number; uploading: number };
 }
 
 interface Totals {
@@ -143,7 +144,8 @@ export default function AiAnalyticsView() {
   const visibleEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return events.filter((event) => {
-      if (onlyWithImages && event.photoResultsReceived <= 0 && (event.drivePhotosPlaced ?? 0) <= 0) return false;
+      // An event still being analysed stays listed (owner 2026-12-03: "I want to see the not done events as well").
+      if (onlyWithImages && !event.analysisInProgress && event.photoResultsReceived <= 0 && (event.drivePhotosPlaced ?? 0) <= 0) return false;
       if (onlyWithPreviews && (!event.previewUrls || event.previewUrls.length === 0)) return false;
       if (!q) return true;
       const partnerMatch = (event.partners || []).some((p) => p.name.toLowerCase().includes(q));
@@ -260,7 +262,7 @@ export default function AiAnalyticsView() {
         </p>
       </AnalyticsSectionCard>
 
-      <AnalyticsSectionCard title="Events" subtitle={`Showing ${visibleEvents.length} of ${events.length} events with Fanmass photo results`} actions={<button type="button" className="btn btn-secondary" onClick={() => void load()}>Refresh</button>}>
+      <AnalyticsSectionCard title="Events" subtitle={`Showing ${visibleEvents.length} of ${events.length} events with Fanmass photo results or analysis in progress`} actions={<button type="button" className="btn btn-secondary" onClick={() => void load()}>Refresh</button>}>
         <div className={styles.eventToolbar}>
           <input
             type="text"
@@ -289,7 +291,7 @@ export default function AiAnalyticsView() {
           </label>
         </div>
         {visibleEvents.length === 0 ? (
-          <p className={styles.note}>No completed photo results match the current filter.</p>
+          <p className={styles.note}>No events match the current filter.</p>
         ) : (
           <div className={styles.eventGrid}>
             {visibleEvents.map((event) => (
@@ -304,6 +306,13 @@ export default function AiAnalyticsView() {
                     )}
                     {event.sources?.includes('local_storage') && (
                       <span className={`${styles.sourceBadge} ${styles.sourceBadgeStorage}`}>Local Storage</span>
+                    )}
+                    {event.analysisInProgress && (
+                      <span className={styles.sourceBadge}>
+                        {event.analysisInProgress.photos > 0
+                          ? `Analysing ${event.analysisInProgress.analysed.toLocaleString()} of ${event.analysisInProgress.photos.toLocaleString()}`
+                          : 'Upload waiting for Fanmass'}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -339,7 +348,7 @@ export default function AiAnalyticsView() {
                 <dl className={styles.eventMetrics}>
                   <div><dt>Photo results received</dt><dd>{event.photoResultsReceived.toLocaleString()}</dd></div>
                   {event.drivePhotosPlaced !== undefined && (
-                    <div><dt>Drive photos placed</dt><dd>{event.drivePhotosPlaced.toLocaleString()}</dd></div>
+                    <div><dt>Drive and uploaded photos placed</dt><dd>{event.drivePhotosPlaced.toLocaleString()}</dd></div>
                   )}
                   <div><dt>People model estimate (summed)</dt><dd>{event.peopleDetections.toLocaleString()}</dd></div>
                   <div><dt>Person boxes</dt><dd>{event.personBoxes.toLocaleString()}</dd></div>

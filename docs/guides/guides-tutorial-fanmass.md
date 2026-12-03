@@ -37,7 +37,7 @@ Use this when the photos of an event are not in Camera or a Drive folder, for ex
 4. Press **Upload** and keep the page open until it says **Waiting for Fanmass**. The zip goes in 4 MB parts; a failed part is retried three times. If you close the page earlier, the upload stops; press **Cancel** on it and start it again. **Cancel** also stops an upload you started by mistake; nothing is deleted. The list refreshes itself.
 5. Within a minute Fanmass, which runs on the office Mac, picks it up: **Received N photos, analysing**, then **Analysed X of N**. A problem shows as **Failed:** with the reason; upload the zip again after fixing it.
 
-The results appear in the event's Fanmass analytics and report like Camera and Drive photos. They never change the hand-entered (clicker) figures. The zip is kept in a private storage bucket (`messmass-photo-uploads`) and is never deleted automatically.
+The results appear in the event's Fanmass analytics and report like Camera and Drive photos: each analysed photo is sent to the event as it is done. **AI Analytics** lists the event from the start with an **Analysing X of N** badge. They never change the hand-entered (clicker) figures. The zip is kept in a private storage bucket (`messmass-photo-uploads`) and is never deleted automatically.
 
 ## What the analytics mean
 

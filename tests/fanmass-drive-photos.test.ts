@@ -21,6 +21,17 @@ describe('parseDrivePhotos', () => {
     expect(photos[0]).toMatchObject({ sport: 'Basketball', assignment: { confidence: 0.9, method: 'between_reads' }, analysis: { people: 2, brands: ['Veolia'] } });
   });
 
+  it('keeps a photo uploaded as a zip on the event with the uploader\'s consent as its opt-in, and refuses any other basis', () => {
+    const uploaded = photo({
+      photoId: 'Upload/upload_65313c2b-36ff-4434-ad0d-b8cedb769655_00000.jpg',
+      assignment: { confidence: 1, method: 'messmass_upload' },
+      optIn: { received: true, basis: 'messmass_upload_consent' },
+    });
+    const { photos } = parseDrivePhotos(body([uploaded]), EVENT);
+    expect(photos[0]).toMatchObject({ sport: 'Upload', optIn: { received: true, basis: 'messmass_upload_consent' } });
+    expect(() => parseDrivePhotos(body([photo({ optIn: { received: true, basis: 'camera_consent_audit' } })]), EVENT)).toThrow();
+  });
+
   it('accepts a request that only removes photos that left the event', () => {
     const parsed = parseDrivePhotos({ ...body([]), remove: ['Football/a.jpg', 'Football/a.jpg'] }, EVENT);
     expect(parsed.photos).toEqual([]);

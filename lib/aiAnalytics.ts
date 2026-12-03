@@ -47,6 +47,8 @@ export interface AiPhotoEventRow {
   moderationPhotosReviewed: number;
   moderationFlaggedPhotos: number;
   lastAnalyzedAt: string | null;
+  /** Photo-zip uploads of this event that Fanmass has not finished (owner 2026-12-03: list events still analysing). */
+  analysisInProgress?: { photos: number; analysed: number; uploading: number };
 }
 
 export interface AiPhotoAnalyticsTotals {
@@ -118,7 +120,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     matchFilter.source = 'local_storage';
   }
 
-  const [grouped, sourceAggregation, driveByEventRows, szrtDoc] = await Promise.all([
+  const [grouped, sourceAggregation, driveByEventRows, szrtDoc, unfinishedUploads] = await Promise.all([
     db.collection('fanmass_camera_photo_analyses').aggregate<{
       _id: string;
       sources: string[];
@@ -184,7 +186,28 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       ])
       .toArray(),
     db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any }),
+    // Uploads still arriving, waiting for Fanmass or being analysed (lib/photoUploads.ts); cancelled and failed are done.
+    db.collection('photo_uploads')
+      .find(
+        { status: { $in: ['uploading', 'ready', 'transferred'] }, 'fanmass.status': { $ne: 'done' } },
+        { projection: { projectId: 1, status: 1, 'fanmass.photoCount': 1, 'fanmass.analysedCount': 1, updatedAt: 1 } },
+      )
+      .limit(2000)
+      .toArray(),
   ]);
+
+  const inProgressByEvent = new Map<string, { photos: number; analysed: number; uploading: number; updatedAt: string | null }>();
+  for (const upload of unfinishedUploads as any[]) {
+    const eid = String(upload.projectId || '');
+    if (!ObjectId.isValid(eid)) continue;
+    const entry = inProgressByEvent.get(eid) ?? { photos: 0, analysed: 0, uploading: 0, updatedAt: null };
+    entry.photos += finiteNumber(upload.fanmass?.photoCount);
+    entry.analysed += finiteNumber(upload.fanmass?.analysedCount);
+    if (upload.status === 'uploading' || upload.status === 'ready') entry.uploading += 1;
+    const at = typeof upload.updatedAt === 'string' ? upload.updatedAt : null;
+    if (at && (!entry.updatedAt || at > entry.updatedAt)) entry.updatedAt = at;
+    inProgressByEvent.set(eid, entry);
+  }
 
   let cameraCount = 0;
   let localStorageCount = 0;
@@ -232,6 +255,29 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         grouped.push(synthRow);
         groupedById.set(eid, synthRow);
       }
+    }
+  }
+
+  // Events whose upload is still being analysed are listed too, even before their first result arrives.
+  if (source !== 'camera') {
+    for (const [eid, progress] of inProgressByEvent.entries()) {
+      if (groupedById.has(eid)) continue;
+      const synthRow = {
+        _id: eid,
+        sources: ['upload'],
+        photoResultsReceived: 0,
+        peopleDetections: 0,
+        personBoxes: 0,
+        faceBoxes: 0,
+        brandAppearances: 0,
+        clubAppearances: 0,
+        merchandiseDetections: 0,
+        moderationPhotosReviewed: 0,
+        moderationFlaggedPhotos: 0,
+        lastAnalyzedAt: progress.updatedAt,
+      };
+      grouped.push(synthRow);
+      groupedById.set(eid, synthRow);
     }
   }
 
@@ -366,11 +412,15 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       moderationPhotosReviewed: finiteNumber(row.moderationPhotosReviewed),
       moderationFlaggedPhotos: finiteNumber(row.moderationFlaggedPhotos),
       lastAnalyzedAt: latestAt,
+      ...(inProgressByEvent.has(eventId)
+        ? { analysisInProgress: (({ photos, analysed, uploading }) => ({ photos, analysed, uploading }))(inProgressByEvent.get(eventId)!) }
+        : {}),
     };
   }).sort((a, b) => (b.lastAnalyzedAt || '').localeCompare(a.lastAnalyzedAt || ''));
 
   const totals = events.reduce<AiPhotoAnalyticsTotals>((sum, event) => ({
-    eventsWithResults: sum.eventsWithResults + 1,
+    // An event listed only because its analysis is running has no results yet.
+    eventsWithResults: sum.eventsWithResults + (event.photoResultsReceived > 0 || (event.drivePhotosPlaced ?? 0) > 0 || event.peopleDetections > 0 ? 1 : 0),
     photoResultsReceived: sum.photoResultsReceived + event.photoResultsReceived,
     peopleDetections: sum.peopleDetections + event.peopleDetections,
     personBoxes: sum.personBoxes + event.personBoxes,

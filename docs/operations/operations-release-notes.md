@@ -4,6 +4,11 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.3] — 2026-12-03 — Uploaded Photos Reach Their Event, AI Analytics Lists Running Analyses
+
+- **Fixed (owner 2026-12-03):** results of photos uploaded as a zip never reached Messmass: Fanmass reported only the upload's status. Fanmass now sends each analysed upload photo through the existing `POST /api/integrations/fanmass/events/<id>/drive-photos` route, the same way the drive library's photos reach their events, so they count in AI Analytics and the event's hashtag report. The route accepts the opt-in basis `messmass_upload_consent` (the uploader's consent tick, owner answer 675) next to `local_drive_policy` (`lib/fanmassDrivePhotos.ts`); any other basis is still refused. Only measured figures are sent, with the drive library's own rules (real people, gender, age group, emotion, and brand or club names only when read from the picture with proof).
+- **Changed (owner 2026-12-03: "I want to see the not done events as well"):** AI Analytics (`/admin/analytics/ai`) lists events whose uploaded photos are still being analysed, with an "Analysing X of N" badge, also before their first result arrives (`lib/aiAnalytics.ts`, `analysisInProgress`). "Events with results" counts only events with results. The metric "Drive photos placed" reads "Drive and uploaded photos placed".
+
 ## [v12.9.2] — 2026-12-03 — Cancel a Photo Upload, Upload List Refreshes Itself
 
 - **Added (owner 2026-12-03):** a **Cancel** button on every upload that is still arriving (`POST /api/photo-uploads/<uploadId>/cancel`, admin or superadmin). The upload becomes **Cancelled**; parts sent later are refused (409 `UPLOAD_CANCELLED`) and Fanmass never takes it. Nothing is deleted (owner answer 676). Only an upload that is still uploading can be cancelled; a complete one may already be with Fanmass. The first real use: a second copy of "PZPN approved photos.zip" was cancelled at 13 of 54 parts (field-scoped `$set`, preflight snapshot `photo_uploads_backup_20261203T1114Z`, verify PASS).

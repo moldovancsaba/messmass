@@ -15,6 +15,11 @@ export const DRIVE_PHOTOS_CONTRACT = 'fanmass.messmass.event-drive-photos.v1';
 export const DRIVE_PHOTOS_COLLECTION = 'fanmass_event_drive_photos';
 export const MAX_DRIVE_PHOTOS_PER_REQUEST = 500;
 
+// The drive library's photos carry the drive policy; photos uploaded as a zip on the event (lib/photoUploads.ts)
+// carry the uploader's consent tick (owner answer 675). Fanmass sends both through this route (2026-12-03).
+export const DRIVE_PHOTO_OPT_IN_BASES = ['local_drive_policy', 'messmass_upload_consent'] as const;
+export type DrivePhotoOptInBasis = (typeof DRIVE_PHOTO_OPT_IN_BASES)[number];
+
 export interface DrivePhotoAnalysis {
   people: number;
   genders: { male: number; female: number };
@@ -29,7 +34,7 @@ export interface DrivePhoto {
   photoId: string;
   sport: string;
   assignment: { confidence: number; method: string };
-  optIn: { received: true; basis: 'local_drive_policy' };
+  optIn: { received: true; basis: DrivePhotoOptInBasis };
   analysis: DrivePhotoAnalysis | null;
   /** Lowercase, without the leading #. */
   hashtags: string[];
@@ -111,14 +116,14 @@ export function parseDrivePhotos(body: unknown, eventIdFromPath: string | null):
     const method = typeof assignment.method === 'string' ? assignment.method.trim() : '';
     if (!/^[a-z_]{1,40}$/.test(method)) invalid(`${at}.assignment.method is required.`);
     const optIn = rec(p.optIn);
-    if (!optIn || optIn.received !== true || optIn.basis !== 'local_drive_policy') {
-      invalid(`${at}.optIn must record the opt-in (received true, basis local_drive_policy).`);
+    if (!optIn || optIn.received !== true || !DRIVE_PHOTO_OPT_IN_BASES.includes(optIn.basis as DrivePhotoOptInBasis)) {
+      invalid(`${at}.optIn must record the opt-in (received true, basis ${DRIVE_PHOTO_OPT_IN_BASES.join(' or ')}).`);
     }
     return {
       photoId,
       sport: photoId.split('/')[0],
       assignment: { confidence: Math.round((confidence as number) * 1000) / 1000, method },
-      optIn: { received: true as const, basis: 'local_drive_policy' as const },
+      optIn: { received: true as const, basis: optIn.basis as DrivePhotoOptInBasis },
       analysis: analysis(p.analysis, at),
       hashtags: parsePhotoHashtags(p.hashtags, (message) => invalid(`${at}.${message}`)),
     };
