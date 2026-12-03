@@ -20,6 +20,7 @@ import { apiPost, apiPut, apiDelete } from '@/lib/apiClient';
 import { withAdminEntityActions } from '@/lib/adminEntitySystem';
 import BitlyLinksEditor from '@/components/BitlyLinksEditor';
 import DriveFoldersEditor from '@/components/DriveFoldersEditor';
+import PhotoUploadsEditor from '@/components/PhotoUploadsEditor';
 import ColoredCard from '@/components/ColoredCard';
 import { resolveCompetitionFromProject } from '@/lib/sportCompetitions';
 
@@ -1342,6 +1343,7 @@ export default function ProjectsPageUnified() {
 
               <div className="form-group">
                 <DriveFoldersEditor projectId={editingProject._id} projectName={editingProject.eventName} />
+                <PhotoUploadsEditor projectId={editingProject._id} />
               </div>
             </>
           )}

@@ -15,6 +15,8 @@ const ROUTES: Record<string, 'requireAdmin' | 'requireSuperadmin'> = {
   'app/api/projects/[id]/route.ts': 'requireAdmin',
   'app/api/partners/[id]/route.ts': 'requireAdmin',
   'app/api/organizations/[id]/route.ts': 'requireAdmin',
+  'app/api/photo-uploads/route.ts': 'requireAdmin',
+  'app/api/photo-uploads/[uploadId]/parts/[index]/route.ts': 'requireAdmin',
 };
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');

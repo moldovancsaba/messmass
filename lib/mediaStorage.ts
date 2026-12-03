@@ -23,9 +23,22 @@ export interface MediaStorageConfig {
   publicBaseUrl: string;
 }
 
-export function mediaStorageConfig(env: NodeJS.ProcessEnv = process.env): MediaStorageConfig | null {
+// WHAT: The Cloudflare account and API token every messmass R2 bucket is reached with.
+// WHY: The private photo-upload bucket (lib/photoUploadStorage.ts) uses the same
+//     account and token as this one; one reader keeps the variable names in one place.
+export function r2Credentials(env: NodeJS.ProcessEnv = process.env): { accountId: string; apiToken: string } | null {
   const accountId = (env.MESSMASS_R2_ACCOUNT_ID || env.R2_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID)?.trim();
   const apiToken = (env.MESSMASS_R2_API_TOKEN || env.R2_API_TOKEN || env.CLOUDFLARE_R2_API_TOKEN)?.trim();
+  if (!accountId || !/^[a-f0-9]{32}$/i.test(accountId) || !apiToken) return null;
+  return { accountId, apiToken };
+}
+
+export function isValidBucketName(bucket: string | undefined): bucket is string {
+  return Boolean(bucket) && /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket as string);
+}
+
+export function mediaStorageConfig(env: NodeJS.ProcessEnv = process.env): MediaStorageConfig | null {
+  const credentials = r2Credentials(env);
   const bucket = (env.MESSMASS_R2_LOGOS_BUCKET || env.R2_BUCKET || env.CLOUDFLARE_R2_BUCKET)?.trim();
   let base: URL | null = null;
   const rawBase = (env.MESSMASS_R2_LOGOS_PUBLIC_BASE_URL || env.R2_PUBLIC_BASE_URL || env.CLOUDFLARE_R2_PUBLIC_BASE_URL)?.trim();
@@ -34,9 +47,9 @@ export function mediaStorageConfig(env: NodeJS.ProcessEnv = process.env): MediaS
   } catch {
     base = null;
   }
-  if (!accountId || !/^[a-f0-9]{32}$/i.test(accountId) || !apiToken || !bucket || !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket)) return null;
+  if (!credentials || !isValidBucketName(bucket)) return null;
   if (!base || base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
-  return { accountId, apiToken, bucket, publicBaseUrl: base.toString().replace(/\/$/, '') };
+  return { ...credentials, bucket, publicBaseUrl: base.toString().replace(/\/$/, '') };
 }
 
 export function isMediaStorageConfigured(): boolean {

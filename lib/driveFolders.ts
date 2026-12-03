@@ -354,26 +354,7 @@ export async function listActiveDriveFoldersGroupedByEvent(): Promise<ActiveDriv
   if (links.length === 0) return [];
 
   const eventIds = Array.from(new Set(links.map((link) => String(link.eventId))));
-  const objectIds = eventIds.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
-  const events = await db.collection('projects').find({ _id: { $in: objectIds } }).toArray();
-  const eventById = new Map(events.map((event) => [String(event._id), event]));
-
-  const partnerIdSet = new Set<string>();
-  for (const event of events) {
-    const ids = [event.partner1Id, event.partner2Id, ...(Array.isArray(event.partnerIds) ? event.partnerIds : [])]
-      .map((value) => {
-        if (value instanceof ObjectId) return value.toString();
-        if (typeof value === 'string' && ObjectId.isValid(value)) return value;
-        return null;
-      })
-      .filter((value): value is string => Boolean(value));
-    ids.forEach((id) => partnerIdSet.add(id));
-  }
-  const partnerObjectIds = Array.from(partnerIdSet).map((id) => new ObjectId(id));
-  const partners = partnerObjectIds.length
-    ? await db.collection('partners').find({ _id: { $in: partnerObjectIds } }).toArray()
-    : [];
-  const partnerById = new Map(partners.map((partner) => [String(partner._id), partner]));
+  const eventById = await describeEventsForFanmass(db, eventIds);
 
   const linksByEvent = new Map<string, typeof links>();
   for (const link of links) {
@@ -387,20 +368,8 @@ export async function listActiveDriveFoldersGroupedByEvent(): Promise<ActiveDriv
     const event = eventById.get(eventId);
     if (!event) continue; // orphaned link (event deleted) — skip rather than surface a dangling reference
 
-    const partnerIds = [event.partner1Id, event.partner2Id, ...(Array.isArray(event.partnerIds) ? event.partnerIds : [])]
-      .map((value) => {
-        if (value instanceof ObjectId) return value.toString();
-        if (typeof value === 'string' && ObjectId.isValid(value)) return value;
-        return null;
-      })
-      .filter((value): value is string => Boolean(value));
-    const uniquePartnerIds = Array.from(new Set(partnerIds));
-
     groups.push({
-      eventId,
-      eventName: String(event.eventName || event.name || 'Untitled event'),
-      partnerIds: uniquePartnerIds,
-      partnerNames: uniquePartnerIds.map((id) => String(partnerById.get(id)?.name || '')).filter(Boolean),
+      ...event,
       folders: eventLinks.map((link) => ({
         folderId: link.folderId,
         folderUrl: link.folderUrl,
@@ -415,6 +384,59 @@ export async function listActiveDriveFoldersGroupedByEvent(): Promise<ActiveDriv
   }
 
   return groups;
+}
+
+export interface FanmassEventDescription {
+  eventId: string;
+  eventName: string;
+  partnerIds: string[];
+  partnerNames: string[];
+}
+
+// WHAT: eventId, eventName, partnerIds and partnerNames of each event, as fanmass
+//     reads them to find or create the event's project.
+// WHY: The Drive-folder list and the photo-upload list (lib/photoUploads.ts) must
+//     describe an event the same way, so an event's uploaded zips land in the same
+//     fanmass project as its Drive photos. One function, two callers.
+// HOW: Events that no longer exist are absent from the map; the caller skips them.
+export async function describeEventsForFanmass(db: Db, eventIds: string[]): Promise<Map<string, FanmassEventDescription>> {
+  const objectIds = eventIds.filter((id) => ObjectId.isValid(id)).map((id) => new ObjectId(id));
+  if (objectIds.length === 0) return new Map();
+  const events = await db.collection('projects').find({ _id: { $in: objectIds } }).toArray();
+
+  const partnerIdsOf = (event: Record<string, any>): string[] =>
+    Array.from(
+      new Set(
+        [event.partner1Id, event.partner2Id, ...(Array.isArray(event.partnerIds) ? event.partnerIds : [])]
+          .map((value) => {
+            if (value instanceof ObjectId) return value.toString();
+            if (typeof value === 'string' && ObjectId.isValid(value)) return value;
+            return null;
+          })
+          .filter((value): value is string => Boolean(value))
+      )
+    );
+
+  const partnerIdSet = new Set<string>();
+  for (const event of events) partnerIdsOf(event).forEach((id) => partnerIdSet.add(id));
+  const partnerObjectIds = Array.from(partnerIdSet).map((id) => new ObjectId(id));
+  const partners = partnerObjectIds.length
+    ? await db.collection('partners').find({ _id: { $in: partnerObjectIds } }).toArray()
+    : [];
+  const partnerById = new Map(partners.map((partner) => [String(partner._id), partner]));
+
+  const described = new Map<string, FanmassEventDescription>();
+  for (const event of events) {
+    const eventId = String(event._id);
+    const partnerIds = partnerIdsOf(event);
+    described.set(eventId, {
+      eventId,
+      eventName: String(event.eventName || event.name || 'Untitled event'),
+      partnerIds,
+      partnerNames: partnerIds.map((id) => String(partnerById.get(id)?.name || '')).filter(Boolean),
+    });
+  }
+  return described;
 }
 
 // WHAT: Folder ids with a live "check now" request, for fanmass to poll

@@ -1,0 +1,82 @@
+/* components/PhotoUploadsEditor.module.css */
+/* WHAT: The few rules the photo-zip upload needs beyond DriveFoldersEditor.module.css,
+   whose classes it reuses so both parts of the event box look the same. GDS tokens only. */
+
+.section {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--mm-gray-200);
+}
+
+.uploadForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--mm-gray-100);
+  border-radius: 8px;
+}
+
+.fieldLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mm-gray-900);
+}
+
+.fileInput {
+  font-size: 0.9rem;
+  color: var(--mm-gray-700);
+}
+
+.fileInput:focus-visible,
+.checkbox:focus-visible {
+  outline: 2px solid var(--mm-color-primary-500);
+  outline-offset: 2px;
+}
+
+.consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.checkbox {
+  margin-top: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.consentLabel {
+  font-size: 0.9rem;
+  color: var(--mm-gray-900);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.progress {
+  font-size: 0.85rem;
+  color: var(--mm-gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fileName {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--mm-gray-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,10 +1,10 @@
 # {messmass} Architecture Documentation
 Status: Active
-Last Updated: 2026-11-20T16:00:00.000Z
+Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.8.5
+Version: 12.9.0
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -140,13 +140,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 144 | `components/` |
-| **Utility Modules** | 280 | `lib/` |
+| **UI Components** | 145 | `components/` |
+| **Utility Modules** | 282 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 94 | `app/**/page.tsx` |
-| **API routes** | 255 | `app/api/**/route.ts` |
+| **API routes** | 260 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -155,12 +155,12 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 115 | 112 |
-| `lib/logger.ts` | 106 | 392 |
-| `lib/apiGuards.ts` | 96 | 390 |
-| `lib/auth.ts` | 93 | 118 |
+| `lib/logger.ts` | 108 | 392 |
+| `lib/apiGuards.ts` | 98 | 390 |
+| `lib/auth.ts` | 94 | 118 |
 | `lib/db.ts` | 53 | 17 |
-| `lib/apiClient.ts` | 46 | 258 |
-| `lib/fanmassIntegration.ts` | 46 | 331 |
+| `lib/fanmassIntegration.ts` | 50 | 331 |
+| `lib/apiClient.ts` | 47 | 258 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
@@ -1124,7 +1124,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (255)
+### API routes (260)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1493,6 +1493,9 @@ means the route calls none — public by construction, or a gap.
 | `/api/integrations/fanmass/match-events` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/partners` | GET, POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/partners/[partnerId]/events` | GET | `requireFanmassIntegrationAuth` |
+| `/api/integrations/fanmass/photo-uploads` | GET | `requireFanmassIntegrationAuth` |
+| `/api/integrations/fanmass/photo-uploads/[uploadId]/parts/[index]` | GET | `requireFanmassIntegrationAuth` |
+| `/api/integrations/fanmass/photo-uploads/[uploadId]/status` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/rescan-requests` | GET | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/rescan-requests/[eventId]` | DELETE | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/szrt-evidence` | POST | `requireFanmassIntegrationAuth` |
@@ -1581,6 +1584,13 @@ means the route calls none — public by construction, or a gap.
 | `/api/partners/link-football-data` | POST | `getAdminUser` |
 | `/api/partners/report/[slug]` | GET | `reportApiDenied` |
 | `/api/partners/upload-logo` | POST | `requireSession` |
+
+#### `/api/photo-uploads`
+
+| Route | Methods | Auth |
+|-------|---------|------|
+| `/api/photo-uploads` | GET, POST | `getAdminUser, requireAdmin` |
+| `/api/photo-uploads/[uploadId]/parts/[index]` | PUT | `requireAdmin` |
 
 #### `/api/projects`
 
@@ -3783,6 +3793,7 @@ The core collections, with the indexes `scripts/createMissingIndexes.ts` creates
 | `page_passwords` | `lib/pageAccess.ts` |
 | `paid_campaigns` | `lib/paidCampaigns.ts` |
 | `partner_analytics` | `lib/analytics-aggregator.ts` |
+| `photo_uploads` | `lib/photoUploads.ts` |
 | `project_permissions` | `app/api/admin/permissions/route.ts` |
 | `reclassified_clubs` | `app/api/brand-assets/route.ts` |
 | `reportStyles` | `lib/interactiveReportAggregator.ts` (a fallback read after `report_styles`) |
@@ -4108,6 +4119,37 @@ variable definitions are archived before removal from active collections.
 The Mongo client uses Stable API v1 with strict mode. `distinct()` is not part
 of that API; use `$group` aggregation.
 
+### Photo uploads (.zip) for Fanmass analysis
+
+Next to the Drive-folder lane, an admin can upload a zip of event photos in the same
+event box of `/admin/events` (`components/PhotoUploadsEditor.tsx`, below
+`DriveFoldersEditor`). Fanmass puts them in the same project as the event's Drive and
+Camera photos and runs the same analysis; the hand-entered clicker stats are never
+touched. Contract: `/Users/Shared/Projects/_specs/photo-upload-zip.md`.
+
+- **Consent (owner answer 675):** the uploader must tick "The people in these photos
+  agreed to the analysis."; `POST /api/photo-uploads` answers 400 without it, and the
+  tick is stored with the upload (`consent: { agreed, byUserId, byEmail, at }`).
+- **Storage (owner answer 676):** the private R2 bucket `messmass-photo-uploads`
+  (`MESSMASS_R2_UPLOADS_BUCKET`; same account and token as the logo bucket; no public
+  access, no custom domain), objects `uploads/<uploadId>/part-<index, 5 digits>`
+  (`lib/photoUploadStorage.ts`). Nothing deletes them automatically.
+- **Parts:** Vercel caps a request and a response body at 4.5 MB, so the zip travels in
+  parts of 4,000,000 bytes (at most 2 GiB, 537 parts). The browser sends each part with
+  `PUT /api/photo-uploads/<uploadId>/parts/<index>` (exact length checked, retried up
+  to 3 times, a re-sent part overwrites itself); the last part sets `status: 'ready'`.
+- **Fanmass side:** `GET /api/integrations/fanmass/photo-uploads` lists ready uploads
+  (oldest first, at most 20) with `eventId`, `eventName`, `partnerIds` and
+  `partnerNames` from `describeEventsForFanmass` (`lib/driveFolders.ts`, the same source
+  as the drive-folders list); fanmass downloads the parts with
+  `GET .../photo-uploads/<uploadId>/parts/<index>` and reports back with
+  `POST .../photo-uploads/<uploadId>/status`, which sets only `status`
+  (`transferred` only from `ready`, or `failed`), `fanmass.*` and `updatedAt`.
+- **Collection `photo_uploads`** (`lib/photoUploads.ts`): one document per upload,
+  inserted once, then field-scoped `$set` / `$addToSet` only. Status words in the
+  editor: Uploading, Waiting for Fanmass, Received N photos, analysing, Analysed X of N,
+  Failed: reason.
+
 ### Related implementation files
 
 - `lib/fanmassPhotoAnalyses.ts` — photo result validation, storage and report rebuild
@@ -4117,6 +4159,7 @@ of that API; use `$group` aggregation.
 - `app/admin/analytics/ai/` — workspace and per-event photo detail
 - `app/api/analytics/ai/` — admin read endpoints
 - `app/api/integrations/fanmass/events/[eventId]/photos/` — photo result and tombstone intake
+- `lib/photoUploads.ts`, `lib/photoUploadStorage.ts`, `app/api/photo-uploads/`, `app/api/integrations/fanmass/photo-uploads/` — photo-zip uploads
 
 ---
 
@@ -4133,5 +4176,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.8.5*
+*Version: 12.9.0*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

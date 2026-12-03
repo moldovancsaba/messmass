@@ -1,10 +1,10 @@
 # messmass API Reference (complete)
 Status: Active
-Last Updated: 2026-10-20T17:10:00.000Z
+Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.8.5
+**Version:** 12.9.0
 _messmass#350 — each entry derived by reading its handler. Auth and route coverage refreshed against the inventory and photo-result analytics refactor on 2026-10-20._
 
 Coverage-measured, per-endpoint reference for every route under `app/api/`. Each entry gives the auth layer, request/response shape, and side effects (DB writes + external calls). For the curated quick reference see [api-reference.md](api-reference.md).
@@ -311,6 +311,14 @@ Coverage-measured, per-endpoint reference for every route under `app/api/`. Each
 | GET | `/api/drive-folders` | admin-session | List Google Drive folder links attached to an event/project. | query: projectId (required) | success, links[] | read-only (listDriveFolders reads Drive-folder link storage) |
 | POST | `/api/drive-folders` | admin-session | Add a Google Drive folder link (pasted URL, re-validated server-side) to an event. | body: projectId (required), folderUrl (required), label (optional) | success, link (201) | writes Drive-folder link storage via addDriveFolder (messmass stores URL only; fanmass service account is the actual Drive reader) |
 
+## /photo-uploads
+
+| Method | Path | Auth | Summary | Request | Response | Side effects |
+|--------|------|------|---------|---------|----------|--------------|
+| GET | `/api/photo-uploads` | admin-session (requireAdmin) | This event's photo-zip uploads, newest first. | query: projectId (required) | success, uploads[] | read-only (photo_uploads) |
+| POST | `/api/photo-uploads` | admin-session (requireAdmin) | Starts a photo-zip upload on an event for fanmass analysis. | body: projectId, fileName (.zip), sizeBytes (1 byte to 2 GiB), consent: true (required; owner answer 675) | 201 success, uploadId, partSize (4,000,000), partCount; 400 CONSENT_REQUIRED / INVALID_FILE_NAME / INVALID_SIZE / INVALID_EVENT_ID / EVENT_NOT_FOUND | inserts one photo_uploads document with the consent (who ticked it, when) |
+| PUT | `/api/photo-uploads/:uploadId/parts/:index` | admin-session (requireAdmin) | One part of the zip (Vercel caps a body at 4.5 MB). | application/octet-stream, exactly partSize bytes, the last part sizeBytes - partSize x (partCount - 1) | success, received, partCount, status; 400 INVALID_PART_LENGTH / INVALID_PART_INDEX, 404, 409 UPLOAD_NOT_UPLOADING, 502 STORAGE_FAILED | PUT to the private R2 bucket (Cloudflare REST, overwrite-safe retry); $addToSet partsReceived; the last part sets status ready and readyAt |
+
 ## /export
 
 | Method | Path | Auth | Summary | Request | Response | Side effects |
@@ -407,6 +415,9 @@ Coverage-measured, per-endpoint reference for every route under `app/api/`. Each
 | POST | `/api/integrations/fanmass/dashboard-snapshot` | machine-token | Retired event-level Fanmass dashboard snapshot. | legacy snapshot body | 410 `EVENT_LEVEL_EXPORT_RETIRED` | no writes |
 | GET | `/api/integrations/fanmass/drive-folders/pending-sync` | machine-token | Cheap poll target: just the folder ids that currently have a live 'check now' sync request. | none | success + data { folderIds[] } | read-only (reads drive_folder_links) |
 | GET | `/api/integrations/fanmass/drive-folders` | machine-token | Bulk discovery: every event with >=1 active linked Drive folder plus event/partner metadata for fanmass auto-provisioning. | none | success + data { events[] } (each with folders, eventName, partnerIds, partnerNames) | read-only (reads drive_folder_links, projects, partners) |
+| GET | `/api/integrations/fanmass/photo-uploads` | machine-token | Photo zips waiting for fanmass (status ready), oldest first, at most 20, each with the event described exactly like one drive-folders row. | none | `{ success, uploads: [{ uploadId, fileName, sizeBytes, partSize, partCount, consent, eventId, eventName, partnerIds, partnerNames }] }` | read-only (reads photo_uploads, projects, partners) |
+| GET | `/api/integrations/fanmass/photo-uploads/:uploadId/parts/:index` | machine-token | One part of an uploaded photo zip, raw bytes, for fanmass to download in order. | path uploadId, index | `application/octet-stream`, at most 4,000,000 bytes; 404 unknown upload, 409 still uploading, 400 bad index, 502 storage unavailable | reads photo_uploads; GET of `uploads/<uploadId>/part-<5 digits>` from the private R2 bucket (Cloudflare REST) |
+| POST | `/api/integrations/fanmass/photo-uploads/:uploadId/status` | machine-token | fanmass reports what it did with an uploaded zip. | body { status?: 'transferred'\|'failed', fanmass: { status: 'received'\|'analysing'\|'done'\|'failed', photoCount?, analysedCount?, skippedCount?, error? } } | success + data { upload }; 400 INVALID_STATUS / FANMASS_REQUIRED / INVALID_FANMASS_STATUS / INVALID_COUNT; 409 INVALID_TRANSITION (`transferred` only from `ready`) | `$set` of status, fanmass.* and updatedAt only on photo_uploads |
 | POST | `/api/integrations/fanmass/events/:eventId/photos/:photoId` | machine-token | Stores one identity-free Camera photo analysis, including required module completion statuses, normalized findings, image-relative boxes, and optional revision-matched human review; validates exact Messmass event, Camera event and partner links and ignores stale generations. | path params eventId and photoId; body { contractVersion:'fanmass.messmass.photo-analysis.v2', cameraPartnerId, cameraEventId, cameraPhotoId, messmassEventId, sourceRevision, analysisGeneration, analysisStage:'deep', analysisModules, analysisModuleStatuses, status:'completed', optIn:{received:true,basis:'camera_consent_audit'\|'camera_owner_media_use'\|'camera_pre_cutoff_policy',recordedAt,kinds? (consent audit only)} (required: a result without a recorded opt-in is refused with 400 MISSING_OPT_IN; another basis, a pre-cutoff recordedAt at or after 2026-12-01T00:00:00Z, or kinds on a basis without a consent audit with 400 INVALID_OPT_IN), summary, boxes:{people,faces,brandRegions}, analysis, humanReview?, analyzedAt? } | success + data { eventId, cameraPhotoId, status:'stored'\| 'ignored_stale', receivedAt }; 400 invalid payload / 404 EVENT_NOT_FOUND / 409 ID mismatch, incomplete module or stale contract | upserts fanmass_camera_photo_analyses; rebuilds event summary and projects.stats from active photo rows; applies human corrections only when the matching review is confirmed |
 | DELETE | `/api/integrations/fanmass/events/:eventId/photos/:photoId` | machine-token | Permanently tombstones one exact Camera event/photo analysis and removes it from report aggregates after event/partner link validation; retries are idempotent and later Fanmass generations cannot recreate the row. | path params eventId and photoId; body { contractVersion, cameraPartnerId, cameraEventId, cameraPhotoId, sourceRevision, analysisGeneration } | success + data { eventId, cameraPhotoId, status:'deleted'\| 'ignored_stale', receivedAt }; 400 invalid tombstone / 404 EVENT_NOT_FOUND / 409 ID mismatch or stale contract | upserts an irreversible tombstone in fanmass_camera_photo_analyses; rebuilds summary and report variables from active photo rows |
 | POST | `/api/integrations/fanmass/events/:eventId/analysis-summary` | machine-token | Retired event-level summary ingestion; send one photo result at a time. | legacy summary body | 410 `EVENT_LEVEL_EXPORT_RETIRED` | no writes |

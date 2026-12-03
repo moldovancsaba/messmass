@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (255 endpoints, including the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (260 endpoints, including the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 255 of 255 routes documented, enforced by
+Coverage: 260 of 260 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -172,9 +172,9 @@ All reads; the aggregation store is `analytics_aggregates` / `partner_analytics`
 | /api/integrations/camera/link-existing | POST | requireFanmassIntegrationAuth | `{messmassEventId,cameraEventId,replaceMessmassEventId?}` | `{success,messmassEventId,cameraEventId,linked}` | explicitly links a verified existing Camera event without replacing the Camera event or its submissions; optional old Messmass id is accepted only when that source project no longer exists |
 | /api/integrations/camera/sso-session | POST | assertCameraSecret | session payload | `{success}` | mints/propagates SSO session state (camera to messmass) |
 
-## /api/integrations/fanmass (19 routes)
+## /api/integrations/fanmass (22 routes)
 
-All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token) and are CSRF-exempt. The Camera photo lane accepts one per-photo result or tombstone, then derives report values from saved photo rows. Legacy event-context, partner/variable lookups, batch links, event stats/summaries, callbacks, rescans, and dashboard snapshots return 410. Separate Drive-folder ingestion and the operator command channel remain active.
+All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token) and are CSRF-exempt. The Camera photo lane accepts one per-photo result or tombstone, then derives report values from saved photo rows. Legacy event-context, partner/variable lookups, batch links, event stats/summaries, callbacks, rescans, and dashboard snapshots return 410. Separate Drive-folder ingestion, photo-zip uploads and the operator command channel remain active.
 
 | Path | Methods | Request | Response | Side effects |
 |---|---|---|---|---|
@@ -184,6 +184,9 @@ All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token)
 | /api/integrations/fanmass/dashboard-snapshot | POST | snapshot body | 410 `FANMASS_DASHBOARD_EXPORT_RETIRED` | no reads or writes |
 | /api/integrations/fanmass/drive-folders/pending-sync | GET | — | folders pending sync | reads `drive_folder_links` |
 | /api/integrations/fanmass/drive-folders | GET | — | drive folder links | reads `drive_folder_links` |
+| /api/integrations/fanmass/photo-uploads | GET | — | `{success,uploads:[{uploadId,fileName,sizeBytes,partSize,partCount,consent,eventId,eventName,partnerIds,partnerNames}]}`, status `ready`, oldest first, at most 20; event fields as one drive-folders row | reads `photo_uploads`, `projects`, `partners` |
+| /api/integrations/fanmass/photo-uploads/[uploadId]/parts/[index] | GET | path uploadId, part index | raw part bytes, `application/octet-stream` (at most 4,000,000 bytes); 409 while still uploading | reads `photo_uploads`; reads the part from the private R2 bucket `MESSMASS_R2_UPLOADS_BUCKET` |
+| /api/integrations/fanmass/photo-uploads/[uploadId]/status | POST | `{status?:'transferred'\|'failed', fanmass:{status:'received'\|'analysing'\|'done'\|'failed', photoCount?, analysedCount?, skippedCount?, error?}}` | `{success,data:{upload}}`; 400 bad status, 409 transition not allowed (`transferred` only from `ready`) | `$set` of `status`, `fanmass.*`, `updatedAt` only on `photo_uploads` |
 | /api/integrations/fanmass/events/[eventId]/analysis-summary | POST | summary body | 410 `EVENT_LEVEL_EXPORT_RETIRED` | no reads or writes |
 | /api/integrations/fanmass/events/[eventId]/drive-photos | POST | requireFanmassIntegrationAuth | `{contractVersion:'fanmass.messmass.event-drive-photos.v1', messmassEventId, photos:[{photoId:'<sport>/<file>', assignment:{confidence 0..1, method}, optIn:{received:true, basis:'local_drive_policy'}, analysis|null, hashtags?:[tag]}], remove?:[photoId]}`, up to 500 of each, at least one | `{success,data:{eventId,stored,removed}}` | upserts `fanmass_event_drive_photos` by photoId (a photo placed elsewhere earlier moves to this event) and deletes the listed photos still filed under this event; 404 for an unknown event |
 | /api/integrations/fanmass/drive-photos | POST | requireFanmassIntegrationAuth | the same body as the event route with `messmassEventId:null`, photos may carry `hashtags:[lowercase, no #]` | `{success,data:{eventId:null,stored,removed}}` | upserts `fanmass_event_drive_photos` by photoId with `eventId:null`: drive photos in no Messmass event, found by their hashtags |
@@ -317,7 +320,7 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/v3/reporting/export/[entityId] | GET | withOrgContext | path entity id | CSV download | aggregates V3MetricValue |
 | /api/v3/reports/resolve | GET | withOrgContext | `?activityId\|entityId` | resolved template | reads v3 report config |
 
-## Remaining root routes (57 routes)
+## Remaining root routes (59 routes)
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
@@ -361,6 +364,8 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/interactive-report/brand-evidence | GET | none (public-by-design: interactive client report; SZRT tenant only; nothing before `publishApproved`) | `?kind=brand\|club&name&organizationId` | `{success,published,provenPhotos,modelIdentifiedPhotos,samples[]}` | reads `szrt_brand_evidence`; at most 12 samples, one per photo, text-read proof only |
 | /api/drive-folders/[linkId] | PATCH, DELETE | getAdminUser | `?projectId`; PATCH body | `{success}` | update/delete `drive_folder_links` |
 | /api/drive-folders | GET, POST | getAdminUser | `?projectId`; POST folder body | `{success,folders[]}` | reads/inserts `drive_folder_links` |
+| /api/photo-uploads | GET, POST | requireAdmin | GET `?projectId`; POST `{projectId,fileName (.zip),sizeBytes (1 byte to 2 GiB),consent:true}` | GET `{success,uploads[]}` newest first; POST 201 `{success,uploadId,partSize,partCount}`, 400 without the consent tick | reads/inserts `photo_uploads` (consent stored with who ticked it) |
+| /api/photo-uploads/[uploadId]/parts/[index] | PUT | requireAdmin | `application/octet-stream`, exactly `partSize` bytes, the last part what is left | `{success,received,partCount,status}`; 400 wrong length, 409 not uploading | stores the part in the private R2 bucket (`uploads/<uploadId>/part-<5 digits>`); `$addToSet partsReceived`; the last part sets `status:'ready'`, `readyAt` |
 | /api/filter-slug | POST | requireSession | `{hashtags[]}` | `{success,slug}` | mints filter slug (`filter_slugs`) |
 | /api/football-data/fixtures | GET | getAdminUser | `?competitionId&partnerId&status&dateFrom&dateTo&limit&offset` | fixtures | reads `football_data_fixtures` |
 | /api/football-data/sync | POST | getAdminUser | `{…options}` | `{success,synced}` | outbound football-data.org; writes `football_data_fixtures` |
@@ -390,13 +395,13 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 
 Re-run 2026-09-16 against current code, per HTTP method rather than per file.
 Existing buckets re-checked @ 7aa072cf (2026-09-28); the two Camera reconciliation
-endpoints added 2026-10-20 are fully guarded by `requireFanmassIntegrationAuth`.
+endpoints added 2026-10-20 are fully guarded by `requireFanmassIntegrationAuth`; the five photo-zip upload routes added 2026-12-03 are fully guarded (`requireAdmin` or `requireFanmassIntegrationAuth`).
 CSRF is never counted as a guard: any anonymous caller can fetch the token from
 `GET /api/csrf-token`, which is the whole reason `lib/apiGuards.ts` exists.
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **219** |
+| Fully guarded (every method) | **224** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **31** |
 | **Total** | **255** |

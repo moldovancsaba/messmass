@@ -1,7 +1,7 @@
 # Image and Media Storage (Cloudflare R2)
 
 Status: Active  
-Last Updated: 2026-11-06  
+Last Updated: 2026-12-03  
 Canonical: Yes  
 Owner: Operations  
 
@@ -57,3 +57,13 @@ Cloudflare R2 is the fleet CDN standard across `camera` and `messmass`:
 | `MESSMASS_R2_LOGOS_BUCKET` | `messmass-logos` |
 | `MESSMASS_R2_LOGOS_PUBLIC_BASE_URL` | `https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev` |
 | `NEXT_PUBLIC_IMGBB_API_KEY` / `IMGBB_API_KEY` | Optional: Best-effort backup mirror only |
+
+## Private bucket for photo uploads
+
+Event photo zips that admins upload for Fanmass analysis go to a separate, private
+bucket, `messmass-photo-uploads` (`MESSMASS_R2_UPLOADS_BUCKET`), reached with the same
+account and API token (`MESSMASS_R2_ACCOUNT_ID`, `MESSMASS_R2_API_TOKEN`). It has no public
+access and no custom domain: objects (`uploads/<uploadId>/part-<5 digits>`, 4,000,000
+bytes each) are read only through the admin and Fanmass routes
+(`lib/photoUploadStorage.ts`; see "Photo uploads (.zip) for Fanmass analysis" in
+`docs/architecture.md`). Nothing deletes them automatically (owner answer 676).
