@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture / Calculations
-Version: 12.9.1
+Version: 12.9.2
 
 ## 1. Ground Truth & Invariants
 

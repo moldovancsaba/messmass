@@ -4,7 +4,7 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.9.1
+Version: 12.9.2
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -146,7 +146,7 @@ it drifts. Do not edit between the markers.
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 94 | `app/**/page.tsx` |
-| **API routes** | 260 | `app/api/**/route.ts` |
+| **API routes** | 261 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -155,9 +155,9 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 115 | 112 |
-| `lib/logger.ts` | 108 | 392 |
-| `lib/apiGuards.ts` | 98 | 390 |
-| `lib/auth.ts` | 94 | 118 |
+| `lib/logger.ts` | 109 | 392 |
+| `lib/apiGuards.ts` | 99 | 390 |
+| `lib/auth.ts` | 95 | 118 |
 | `lib/db.ts` | 53 | 17 |
 | `lib/fanmassIntegration.ts` | 50 | 331 |
 | `lib/apiClient.ts` | 47 | 258 |
@@ -1124,7 +1124,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (260)
+### API routes (261)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1590,6 +1590,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/photo-uploads` | GET, POST | `getAdminUser, requireAdmin` |
+| `/api/photo-uploads/[uploadId]/cancel` | POST | `getAdminUser, requireAdmin` |
 | `/api/photo-uploads/[uploadId]/parts/[index]` | PUT | `requireAdmin` |
 
 #### `/api/projects`
@@ -4176,5 +4177,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.9.1*
+*Version: 12.9.2*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

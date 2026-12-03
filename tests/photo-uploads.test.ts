@@ -110,6 +110,7 @@ import { NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { GET as listForEvent, POST as startUpload } from '@/app/api/photo-uploads/route';
 import { PUT as putPart } from '@/app/api/photo-uploads/[uploadId]/parts/[index]/route';
+import { POST as cancelRoute } from '@/app/api/photo-uploads/[uploadId]/cancel/route';
 import { GET as listForFanmass } from '@/app/api/integrations/fanmass/photo-uploads/route';
 import { GET as getPart } from '@/app/api/integrations/fanmass/photo-uploads/[uploadId]/parts/[index]/route';
 import { POST as postStatus } from '@/app/api/integrations/fanmass/photo-uploads/[uploadId]/status/route';
@@ -253,6 +254,48 @@ describe('PUT /api/photo-uploads/<uploadId>/parts/<index>', () => {
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
     expect((await sendPart(uploadId, 0, Buffer.alloc(10))).status).toBe(502);
     expect(store.photo_uploads[0].partsReceived).toEqual([]);
+  });
+});
+
+function cancel(uploadId: string) {
+  return cancelRoute(new NextRequest(`http://localhost/api/photo-uploads/${uploadId}/cancel`, { method: 'POST' }), {
+    params: Promise.resolve({ uploadId }),
+  });
+}
+
+describe('POST /api/photo-uploads/<uploadId>/cancel', () => {
+  it('needs an admin session', async () => {
+    const { uploadId } = await startOk(10);
+    currentUser = null;
+    expect((await cancel(uploadId)).status).toBe(401);
+    currentUser = { ...ADMIN, role: 'user' };
+    expect((await cancel(uploadId)).status).toBe(403);
+    expect(store.photo_uploads[0].status).toBe('uploading');
+  });
+
+  it('cancels an upload that is still uploading; later parts are refused and fanmass never lists it', async () => {
+    const { uploadId } = await startOk(PART_SIZE + 7);
+    await sendPart(uploadId, 0, Buffer.alloc(PART_SIZE, 1));
+    const res = await cancel(uploadId);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ success: true, status: 'cancelled' });
+    expect(store.photo_uploads[0]).toMatchObject({ status: 'cancelled', cancelledBy: { id: 'u1', email: 'admin@example.com' } });
+    const late = await sendPart(uploadId, 1, Buffer.alloc(7, 2));
+    expect(late.status).toBe(409);
+    expect((await late.json()).code).toBe('UPLOAD_CANCELLED');
+    expect(store.photo_uploads[0].status).toBe('cancelled');
+    const listed = await (await listForFanmass(new NextRequest('http://localhost/api/integrations/fanmass/photo-uploads', { headers: auth }))).json();
+    expect(listed.uploads).toEqual([]);
+    // Nothing was deleted: the part already sent is still stored.
+    expect(r2Objects.has(uploadPartKey(uploadId, 0))).toBe(true);
+  });
+
+  it('refuses to cancel a complete upload (409) or an unknown one (404)', async () => {
+    const { uploadId } = await startOk(10);
+    await sendPart(uploadId, 0, Buffer.alloc(10));
+    expect((await cancel(uploadId)).status).toBe(409);
+    expect(store.photo_uploads[0].status).toBe('ready');
+    expect((await cancel('00000000-0000-4000-8000-000000000000')).status).toBe(404);
   });
 });
 

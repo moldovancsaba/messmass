@@ -4,6 +4,11 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.2] — 2026-12-03 — Cancel a Photo Upload, Upload List Refreshes Itself
+
+- **Added (owner 2026-12-03):** a **Cancel** button on every upload that is still arriving (`POST /api/photo-uploads/<uploadId>/cancel`, admin or superadmin). The upload becomes **Cancelled**; parts sent later are refused (409 `UPLOAD_CANCELLED`) and Fanmass never takes it. Nothing is deleted (owner answer 676). Only an upload that is still uploading can be cancelled; a complete one may already be with Fanmass. The first real use: a second copy of "PZPN approved photos.zip" was cancelled at 13 of 54 parts (field-scoped `$set`, preflight snapshot `photo_uploads_backup_20261203T1114Z`, verify PASS).
+- **Fixed (owner 2026-12-03):** a finished upload kept showing "Uploading" until the page was reloaded, so the owner started the same 215 MB zip again. The list now refreshes itself every 15 seconds while any upload can still change, shows a new upload as soon as it starts, and an arriving upload reads "Uploading, 31 of 54 parts".
+
 ## [v12.9.1] — 2026-12-03 — Photo Upload Also on Setup & Edit
 
 - **Changed (owner 2026-12-03):** the event's **Setup & Edit** page (`/admin/events/<id>/edit`) has a section "Photos for Fanmass analysis" with the same Drive Folders and Upload photos (.zip) boxes as the Edit dialog on the Events list. Both save by themselves, not with the page's Save Changes. Guide `docs/guides/guides-tutorial-fanmass.md` names both places.

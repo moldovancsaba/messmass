@@ -9,12 +9,13 @@
 //     PUT /api/photo-uploads/<uploadId>/parts/<index> (Vercel caps a body at 4.5 MB),
 //     each retried up to 3 times. Styles reuse the Drive-folder editor's module (same
 //     event box, same look) plus a few GDS-token rules of its own.
-// USAGE: In the edit-event FormModal of app/admin/events/page.tsx, in the same box as
+// USAGE: In the edit-event FormModal of app/admin/events/page.tsx and on Setup & Edit
+//     (app/admin/events/[id]/edit/page.tsx), in the same box as
 //     DriveFoldersEditor.
 
 'use client';
 
-import { useState, useEffect, useCallback, useId } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import drive from './DriveFoldersEditor.module.css';
 import styles from './PhotoUploadsEditor.module.css';
 import { apiPost, apiRequest } from '@/lib/apiClient';
@@ -29,7 +30,7 @@ interface PhotoUploadRow {
   sizeBytes: number;
   partCount: number;
   partsReceived?: number[];
-  status: 'uploading' | 'ready' | 'transferred' | 'failed';
+  status: 'uploading' | 'ready' | 'transferred' | 'failed' | 'cancelled';
   createdAt: string;
   fanmass?: {
     status: 'received' | 'analysing' | 'done' | 'failed';
@@ -42,6 +43,7 @@ interface PhotoUploadRow {
 
 const MAX_RETRIES = 3;
 const MAX_ZIP_BYTES = 2_147_483_648;
+const REFRESH_MS = 15_000;
 
 function formatSize(bytes: number): string {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
@@ -60,13 +62,23 @@ export function uploadStatusText(upload: PhotoUploadRow): { text: string; tone: 
   if (upload.status === 'failed' || fm?.status === 'failed') {
     return { text: `Failed: ${fm?.error || 'no reason given'}`, tone: 'error' };
   }
-  if (upload.status === 'uploading') return { text: 'Uploading', tone: 'pending' };
+  if (upload.status === 'cancelled') return { text: 'Cancelled', tone: 'error' };
+  if (upload.status === 'uploading') {
+    const received = upload.partsReceived?.length ?? 0;
+    return { text: `Uploading, ${received} of ${upload.partCount} parts`, tone: 'pending' };
+  }
   if (upload.status === 'ready' || !fm) return { text: 'Waiting for Fanmass', tone: 'pending' };
   const photos = fm.photoCount ?? 0;
   const analysed = fm.analysedCount ?? 0;
   if (fm.status === 'done') return { text: `Analysed ${analysed} of ${photos}`, tone: 'complete' };
   if (analysed > 0) return { text: `Analysed ${analysed} of ${photos}`, tone: 'analyzing' };
   return { text: `Received ${photos} photos, analysing`, tone: 'analyzing' };
+}
+
+// WHAT: True when nothing more will happen to the upload, so the list can stop refreshing.
+export function isSettled(upload: PhotoUploadRow): boolean {
+  if (upload.status === 'failed' || upload.status === 'cancelled') return true;
+  return upload.status === 'transferred' && (upload.fanmass?.status === 'done' || upload.fanmass?.status === 'failed');
 }
 
 async function sendPart(uploadId: string, index: number, blob: Blob): Promise<void> {
@@ -99,16 +111,19 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [inputKey, setInputKey] = useState(0);
+  const [cancelling, setCancelling] = useState('');
+  // The upload this tab is sending, and whether the user cancelled it, so the part loop stops.
+  const activeUpload = useRef<{ uploadId: string; cancelled: boolean } | null>(null);
 
-  const loadUploads = useCallback(async () => {
+  const loadUploads = useCallback(async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const res = await fetch(`/api/photo-uploads?projectId=${encodeURIComponent(projectId)}`);
       const data = await res.json();
       setUploads(data.success && Array.isArray(data.uploads) ? data.uploads : []);
     } catch (err) {
       console.error('Failed to load photo uploads:', err);
-      setUploads([]);
+      if (!quiet) setUploads([]);
     } finally {
       setLoading(false);
     }
@@ -117,6 +132,34 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
   useEffect(() => {
     loadUploads();
   }, [loadUploads]);
+
+  // Owner 2026-12-03: a finished upload still read "Uploading" on screen. While any upload can
+  // still change (uploading, waiting for Fanmass, analysing), the list refreshes itself.
+  const allSettled = uploads.every(isSettled);
+  useEffect(() => {
+    if (allSettled) return;
+    const timer = setInterval(() => loadUploads(true), REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [allSettled, loadUploads]);
+
+  async function handleCancel(upload: PhotoUploadRow) {
+    if (cancelling) return;
+    if (!window.confirm(`Cancel the upload of ${upload.fileName}? Parts already sent are kept, nothing is analysed.`)) return;
+    setError('');
+    setSuccess('');
+    setCancelling(upload.uploadId);
+    if (activeUpload.current?.uploadId === upload.uploadId) activeUpload.current.cancelled = true;
+    try {
+      const res = await apiPost(`/api/photo-uploads/${upload.uploadId}/cancel`, {});
+      if (!res?.success) throw new Error(res?.error || 'The upload could not be cancelled.');
+      setSuccess(`Cancelled: ${upload.fileName}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The upload could not be cancelled.');
+    } finally {
+      setCancelling('');
+      loadUploads(true);
+    }
+  }
 
   function chooseFile(next: File | null) {
     setError('');
@@ -148,18 +191,22 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
       });
       if (!started?.success) throw new Error(started?.error || 'The upload could not be started.');
       const { uploadId, partSize, partCount } = started as { uploadId: string; partSize: number; partCount: number };
+      activeUpload.current = { uploadId, cancelled: false };
+      loadUploads(true); // show it in the list (with its Cancel button) right away
       for (let index = 0; index < partCount; index++) {
+        if (activeUpload.current?.cancelled) break;
         setProgress(`Uploading part ${index + 1} of ${partCount}`);
         const blob = file.slice(index * partSize, Math.min(file.size, (index + 1) * partSize));
         await sendPart(uploadId, index, blob);
       }
-      setSuccess('Upload complete. Fanmass will pick it up within a minute.');
+      if (!activeUpload.current?.cancelled) setSuccess('Upload complete. Fanmass will pick it up within a minute.');
       setFile(null);
       setConsent(false);
       setInputKey((key) => key + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error. Please try again.');
+      if (!activeUpload.current?.cancelled) setError(err instanceof Error ? err.message : 'Network error. Please try again.');
     } finally {
+      activeUpload.current = null;
       setProgress('');
       setBusy(false);
       loadUploads();
@@ -247,6 +294,17 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
                     <span>{formatDate(upload.createdAt)}</span>
                   </div>
                 </div>
+                {upload.status === 'uploading' && (
+                  <button
+                    type="button"
+                    className={drive.actionButton}
+                    onClick={() => handleCancel(upload)}
+                    disabled={cancelling === upload.uploadId}
+                    aria-label={`Cancel the upload of ${upload.fileName}`}
+                  >
+                    {cancelling === upload.uploadId ? 'Cancelling…' : 'Cancel'}
+                  </button>
+                )}
               </li>
             );
           })}

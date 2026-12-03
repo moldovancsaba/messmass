@@ -22,7 +22,7 @@ export const MAX_ZIP_BYTES = 2_147_483_648; // 2 GiB
 const FANMASS_LIST_LIMIT = 20;
 const MAX_ERROR_LENGTH = 500;
 
-export type PhotoUploadStatus = 'uploading' | 'ready' | 'transferred' | 'failed';
+export type PhotoUploadStatus = 'uploading' | 'ready' | 'transferred' | 'failed' | 'cancelled';
 export type FanmassUploadStatus = 'received' | 'analysing' | 'done' | 'failed';
 const FANMASS_STATUSES: FanmassUploadStatus[] = ['received', 'analysing', 'done', 'failed'];
 
@@ -47,6 +47,8 @@ export interface PhotoUpload {
   createdAt: string;
   updatedAt: string;
   readyAt?: string;
+  cancelledAt?: string;
+  cancelledBy?: { id: string; email: string };
   fanmass?: {
     status: FanmassUploadStatus;
     photoCount?: number;
@@ -177,10 +179,32 @@ export async function findPhotoUpload(uploadId: string): Promise<PhotoUpload | n
   return doc ? toPublic(doc) : null;
 }
 
+// WHAT: Cancels an upload that is still arriving (owner 2026-12-03: a duplicate upload of the
+//     same zip had to be stopped). Only `uploading` can be cancelled: once `ready`, fanmass
+//     may already be taking it. Nothing is deleted (owner answer 676); later parts are
+//     refused by checkPart and fanmass never lists a cancelled upload.
+export async function cancelPhotoUpload(uploadId: string, user: { id: string; email: string }): Promise<PhotoUpload> {
+  if (!isUploadId(uploadId)) fail(404, 'UPLOAD_NOT_FOUND', 'Upload was not found.');
+  const db = await getDb();
+  const collection = db.collection(PHOTO_UPLOADS_COLLECTION);
+  const timestamp = nowIso();
+  const result = await collection.updateOne(
+    { uploadId, status: 'uploading' },
+    { $set: { status: 'cancelled', cancelledAt: timestamp, cancelledBy: { id: user.id, email: user.email }, updatedAt: timestamp } }
+  );
+  if (result.matchedCount === 0) {
+    const existing = await collection.findOne({ uploadId }, { projection: { status: 1 } });
+    if (!existing) fail(404, 'UPLOAD_NOT_FOUND', 'Upload was not found.');
+    fail(409, 'UPLOAD_NOT_UPLOADING', `Only an upload that is still uploading can be cancelled; this one is '${existing.status}'.`);
+  }
+  return (await findPhotoUpload(uploadId)) as PhotoUpload;
+}
+
 // WHAT: Checks a part before it is stored: the upload exists and is still uploading, the
 //     index is in range, and the body has exactly the expected length.
 export function checkPart(upload: PhotoUpload | null, index: number | null, length: number): PhotoUpload {
   if (!upload) fail(404, 'UPLOAD_NOT_FOUND', 'Upload was not found.');
+  if (upload.status === 'cancelled') fail(409, 'UPLOAD_CANCELLED', 'This upload was cancelled.');
   if (upload.status !== 'uploading') fail(409, 'UPLOAD_NOT_UPLOADING', 'This upload is already complete.');
   if (index === null || index < 0 || index >= upload.partCount) fail(400, 'INVALID_PART_INDEX', 'Invalid part number.');
   const expected = expectedPartLength(upload, index);

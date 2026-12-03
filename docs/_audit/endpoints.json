@@ -220,6 +220,7 @@
   {"path": "/api/partners/report/[slug]", "methods": ["GET"], "file": "app/api/partners/report/[slug]/route.ts", "auth_markers": ["reportApiDenied"], "no_auth_marker": false},
   {"path": "/api/partners", "methods": ["GET", "POST", "PUT", "DELETE"], "file": "app/api/partners/route.ts", "auth_markers": ["requireAdmin", "requirePartnerWrite"], "no_auth_marker": false},
   {"path": "/api/partners/upload-logo", "methods": ["POST"], "file": "app/api/partners/upload-logo/route.ts", "auth_markers": ["requireSession"], "no_auth_marker": false},
+  {"path": "/api/photo-uploads/[uploadId]/cancel", "methods": ["POST"], "file": "app/api/photo-uploads/[uploadId]/cancel/route.ts", "auth_markers": ["getAdminUser", "requireAdmin"], "no_auth_marker": false},
   {"path": "/api/photo-uploads/[uploadId]/parts/[index]", "methods": ["PUT"], "file": "app/api/photo-uploads/[uploadId]/parts/[index]/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},
   {"path": "/api/photo-uploads", "methods": ["GET", "POST"], "file": "app/api/photo-uploads/route.ts", "auth_markers": ["getAdminUser", "requireAdmin"], "no_auth_marker": false},
   {"path": "/api/projects/[id]", "methods": ["GET", "PUT", "DELETE"], "file": "app/api/projects/[id]/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},

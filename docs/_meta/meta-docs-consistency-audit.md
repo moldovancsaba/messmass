@@ -1,15 +1,18 @@
 # Docs Consistency Audit
 Status: Active
-Last Updated: 2026-11-27T20:59:39.919Z
+Last Updated: 2026-12-03T11:27:27.473Z
 Canonical: Yes
 Owner: Documentation
 
-Package version: 12.4.0
+Package version: 12.9.2
 Current docs scanned: 173
 Failures: 0
-Warnings: 0
+Warnings: 1
 
 ## Result
 
 No current documentation consistency failures found.
 
+## Warnings (non-blocking)
+
+- docs/_audit/fleet-architecture.md: "Verified messmass `2c05a04a`" is 68 commits behind HEAD (over the 30-commit freshness threshold) -- worth re-verifying this edge is still accurate.

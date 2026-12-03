@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (260 endpoints, including the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (261 endpoints, including the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 260 of 260 routes documented, enforced by
+Coverage: 261 of 261 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -320,7 +320,7 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/v3/reporting/export/[entityId] | GET | withOrgContext | path entity id | CSV download | aggregates V3MetricValue |
 | /api/v3/reports/resolve | GET | withOrgContext | `?activityId\|entityId` | resolved template | reads v3 report config |
 
-## Remaining root routes (59 routes)
+## Remaining root routes (60 routes)
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
@@ -365,6 +365,7 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/drive-folders/[linkId] | PATCH, DELETE | getAdminUser | `?projectId`; PATCH body | `{success}` | update/delete `drive_folder_links` |
 | /api/drive-folders | GET, POST | getAdminUser | `?projectId`; POST folder body | `{success,folders[]}` | reads/inserts `drive_folder_links` |
 | /api/photo-uploads | GET, POST | requireAdmin | GET `?projectId`; POST `{projectId,fileName (.zip),sizeBytes (1 byte to 2 GiB),consent:true}` | GET `{success,uploads[]}` newest first; POST 201 `{success,uploadId,partSize,partCount}`, 400 without the consent tick | reads/inserts `photo_uploads` (consent stored with who ticked it) |
+| /api/photo-uploads/[uploadId]/cancel | POST | requireAdmin | path uploadId | `{success,status:'cancelled'}`; 404 unknown, 409 not uploading | `$set` of `status:'cancelled'`, `cancelledAt`, `cancelledBy`, `updatedAt` on `photo_uploads`; nothing deleted |
 | /api/photo-uploads/[uploadId]/parts/[index] | PUT | requireAdmin | `application/octet-stream`, exactly `partSize` bytes, the last part what is left | `{success,received,partCount,status}`; 400 wrong length, 409 not uploading | stores the part in the private R2 bucket (`uploads/<uploadId>/part-<5 digits>`); `$addToSet partsReceived`; the last part sets `status:'ready'`, `readyAt` |
 | /api/filter-slug | POST | requireSession | `{hashtags[]}` | `{success,slug}` | mints filter slug (`filter_slugs`) |
 | /api/football-data/fixtures | GET | getAdminUser | `?competitionId&partnerId&status&dateFrom&dateTo&limit&offset` | fixtures | reads `football_data_fixtures` |
@@ -395,16 +396,16 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 
 Re-run 2026-09-16 against current code, per HTTP method rather than per file.
 Existing buckets re-checked @ 7aa072cf (2026-09-28); the two Camera reconciliation
-endpoints added 2026-10-20 are fully guarded by `requireFanmassIntegrationAuth`; the five photo-zip upload routes added 2026-12-03 are fully guarded (`requireAdmin` or `requireFanmassIntegrationAuth`).
+endpoints added 2026-10-20 are fully guarded by `requireFanmassIntegrationAuth`; the six photo-zip upload routes added 2026-12-03 are fully guarded (`requireAdmin` or `requireFanmassIntegrationAuth`).
 CSRF is never counted as a guard: any anonymous caller can fetch the token from
 `GET /api/csrf-token`, which is the whole reason `lib/apiGuards.ts` exists.
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **224** |
+| Fully guarded (every method) | **225** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **31** |
-| **Total** | **255** |
+| **Total** | **261** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first
