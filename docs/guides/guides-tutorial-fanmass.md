@@ -1,6 +1,6 @@
 # Fanmass photo-analysis integration
 Status: Active
-Last Updated: 2026-10-20T00:00:00.000Z
+Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Documentation
 
@@ -26,6 +26,18 @@ The photo task carries only what analysis needs: the source image, Camera partne
 6. When a reviewer corrects or confirms the photo in Camera, Camera stores a revision-bound `fanmassAnalysisReview` on that source photo. Fanmass discovers it from Atlas, stores the identity-free review with its result, and places an updated result in the same durable outbox. A human correction does not trigger another model run; Messmass applies a correction to report totals only after the matching result is confirmed.
 7. Messmass validates the Messmass event ID against its linked Camera event ID and partner ID. It stores one record in `fanmass_camera_photo_analyses`, keyed by the Messmass event and Camera photo, and acknowledges only after storage and report projections succeed.
 8. Messmass mechanically rebuilds the event summary and report variables from the active per-photo rows. It never accepts Fanmass event totals as the source for this workflow. A Camera deletion is delivered as a per-photo tombstone and excluded from the rebuilt aggregate.
+
+## Uploading photos as a zip
+
+Use this when the photos of an event are not in Camera or a Drive folder, for example a photographer's set.
+
+1. Open **Events**, choose **Edit** on the event, then **Continue to Reporting**. Below **Drive Folders** is **Upload photos (.zip)**.
+2. Choose a `.zip` file (up to 2 GB). Folders inside the zip are fine; only photos are used (JPG, PNG, WebP, HEIC and similar). Text files, Mac `__MACOSX` folders and photos over 25 MB are skipped and counted as skipped.
+3. Tick **The people in these photos agreed to the analysis.** Without the tick the upload does not start. The tick, who ticked it and when are stored with the upload, and every photo from it carries that opt-in (basis `messmass_upload_consent`).
+4. Press **Upload** and keep the page open until it says **Waiting for Fanmass**. The zip goes in 4 MB parts; a failed part is retried three times. If you close the page earlier, the upload stays **Uploading** and you start it again.
+5. Within a minute Fanmass, which runs on the office Mac, picks it up: **Received N photos, analysing**, then **Analysed X of N**. A problem shows as **Failed:** with the reason; upload the zip again after fixing it.
+
+The results appear in the event's Fanmass analytics and report like Camera and Drive photos. They never change the hand-entered (clicker) figures. The zip is kept in a private storage bucket (`messmass-photo-uploads`) and is never deleted automatically.
 
 ## What the analytics mean
 
