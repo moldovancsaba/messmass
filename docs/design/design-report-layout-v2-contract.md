@@ -317,7 +317,7 @@ interface ReportBlockChart {
 - Height uniformity within each display row
 - Share charts pick their drawing from the cell: donut in a roughly square cell of 240px+, otherwise big number + 100% split bar (owner answer 577, 2026-11-30)
 - Category bars pick their drawing from the cell: 3 to 8 categories in a wide-and-short cell (width >= 2.5 x height, cell 220px+ tall, 96px+ per column) are vertical columns with labels under them, otherwise horizontal bars (`barFormFor` in `lib/reportChartRules.ts`, register 664)
-- KPI tiles on event reports carry a reference line ("+12% vs partner avg") and the report a one-sentence headline row, only from real stored figures: the partner's average over its last 10 earlier events with a public report, at least 3 of them with the figure, stored inputs only (none marked unverified), euro estimates excluded; nothing is shown otherwise (`lib/reportComparison.ts`, `lib/reportComparisonServer.ts`, register 664). KPI rows grow by the reference line
+- KPI tiles on event reports carry a reference line ("+12% vs partner avg") and the report a one-sentence headline row, only from real stored figures: the partner's average over its last 10 earlier events with a public report, at least 3 of them with the figure, stored inputs only (none marked unverified), euro estimates excluded; nothing is shown otherwise (`lib/reportComparison.ts`, `lib/reportComparisonServer.ts`, register 664). Only good news (owner answer 674): a KPI below the average shows no line, and the headline row shows only when at least one KPI is above the average. KPI rows grow by the reference line
 
 **Fit Policies:**
 - Text/charts never overflow

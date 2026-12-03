@@ -16,6 +16,16 @@ describe('second elements on KPI and image charts (SEYU template, 2026-11-30)', 
     expect(result.elements).toEqual([{ label: 'opt-ins', value: 250, formatting: { suffix: ' opt-ins' } }]);
   });
 
+  it('a KPI whose second value is missing, zero or negative shows no second value (owner answer 674)', () => {
+    for (const formula of ['[merched]', '[uniqueUsers] - [uniqueUsers]', '[marketingOptin] - [uniqueUsers]']) {
+      const calc = new ReportCalculator([{
+        chartId: 'k2', isActive: true, type: 'kpi', title: 'K', formula: '',
+        elements: [{ id: 'a', label: 'a', formula: '[uniqueUsers]', color: '' }, { id: 'b', label: 'b', formula, color: '' }],
+      }] as never, stats);
+      expect(calc.calculateChart('k2')!.elements).toBeUndefined();
+    }
+  });
+
   it('a KPI with one element has no second value', () => {
     const calc = new ReportCalculator([{ chartId: 'k', isActive: true, type: 'kpi', title: 'K', formula: '', elements: [{ id: 'a', label: 'a', formula: '[uniqueUsers]', color: '' }] }] as never, stats);
     expect(calc.calculateChart('k')!.elements).toBeUndefined();

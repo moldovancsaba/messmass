@@ -4,7 +4,8 @@
  * report. The reference is the average of the same KPI over the partner's earlier events.
  * WHY: The audit found every KPI number standing alone ("688" carries no judgement); every analytics product's KPI
  * card carries a reference value.
- * RULES (owner, 2026-12-03): only real stored figures. A KPI is compared only when its own value and every reference
+ * RULES (owner, 2026-12-03, answers 673 and 674): only real stored figures, and only good news: a KPI below the
+ * partner's average shows no line, and the headline row shows only when at least one KPI is above it. A KPI is compared only when its own value and every reference
  * value come from stored inputs (every variable the formula reads is a stored number) and are above 0, when at least
  * MIN_REFERENCE_EVENTS earlier events have it, and when it is not a modelled euro estimate. Otherwise nothing is
  * shown: never 0, never an estimate.
@@ -113,26 +114,25 @@ export function kpiComparison(
   const delta = percent ? value - average : ((value - average) / average) * 100;
   const rounded = Math.abs(delta) >= 10 || !percent ? Math.round(delta) : Math.round(delta * 10) / 10;
   const direction = rounded > 0 ? 'up' : rounded < 0 ? 'down' : 'same';
+  // Owner answer 674 (2026-12-03): a figure below the partner's average shows no comparison at all.
+  if (direction === 'down') return null;
   const unit = percent ? ' pts' : '%';
-  const text =
-    direction === 'same'
-      ? 'Same as partner avg'
-      : `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)}${unit} vs partner avg`;
+  const text = direction === 'same' ? 'Same as partner avg' : `+${rounded}${unit} vs partner avg`;
   const who = partnerName ? `${partnerName}'s` : 'the partner’s';
   const detail = `Average of ${who} ${reference.events} earlier events: ${formatReference(average, percent)}`;
   return { text, direction, detail };
 }
 
 /**
- * The headline row: how many of the report's compared KPIs sit above the partner's average. Null when fewer than
- * two KPIs can be compared (one comparison is not a story).
+ * The headline row: how many of the report's KPIs sit above the partner's average (owner answer 674: only something
+ * positive is said). Null when none is above, so the row is hidden.
  */
 export function headlineSummary(
   comparisons: KpiComparison[],
   references: Pick<KpiReferences, 'partnerName' | 'events'>
 ): string | null {
-  if (comparisons.length < 2) return null;
   const above = comparisons.filter((c) => c.direction === 'up').length;
-  const who = references.partnerName ? `${references.partnerName}'s` : 'the partner’s';
-  return `${above} of ${comparisons.length} key figures above ${who} average of earlier events`;
+  if (above === 0) return null;
+  const who = references.partnerName ? `${references.partnerName}'s` : 'the partner\u2019s';
+  return `${above} key ${above === 1 ? 'figure' : 'figures'} above ${who} average of earlier events`;
 }

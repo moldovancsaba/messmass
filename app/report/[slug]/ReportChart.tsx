@@ -340,11 +340,12 @@ function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { 
       </div>
       {/* WHAT: Euro KPIs are modelled estimates and show how (owner answer 555-1). */}
       {result.estimate && result.subtitle && <div className={styles.kpiEstimate}>{replaceEmDashes(result.subtitle)}</div>}
-      {/* WHAT: Reference value (report layout audit phase 4): "+12% vs partner avg", only from real stored figures. */}
+      {/* WHAT: Reference value (report layout audit phase 4): "+12% vs partner avg", only from real stored figures and
+          only at or above the partner's average (owner answer 674). */}
       {result.comparison && (
         <div className={styles.kpiComparison} data-direction={result.comparison.direction} title={result.comparison.detail}>
           <span aria-hidden="true" className={styles.kpiComparisonMark}>
-            {result.comparison.direction === 'up' ? '\u25B2' : result.comparison.direction === 'down' ? '\u25BC' : '\u25CF'}
+            {result.comparison.direction === 'up' ? '\u25B2' : '\u25CF'}
           </span>
           <span>{result.comparison.text}</span>
           <span className="sr-only">. {result.comparison.detail}</span>

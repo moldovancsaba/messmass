@@ -455,7 +455,8 @@ export class ReportCalculator {
     const second = chart.elements?.[1];
     if (!second?.formula) return {};
     const result = this.evaluateFormula(second.formula);
-    if (typeof result !== 'number') return {};
+    // Missing, zero or negative: no second value at all, never a "0" placeholder (owner answer 674).
+    if (typeof result !== 'number' || !Number.isFinite(result) || result <= 0) return {};
     return { elements: [{ label: second.label, value: result, formatting: second.formatting }] };
   }
 

@@ -49,7 +49,9 @@ describe('KPI reference values only from real stored figures (register 664)', ()
       direction: 'up',
       detail: "Average of Alba's 4 earlier events: 200",
     });
-    expect(kpiComparison(fans, 190, { average: 200, events: 4 }, '')?.text).toBe('−5% vs partner avg');
+    // below the average: nothing (owner answer 674)
+    expect(kpiComparison(fans, 190, { average: 200, events: 4 }, '')).toBeNull();
+    expect(kpiComparison(rate, 8, { average: 10, events: 3 }, 'Alba')).toBeNull();
     expect(kpiComparison(rate, 13.2, { average: 10, events: 3 }, 'Alba')?.text).toBe('+3.2 pts vs partner avg');
     expect(kpiComparison(fans, 200.4, { average: 200, events: 3 }, 'Alba')?.direction).toBe('same');
   });
@@ -62,12 +64,12 @@ describe('KPI reference values only from real stored figures (register 664)', ()
     expect(kpiComparison(fans, 120, { average: 0, events: 5 }, 'Alba')).toBeNull();
   });
 
-  it('builds the headline only from two or more comparisons', () => {
+  it('shows the headline only when at least one KPI is above the average', () => {
     const up = { text: '+1%', direction: 'up' as const, detail: '' };
-    const down = { text: '-1%', direction: 'down' as const, detail: '' };
-    expect(headlineSummary([up], { partnerName: 'Alba', events: 4 })).toBeNull();
-    expect(headlineSummary([up, down, up], { partnerName: 'Alba', events: 4 })).toBe(
-      "2 of 3 key figures above Alba's average of earlier events"
-    );
+    const same = { text: 'Same as partner avg', direction: 'same' as const, detail: '' };
+    expect(headlineSummary([], { partnerName: 'Alba', events: 4 })).toBeNull();
+    expect(headlineSummary([same], { partnerName: 'Alba', events: 4 })).toBeNull();
+    expect(headlineSummary([up], { partnerName: 'Alba', events: 4 })).toBe("1 key figure above Alba's average of earlier events");
+    expect(headlineSummary([up, same, up], { partnerName: 'Alba', events: 4 })).toBe("2 key figures above Alba's average of earlier events");
   });
 });
