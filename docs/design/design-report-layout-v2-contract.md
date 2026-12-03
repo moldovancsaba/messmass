@@ -316,6 +316,8 @@ interface ReportBlockChart {
 - A template row stays one row while every chart keeps its smallest readable width (KPI 140px, long-titled KPI 240px, donut 280px, bars 300px, pictures/texts 260px); otherwise it wraps, KPIs and larger charts in separate runs, phones pack the whole block (`lib/reportRowPacking.ts`, owner answer 578, 2026-11-30; replaces "block never breaks")
 - Height uniformity within each display row
 - Share charts pick their drawing from the cell: donut in a roughly square cell of 240px+, otherwise big number + 100% split bar (owner answer 577, 2026-11-30)
+- Category bars pick their drawing from the cell: 3 to 8 categories in a wide-and-short cell (width >= 2.5 x height, cell 220px+ tall, 96px+ per column) are vertical columns with labels under them, otherwise horizontal bars (`barFormFor` in `lib/reportChartRules.ts`, register 664)
+- KPI tiles on event reports carry a reference line ("+12% vs partner avg") and the report a one-sentence headline row, only from real stored figures: the partner's average over its last 10 earlier events with a public report, at least 3 of them with the figure, stored inputs only (none marked unverified), euro estimates excluded; nothing is shown otherwise (`lib/reportComparison.ts`, `lib/reportComparisonServer.ts`, register 664). KPI rows grow by the reference line
 
 **Fit Policies:**
 - Text/charts never overflow

@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Report } from '@/lib/report-resolver';
 import type { Chart } from '@/lib/report-calculator';
 import { mapEntityToV2Partner } from '@/lib/v3/compatAdapter';
+import type { KpiReferences } from '@/lib/reportComparison';
 
 /**
  * WHAT: Project data with stats
@@ -16,6 +17,8 @@ export interface ProjectData {
   eventName: string;
   eventDate: string;
   stats: Record<string, number | string | undefined>;
+  /** Stat names marked unverified on the event (hand-typed or without a source); never compared. */
+  unverifiedStatKeys?: string[];
   hashtags?: string[];
   categorizedHashtags?: Record<string, string[]>;
   partner1?: {
@@ -44,6 +47,8 @@ export interface ReportData {
   charts: Chart[];
   resolvedFrom: 'project' | 'partner' | 'default';
   source: string;
+  /** KPI reference values (partner average over earlier public events); null when nothing real to compare. */
+  kpiReferences?: KpiReferences | null;
 }
 
 /**
@@ -139,7 +144,8 @@ export function useReportData(slug: string | null): UseReportDataResult {
         report: reportData.report,
         charts: chartsData.configurations || chartsData.charts || [],
         resolvedFrom: reportData.resolvedFrom,
-        source: reportData.source
+        source: reportData.source,
+        kpiReferences: projectData.kpiReferences ?? null
       });
 
     } catch (err) {

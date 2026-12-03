@@ -49,7 +49,7 @@ export function orderBars<T extends RuleElement>(elements: T[]): T[] {
 
 export const isOtherBar = (label: string) => OTHER.test(label.trim());
 
-export type RowChart = { type?: string; title?: string; subtitle?: string; elements?: RuleElement[]; cellWidth?: number };
+export type RowChart = { type?: string; title?: string; subtitle?: string; comparison?: string; elements?: RuleElement[]; cellWidth?: number };
 
 /**
  * A chart whose numbers are euros is a modelled estimate (fixed rates x counts), never a measured figure
@@ -82,7 +82,8 @@ const linesFor = (text: string, charPx: number, width: number) =>
 
 /**
  * The height (px) a row needs so its donut and bar charts fit: title lines + bars, or title + donut + legend rows.
- * The row takes the larger of this and its width-based height. Pictures, texts and KPIs without an estimate line set no minimum.
+ * The row takes the larger of this and its width-based height. Pictures, texts and KPIs without an estimate or comparison
+ * line set no minimum.
  */
 export function rowHeightNeeded(charts: RowChart[]): number {
   let needed = 0;
@@ -91,8 +92,9 @@ export function rowHeightNeeded(charts: RowChart[]): number {
     const textWidth = (chart.cellWidth ?? 360) - CARD_PADDING_X;
     const subtitleLines = chart.subtitle ? linesFor(chart.subtitle, SUBTITLE_CHAR, textWidth) * SUBTITLE_LINE : 0;
     const titleExtra = (linesFor(chart.title ?? '', TITLE_CHAR, textWidth) - 1) * TITLE_LINE + subtitleLines;
-    if (chart.type === 'kpi' && subtitleLines) {
-      needed = Math.max(needed, KPI_BASE + titleExtra);
+    const comparisonLines = chart.type === 'kpi' && chart.comparison ? linesFor(chart.comparison, SUBTITLE_CHAR, textWidth) * SUBTITLE_LINE : 0;
+    if (chart.type === 'kpi' && (subtitleLines || comparisonLines)) {
+      needed = Math.max(needed, KPI_BASE + titleExtra + comparisonLines);
     } else if (chart.type === 'bar') {
       const bars = elements.filter((el) => asNumber(el.value) > 0).length || elements.length;
       needed = Math.max(needed, CARD_CHROME + titleExtra + bars * BAR_ROW);
@@ -112,4 +114,20 @@ export function pieFormFor(width: number, height: number): 'donut' | 'split' {
   if (width <= 0 || height <= 0) return 'donut';
   if (width < 240 || height < 240) return 'split';
   return width / height >= 2.6 ? 'split' : 'donut';
+}
+
+const COLUMN_MIN_WIDTH = 96; // one column with its value above and a two-line label under it
+const COLUMN_MIN_HEIGHT = 220; // title + value line + a readable column + two label lines
+
+/**
+ * Horizontal bars or vertical columns, from the cell's shape (owner's idea, report layout audit: same data, the chart
+ * form follows the cell). Category bars (3 to 8) in a wide-and-short cell (width >= 2.5 x height, the audit's rule
+ * table) become columns with their labels under them, when every column gets at least COLUMN_MIN_WIDTH and the cell is
+ * at least COLUMN_MIN_HEIGHT tall. Balanced, narrow and tall cells keep horizontal bars.
+ */
+export function barFormFor(width: number, height: number, count: number): 'bars' | 'columns' {
+  if (width <= 0 || height <= 0) return 'bars';
+  if (count < 3 || count > 8) return 'bars';
+  if (height < COLUMN_MIN_HEIGHT || width / count < COLUMN_MIN_WIDTH) return 'bars';
+  return width / height >= 2.5 ? 'columns' : 'bars';
 }

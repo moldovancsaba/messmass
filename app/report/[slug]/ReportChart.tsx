@@ -30,7 +30,7 @@ import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } fro
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
-import { formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice } from '@/lib/reportChartRules';
+import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice } from '@/lib/reportChartRules';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -340,6 +340,16 @@ function KPIChart({ result, className, allowNA = false, isMixedRow = false }: { 
       </div>
       {/* WHAT: Euro KPIs are modelled estimates and show how (owner answer 555-1). */}
       {result.estimate && result.subtitle && <div className={styles.kpiEstimate}>{replaceEmDashes(result.subtitle)}</div>}
+      {/* WHAT: Reference value (report layout audit phase 4): "+12% vs partner avg", only from real stored figures. */}
+      {result.comparison && (
+        <div className={styles.kpiComparison} data-direction={result.comparison.direction} title={result.comparison.detail}>
+          <span aria-hidden="true" className={styles.kpiComparisonMark}>
+            {result.comparison.direction === 'up' ? '\u25B2' : result.comparison.direction === 'down' ? '\u25BC' : '\u25CF'}
+          </span>
+          <span>{result.comparison.text}</span>
+          <span className="sr-only">. {result.comparison.detail}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -701,6 +711,28 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
   // WHY: Calculate body zone height explicitly: containerInnerHeight - titleHeight - subtitleHeight
   // HOW: Measure actual heights and set CSS custom property on chart container
   const chartBodyRef = useRef<HTMLDivElement>(null);
+
+  // WHAT: Bars or columns from the cell's shape (owner's idea, report layout audit): 3 to 8 categories in a wide and
+  //       short cell are drawn as vertical columns with labels under them; other cells keep horizontal bars. The card
+  //       is as tall as its row in both forms, so the choice never depends on the form it gives.
+  const barCount = (result.elements ?? []).filter((el) => typeof el.value === 'number' && Number.isFinite(el.value) && el.value > 0).length;
+  const [barForm, setBarForm] = useState<'bars' | 'columns'>('bars');
+  useEffect(() => {
+    const body = chartBodyRef.current;
+    if (!body) return;
+    // The card's own box: its height is the row's height in both forms. The card is looked up on every call and both
+    // the body and the card are observed, because the row can settle its height after this effect ran.
+    const decide = () => {
+      const card = chartBodyRef.current?.closest('.report-chart') as HTMLElement | null;
+      if (card) setBarForm(barFormFor(card.clientWidth, card.clientHeight, barCount));
+    };
+    decide();
+    const observer = new ResizeObserver(decide);
+    observer.observe(body);
+    const card = body.closest('.report-chart');
+    if (card) observer.observe(card);
+    return () => observer.disconnect();
+  }, [barCount, result.elements]);
   
   // WHAT: Calculate and set body zone height explicitly (P1 1.4 Phase 2)
   // WHY: Replace flex: 1 with explicit height for deterministic behavior without self-inflating loops
@@ -898,7 +930,7 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
     >
       {/* WHAT: Chart body ref for height calculation (P1 1.4 Phase 2) */}
       <div ref={chartBodyRef} className={styles.chartBody}>
-        <div className={styles.barStackList}>
+        <div className={`${styles.barStackList} ${barForm === 'columns' ? styles.barColumns : ''}`} data-bar-form={barForm}>
           {displayElements.map((element, idx) => {
             const numValue = typeof element.value === 'number' ? element.value : 0;
             const widthPercent = maxValue > 0 ? (numValue / maxValue) * 100 : 0;
@@ -919,6 +951,7 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
                 </div>
                 <div
                   className={styles.barTrack}
+                  // WHAT: --bar-width is the bar's length in both forms (width of a bar, height of a column).
                   // eslint-disable-next-line react/forbid-dom-props
                   style={{
                     '--bar-width': `${widthPercent}%`,

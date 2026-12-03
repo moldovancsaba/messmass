@@ -295,3 +295,18 @@
   transform: translateY(-1px);
 }
 
+
+/* WHAT: Headline row under the hero (report layout audit phase 4): one sentence on how the report's KPIs compare
+   with the partner's average of earlier events. Theme colours only (no white behind partner content). */
+.headlineRow {
+  margin: 0 0 var(--mm-space-6);
+  padding: var(--mm-space-3) var(--mm-space-5);
+  background: var(--chartBackground);
+  border: 1px solid var(--chartBorder);
+  border-radius: var(--cardBorderRadius, var(--mm-radius-lg));
+  color: var(--chartTitleColor, var(--headingColor));
+  font-size: var(--mm-font-size-lg);
+  font-weight: var(--mm-font-weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

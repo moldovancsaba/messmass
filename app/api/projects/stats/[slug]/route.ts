@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePageAccess } from '@/lib/pageAccess';
 import { findProjectByViewSlug } from '@/lib/slugUtils';
 import { getAllHashtagRepresentations } from '@/lib/hashtagCategoryUtils';
+import { getDb } from '@/lib/db';
+import { kpiReferencesFor } from '@/lib/reportComparisonServer';
 
 // GET /api/projects/stats/[slug] - Fetch project by view slug (read-only access)
 export async function GET(
@@ -58,13 +60,25 @@ export async function GET(
       partner2: project.partner2 || null, // Include partner 2 data (away team)
       styleIdEnhanced: (project as any).styleIdEnhanced ? (project as any).styleIdEnhanced.toString() : null, // Page style for report
       reportTemplateId: (project as any).reportTemplateId ? (project as any).reportTemplateId.toString() : null, // Report template
+      // Names only (no reasons): figures marked unverified are never compared (report layout audit phase 4)
+      unverifiedStatKeys: Object.keys((project as any).unverifiedStats || {}),
       createdAt: project.createdAt,
       updatedAt: project.updatedAt
     };
 
+    // WHAT: KPI reference values (partner average over earlier public events, report layout audit phase 4).
+    // WHY: Only one average per KPI leaves the server; a failure here never blocks the report.
+    let kpiReferences = null;
+    try {
+      kpiReferences = await kpiReferencesFor(await getDb(), project);
+    } catch (error) {
+      console.error('report_kpi_references.failed', { message: error instanceof Error ? error.message : 'unknown' });
+    }
+
     return NextResponse.json({
       success: true,
-      project: readOnlyProject
+      project: readOnlyProject,
+      kpiReferences
     });
 
   } catch (error) {

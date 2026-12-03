@@ -71,6 +71,8 @@ export interface ChartResult {
   subtitle?: string;
   /** Euro figure modelled from fixed rates (owner answer 555-1): shown with "Estimate · <method>" as its subtitle. */
   estimate?: boolean;
+  /** KPI reference line (report layout audit phase 4): "+12% vs partner avg", set by the event report page only. */
+  comparison?: { text: string; direction: 'up' | 'down' | 'same'; detail: string };
   totalLabel?: string;
   icon?: string; // Optional - not all charts have icons
   iconVariant?: 'outlined' | 'rounded'; // Material Icons variant

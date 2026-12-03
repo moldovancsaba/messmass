@@ -117,6 +117,24 @@
   overflow-wrap: anywhere;
 }
 
+/* WHAT: KPI reference line (report layout audit phase 4). Neutral colour: higher is not always better. */
+.kpiComparison {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--chartLabelColor);
+  overflow-wrap: anywhere;
+}
+
+.kpiComparisonMark {
+  font-size: max(0.75em, 11px); /* never under the 11px reading minimum */
+  opacity: 0.8;
+}
+
 .kpiNoIcon {
   justify-content: center;
 }
@@ -618,6 +636,66 @@
   background-color: var(--bar-color, var(--barColor1, var(--mm-color-primary-500)));
   border-radius: 9999px;
   transition: width var(--transition-base);
+}
+
+/* WHAT: Vertical columns for category bars in a wide and short cell (owner's idea, report layout audit; the form is
+ * picked in BarChart from lib/reportChartRules.ts barFormFor). Same elements, same order and colour: value above,
+ * column from the bottom, label under it. */
+.barColumns {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+
+.barColumns .barStackRow {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 160px;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.barColumns .barStackMeta {
+  display: contents;
+}
+
+.barColumns .barValue {
+  order: 1;
+  text-align: center;
+  white-space: normal;
+}
+
+.barColumns .barShare {
+  display: block;
+}
+
+.barColumns .barTrack {
+  order: 2;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  width: min(56px, 70%);
+  height: auto;
+  min-height: 48px;
+  border-radius: 6px 6px 0 0;
+}
+
+.barColumns .barFill {
+  width: 100%;
+  height: var(--bar-width, 0%);
+  border-radius: 6px 6px 0 0;
+  transition: height var(--transition-base);
+}
+
+.barColumns .barLabel {
+  order: 3;
+  width: 100%;
+  text-align: center;
 }
 
 /* Text Chart - Flexbox structure with title and content zones */

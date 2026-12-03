@@ -17,6 +17,7 @@ import type { Chart } from '@/lib/report-calculator';
 import { ensureDerivedMetrics } from '@/lib/dataValidator';
 import { validateTemplateCompatibility, formatCompatibilityIssue, type CompatibilityResult } from '@/lib/templateCompatibilityValidator';
 import { debug, info, warn, error as logError } from '@/lib/logger';
+import { headlineSummary, kpiComparison, kpiInputsStored, isComparableKpi, type KpiComparison } from '@/lib/reportComparison';
 import styles from '@/app/styles/report-page.module.css'; // WHAT: Shared stylesheet (Phase 3)
 
 /**
@@ -311,8 +312,33 @@ export default function ReportPage() {
       resultsSize: results.size
     });
 
+    // WHAT: KPI reference lines (report layout audit phase 4): the partner's average over earlier public events, only
+    //       when this event's own figure comes from stored inputs (lib/reportComparison.ts). Nothing real, nothing shown.
+    const references = reportData?.kpiReferences;
+    if (references) {
+      for (const chart of charts) {
+        const result = results.get(chart.chartId);
+        if (!result || result.type !== 'kpi' || !isComparableKpi(chart) || !kpiInputsStored(chart, stats, project?.unverifiedStatKeys)) continue;
+        const comparison = kpiComparison(chart, result.kpiValue, references.values[chart.chartId], references.partnerName);
+        if (comparison) results.set(chart.chartId, { ...result, comparison });
+      }
+    }
+
     return results;
-  }, [stats, charts]);
+  }, [stats, charts, reportData?.kpiReferences, project?.unverifiedStatKeys]);
+
+  // WHAT: Headline row (report layout audit phase 4): one sentence over the KPIs this report shows that carry a
+  //       comparison, e.g. "4 of 6 key figures above Alba Fehérvár's average of earlier events". Hidden otherwise.
+  const headline = useMemo(() => {
+    const references = reportData?.kpiReferences;
+    if (!references || !blocks) return null;
+    const shown = new Set(blocks.flatMap((block) => block.charts.map((c) => String(c.chartId))));
+    const comparisons: KpiComparison[] = [];
+    chartResults.forEach((result, chartId) => {
+      if (shown.has(String(chartId)) && result.comparison) comparisons.push(result.comparison);
+    });
+    return headlineSummary(comparisons, references);
+  }, [chartResults, blocks, reportData?.kpiReferences]);
 
   // WHAT: Unified export handlers using useReportExport hook
   // WHY: Centralized export logic eliminates duplication across report types
@@ -411,6 +437,10 @@ export default function ReportPage() {
             onExportPDF={handlePDFExport}
           />
         </div>
+
+        {headline && (
+          <p className={styles.headlineRow} id="report-headline">{headline}</p>
+        )}
 
         {/* Report Content Grid */}
         <div id="report-content">
