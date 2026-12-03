@@ -129,3 +129,6 @@ coverage/
 
 # MapLibre GL worker files, copied from node_modules before dev and build (scripts/copy-maplibre-worker.mjs)
 /public/maplibre/
+
+# Report layout checker output (scripts/report-layout-check): real report links and results
+.report-layout-check/

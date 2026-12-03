@@ -100,6 +100,7 @@ Current organization management behavior verified in code:
 ## Report And Data Diagnostics
 
 - Diagnose report-template warnings: `npm run diagnose:reports`
+- Report layout check before any report rendering push (local dev server on :3100, reads production read-only, not run in CI): `npm run report-layout:targets` then `npm run report-layout:check`; see `scripts/report-layout-check/README.md`
 - Variable inventory snapshot/diff: `npm run variables:inventory`
 - Data quality audit/fix: `npm run data:audit` / `npm run data:fix`
 - Database audit: `npm run audit:database`

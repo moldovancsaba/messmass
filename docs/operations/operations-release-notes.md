@@ -4,6 +4,10 @@ Last Updated: 2026-12-02T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [Unreleased]
+
+- **Added (register 665, `scripts/report-layout-check/`):** the report layout checker is in the repository: `npm run report-layout:targets` picks one real report per template in use (read-only), `npm run report-layout:check` opens each at 375, 600, 768, 1024 and 1440px against a local dev server and flags overlapping, spilling, clipped or tiny text, squashed donuts, cropped pictures and sideways scroll; `report-layout:shot` screenshots one card, `report-layout:compare` diffs the visible text of two local servers. Output goes to the git-ignored `.report-layout-check/`; the scripts refuse the live site and CI does not run them. README in the folder.
+
 ## [v12.8.3] — 2026-12-02 — Report Access Gate, Script and Database Hardening
 
 - **Security (report access, one gate):** every report page and report feed checks the page password through `gateScope` (`lib/pageAccess.ts`) over every id the report answers to (`lib/reportAccessIds.ts`) and its `::variant=` id; a variant's own password is unlocked only by that password. A bare-hashtag filter page is also protected by the hashtag's own password and its prompt asks for it (401 bodies add `gate: { pageType, pageId }`); an unsaved list of hashtags needs every protected one unlocked. A signed-in session skips a report password only as admin or superadmin, or when the report's owner is in its organizations; other sessions are still let through but logged (`page_access.session_bypass_would_deny`) until `PAGE_ACCESS_SESSION_BYPASS=enforce` after a 7-day review. The partner AI dashboard applies a variant's event filter; a hashtag variant has no AI Dashboard button. Organization reports opened by slug are gated by a password stored on the `_id`.
