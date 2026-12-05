@@ -4,6 +4,10 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.9.6] — 2026-12-05 — Camera Photos Get Their Age Groups
+
+- **Changed:** Camera photo results from Fanmass now carry each photo's age groups (`summary.ageGroups`: children, teens, adults, seniors). Fanmass reads them from each face crop and falls back to estimated years. `aggregatePhotos` (`lib/fanmassPhotoAnalyses.ts`) counts these groups in the event's `ageProjection` instead of the photo's years, so nobody is counted twice. A photo delivered without them still counts its years by generation. Before this, Camera events showed almost no age split, because Fanmass's local model gives years for about 2% of people. The flat report stats gain `fanmassAge{Children,Teens,Adults,Seniors}Count` and their percentages. Fanmass re-sends a Camera result by itself whenever its age groups change. Test `tests/fanmass-photo-age-groups.test.ts`.
+
 ## [v12.9.5] — 2026-12-03 — Uploaded Photos Are the Event's Photo Numbers
 
 - **Changed (owner answer 682):** for an event with uploaded photo zips, the report's photo numbers come from the uploads: the match card's submitted photos (and the headline total that adds them up) are the uploaded photos, and with approved / declined zips its approved, declined and approval rate too (PZPN: 493 submitted, 432 approved, 61 declined, 88% on the card, 87.6% in the headline). The hand-entered photo counts stay stored but are not shown for these numbers; events without uploads keep them. Report snapshots move to schema 13.

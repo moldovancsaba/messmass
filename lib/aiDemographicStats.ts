@@ -15,7 +15,7 @@ function capitalize(key: string): string {
 }
 
 const GENDERS = ['male', 'female', 'unknown'];
-const AGE_GROUPS = ['silent', 'boomer', 'genX', 'millennial', 'genZ', 'genAlpha', 'genBeta', 'unknown'];
+const AGE_GROUPS = ['silent', 'boomer', 'genX', 'millennial', 'genZ', 'genAlpha', 'genBeta', 'unknown', 'children', 'teens', 'adults', 'seniors'];
 const EMOTIONS = ['happy', 'sad', 'angry', 'surprised', 'neutral', 'fearful', 'disgusted', 'unknown'];
 const ACCESSORIES = ['withCap', 'withoutCap', 'withGlasses', 'withoutGlasses'];
 const MERCHANDISE_TYPES = ['jersey', 'kit', 'scarf', 'cap', 'flag', 'banner', 'logo', 'other'];

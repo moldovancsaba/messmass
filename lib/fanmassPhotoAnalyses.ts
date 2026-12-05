@@ -421,12 +421,20 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
         brandAppearanceTypes[key] += Math.max(1, Math.round(number(item.count) || 1));
       }
     }
-    const ageHistogram = record(summary.ageHistogram) || {};
-    for (const [age, raw] of Object.entries(ageHistogram)) {
-      const count = typeof raw === 'number' ? raw : number(record(raw)?.count);
-      if (count > 0) {
-        const generation = generationForAge(age);
-        generations[generation] = (generations[generation] || 0) + Math.round(count);
+    // Fanmass sends each photo's age groups (children, teens, adults, seniors) read from the face crops, falling
+    // back to estimated years (fanmass 2026-12-05); its local model gives years for only ~2% of people. A photo
+    // without them (delivered before) still counts its years by generation; never both, so nobody counts twice.
+    const ageGroups = record(summary.ageGroups);
+    if (ageGroups) {
+      countMapAdd(generations, ageGroups);
+    } else {
+      const ageHistogram = record(summary.ageHistogram) || {};
+      for (const [age, raw] of Object.entries(ageHistogram)) {
+        const count = typeof raw === 'number' ? raw : number(record(raw)?.count);
+        if (count > 0) {
+          const generation = generationForAge(age);
+          generations[generation] = (generations[generation] || 0) + Math.round(count);
+        }
       }
     }
     const oneSmilingCount = number(summary.smilingCount);
