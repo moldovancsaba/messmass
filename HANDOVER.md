@@ -1,6 +1,39 @@
 # Session Handover — messmass
 
-Last verified: 2026-12-01 evening (v12.8.0, released 2026-12-02: the 2026-11-30 to 12-01 changes in `docs/operations/operations-release-notes.md`).
+Last verified: 2026-12-05 evening (v12.9.7, `ad6adf17`). Older entries below keep their own dates.
+
+**2026-12-05 evening: where everything stands and what is next (read this first; covers the work of 2026-11-29 to 2026-12-05).** Register numbers are the owner's numbered items; the next free number is **691**.
+
+*State now*
+- messmass **v12.9.7** (`ad6adf17`) on `main`, GitHub CI and Vercel green. Fanmass `main` = `de74fc9`, deployed by the deploy agent. Camera, sso and planetbrain have no changes since 2026-12-03.
+- The two approved photo sources (owner 2026-12-05) work by themselves: (1) zip uploads on a Messmass event, (2) the local folder `/Users/Shared/Projects/szrt` (11,312 photos, all analysed). Uploads, folder photos and Camera results reach Messmass continuously; a photo is re-sent whenever its figures change, so nobody runs a re-send or fill by hand (owner rule: "we deliver the system, not the work of the system").
+- Age groups are read per face by `qwen2.5vl:7b` (child, teen, adult, senior). PZPN uploads 493 of 493 done; Camera results carry `summary.ageGroups` (v12.9.6). The folder job fills 50 earlier photos per run: **5,851 of 11,312 still waiting on 2026-12-05 evening, about two days**.
+- Folder photos reach an event **only on evidence** (owner answer 689): Fanmass links a photo to a match from the clubs and venues it reads, similar scenes and the match schedule, every 20 minutes. 20 events have Fanmass photos now and the number grows as evidence comes in. The 2026-11-22 placement (download times, not capture times; photos spread evenly over every match of a club) is retired: AI Analytics no longer uses it (v12.9.7) and `scripts/reorganize-szrt-photos.ts` is deleted. Never re-run it, never build a time rule on the folder's file times. Code written for a restore before that decision sits unused in `/Users/Shared/Projects/_backups/held-688/`.
+
+*Not delivered: work I can do when we continue (in this order)*
+1. **New Dependabot alerts in messmass:** mongoose (1 high, 1 moderate) and dompurify (1 high, 1 moderate), reported on the 2026-12-05 push. Bump, gate, push.
+2. **Phase 0 of the 2026-12-02 audit plan is not closed:** 8 issues still open. messmass #628 (opt-in cutoff contract), #581 (Sheets pull field-scoped; the nightly cron stays off). camera #833 (opt-in cutoff), #810 (erasure worker). fanmass #198, #182, #181 (opt-in cutoff, pending deletes, census pauses). sso #173 (Mongo client cache). Most need only their verification boxes ticked from logs or a 24-hour check. The private `security-embargo` repo has 33 open items (camera 9, messmass 10, sso 14); none is transferred to its public repo yet.
+3. **Small messmass fixes found 2026-12-03:** three components still link to the old map address (`ExecutiveDemographicsQuadrant`, `FanmassVisionSection`, `TerritoryMapCanvas`); the donut shape may be chosen from an out-of-date block height (the same bug was fixed for bars).
+4. **Not yet seen working live:** the Camera share-link 500 fix (`490e6cd2`); the Camera counter retry job (register 545).
+5. **Fanmass:** close fanmass#204 once the last old pilot deepen job runs without a follow-up; close fanmass#207 when the folder age fill reaches 0.
+6. **Plan phases 1 to 6 (register 672): 131 issues, none started.** Start with P1-01 (partner routes open to any signed-in account), the health monitors and the daily status e-mail. The owner's approved decisions 622 and 624-632 are built inside these issues. The plan is in `/Users/Shared/Projects/_audit/2026-12-02/PLAN.md`; the issues carry the label `egm-2026-12` and milestones P0-P6.
+7. messmass#579 (Next.js 16) stays on the roadmap.
+
+*Dated steps*
+- **Camera photo-linking release 2 (register 661, security-embargo#38):** allowed since 2026-12-04 15:11 Budapest time, only when capture-secret coverage is at least 99% and no event is live. Not shipped yet.
+- **2026-12-09:** count the `page_access.session_bypass_would_deny` log lines, then set `PAGE_ACCESS_SESSION_BYPASS=enforce` on Vercel (register 662). From 17:03 UTC, read the `sso_redirect_would_block` logs, then enforce the sso redirect allowlist (register 663, security-embargo#2). The same day, the 7-day log check of sso#173.
+
+*Waiting on the owner*
+- 576: name the first event or partner that uses the SEYU report template and theme (assigned to nothing until then).
+- 636: is point-in-time restore on for the messmass, camera and sso Atlas clusters? 643: an uptime-monitor account with phone alerts. 644: a DNS name for the logos on Cloudflare R2 (for example `logos.messmass.com`). 645: an off-machine backup place for the Fanmass Mac. 646: one throw-away Atlas project for restore drills.
+- Camera #204, #211, #222, #382: a phone check or a decision each.
+
+*Rules that stay (from this period)*
+- Never delete photos, files or records without the owner's explicit yes in chat (651). Ask before production data writes and user-visible changes on live events.
+- Never press "Pull" on the AS Roma or SEYU Google Sheets: they have no UUID column, so a pull creates duplicate events.
+- Clicker reports and Fanmass reports stay apart (666): Drive or analysis counts are never written into an event's `stats`.
+- Known and left as they are: the 7 Drive-app linked folders show "error" because Google Drive for Desktop is not running (not an approved source); 135 Arsenal/UEFA FanZone photos have no files left, so no age group; MTK's interactive report reads "2 of 2" because 95 photos were deleted on 2026-12-01.
+
 
 **2026-12-03: photo upload (.zip) on an event for Fanmass (v12.9.0, owner answers 675 and 676).** The event box in `/admin/events` has "Upload photos (.zip)" below Drive Folders (`components/PhotoUploadsEditor.tsx`); the consent tick is required and stored. Parts of 4,000,000 bytes go to the private R2 bucket `messmass-photo-uploads` (`MESSMASS_R2_UPLOADS_BUCKET`); collection `photo_uploads` (`lib/photoUploads.ts`); Fanmass reads `/api/integrations/fanmass/photo-uploads*` with the integration key. Zips are never deleted automatically. Contract: `/Users/Shared/Projects/_specs/photo-upload-zip.md`; routes in `docs/_audit/api-reference.md`.
 
