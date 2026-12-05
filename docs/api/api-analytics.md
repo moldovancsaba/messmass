@@ -4,7 +4,7 @@ Last Updated: 2026-10-20T16:53:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.9.6
+**Version:** 12.9.7
 
 ## Purpose
 

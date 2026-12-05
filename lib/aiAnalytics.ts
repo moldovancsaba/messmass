@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './fanmassIntegration';
+import { withoutDriveDuplicates } from './hashtagReport/measured';
 
 export interface AiPartnerSummary {
   id: string;
@@ -64,6 +65,18 @@ export interface AiPhotoAnalyticsTotals {
   moderationFlaggedPhotos: number;
 }
 
+/**
+ * The Camera photo results that put an event on this page. The local-library results (source local_storage) are the
+ * drive photos again and their eventId is the retired 2026-11-22 placement, which was not evidence (owner decision 689,
+ * 2026-12-05): they never decide an event. Library photos reach events only as drive photos (fanmass_event_drive_photos),
+ * placed by Fanmass from what it read in them. null = no Camera results at all (the local library view).
+ */
+export function aiPhotoEventMatch(source?: string): Record<string, unknown> | null {
+  if (source === 'local_storage') return null;
+  const match = withoutDriveDuplicates({ status: 'completed', tombstone: { $ne: true } });
+  return source === 'camera' ? { ...match, source: { $in: ['camera', null] } } : match;
+}
+
 function finiteNumber(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
@@ -109,16 +122,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     },
   };
 
-  const matchFilter: Record<string, unknown> = {
-    status: 'completed',
-    tombstone: { $ne: true },
-  };
-
-  if (source === 'camera') {
-    matchFilter.source = { $in: ['camera', null] };
-  } else if (source === 'local_storage') {
-    matchFilter.source = 'local_storage';
-  }
+  const matchFilter = aiPhotoEventMatch(source);
 
   const [grouped, sourceAggregation, driveByEventRows, szrtDoc, unfinishedUploads] = await Promise.all([
     db.collection('fanmass_camera_photo_analyses').aggregate<{
@@ -135,7 +139,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       moderationFlaggedPhotos: number;
       lastAnalyzedAt: string | null;
     }>([
-      { $match: matchFilter },
+      { $match: matchFilter ?? { _id: { $exists: false } } },   // null: no Camera results
       {
         $group: {
           _id: { $toString: '$eventId' },

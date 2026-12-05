@@ -1,8 +1,12 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-03T00:00:00.000Z
+Last Updated: 2026-12-05T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [v12.9.7] — 2026-12-05 — AI Analytics Places Library Photos by Evidence Only
+
+- **Changed (owner decision 689-690):** library photos reach an event only where Fanmass tied them to a match from what it read in them (clubs, venues, similar scenes, the match schedule). AI Analytics (`/admin/analytics/ai`) no longer takes events from the local-library Camera results (source `local_storage`), which still carried the 2026-11-22 placement (`aiPhotoEventMatch` in `lib/aiAnalytics.ts`). That placement was not evidence. The library files have no capture date: their file times are download times inside 3.7 days, and download bursts mix matches. Where one club was read, the script also spread photos evenly over every match of that club. The page now takes library photos only from the drive photos Fanmass placed. Event and hashtag reports already left these results out. The script `scripts/reorganize-szrt-photos.ts` is removed. Test `tests/ai-analytics-evidence-only.test.ts`.
 
 ## [v12.9.6] — 2026-12-05 — Camera Photos Get Their Age Groups
 

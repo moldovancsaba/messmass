@@ -25,7 +25,6 @@ const WRITE_CALL = /\b(insertOne|insertMany|updateOne|updateMany|replaceOne|bulk
 // Reviewed writers, each with its reason. A new entry needs the same review.
 const ALLOWED_WRITERS: Record<string, string> = {
   'scripts/restore-photo-optins.ts': 'field-scoped $set of optIn only, with a backup first (owner decision 603)',
-  'scripts/reorganize-szrt-photos.ts': 'SZRT tooling: removes duplicate SZRT ids; retired with the SZRT special handling',
   'scripts/enrich-matchday-analytics.ts': 'reads the collection; writes projects only',
 };
 

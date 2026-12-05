@@ -48,7 +48,8 @@ export type ReportDb = {
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Camera photo results written from the local photo library (source `local_storage`) are the same photos as the drive
- * photos of that library (scripts/reorganize-szrt-photos.ts places both on one event): counted once, as drive photos. */
+ * photos of that library: counted once, as drive photos. Their eventId is the retired 2026-11-22 placement (owner
+ * decision 689), so they never decide an event either. */
 export const DRIVE_DUPLICATE_SOURCE = 'local_storage';
 
 /** A filter on fanmass_camera_photo_analyses narrowed to real Camera results: the drive duplicates are left out. */
