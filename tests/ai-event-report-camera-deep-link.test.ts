@@ -42,7 +42,7 @@ jest.mock('@/lib/fanmassIntegration', () => ({
   __esModule: true,
   getDb: async () => ({
     collection: (name: string) => ({
-      ...(name === 'fanmass_event_drive_photos' && { aggregate: () => ({ toArray: async () => [driveFacet(fakeDrive)] }) }),
+      ...(name === 'fanmass_event_drive_photos' && { aggregate: (pipeline: Record<string, unknown>[]) => ({ toArray: async () => pipeline[1].$facet ? [driveFacet(fakeDrive)] : [] }) }),
       findOne: async (query: Record<string, any>) => {
         if (name === 'ai_analysis_summaries') {
           return fakeSummaries[query.eventId] || null;

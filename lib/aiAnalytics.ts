@@ -1,3 +1,4 @@
+import { uploadPersonBoxes, uploadFaceBoxes } from './uploadPhotoFindings';
 import { ObjectId } from 'mongodb';
 import { getDb } from './fanmassIntegration';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
@@ -176,7 +177,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         people: number;
         brandAppearances: number;
         clubAppearances: number;
-        merchandiseDetections: number;
+        merchandiseDetections: number; personBoxes: number; faceBoxes: number;
         updatedAt: string | null;
       }>([
         { $match: { eventId: { $type: 'string', $ne: '' } } },
@@ -188,6 +189,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
             brandAppearances: { $sum: { $size: safeArray('$analysis.brands') } },
             clubAppearances: { $sum: { $size: safeArray('$analysis.clubs') } },
             merchandiseDetections: { $sum: sumItemCounts(driveItemCounts) },
+            personBoxes: { $sum: uploadPersonBoxes }, faceBoxes: { $sum: uploadFaceBoxes },
             updatedAt: { $max: '$receivedAt' },
           },
         },
@@ -227,7 +229,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     }
   }
 
-  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; merchandiseDetections: number; updatedAt: string | null }>();
+  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; merchandiseDetections: number; personBoxes: number; faceBoxes: number; updatedAt: string | null }>();
   let totalDrivePlaced = 0;
   for (const row of driveByEventRows) {
     const c = finiteNumber(row.count);
@@ -238,6 +240,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       brandAppearances: finiteNumber(row.brandAppearances),
       clubAppearances: finiteNumber(row.clubAppearances),
       merchandiseDetections: finiteNumber(row.merchandiseDetections),
+      personBoxes: finiteNumber(row.personBoxes), faceBoxes: finiteNumber(row.faceBoxes),
       updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : null,
     });
   }
@@ -252,8 +255,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           sources: ['local_storage'],
           photoResultsReceived: 0,
           peopleDetections: dInfo.people,
-          personBoxes: 0,
-          faceBoxes: 0,
+          personBoxes: dInfo.personBoxes,
+          faceBoxes: dInfo.faceBoxes,
           brandAppearances: dInfo.brandAppearances,
           clubAppearances: dInfo.clubAppearances,
           merchandiseDetections: dInfo.merchandiseDetections,
@@ -266,6 +269,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       } else {
         const row = groupedById.get(eid)!;
         row.peopleDetections += dInfo.people;
+        row.personBoxes += dInfo.personBoxes;
+        row.faceBoxes += dInfo.faceBoxes;
         row.brandAppearances += dInfo.brandAppearances;
         row.clubAppearances += dInfo.clubAppearances;
         row.merchandiseDetections += dInfo.merchandiseDetections;

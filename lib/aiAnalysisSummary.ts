@@ -3,6 +3,7 @@ import { getDb } from './fanmassIntegration';
 import { rebuildFanmassPhotoEventSummary } from './fanmassPhotoAnalyses';
 import { driveSummaryPipeline, readDriveSummary } from './hashtagReport/measured';
 import config from './config';
+import { uploadPhotoFindings } from './uploadPhotoFindings';
 
 /** A Messmass-derived event roll-up over durable single-photo result rows. */
 export interface AiAnalysisSummaryDoc {
@@ -121,6 +122,7 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
     };
 
     const prevPeople = Number(((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured) ?? 0);
+    const details = await uploadPhotoFindings(db, eventId);
     const withUnknown = (known: Record<string, number>) => {
       const missing = drive.people - Object.values(known).reduce((sum, n) => sum + n, 0);
       return missing > 0 ? { ...known, unknown: (known.unknown ?? 0) + missing } : known;
@@ -132,6 +134,15 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
       peopleCounts: { measured: prevPeople + drive.people },
       genderProjection: addCounts(combinedSummary.genderProjection, withUnknown(drive.genders)),
       ageProjection: addCounts(combinedSummary.ageProjection, withUnknown(drive.ageGroups)),
+      personBoxes: Number(combinedSummary.personBoxes ?? 0) + details.personBoxes,
+      faceBoxes: Number(combinedSummary.faceBoxes ?? 0) + details.faceBoxes,
+      accessoryProjection: addCounts(combinedSummary.accessoryProjection, details.accessories),
+      moderationPhotosReviewed: Number(combinedSummary.moderationPhotosReviewed ?? 0) + details.reviewed,
+      moderationFlaggedPhotos: Number(combinedSummary.moderationFlaggedPhotos ?? 0) + details.flagged,
+      moderationSeverityCounts: addCounts(combinedSummary.moderationSeverityCounts, details.severity),
+      prohibitedContentCounts: addCounts(combinedSummary.prohibitedContentCounts, details.flags),
+      uploadGroupSizes: details.groupSizes,
+      uploadFashionCandidates: details.candidates,
       merchandiseCounts: addCounts(combinedSummary.merchandiseCounts, drive.merchandiseCounts ?? {}),
       brandAppearanceTypes: addCounts(combinedSummary.brandAppearanceTypes, drive.brandAppearanceTypes ?? {}),
       emotionProjection: addCounts(combinedSummary.emotionProjection, drive.emotions),

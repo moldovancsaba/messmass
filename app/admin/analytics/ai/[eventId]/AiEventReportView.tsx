@@ -31,6 +31,8 @@ interface SummaryDoc {
     merchandiseCounts?: Counts;
     smilingPct?: number | null;
     brandMentions?: Mention[];
+    uploadFashionCandidates?: Mention[];
+    uploadGroupSizes?: Counts;
     clubMentions?: Mention[];
     brandAppearanceTypes?: Counts;
     moderationPhotosReviewed?: number;
@@ -65,15 +67,15 @@ function formatDate(value: string | null | undefined): string {
   }).format(date);
 }
 
-function CountsTable({ title, counts }: { title: string; counts: Counts | undefined }) {
+function CountsTable({ title, counts, groupSizes = false }: { title: string; counts: Counts | undefined; groupSizes?: boolean }) {
   const entries = Object.entries(counts || {}).filter(([, count]) => Number.isFinite(count) && count > 0)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    .sort((a, b) => groupSizes ? Number(a[0]) - Number(b[0]) : b[1] - a[1] || a[0].localeCompare(b[0]));
   return (
     <AnalyticsSectionCard title={title}>
       {entries.length === 0 ? <p className={styles.shareNote}>No detections in the received photo results.</p> : (
         <div className={styles.tableScroll}>
           <table className={styles.table}>
-            <thead><tr><th scope="col">Label</th><th scope="col" className={styles.numeric}>Detections</th></tr></thead>
+            <thead><tr><th scope="col">{groupSizes ? "Counted people per photo" : "Label"}</th><th scope="col" className={styles.numeric}>{groupSizes ? "Photos" : "Detections"}</th></tr></thead>
             <tbody>{entries.map(([name, count]) => <tr key={name}><th scope="row">{LABELS[name] || name}</th><td className={styles.numeric}>{count}</td></tr>)}</tbody>
           </table>
         </div>
@@ -226,6 +228,8 @@ export default function AiEventReportView() {
       </AnalyticsSectionCard>
 
       {uploads.some((u) => u.status === 'transferred') && <UploadPhotoInspector eventId={eventId} />}
+      {Object.keys(summary.uploadGroupSizes ?? {}).length > 0 && <CountsTable title="People together in uploaded photos" counts={summary.uploadGroupSizes} groupSizes />}
+      {(summary.uploadFashionCandidates?.length ?? 0) > 0 && <MentionTable title="Unverified fashion model labels in uploaded photos" mentions={summary.uploadFashionCandidates} />}
       <MentionTable title="Brands" mentions={summary.brandMentions} />
       <MentionTable title="Clubs and federations" mentions={summary.clubMentions} />
       <CountsTable title="Fashion item detections" counts={summary.brandAppearanceTypes} />
