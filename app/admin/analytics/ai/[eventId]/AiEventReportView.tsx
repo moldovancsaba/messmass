@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
+import type { PhotoUpload } from '@/lib/photoUploads';
 import styles from './AiEventReport.module.css';
 
 type Counts = Record<string, number>;
@@ -97,10 +98,27 @@ function MentionTable({ title, mentions }: { title: string; mentions: Mention[] 
   );
 }
 
+function UploadCoverage({ uploads }: { uploads: PhotoUpload[] }) {
+  const transferred = uploads.filter((row) => row.status === 'transferred');
+  if (!transferred.length) return null;
+  const total = (key: 'photoCount' | 'analysedCount' | 'merchandiseFailed' | 'moderationUnassessed' | 'countedPeople' | 'ageKnown') => {
+    const counts = transferred.map((row) => row.fanmass?.[key]);
+    return counts.every((n): n is number => typeof n === 'number') ? counts.reduce((a, b) => a + b, 0) : 'Pending';
+  };
+  return <AnalyticsSectionCard title="Uploaded photo analysis">
+    <p>{total('analysedCount')} of {total('photoCount')} photos processed</p>
+    <p>Merchandise failures: {total('merchandiseFailed')}</p>
+    <p>Automated moderation unassessed: {total('moderationUnassessed')} photos</p>
+    <p>Age available for {total('ageKnown')} of {total('countedPeople')} person appearances</p>
+    <ul>{transferred.map((row) => <li key={row.uploadId}>{row.fileName} · Uploader vetting: {row.approval ?? 'unrecorded'}</li>)}</ul>
+  </AnalyticsSectionCard>;
+}
+
 export default function AiEventReportView() {
   const params = useParams();
   const eventId = String(params?.eventId || '');
   const [summaryDoc, setSummaryDoc] = useState<SummaryDoc | null>(null);
+  const [uploads, setUploads] = useState<PhotoUpload[]>([]);
   const [loading, setLoading] = useState(true);
   const [unauthenticated, setUnauthenticated] = useState(false);
   const [notFound, setNotFound] = useState(false);
@@ -116,6 +134,11 @@ export default function AiEventReportView() {
       if (response.status === 401) {
         setUnauthenticated(true);
         return;
+      }
+      if (response.ok || response.status === 404) {
+        const archiveResponse = await fetch(`/api/photo-uploads?projectId=${encodeURIComponent(eventId)}`, { cache: 'no-store' });
+        if (!archiveResponse.ok) throw new Error('Could not load upload coverage.');
+        setUploads((await archiveResponse.json()).uploads || []);
       }
       if (response.status === 404) {
         setNotFound(true);
@@ -137,7 +160,7 @@ export default function AiEventReportView() {
   if (unauthenticated) return <AnalyticsStatePanel variant="empty" title="Sign in to view these results" description="Photo analysis is available to administrators." />;
   if (error) return <AnalyticsStatePanel variant="error" title="Could not load the photo results" description={error} action={<button type="button" className="btn btn-secondary" onClick={() => void load()}>Retry</button>} />;
   if (notFound || !summaryDoc) {
-    return <div className={styles.wrapper}><Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link><AnalyticsStatePanel variant="empty" title="No photo results stored" description="Messmass has not received a completed Fanmass photo analysis for this event." /></div>;
+    return <div className={styles.wrapper}><Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link><UploadCoverage uploads={uploads} />{!uploads.some((u) => u.status === 'transferred') && <AnalyticsStatePanel variant="empty" title="No photo results stored" description="Messmass has not received a completed Fanmass photo analysis for this event." />}</div>;
   }
 
   const summary = summaryDoc.summary;
@@ -146,7 +169,8 @@ export default function AiEventReportView() {
   return (
     <div className={styles.wrapper}>
       <Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link>
-      <AnalyticsSectionCard title="Photo analysis results" subtitle="Messmass combines the stored results from individual Camera photos. No event-wide completion or audience projection is inferred.">
+      <UploadCoverage uploads={uploads} />
+      <AnalyticsSectionCard title="Photo analysis results" subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
         <dl className={styles.metricsGrid}>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photo results received</dt><dd className={styles.metricValue}>{resultCount}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>People model estimate (summed)</dt><dd className={styles.metricValue}>{summary.peopleCounts?.measured ?? 0}</dd></div>

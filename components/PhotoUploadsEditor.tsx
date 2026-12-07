@@ -307,7 +307,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
                     <span className={drive.separator} aria-hidden="true">•</span>
                     {upload.approval && (
                       <>
-                        <span>{upload.approval === 'approved' ? 'Approved photos' : 'Declined photos'}</span>
+                        <span>{upload.approval === 'approved' ? 'Uploader approved' : 'Uploader declined'}</span>
                         <span className={drive.separator} aria-hidden="true">•</span>
                       </>
                     )}

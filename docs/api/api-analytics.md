@@ -460,3 +460,8 @@ writes; brand and club names are left out until Fanmass delivers text-read proof
 null when the counts cannot give a real share); no manually entered number is read. Public unless the hashtag has a page password
 (then 401 `PAGE_PASSWORD_REQUIRED`, like the other hashtag reports). The first call for a large hashtag may take several seconds
 (`maxDuration` 60).
+
+Event ZIP progress reports accept four optional non-negative counts in the Fanmass status payload:
+`merchandiseFailed` (exhausted attempts), `moderationUnassessed` (explicitly unassessed photos),
+`countedPeople` and `ageKnown` (person appearances with a reportable age). Missing values mean coverage
+has not been reported. The event AI report sums these over transferred archives and displays uploader vetting separately.
