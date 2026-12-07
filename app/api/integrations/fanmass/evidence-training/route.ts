@@ -11,7 +11,13 @@ export async function GET(request: NextRequest) {
   const authError = requireFanmassIntegrationAuth(request);
   if (authError) return authError;
   try {
-    return jsonSuccess(await listTrainingRules((await getDb()) as unknown as ReviewDb));
+    const db = await getDb();
+    if (request.nextUrl.searchParams.get('catalogue') === 'brands') {
+      const brands = await db.collection('brand_assets').find({ name: { $type: 'string' } },
+        { projection: { _id: 0, name: 1, aliases: 1 } }).sort({ name: 1 }).toArray();
+      return jsonSuccess({ brands });
+    }
+    return jsonSuccess(await listTrainingRules(db as unknown as ReviewDb));
   } catch (err) {
     return handleRouteError(err);
   }

@@ -36,7 +36,7 @@ export default function MessmassAlgorithmsSuite({
   const merchItemsSum = useMemo(() => merchItems.reduce((s, m) => s + m.count, 0), [merchItems]);
   const merchedFans = merchItemsSum > 0 ? merchItemsSum : clubsCountSum;
 
-  const hasMerchData = merchedFans > 0 && totalFansBase > 0;
+  const hasMerchData = !vision?.aggregates?.detectedMerchandise && merchedFans > 0 && totalFansBase > 0;
   const frontRunnersPct = hasMerchData
     ? Math.min(100, Math.round((merchedFans / totalFansBase) * 1000) / 10)
     : null;

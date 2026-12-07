@@ -1,3 +1,6 @@
+import { ObjectId } from 'mongodb';
+import { getDb } from '@/lib/fanmassIntegration';
+import { DRIVE_PHOTOS_COLLECTION } from '@/lib/fanmassDrivePhotos';
 import { NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
 import { listFanmassPhotoAnalysisDetails } from '@/lib/fanmassPhotoAnalyses';
@@ -24,6 +27,17 @@ export async function GET(
     const url = new URL(request.url);
     const limit = Number(url.searchParams.get('limit')) || 100;
     const offset = Number(url.searchParams.get('offset')) || 0;
+    if (url.searchParams.get('source') === 'upload') {
+      if (!ObjectId.isValid(eventId)) return NextResponse.json({ success: false, error: 'Invalid event ID' }, { status: 422 });
+      const collection = (await getDb()).collection(DRIVE_PHOTOS_COLLECTION);
+      const filter = { eventId, 'optIn.basis': 'messmass_upload_consent' };
+      const index = Number.isSafeInteger(offset) && offset > 0 ? offset : 0;
+      const [total, photos] = await Promise.all([
+        collection.countDocuments(filter),
+        collection.find(filter, { projection: { analysis: 1, uploadDetails: 1 } }).sort({ _id: 1 }).skip(index).limit(1).toArray(),
+      ]);
+      return NextResponse.json({ success: true, data: { eventId, total, photos, offset: index, limit: 1 } });
+    }
     const result = await listFanmassPhotoAnalysisDetails(eventId, { limit, offset });
     return NextResponse.json({ success: true, data: { eventId, ...result } });
   } catch (error) {

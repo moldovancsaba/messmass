@@ -25,9 +25,19 @@ export interface DrivePhotoAnalysis {
   genders: { male: number; female: number };
   ageGroups: { children: number; teens: number; adults: number; seniors: number };
   emotions: Record<string, number>;
+  merchandiseCounts?: Record<string, number>;
+  brandAppearanceTypes?: Record<string, number>;
   /** Names read from the picture only. */
   brands: string[];
   clubs: string[];
+}
+
+interface UploadDetails {
+  version: 1;
+  imageId: string;
+  sourceSha256: string | null;
+  result: Record<string, unknown>;
+  evidenceJpegs: Record<string, string>;
 }
 
 export interface DrivePhoto {
@@ -36,6 +46,7 @@ export interface DrivePhoto {
   assignment: { confidence: number; method: string };
   optIn: { received: true; basis: DrivePhotoOptInBasis };
   analysis: DrivePhotoAnalysis | null;
+  uploadDetails?: UploadDetails;
   /** Lowercase, without the leading #. */
   hashtags: string[];
 }
@@ -60,6 +71,20 @@ function names(value: unknown, field: string): string[] {
   return [...new Set(out)];
 }
 
+function parseUploadDetails(value: unknown, at: string): UploadDetails {
+  const d = rec(value);
+  if (!d || d.version !== 1 || typeof d.imageId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(d.imageId)) invalid(`${at}.uploadDetails is invalid.`);
+  if (d.sourceSha256 !== null && (typeof d.sourceSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(d.sourceSha256))) invalid(`${at}.sourceSha256 is invalid.`);
+  const result = rec(d.result) ?? invalid(`${at}.result is required.`);
+  const crops = rec(d.evidenceJpegs) ?? invalid(`${at}.evidenceJpegs is required.`);
+  const evidenceJpegs: Record<string, string> = {};
+  for (const [ref, data] of Object.entries(crops)) {
+    if (!/^[\w-]+(?:\/[\w.-]+)+$/.test(ref) || ref.includes('..') || typeof data !== 'string' || !data.startsWith('/9j/') || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) invalid(`${at} has invalid JPEG evidence.`);
+    evidenceJpegs[ref] = data;
+  }
+  return { version: 1, imageId: d.imageId, sourceSha256: d.sourceSha256, result, evidenceJpegs };
+}
+
 function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
   if (value === null || value === undefined) return null;
   const a = rec(value) ?? invalid(`${at}.analysis must be an object or null.`);
@@ -70,7 +95,18 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
     if (!/^[a-z_]{1,30}$/.test(k)) invalid(`${at}.analysis.emotions has an invalid name.`);
     emotions[k] = count(v, `${at}.analysis.emotions.${k}`);
   }
+  function itemCounts(field: string, allowed: string[]) {
+    if (a[field] === undefined) return {};
+    const values = rec(a[field]) ?? invalid(`${at}.analysis.${field} must be an object.`);
+    const entries = Object.entries(values).map(([k, v]) => {
+      if (!allowed.includes(k)) invalid(`${at}.analysis.${field} has an invalid item type.`);
+      return [k, count(v, `${at}.analysis.${field}.${k}`)];
+    });
+    return { [field]: Object.fromEntries(entries) };
+  }
   return {
+    ...itemCounts('merchandiseCounts', ['kit', 'jersey', 'scarf', 'cap', 'flag', 'banner', 'logo', 'other']),
+    ...itemCounts('brandAppearanceTypes', ['clothing', 'shoes', 'bag', 'accessory', 'logo', 'other']),
     people: count(a.people ?? 0, `${at}.analysis.people`),
     genders: { male: count(g.male ?? 0, `${at}.male`), female: count(g.female ?? 0, `${at}.female`) },
     ageGroups: {
@@ -119,7 +155,10 @@ export function parseDrivePhotos(body: unknown, eventIdFromPath: string | null):
     if (!optIn || optIn.received !== true || !DRIVE_PHOTO_OPT_IN_BASES.includes(optIn.basis as DrivePhotoOptInBasis)) {
       invalid(`${at}.optIn must record the opt-in (received true, basis ${DRIVE_PHOTO_OPT_IN_BASES.join(' or ')}).`);
     }
+    if (p.uploadDetails !== undefined && (!eventIdFromPath || optIn.basis !== 'messmass_upload_consent' ||
+      assignment.method !== 'messmass_upload' || !photoId.startsWith('Upload/'))) invalid(`${at}.uploadDetails requires a consented event upload.`);
     return {
+      ...(p.uploadDetails !== undefined ? { uploadDetails: parseUploadDetails(p.uploadDetails, at) } : {}),
       photoId,
       sport: photoId.split('/')[0],
       assignment: { confidence: Math.round((confidence as number) * 1000) / 1000, method },
@@ -156,7 +195,7 @@ export async function storeDrivePhotos(
     photos.map((photo) => ({
       updateOne: {
         filter: { _id: photo.photoId },
-        update: { $set: { eventId, sport: photo.sport, assignment: photo.assignment, optIn: photo.optIn, analysis: photo.analysis, hashtags: withEventHashtags(photo.hashtags, tagsOfEvent), receivedAt: now } },
+        update: { $set: { eventId, sport: photo.sport, assignment: photo.assignment, optIn: photo.optIn, analysis: photo.analysis, ...(photo.uploadDetails ? { uploadDetails: photo.uploadDetails } : {}), hashtags: withEventHashtags(photo.hashtags, tagsOfEvent), receivedAt: now } },
         upsert: true,
       },
     })),

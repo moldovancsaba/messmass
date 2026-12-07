@@ -86,6 +86,8 @@ export interface MeasuredDrivePhotos {
   genders: Record<string, number>;
   ageGroups: Record<string, number>;
   emotions: Record<string, number>;
+  merchandiseCounts?: Record<string, number>;
+  brandAppearanceTypes?: Record<string, number>;
   /** Names read from the pictures, counted once per photo. */
   brands: NamedCount[];
   clubs: NamedCount[];

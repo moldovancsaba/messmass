@@ -121,13 +121,19 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
     };
 
     const prevPeople = Number(((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured) ?? 0);
+    const withUnknown = (known: Record<string, number>) => {
+      const missing = drive.people - Object.values(known).reduce((sum, n) => sum + n, 0);
+      return missing > 0 ? { ...known, unknown: (known.unknown ?? 0) + missing } : known;
+    };
     combinedSummary = {
       ...combinedSummary,
       photoResultsReceived: Number(combinedSummary.photoResultsReceived ?? 0) + drive.analysed,
       optInPhotos: Number(combinedSummary.optInPhotos ?? 0) + drive.withOptIn,
       peopleCounts: { measured: prevPeople + drive.people },
-      genderProjection: addCounts(combinedSummary.genderProjection, drive.genders),
-      ageProjection: addCounts(combinedSummary.ageProjection, drive.ageGroups),
+      genderProjection: addCounts(combinedSummary.genderProjection, withUnknown(drive.genders)),
+      ageProjection: addCounts(combinedSummary.ageProjection, withUnknown(drive.ageGroups)),
+      merchandiseCounts: addCounts(combinedSummary.merchandiseCounts, drive.merchandiseCounts ?? {}),
+      brandAppearanceTypes: addCounts(combinedSummary.brandAppearanceTypes, drive.brandAppearanceTypes ?? {}),
       emotionProjection: addCounts(combinedSummary.emotionProjection, drive.emotions),
       brandMentions: mergeMentions(combinedSummary.brandMentions, drive.brands),
       clubMentions: mergeMentions(combinedSummary.clubMentions, drive.clubs),

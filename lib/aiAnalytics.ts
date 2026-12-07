@@ -114,14 +114,16 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       {},
     ],
   };
-  const merchandiseSum = {
+  const sumItemCounts = (counts: typeof merchandiseObject) => ({
     $reduce: {
-      input: { $objectToArray: merchandiseObject },
+      input: { $objectToArray: counts },
       initialValue: 0,
       in: { $add: ['$$value', toNumber('$$this.v')] },
     },
-  };
-
+  });
+  const driveItemCounts = { $cond: [
+    { $eq: [{ $type: '$analysis.merchandiseCounts' }, 'object'] }, '$analysis.merchandiseCounts', {},
+  ] };
   const matchFilter = aiPhotoEventMatch(source);
 
   const [grouped, sourceAggregation, driveByEventRows, szrtDoc, unfinishedUploads] = await Promise.all([
@@ -150,7 +152,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           faceBoxes: { $sum: { $size: safeArray('$boxes.faces') } },
           brandAppearances: { $sum: sumNamedCounts('$summary.brandMentions') },
           clubAppearances: { $sum: sumNamedCounts('$summary.clubMentions') },
-          merchandiseDetections: { $sum: merchandiseSum },
+          merchandiseDetections: { $sum: sumItemCounts(merchandiseObject) },
           moderationPhotosReviewed: { $sum: { $cond: [{ $eq: ['$summary.moderation.status', 'completed'] }, 1, 0] } },
           moderationFlaggedPhotos: { $sum: { $cond: [{ $and: [
             { $eq: ['$summary.moderation.status', 'completed'] },
@@ -174,6 +176,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         people: number;
         brandAppearances: number;
         clubAppearances: number;
+        merchandiseDetections: number;
         updatedAt: string | null;
       }>([
         { $match: { eventId: { $type: 'string', $ne: '' } } },
@@ -184,7 +187,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
             people: { $sum: toNumber('$analysis.people') },
             brandAppearances: { $sum: { $size: safeArray('$analysis.brands') } },
             clubAppearances: { $sum: { $size: safeArray('$analysis.clubs') } },
-            updatedAt: { $max: '$updatedAt' },
+            merchandiseDetections: { $sum: sumItemCounts(driveItemCounts) },
+            updatedAt: { $max: '$receivedAt' },
           },
         },
       ])
@@ -223,7 +227,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     }
   }
 
-  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; updatedAt: string | null }>();
+  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; merchandiseDetections: number; updatedAt: string | null }>();
   let totalDrivePlaced = 0;
   for (const row of driveByEventRows) {
     const c = finiteNumber(row.count);
@@ -233,6 +237,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       people: finiteNumber(row.people),
       brandAppearances: finiteNumber(row.brandAppearances),
       clubAppearances: finiteNumber(row.clubAppearances),
+      merchandiseDetections: finiteNumber(row.merchandiseDetections),
       updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : null,
     });
   }
@@ -251,13 +256,19 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           faceBoxes: 0,
           brandAppearances: dInfo.brandAppearances,
           clubAppearances: dInfo.clubAppearances,
-          merchandiseDetections: 0,
+          merchandiseDetections: dInfo.merchandiseDetections,
           moderationPhotosReviewed: 0,
           moderationFlaggedPhotos: 0,
           lastAnalyzedAt: dInfo.updatedAt,
         };
         grouped.push(synthRow);
         groupedById.set(eid, synthRow);
+      } else {
+        const row = groupedById.get(eid)!;
+        row.peopleDetections += dInfo.people;
+        row.brandAppearances += dInfo.brandAppearances;
+        row.clubAppearances += dInfo.clubAppearances;
+        row.merchandiseDetections += dInfo.merchandiseDetections;
       }
     }
   }

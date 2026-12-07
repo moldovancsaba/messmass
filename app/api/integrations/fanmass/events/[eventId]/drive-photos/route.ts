@@ -18,7 +18,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ev
     const { eventId } = await context.params;
     const { photos, remove } = parseDrivePhotos(await request.json().catch(() => null), eventId);
     const { stored, removed } = await storeDrivePhotos(await getDb(), eventId, photos, remove);
-    return jsonSuccess({ eventId, stored, removed });
+    return jsonSuccess({ eventId, stored, removed, detailPhotoIds: photos.filter((p) => p.uploadDetails).map((p) => p.photoId) });
   } catch (err) {
     return handleRouteError(err);
   }

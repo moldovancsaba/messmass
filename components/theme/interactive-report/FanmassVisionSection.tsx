@@ -32,6 +32,7 @@ function genderView(g?: { male: number; female: number; malePct?: number; female
   const total = g.male + g.female;
   if (total <= 0) return null;
   return {
+    male: g.male, female: g.female,
     malePct: g.malePct ?? Number(((g.male / total) * 100).toFixed(1)),
     femalePct: g.femalePct ?? Number(((g.female / total) * 100).toFixed(1)),
   };
@@ -248,7 +249,8 @@ export default function FanmassVisionSection({
             </div>
             {displayGender && (
               <div className={styles.gdsCaption}>
-                {`${displayGender.malePct}% Male / ${displayGender.femalePct}% Female`}
+                {displayGender.male.toLocaleString()} male · {displayGender.female.toLocaleString()} female
+                {displayPeople >= displayGender.male + displayGender.female && ` · ${(displayPeople - displayGender.male - displayGender.female).toLocaleString()} unknown gender`}
               </div>
             )}
             {displayAge && (
@@ -257,6 +259,8 @@ export default function FanmassVisionSection({
                 <span className={styles.agePill}>Teens: {displayAge.teens.toLocaleString()}</span>
                 <span className={styles.agePill}>Children: {displayAge.children.toLocaleString()}</span>
                 <span className={styles.agePill}>Seniors: {displayAge.seniors.toLocaleString()}</span>
+                {displayPeople >= displayAge.children + displayAge.teens + displayAge.adults + displayAge.seniors &&
+                  <span className={styles.agePill}>Unknown age: {(displayPeople - displayAge.children - displayAge.teens - displayAge.adults - displayAge.seniors).toLocaleString()}</span>}
               </div>
             )}
           </div>

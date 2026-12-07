@@ -29,6 +29,7 @@ export interface ExecutiveBentoGridProps {
     adults: number;
     seniors: number;
   } | null;
+  detectedMerchandise?: Record<string, number>;
   brands: CommercialBrandStat[];
   clubs: ClubPodiumStat[];
   indoorMatchesCount?: number;
@@ -61,6 +62,7 @@ export default function ExecutiveBentoGrid({
   avgPhotosPerUser = null,
   genders,
   ageGroups,
+  detectedMerchandise,
   brands,
   clubs,
   indoorMatchesCount = 0,
@@ -94,6 +96,8 @@ export default function ExecutiveBentoGrid({
       ]
     : [];
   const ageTotal = ageRows.reduce((sum, r) => sum + r.count, 0);
+
+  const itemRows = Object.entries(detectedMerchandise ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 
   // Funnel calculations
   const stage1Val = analyzedImages ?? totalPhotos;
@@ -137,7 +141,7 @@ export default function ExecutiveBentoGrid({
   return (
     <section className={styles.bentoGrid} aria-label={`${scopeName} executive bento overview`}>
       {/* 1. AUDIENCE COMPOSITION */}
-      {(genderTotal > 0 || ageTotal > 0) && (
+      {(genderTotal > 0 || ageTotal > 0 || (fanAppearances ?? 0) > 0) && (
       <article className={`${styles.bentoPanel} ${styles.bentoAudience}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
@@ -145,12 +149,12 @@ export default function ExecutiveBentoGrid({
             <h2 className={styles.gdsCardTitle}>Audience Demographics</h2>
           </div>
           <span className={styles.bentoPanelStatus}>
-            {genderTotal > 0 ? `${genderTotal.toLocaleString()} faces` : 'No face sample'}
+            {fanAppearances !== null ? `${fanAppearances.toLocaleString()} person appearances` : 'Photo detections'}
           </span>
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Shows the age and gender of fans in your photos so sponsors can tailor campaigns to the right audience.
+            Shares use the appearances with a recorded classification in each breakdown.
           </p>
           {genders && genderTotal > 0 ? (
             <div className={styles.bentoDonutMajor}>
@@ -216,12 +220,18 @@ export default function ExecutiveBentoGrid({
             </>
           )}
           <div className={styles.bentoFootnote}>
-            Model classifications, not attendance demographics.
+            {fanAppearances !== null && fanAppearances >= Math.max(ageTotal, genderTotal) &&
+              `Unknown gender: ${(fanAppearances - genderTotal).toLocaleString()} · Unknown age: ${(fanAppearances - ageTotal).toLocaleString()}`}
           </div>
         </div>
       </article>
       )}
 
+      {itemRows.length > 0 && <article className={styles.bentoPanel}>
+        <h2 className={styles.gdsCardTitle}>Detected merchandise items</h2>
+        <p className={styles.gdsCaption}>{itemRows.reduce((n, [, count]) => n + count, 0).toLocaleString()} item detections across photos</p>
+        <dl>{itemRows.map(([item, count]) => <div key={item}><dt>{item}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
+      </article>}
       {/* 2. ACTIVATION & FUNNEL */}
       <article className={`${styles.bentoPanel} ${styles.bentoActivation}`}>
         <header className={styles.bentoPanelHeader}>

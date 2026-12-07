@@ -159,13 +159,13 @@ largest, and the ones to read first:
 | `lib/apiGuards.ts` | 99 | 390 |
 | `lib/auth.ts` | 95 | 118 |
 | `lib/db.ts` | 53 | 17 |
-| `lib/fanmassIntegration.ts` | 50 | 331 |
+| `lib/fanmassIntegration.ts` | 51 | 331 |
 | `lib/apiClient.ts` | 47 | 258 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
-| `components/theme/interactive-report/types.ts` | 23 | 257 |
+| `components/theme/interactive-report/types.ts` | 23 | 258 |
 | `lib/mongoose-v3.ts` | 21 | 66 |
 | `lib/report-calculator.ts` | 20 | 1021 |
 

@@ -45,6 +45,7 @@ const LABELS: Record<string, string> = {
   hateSymbols: 'Hate symbols', hateWords: 'Hate words or text', alcohol: 'Alcohol',
   drugs: 'Drugs', violence: 'Violence', weapons: 'Weapons', other: 'Other',
   clothing: 'Clothing', shoes: 'Shoes', bag: 'Bags', accessory: 'Accessories', logo: 'Logos',
+  children: 'Children', teens: 'Teens', adults: 'Adults', seniors: 'Seniors',
   male: 'Male', female: 'Female', unknown: 'Unknown',
   silent: 'Silent Generation', boomer: 'Baby boomers', genX: 'Generation X',
   millennial: 'Millennials', genZ: 'Generation Z', genAlpha: 'Generation Alpha', genBeta: 'Generation Beta',
@@ -114,6 +115,50 @@ function UploadCoverage({ uploads }: { uploads: PhotoUpload[] }) {
   </AnalyticsSectionCard>;
 }
 
+interface UploadPhotoDetail {
+  _id: string;
+  uploadDetails?: { imageId: string; result: Record<string, unknown>; evidenceJpegs: Record<string, string> };
+}
+
+function UploadPhotoInspector({ eventId }: { eventId: string }) {
+  const [offset, setOffset] = useState<number | null>(null);
+  const [page, setPage] = useState<{ total: number; photo?: UploadPhotoDetail } | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (offset === null) return;
+    const controller = new AbortController();
+    setError(false);
+    setPage(null);
+    void fetch(`/api/analytics/ai/events/${eventId}/photos?source=upload&offset=${offset}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const { data } = await response.json();
+        if (!controller.signal.aborted) setPage({ total: data.total, photo: data.photos[0] });
+      }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [eventId, offset]);
+  const details = page?.photo?.uploadDetails;
+  return <AnalyticsSectionCard title="Uploaded photo findings">
+    {offset === null ? <button className="btn btn-secondary" onClick={() => setOffset(0)}>Inspect photos</button> : <>
+      {error ? <p>Photo findings could not be loaded.</p> : !page ? <p>Loading photo…</p> : <>
+        <p>{page.total ? `Photo ${offset + 1} of ${page.total} · ${page.photo?._id ?? ''}` : 'No uploaded photos.'}</p>
+        <div className={styles.actionRow}>
+          <button className="btn btn-secondary" disabled={!offset} onClick={() => setOffset(offset - 1)}>Previous</button>
+          <button className="btn btn-secondary" disabled={offset + 1 >= page.total} onClick={() => setOffset(offset + 1)}>Next</button>
+        </div>
+        {details ? <>
+          {Object.entries(details.result).map(([field, value]) => <details key={field}>
+            <summary>{field}</summary><pre className={styles.tableScroll}>{JSON.stringify(value, null, 2)}</pre>
+          </details>)}
+          {Object.entries(details.evidenceJpegs).map(([ref, data]) =>
+            <a key={ref} download={ref.split('/').pop()} href={`data:image/jpeg;base64,${data}`}>Download evidence crop {ref.split('/').pop()}</a>)}
+        </> : page.photo && <p>Detailed findings pending delivery.</p>}
+      </>}
+      <button className="btn btn-secondary" onClick={() => setOffset(null)}>Close inspector</button>
+    </>}
+  </AnalyticsSectionCard>;
+}
+
 export default function AiEventReportView() {
   const params = useParams();
   const eventId = String(params?.eventId || '');
@@ -173,16 +218,17 @@ export default function AiEventReportView() {
       <AnalyticsSectionCard title="Photo analysis results" subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
         <dl className={styles.metricsGrid}>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photo results received</dt><dd className={styles.metricValue}>{resultCount}</dd></div>
-          <div className={styles.metricItem}><dt className={styles.metricLabel}>People model estimate (summed)</dt><dd className={styles.metricValue}>{summary.peopleCounts?.measured ?? 0}</dd></div>
+          <div className={styles.metricItem}><dt className={styles.metricLabel}>Person appearances</dt><dd className={styles.metricValue}>{summary.peopleCounts?.measured ?? 0}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Person boxes</dt><dd className={styles.metricValue}>{summary.personBoxes ?? 0}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Face boxes</dt><dd className={styles.metricValue}>{summary.faceBoxes ?? 0}</dd></div>
         </dl>
         <p className={styles.shareNote}>Latest individual photo analysis received: {formatDate(summary.lastAnalyzedAt || summaryDoc.receivedAt)}. People count is a summed model estimate across photos, distinct from bounding boxes and attendee counts.</p>
       </AnalyticsSectionCard>
 
+      {uploads.some((u) => u.status === 'transferred') && <UploadPhotoInspector eventId={eventId} />}
       <MentionTable title="Brands" mentions={summary.brandMentions} />
       <MentionTable title="Clubs and federations" mentions={summary.clubMentions} />
-      <CountsTable title="Brand appearance item types" counts={summary.brandAppearanceTypes} />
+      <CountsTable title="Fashion item detections" counts={summary.brandAppearanceTypes} />
       <CountsTable title="Merchandise" counts={summary.merchandiseCounts} />
       <CountsTable title="Gender detections" counts={summary.genderProjection} />
       <CountsTable title="Age detections" counts={summary.ageProjection} />

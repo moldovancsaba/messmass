@@ -32,6 +32,24 @@ describe('parseDrivePhotos', () => {
     expect(() => parseDrivePhotos(body([photo({ optIn: { received: true, basis: 'camera_consent_audit' } })]), EVENT)).toThrow();
   });
 
+  it('round-trips completed upload item counts and refuses invalid categories or negative counts', () => {
+    const analysis = { ...photo().analysis as object, merchandiseCounts: { scarf: 3 }, brandAppearanceTypes: { clothing: 1 } };
+    expect(parseDrivePhotos(body([photo({ analysis })]), EVENT).photos[0].analysis).toMatchObject(analysis);
+    for (const merchandiseCounts of [{ scarf: -1 }, { fake: 3 }]) {
+      expect(() => parseDrivePhotos(body([photo({ analysis: { ...analysis, merchandiseCounts } })]), EVENT)).toThrow();
+    }
+  });
+
+  it('retains the complete consented upload analysis, including unknown fields and incomplete modules', () => {
+    const uploadDetails = { version: 1, imageId: 'img_1', sourceSha256: 'a'.repeat(64), evidenceJpegs: {},
+      result: { analysisStage: 'deep', people: [{ estimatedAge: null }], detection: { faces: [] },
+        moderation: { status: 'not_assessed' }, futureModule: { status: 'completed', observations: [1] } } };
+    const uploaded = photo({ photoId: 'Upload/upload_1.jpg', uploadDetails,
+      assignment: { confidence: 1, method: 'messmass_upload' }, optIn: { received: true, basis: 'messmass_upload_consent' } });
+    expect(parseDrivePhotos(body([uploaded]), EVENT).photos[0].uploadDetails).toEqual(uploadDetails);
+    expect(() => parseDrivePhotos(body([photo({ uploadDetails })]), EVENT)).toThrow();
+  });
+
   it('accepts a request that only removes photos that left the event', () => {
     const parsed = parseDrivePhotos({ ...body([]), remove: ['Football/a.jpg', 'Football/a.jpg'] }, EVENT);
     expect(parsed.photos).toEqual([]);

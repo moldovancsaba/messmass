@@ -5,6 +5,7 @@
 // WHY: Issue 502: Camera owns per-photo inspection and boxes; Messmass retains
 //     event-level rollups and deep-links to Camera's Fanmass analysis workspace.
 
+import { driveFacet } from './helpers/driveFacet';
 import { NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
 
@@ -18,6 +19,7 @@ let currentUser: { id: string; email: string; role: string } | null = {
 };
 
 const fakeSummaries: Record<string, any> = {};
+let fakeDrive: Record<string, unknown>[] = [];
 const fakeProjects: Record<string, any> = {};
 
 jest.mock('@/lib/auth', () => ({
@@ -40,6 +42,7 @@ jest.mock('@/lib/fanmassIntegration', () => ({
   __esModule: true,
   getDb: async () => ({
     collection: (name: string) => ({
+      ...(name === 'fanmass_event_drive_photos' && { aggregate: () => ({ toArray: async () => [driveFacet(fakeDrive)] }) }),
       findOne: async (query: Record<string, any>) => {
         if (name === 'ai_analysis_summaries') {
           return fakeSummaries[query.eventId] || null;
@@ -60,6 +63,7 @@ import { GET } from '@/app/api/analytics/ai/events/[eventId]/summary/route';
 describe('AI event report camera deep link resolution (Issue 502)', () => {
   beforeEach(() => {
     currentUser = { id: 'admin-1', email: 'admin@messmass.com', role: 'admin' };
+    fakeDrive = [];
     for (const key of Object.keys(fakeSummaries)) delete fakeSummaries[key];
     for (const key of Object.keys(fakeProjects)) delete fakeProjects[key];
   });
@@ -68,6 +72,15 @@ describe('AI event report camera deep link resolution (Issue 502)', () => {
     it('returns null if no summary document is recorded', async () => {
       const summary = await getAnalysisSummary(testEventId);
       expect(summary).toBeNull();
+    });
+
+    it('reconciles partial upload demographics and carries item counts separately from proven names', async () => {
+      fakeDrive = [{ analysis: { people: 5, genders: { male: 1, female: 2 }, ageGroups: { adults: 1 },
+        merchandiseCounts: { scarf: 3 }, brandAppearanceTypes: { clothing: 1 }, brands: ['Adidas'] } }];
+      const summary = (await getAnalysisSummary(testEventId))?.summary;
+      expect(summary).toMatchObject({ peopleCounts: { measured: 5 }, genderProjection: { male: 1, female: 2, unknown: 2 },
+        ageProjection: { adults: 1, unknown: 4 }, merchandiseCounts: { scarf: 3 }, brandAppearanceTypes: { clothing: 1 },
+        brandMentions: [{ name: 'Adidas', count: 1 }] });
     });
 
     it('returns summary with null camera deep link when project has no camera ref', async () => {

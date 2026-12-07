@@ -382,6 +382,7 @@ export default function OverviewTab({
           avgPhotosPerUser={summary.avgPhotosPerUser ?? null}
           genders={currentGenders}
           ageGroups={currentAgeGroups}
+          detectedMerchandise={selectedSport === 'all' ? vision?.aggregates?.detectedMerchandise : undefined}
           brands={filteredBrands}
           clubs={filteredClubs}
           indoorMatchesCount={data.matchdayAnalytics?.indoorMatchesCount ?? 0}
