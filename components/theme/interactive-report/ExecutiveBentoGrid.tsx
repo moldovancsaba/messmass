@@ -327,7 +327,7 @@ export default function ExecutiveBentoGrid({
                 <div className={styles.bentoFunnelInfo}>
                   <span className={styles.bentoFunnelTitle}>People engaged</span>
                   <span className={styles.bentoFunnelSub}>
-                    {fanAppearances !== null ? 'Face appearances' : 'Registered fans'}
+                    {fanAppearances !== null ? 'Person appearances across photos' : 'Registered fans'}
                   </span>
                 </div>
                 <strong className={styles.bentoFunnelVal}>
@@ -736,19 +736,19 @@ export default function ExecutiveBentoGrid({
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">🛍️</span>
-            <h2 className={styles.gdsCardTitle}>Team Merchandise</h2>
+            <h2 className={styles.gdsCardTitle}>Clubs and federations</h2>
           </div>
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Counts jerseys, scarves, and club badges worn by fans—showing which teams drive the strongest merch loyalty.
+            Shows how often each club or federation was identified in the photos.
           </p>
           <div className={styles.bentoMerchGrid}>
           <div className={styles.bentoMerchFeature}>
             <strong className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>
               {sortedClubs.length.toLocaleString()}
             </strong>
-            <span className={styles.gdsCaption}>Club labels</span>
+            <span className={styles.gdsCaption}>Distinct clubs and federations</span>
           </div>
           <div className={styles.bentoBarList}>
             {topClubsList.length > 0 ? (
@@ -779,7 +779,7 @@ export default function ExecutiveBentoGrid({
                 );
               })
             ) : (
-              <div className={styles.gdsCaption}>No club apparel detections counted.</div>
+              <div className={styles.gdsCaption}>No clubs or federations identified.</div>
             )}
           </div>
         </div>
