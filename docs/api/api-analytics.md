@@ -466,4 +466,6 @@ Event ZIP progress reports accept four optional non-negative counts in the Fanma
 `countedPeople` and `ageKnown` (person appearances with a reportable age). Missing values mean coverage
 has not been reported. The event AI report sums these over transferred archives and displays uploader vetting separately.
 
-The authenticated Fanmass evidence-training route accepts `catalogue=sports` for active club, national-team and federation names, aliases and entity kinds. The upload photo analysis can include `referenceMarks`, the names of registered artwork or verified logo crops geometrically matched to the photo, and `countryMarks`, a list of country inscriptions read from the pixels. Reports count each country once per photo. Official sports names and unverified visual identifications remain available separately.
+The authenticated Fanmass evidence-training route accepts `catalogue=sports` for active club, national-team and federation names, aliases and entity kinds. The upload photo analysis can include `referenceMarks`, the names of catalogue artwork geometrically matched to the photo, and `countryMarks`, a list of country inscriptions read from the pixels. Reports count each country once per photo. Official sports names and unverified visual identifications remain available separately.
+
+The authenticated `catalogue=artwork` query lists active registered logo assets with their ID, name, entity kind and revision. Add `asset` and `revision` to read a PNG for that exact revision. Fanmass caches those files locally for offline image matching.
