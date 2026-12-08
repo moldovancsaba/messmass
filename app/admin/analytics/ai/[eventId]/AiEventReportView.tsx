@@ -107,12 +107,16 @@ function MentionTable({ title, mentions }: { title: string; mentions: Mention[] 
 function UploadCoverage({ uploads }: { uploads: PhotoUpload[] }) {
   const transferred = uploads.filter((row) => row.status === 'transferred');
   if (!transferred.length) return null;
-  const total = (key: 'photoCount' | 'analysedCount' | 'merchandiseFailed' | 'moderationUnassessed' | 'countedPeople' | 'ageKnown') => {
+  const total = (key: 'photoCount' | 'analysedCount' | 'merchandiseFailed' | 'moderationUnassessed' | 'countedPeople' | 'ageKnown' | 'logoScansCurrent' | 'ageReviewPending' | 'recoveredAgeBands' | 'resultDeliveryPending') => {
     const counts = transferred.map((row) => row.fanmass?.[key]);
     return counts.every((n): n is number => typeof n === 'number') ? counts.reduce((a, b) => a + b, 0) : 'Pending';
   };
   return <AnalyticsSectionCard title="Uploaded photo analysis">
     <p>{total('analysedCount')} of {total('photoCount')} photos processed</p>
+    <p>Current catalogue logo scans completed on {total('logoScansCurrent')} of {total('photoCount')} photos</p>
+    <p>Photos awaiting age review: {total('ageReviewPending')}</p>
+    <p>Missing age bands recovered by face matching: {total('recoveredAgeBands')}</p>
+    <p>Changed photo results awaiting delivery: {total('resultDeliveryPending')}</p>
     <p>Merchandise failures: {total('merchandiseFailed')}</p>
     <p>Automated moderation unassessed: {total('moderationUnassessed')} photos</p>
     <p>Age available for {total('ageKnown')} of {total('countedPeople')} person appearances</p>

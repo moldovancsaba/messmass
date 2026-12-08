@@ -384,7 +384,7 @@ describe('fanmass integration routes', () => {
         headers: auth,
         body: JSON.stringify({
           status: 'transferred',
-          fanmass: { status: 'received', photoCount: 12, analysedCount: 0, skippedCount: 2, extra: 'no' },
+          fanmass: { status: 'received', photoCount: 12, analysedCount: 0, skippedCount: 2, logoScansCurrent: 3, ageReviewPending: 4, resultDeliveryPending: 1, recoveredAgeBands: 2, extra: 'no' },
           projectId: 'other',
           consent: { agreed: false },
           partsReceived: [],
@@ -398,7 +398,7 @@ describe('fanmass integration routes', () => {
     const keys = Object.keys(updates[0].update).sort();
     expect(keys).toEqual(['$set']);
     expect(Object.keys(updates[0].update.$set).sort()).toEqual(
-      ['fanmass.analysedCount', 'fanmass.photoCount', 'fanmass.skippedCount', 'fanmass.status', 'fanmass.updatedAt', 'status', 'updatedAt'].sort()
+      ['fanmass.logoScansCurrent', 'fanmass.ageReviewPending', 'fanmass.resultDeliveryPending', 'fanmass.recoveredAgeBands', 'fanmass.analysedCount', 'fanmass.photoCount', 'fanmass.skippedCount', 'fanmass.status', 'fanmass.updatedAt', 'status', 'updatedAt'].sort()
     );
     const after = store.photo_uploads[0];
     expect(after.status).toBe('transferred');

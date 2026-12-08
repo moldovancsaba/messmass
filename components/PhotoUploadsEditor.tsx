@@ -19,6 +19,7 @@ import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import drive from './DriveFoldersEditor.module.css';
 import styles from './PhotoUploadsEditor.module.css';
 import { apiPost, apiRequest } from '@/lib/apiClient';
+import type { PhotoUpload } from '@/lib/photoUploads';
 
 interface PhotoUploadsEditorProps {
   projectId: string;
@@ -33,13 +34,7 @@ interface PhotoUploadRow {
   status: 'uploading' | 'ready' | 'transferred' | 'failed' | 'cancelled';
   approval?: 'approved' | 'declined';
   createdAt: string;
-  fanmass?: {
-    status: 'received' | 'analysing' | 'done' | 'failed';
-    photoCount?: number;
-    analysedCount?: number;
-    skippedCount?: number;
-    error?: string;
-  };
+  fanmass?: PhotoUpload['fanmass'];
 }
 
 const MAX_RETRIES = 3;
@@ -71,6 +66,13 @@ export function uploadStatusText(upload: PhotoUploadRow): { text: string; tone: 
   if (upload.status === 'ready' || !fm) return { text: 'Waiting for Fanmass', tone: 'pending' };
   const photos = fm.photoCount ?? 0;
   const analysed = fm.analysedCount ?? 0;
+  if (fm.status === 'done' && fm.logoScansCurrent !== undefined) {
+    const work = [];
+    if (fm.logoScansCurrent < photos) work.push(`Logo scans ${fm.logoScansCurrent} of ${photos}`);
+    if (fm.ageReviewPending) work.push(`${fm.ageReviewPending} photos awaiting age review`);
+    if (fm.resultDeliveryPending) work.push(`${fm.resultDeliveryPending} photo results awaiting delivery`);
+    if (work.length) return { text: work.join(' · '), tone: 'analyzing' };
+  }
   if (fm.status === 'done') return { text: `Analysed ${analysed} of ${photos}`, tone: 'complete' };
   if (analysed > 0) return { text: `Analysed ${analysed} of ${photos}`, tone: 'analyzing' };
   return { text: `Received ${photos} photos, analysing`, tone: 'analyzing' };
@@ -79,7 +81,7 @@ export function uploadStatusText(upload: PhotoUploadRow): { text: string; tone: 
 // WHAT: True when nothing more will happen to the upload, so the list can stop refreshing.
 export function isSettled(upload: PhotoUploadRow): boolean {
   if (upload.status === 'failed' || upload.status === 'cancelled') return true;
-  return upload.status === 'transferred' && (upload.fanmass?.status === 'done' || upload.fanmass?.status === 'failed');
+  return upload.status === 'transferred' && ['complete', 'error'].includes(uploadStatusText(upload).tone);
 }
 
 async function sendPart(uploadId: string, index: number, blob: Blob): Promise<void> {

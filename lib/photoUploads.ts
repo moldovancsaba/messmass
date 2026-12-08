@@ -63,6 +63,10 @@ export interface PhotoUpload {
     moderationUnassessed?: number;
     countedPeople?: number;
     ageKnown?: number;
+    logoScansCurrent?: number;
+    ageReviewPending?: number;
+    resultDeliveryPending?: number;
+    recoveredAgeBands?: number;
     error?: string;
     updatedAt: string;
   };
@@ -323,7 +327,7 @@ export async function applyFanmassUploadStatus(uploadId: string, body: unknown):
     'fanmass.updatedAt': timestamp,
     updatedAt: timestamp,
   };
-  for (const field of ['photoCount', 'analysedCount', 'skippedCount', 'merchandiseFailed', 'moderationUnassessed', 'countedPeople', 'ageKnown'] as const) {
+  for (const field of ['photoCount', 'analysedCount', 'skippedCount', 'merchandiseFailed', 'moderationUnassessed', 'countedPeople', 'ageKnown', 'logoScansCurrent', 'ageReviewPending', 'resultDeliveryPending', 'recoveredAgeBands'] as const) {
     const count = optionalCount(report[field], `fanmass.${field}`);
     if (count !== undefined) set[`fanmass.${field}`] = count;
   }
