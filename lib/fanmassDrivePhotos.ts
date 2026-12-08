@@ -25,6 +25,8 @@ export interface DrivePhotoAnalysis {
   genders: { male: number; female: number };
   ageGroups: { children: number; teens: number; adults: number; seniors: number };
   emotions: Record<string, number>;
+  referenceMarks?: string[];
+  countryMarks?: string[];
   merchandiseCounts?: Record<string, number>;
   brandAppearanceTypes?: Record<string, number>;
   /** Names read from the picture only. */
@@ -114,6 +116,8 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
       adults: count(ag.adults ?? 0, `${at}.adults`), seniors: count(ag.seniors ?? 0, `${at}.seniors`),
     },
     emotions,
+    ...(a.referenceMarks !== undefined ? { referenceMarks: names(a.referenceMarks, `${at}.analysis.referenceMarks`) } : {}),
+    ...(a.countryMarks !== undefined ? { countryMarks: names(a.countryMarks, `${at}.analysis.countryMarks`) } : {}),
     brands: names(a.brands, `${at}.analysis.brands`),
     clubs: names(a.clubs, `${at}.analysis.clubs`),
   };

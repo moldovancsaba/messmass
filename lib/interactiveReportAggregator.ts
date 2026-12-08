@@ -971,6 +971,8 @@ export async function getScopedInteractiveReportData(
             aggregates: {
               totalPeople: drive.people + photos.people.measured,
               genders: { male, female, malePct: pct(male), femalePct: pct(female) },
+              referenceMarks: drive.referenceMarks,
+              countryMarks: drive.countryMarks,
               detectedMerchandise: addMap(drive.merchandiseCounts ?? {}, photos.merchandise),
               ageGroups: {
                 children: (rawAges.children ?? 0) + (rawAges.genAlpha ?? 0),
@@ -1360,6 +1362,8 @@ export async function getScopedInteractiveReportData(
           topClubs: enrichedClubs,
           topVenues: visionDoc.aggregates?.topVenues || [],
           topEmotions: visionDoc.aggregates?.topEmotions || [],
+          referenceMarks: visionDoc.aggregates?.referenceMarks,
+          countryMarks: visionDoc.aggregates?.countryMarks,
           detectedMerchandise: visionDoc.aggregates?.detectedMerchandise,
           merchandise: visionDoc.aggregates?.merchandise || undefined,
           sportsBreakdown: enrichedSportsBreakdown,

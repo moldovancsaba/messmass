@@ -29,6 +29,8 @@ export interface ExecutiveBentoGridProps {
     adults: number;
     seniors: number;
   } | null;
+  referenceMarks?: Record<string, number>;
+  countryMarks?: Record<string, number>;
   detectedMerchandise?: Record<string, number>;
   brands: CommercialBrandStat[];
   clubs: ClubPodiumStat[];
@@ -62,6 +64,8 @@ export default function ExecutiveBentoGrid({
   avgPhotosPerUser = null,
   genders,
   ageGroups,
+  referenceMarks,
+  countryMarks,
   detectedMerchandise,
   brands,
   clubs,
@@ -227,6 +231,18 @@ export default function ExecutiveBentoGrid({
       </article>
       )}
 
+      {referenceMarks && Object.keys(referenceMarks).length > 0 && <article className={styles.bentoPanel}>
+        <h2 className={styles.gdsCardTitle}>Logos matched to reference images</h2>
+        <p className={styles.gdsCaption}>Photos where logo features match catalogue artwork or a verified photo crop. The same photo can also contain a readable name.</p>
+        <dl>{Object.entries(referenceMarks).sort((a, b) => b[1] - a[1]).map(([name, count]) =>
+          <div key={name}><dt>{name}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
+      </article>}
+      {countryMarks && Object.keys(countryMarks).length > 0 && <article className={styles.bentoPanel}>
+        <h2 className={styles.gdsCardTitle}>Country names visible in photos</h2>
+        <p className={styles.gdsCaption}>Photos with readable country lettering on clothing, flags, banners or signs. Each country counts once per photo.</p>
+        <dl>{Object.entries(countryMarks).sort((a, b) => b[1] - a[1]).map(([name, count]) =>
+          <div key={name}><dt>{name}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
+      </article>}
       {itemRows.length > 0 && <article className={styles.bentoPanel}>
         <h2 className={styles.gdsCardTitle}>Detected merchandise items</h2>
         <p className={styles.gdsCaption}>{itemRows.reduce((n, [, count]) => n + count, 0).toLocaleString()} item detections across photos</p>

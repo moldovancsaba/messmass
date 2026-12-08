@@ -136,6 +136,8 @@ export function visionFromReport(report: HashtagReport): VisionProgressData | nu
     ...(ctaClickImages !== undefined ? { ctaClickImages } : {}),
     aggregates: {
       totalPeople: drive.people + photos.people.measured,
+      referenceMarks: drive.referenceMarks,
+      countryMarks: drive.countryMarks,
       detectedMerchandise: add(drive.merchandiseCounts ?? {}, photos.merchandise),
       genders: { male, female, malePct: pct(male), femalePct: pct(female) },
       ageGroups: { children: ages.children ?? 0, teens: ages.teens ?? 0, adults: ages.adults ?? 0, seniors: ages.seniors ?? 0 },

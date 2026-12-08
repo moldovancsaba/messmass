@@ -31,6 +31,9 @@ interface SummaryDoc {
     merchandiseCounts?: Counts;
     smilingPct?: number | null;
     brandMentions?: Mention[];
+    uploadReferenceMarks?: Mention[];
+    uploadCountryMarks?: Mention[];
+    uploadSportsCandidates?: Mention[];
     uploadFashionCandidates?: Mention[];
     uploadGroupSizes?: Counts;
     clubMentions?: Mention[];
@@ -229,6 +232,9 @@ export default function AiEventReportView() {
 
       {uploads.some((u) => u.status === 'transferred') && <UploadPhotoInspector eventId={eventId} />}
       {Object.keys(summary.uploadGroupSizes ?? {}).length > 0 && <CountsTable title="People together in uploaded photos" counts={summary.uploadGroupSizes} groupSizes />}
+      {(summary.uploadReferenceMarks?.length ?? 0) > 0 && <MentionTable title="Logos matched to reference images in uploaded photos" mentions={summary.uploadReferenceMarks} />}
+      {(summary.uploadCountryMarks?.length ?? 0) > 0 && <MentionTable title="Country names visible in uploaded photos" mentions={summary.uploadCountryMarks} />}
+      {(summary.uploadSportsCandidates?.length ?? 0) > 0 && <MentionTable title="Unverified club, federation and team labels in uploaded photos" mentions={summary.uploadSportsCandidates} />}
       {(summary.uploadFashionCandidates?.length ?? 0) > 0 && <MentionTable title="Unverified fashion model labels in uploaded photos" mentions={summary.uploadFashionCandidates} />}
       <MentionTable title="Brands" mentions={summary.brandMentions} />
       <MentionTable title="Clubs and federations" mentions={summary.clubMentions} />

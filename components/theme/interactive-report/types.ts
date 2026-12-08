@@ -138,6 +138,8 @@ export interface VisionProgressData {
     }>;
     topVenues?: Array<{ venue: string; count: number }>;
     topEmotions: Array<{ emotion: string; count: number }>;
+    referenceMarks?: Record<string, number>;
+    countryMarks?: Record<string, number>;
     detectedMerchandise?: Record<string, number>;
     merchandise?: Array<{ item: string; count: number; percentage: number }>;
     sportsBreakdown: Record<

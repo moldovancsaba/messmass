@@ -22,6 +22,10 @@ interface DetailRow {
   subjects: Array<{ subjectType?: string; hasCap?: boolean; hasGlasses?: boolean }>;
   excluded?: boolean;
   fashionNames: string[];
+  sportsItems?: Array<{ name?: string; entityType?: string }>;
+  regions?: Array<{ shortName?: string; brandType?: string; evidence?: { tier?: string } }>;
+  referenceMarks?: string[];
+  countryMarks?: string[];
   proven: string[];
   moderation?: { status?: string; flagged?: boolean; severity?: string; flags?: string[] };
 }
@@ -35,6 +39,12 @@ export async function uploadPhotoFindings(db: Db, eventId: string) {
       excluded: `${root}.excludedFromCounts`,
       subjects: { $map: { input: { $ifNull: [`${root}.people`, []] }, as: 'p',
         in: { subjectType: '$$p.subjectType', hasCap: '$$p.hasCap', hasGlasses: '$$p.hasGlasses' } } },
+      referenceMarks: '$analysis.referenceMarks',
+      countryMarks: '$analysis.countryMarks',
+      sportsItems: { $map: { input: { $ifNull: [`${root}.sportsMerchandise.items`, []] }, as: 'item',
+        in: { name: '$$item.name', entityType: '$$item.entityType' } } },
+      regions: { $map: { input: { $ifNull: [`${root}.detection.brandRegions`, []] }, as: 'r',
+        in: { shortName: '$$r.shortName', brandType: '$$r.brandType', evidence: { tier: '$$r.evidence.tier' } } } },
       fashionNames: { $ifNull: [`${root}.fashionBrands.items.name`, []] },
       proven: { $concatArrays: [{ $ifNull: ['$analysis.brands', []] }, { $ifNull: ['$analysis.clubs', []] }] },
       moderation: { status: `${root}.moderation.status`, flagged: `${root}.moderation.flagged`,
@@ -50,6 +60,11 @@ export function summarizeUploadFindings(rows: DetailRow[]) {
   const severity: Record<string, number> = {};
   const flags: Record<string, number> = {};
   const candidates = new Map<string, number>();
+  const sportsCandidates = new Map<string, number>();
+  const referenceMarks = new Map<string, number>();
+  const countryMarks = new Map<string, number>();
+  const ranked = (counts: Map<string, number>) => [...counts].map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   let personBoxes = 0, faceBoxes = 0, reviewed = 0, flagged = 0;
   const bump = (m: Record<string, number>, k: string) => { m[k] = (m[k] ?? 0) + 1; };
   for (const row of rows) {
@@ -62,7 +77,15 @@ export function summarizeUploadFindings(rows: DetailRow[]) {
       if (typeof p.hasGlasses === 'boolean') bump(accessories, p.hasGlasses ? 'withGlasses' : 'withoutGlasses');
     }
     const proven = new Set(row.proven.map((name) => name.toLowerCase()));
-    for (const name of new Set(row.fashionNames)) {
+    for (const name of new Set(row.referenceMarks ?? [])) referenceMarks.set(name, (referenceMarks.get(name) ?? 0) + 1);
+    for (const name of new Set(row.countryMarks ?? [])) countryMarks.set(name, (countryMarks.get(name) ?? 0) + 1);
+    const visual = (row.regions ?? []).filter(r => r.evidence?.tier === 'model_identified');
+    const sports = (row.sportsItems ?? []).filter(i => ['club', 'league', 'federation', 'nationalTeam'].includes(i.entityType ?? '')).map(i => i.name);
+    for (const name of new Set([...sports, ...visual.filter(r => r.brandType === 'sports').map(r => r.shortName)])) {
+      if (name?.trim() && !proven.has(name.toLowerCase())) sportsCandidates.set(name, (sportsCandidates.get(name) ?? 0) + 1);
+    }
+    const fashion = [...row.fashionNames, ...visual.filter(r => r.brandType === 'fashion').map(r => r.shortName)];
+    for (const name of new Set(fashion)) {
       if (typeof name === 'string' && name.trim() && !proven.has(name.toLowerCase())) candidates.set(name, (candidates.get(name) ?? 0) + 1);
     }
     if (row.moderation?.status === 'completed') {
@@ -73,5 +96,5 @@ export function summarizeUploadFindings(rows: DetailRow[]) {
     }
   }
   return { groupSizes, personBoxes, faceBoxes, accessories, reviewed, flagged, severity, flags,
-    candidates: [...candidates].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)) };
+    candidates: ranked(candidates), sportsCandidates: ranked(sportsCandidates), referenceMarks: ranked(referenceMarks), countryMarks: ranked(countryMarks) };
 }
