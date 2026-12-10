@@ -8,7 +8,45 @@ not bind it to a version it is not about.
 Enforcement live: CI runs `inventory:check` (`scripts/fleet-audit-inventory.py
 --check`) since 2026-09-08 (messmass#355; rule in `contract-first-rule.md`).
 
-**Re-verification 2026-11-25 (re-verified @ 2c05a04a, v12.3.51).**
+**Re-verification 2026-12-10 (re-verified @ 08781d73, v12.9.8).**
+Read on `main` at `08781d73` (91 commits after `2c05a04a`) plus the flagged-photos
+change committed with this note; counts include its files. Re-read: crons and
+their auth, route guards, page access, rate limits, CSRF/CORS/CSP, the Fanmass
+and Camera routes, v3 scoping, removed and queued code, the counts, and the doc
+statements the sections cite. Corrected in the sections: the Bitly routes and
+crons are gone; the page gate and its session bypass; the public rate-limit
+paths; HANDOVER, README, design-system, Fanmass-guide and schema-table
+statements; remarks about drift already fixed; counts. Line numbers were
+refreshed only where re-read; others may have moved.
+Ledger rows below are history and keep their wording. Rows that no longer hold
+as written: 1, 2, 3, 5, 22, 28, 32, 37, 56, 70, 71, 89. Rows whose count changed:
+10, 15, 26, 27, 29, 53, 55, 61, 91. The 2026-11-25 note says every FIXED/TRUE
+entry held; that was wrong in places: rows 9, 14, 16, 19, 20, 33, 34, 42, 45, 48,
+69 and 78 carry remarks already out of date then, and the schema tables already
+missed seven collections.
+**Not verified:**
+- production and data: row counts, Vercel variables and settings, the live
+  page-access bypass mode and R2 token, the data effect of dee3bd03;
+- other repositories (none was read);
+- commits 154441c1, 73bc1e02, ff6f78e9 and c92611bb are not in this clone (the
+  resulting code was checked instead);
+- no tests or gates were run, apart from `docs:audit` and `inventory:check`;
+- the five anonymous-write closures, the API-key role gate, the double
+  `chart-config/public` fetch (entry 71), the club-logo sync in the 2026-11-25
+  note, the Vercel documentation cited in entry 80, row 65, line numbers in the
+  ledgers, and judgements such as "most accurate" or "best-in-repo".
+**Open, outside this page and the fleet map (seen, not edited):**
+- `docs/architecture.md`: the public rate-limit paths (:2549) list four of
+  seven; Next 15.5.27 (:3580, :3599) and MongoDB ^6.8.0 (:3598) against 15.5.29
+  and ^7.10.0 in `package.json`; Bitly variables still listed (:3693-3696); the
+  schema tables miss nine collections;
+- `README.md:15` badge says v12.3.48;
+- `docs/_audit/messmass-in-the-fleet.md` says 31 Fanmass and 248 route files
+  (now 34 and 262);
+- `docs/design/design-system.md` calls nine adapters `planned` that
+  `gds-adoption.json` calls `active`.
+
+**Historical re-verification 2026-11-25 (checked at 2c05a04a, v12.3.51).**
 Checked on `origin/main` at `2c05a04a` (141 commits after `4995024e`, v12.3.48).
 Re-read all modified integration, reporting, dependency, and entity modules:
 `app/api/club-logos` + `lib/clubLogoResolver.ts` (centralized `club_assets` + `club_assets_backup` synced across `partners`, `organizations`, `v3_entities`, and `v3_organizations`),
@@ -319,17 +357,19 @@ and 13 NEW entries.
 
 ## 0. Behavior findings escalated out of the docs audit (see messmass#347)
 **FULLY RESOLVED via messmass#347 + messmass#348 (2026-09-03) + messmass#386
-(2026-09-04)** (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 1-4; earlier 9544f766, 2026-10-11):
+(2026-09-04)** (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 1-4; earlier 9544f766, 2026-10-11):
 - ~~**Cron auth bypass**~~ FIXED: the `'development_secret'` fallback is gone
   (analytics-aggregation fails closed, route.ts:51-58). messmass#348 also
   closed the two remaining fail-open variants: `/api/bitly/sync` compared
   against a bare `` `Bearer ${process.env.CRON_SECRET}` `` (so `Bearer
   undefined` authenticated when the secret was unset) and
   `/api/cron/bitly-refresh` skipped auth entirely when the secret was unset.
-  Both now fail closed (`bitly/sync/route.ts:189-193`, `cron/bitly-refresh/route.ts:51-55`).
-  The third cron, `google-sheets-sync`, fails closed in production only
-  (`route.ts:31-43` answers 503 when `CRON_SECRET` is unset and `NODE_ENV` is
-  `production`; outside production it continues).
+  Both were made to fail closed, and both routes were later deleted with the
+  Bitly API connection (cf8718e0, 2026-11-30; `lib/bitly.ts:1-5`). The other cron
+  route, `google-sheets-sync`, fails closed in production only (`route.ts:31-42`
+  answers 503 when `CRON_SECRET` is unset and `NODE_ENV` is `production`; outside
+  production it continues); it is no longer scheduled (42ae22da, messmass#581)
+  and nothing in the repo calls it.
 - ~~**Unauthenticated mutating routes**~~ FIXED: all 8
   `/api/partners/[id]/google-sheet/*` routes call `requireSession()`;
   `POST /api/admin/hashtag-style` calls `requireAdmin()` (`route.ts:21,64`; this
@@ -342,17 +382,18 @@ and 13 NEW entries.
   already guarded but invisible to the primitive list, made the sweep judge
   the GET handler's own body, and closed the 10 further anonymous GETs that
   per-handler honesty surfaced — the list holds only by-design
-  public/editor-surface/reference routes now (`tests/api-mutation-auth.test.ts:105-144`;
-  `:104-140` at 9544f766). Since then three interactive-report reads joined the
-  `[public]` block (`app/api/interactive-report/[partnerSlug]`, `brand-evidence`,
-  `partner-selfies`, `:121-123`) and `requireMessmassPrivacyErasureSecret` joined
-  the primitives (`:23`).
+  public/editor-surface/reference routes now (`tests/api-mutation-auth.test.ts:112-146`;
+  `:104-140` at 9544f766). Of the interactive-report reads only `brand-evidence`
+  is still listed (`:125`): `[partnerSlug]` checks `interactiveScopeAccess` and
+  `partner-selfies` checks `partnerReportAccess`. `resources/download` was added
+  (`:129`), and `requireMessmassPrivacyErasureSecret` joined the primitives
+  (`:23`).
   Since f49700da (2026-10-06) `assertCameraSecret` is a recognised primitive
   there, and the two camera integration routes that sat in `KNOWN_UNGUARDED`
   as `[debt]` are off that list.
-- ~~**Bitly cron never fires**~~ FIXED: `/api/bitly/sync` exports a GET that
-  delegates to POST (`route.ts:375-377`), so the 03:00 UTC Vercel cron (GET)
-  now executes with the same auth (cron secret or admin session).
+- ~~**Bitly cron never fires**~~ GONE: it was fixed, and the route and its cron
+  were later deleted (cf8718e0). `vercel.json` schedules one cron,
+  `/api/cron/analytics-aggregation`, at 03:30 UTC.
 - ~~Stale-SSO admin routes~~ FIXED (messmass#386 wave, 2026-09-04): the two
   remaining `/api/admin/{projects,users}` collection routes authenticated
   against the retired `{SSO_BASE_URL}/api/validate` — always 401, and grep
@@ -365,14 +406,16 @@ and 13 NEW entries.
   have no in-app callers (grep over app, components, hooks, lib, contexts,
   tests and scripts, 2026-10-11 and again 2026-11-14). Queued for deletion in §7.
 
-## 1. docs/architecture.md architectural claims (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 5-17; earlier 9544f766, 2026-10-11)
-The file is 4,053 lines at 4995024e (3,968 after messmass#470, 3,877 at 9544f766;
+## 1. docs/architecture.md architectural claims (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 5-17; earlier 9544f766, 2026-10-11)
+The file is 4,182 lines today (4,053 at 4995024e, 3,968 after messmass#470, 3,877 at 9544f766;
 fiction deleted and the changelog archived in #408/#409); line numbers below are
 for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
 - ~~Dependency versions all wrong (React 18.3.1, Node ≥18, jsPDF 3.0.1, uuid
   11.1.0)~~ FIXED: Next 15.5.27 (:3501), React ^19.2.6 (:3502), uuid ^14.0.3
   (:3506), Node >=24.0.0 <25.0.0 (:3521); no jsPDF row, and :3508 states there
-  is no html2canvas/jsPDF path. `package.json` agrees on all of them.
+  is no html2canvas/jsPDF path. `package.json` agrees on React, uuid and Node; it
+  has Next 15.5.29, so the Next rows are behind (`docs/architecture.md:3580,3599`
+  today), as is the MongoDB row (`:3598`, ^6.8.0 against ^7.10.0).
 - ~~"WebSocket (ws) — real-time client-server communication"~~ FIXED: the only
   WebSocket text is the "Removed in v12.2.0" historical block (:3726-3743).
 - ~~"No External UI Library" / "TailAdmin V2"~~ FIXED: GDS on Mantine 8 (:3513).
@@ -384,10 +427,10 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   double-submit (:3759), and :3762 states what middleware checks (HS256
   signature + expiry of `admin-session` for `/admin/**` and `/dashboard/**`,
   F-003) and that role checks stay in each route. The CSRF module section
-  further up (:2499-2514) still says the cookie is HttpOnly and that middleware
-  sets it; both are wrong (§11, ledger 93).
+  further up no longer says the cookie is HttpOnly or that middleware sets it
+  (`docs/architecture.md:2580` today; §11, ledger 93).
 - ~~"Edge Functions: routes on Vercel Edge"~~ FIXED: Node.js serverless runtime,
-  none declare `'edge'` (:3603; 27 files set `runtime = 'nodejs'`).
+  none declare `'edge'` (:3603; 29 files set `runtime = 'nodejs'`).
 - ~~`NEXT_PUBLIC_WS_URL` and `ADMIN_PASSWORD` required; `hooks/useWebSocket.ts`~~
   FIXED: neither is in the env block (:3605-3619); the hook appears only in the
   removed-in-v12.2.0 block (:3741).
@@ -402,13 +445,13 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   ("Project Slug Access Control", `docs/architecture.md:3621`) says a slug is a
   bearer link only while the page has no password, that `page_passwords` plus
   `requirePageAccess` / `requirePageAccessDecision` gate
-  `/api/projects/{stats,edit}/[slug]` (`app/api/projects/stats/[slug]/route.ts:18`,
+  `/api/projects/{stats,edit}/[slug]` (`app/api/projects/stats/[slug]/route.ts:20`,
   `app/api/projects/edit/[slug]/route.ts:46`) and `app/report/[slug]/layout.tsx`
   renders the gate, and that nothing regenerates a slug (:3634). Slugs are made
-  by `generateProjectSlugs` (`lib/slugUtils.ts:162`); since the event-creation
-  rules moved to `lib/createEvent.ts`, its caller is `insertEvent` (`:62`), used
-  by `POST /api/projects` (`app/api/projects/route.ts:781`) and by Fanmass's
-  `match-events` route (`lib/fanmassMatchEvents.ts:58`); `lib/slugUtils.ts:306`
+  by `generateProjectSlugs` (`lib/slugUtils.ts:165`); since the event-creation
+  rules moved to `lib/createEvent.ts`, its caller is `insertEvent` (`:38`, call `:66`), used
+  by `POST /api/projects` (`app/api/projects/route.ts:948`) and by Fanmass's
+  `match-events` route (`lib/fanmassMatchEvents.ts:58`); `lib/slugUtils.ts:348`
   fills in a slug an old event lacks (it replaces none), and
   `lib/fanmassMapping.ts:128` has no caller. Item 1 (:3630) still names only
   `POST /api/projects`. The same file says so at :3530 and :3537.
@@ -419,25 +462,27 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   (`app/api/integrations/fanmass/events/[eventId]/sync/route.ts:4-23`,
   `app/api/integrations/fanmass/callbacks/route.ts:4-11`). The chapter is now "AI
   Analytics & Fanmass Photo Analysis" (`docs/architecture.md:3967`); it has no
-  blocking-call section because there is no such call. `syncFanmassAnalytics`
-  (`lib/fanmassIntegration.ts:358`) and `fanmassFetch` (`:259`, abort after 15 s
-  at `:267`, its only call `:378`) stayed and have no caller (§11, ledger 92).
+  blocking-call section because there is no such call. The pull code
+  (`syncFanmassAnalytics`, `fanmassFetch`) was removed on 2026-11-15
+  (messmass#561; §11, ledger 92).
 - ~~"Two channels across the boundary"~~ FIXED (messmass#470), then superseded:
   the section is gone. architecture.md (:3976-4022) describes one photo result
   or tombstone per call and says the legacy event-summary, stats, sync,
   callback, dashboard-snapshot and link endpoints answer 410 (:4017-4022). In
-  code: 31 route files under `app/api/integrations/fanmass/**`, each calls
+  code: 34 route files under `app/api/integrations/fanmass/**`, each calls
   `requireFanmassIntegrationAuth`; 13 of them are retired (410), and the live
-  ones are the photo intake, the drive-folder and drive-photo routes, the
-  evidence and SZRT routes, the hashtag and event-list reads, and `match-events`.
-  `fleet-architecture.md` E2 (:244) is the fanmass side (re-verified there at
-  832dfcee). The chapter says Fanmass does not create Messmass events
-  (:3973, :3992); `match-events` does (§11, ledger 86).
+  ones are the photo intake, the drive-folder, drive-photo and photo-upload
+  routes, the command routes, the evidence and SZRT routes, the hashtag and
+  event-list reads, and `match-events`. `fleet-architecture.md` E2 describes the
+  fanmass side. The chapter names the one case where Fanmass creates an event,
+  the match event (`docs/architecture.md:4064` today; §11, ledger 86).
 - ~~The DB schema summary lists 13 collections~~ FIXED (messmass#470), now
-  incomplete again: the core table (`docs/architecture.md:3656`, rows
-  :3662-3674) is still right, but the second table (:3676) and the sentence
-  "the code opens 46 more collections" (:3658) miss nine collections the app has
-  opened since (§11, ledger 89). `collections.json` (81 names, 71 at 9544f766,
+  incomplete again: the core table (13 rows) is right, but the second table does
+  not name `brand_assets_backup`, `clickerSets`, `club_assets`,
+  `club_assets_backup`, `club_canonical_mappings`, `competitions`,
+  `fanmass_evidence`, `v3_entities` or `v3_organizations`, which code opens, and
+  still names `bitly_sync_logs`, which it no longer opens (§11, ledger 89).
+  `collections.json` (90 names, 71 at 9544f766,
   scripts included, checked by `npm run inventory:check`) is named as the
   complete list.
 - ~~There is no CORS section in architecture.md~~ FIXED (messmass#470), still
@@ -449,7 +494,7 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   only. The middleware section list (5) matches the real order of
   `middleware.ts` (entry 84).
 
-## 1b. ~~WRONG~~ FIXED (messmass#349, re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; earlier 9544f766, 2026-10-11) — guides and feature docs (ledger 18-22)
+## 1b. ~~WRONG~~ FIXED (messmass#349, re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; earlier 9544f766, 2026-10-11) — guides and feature docs (ledger 18-22)
 - ~~**docs/guides/guides-tutorial-authentication-sso.md**~~ FIXED: Section 4
   rewritten to the real OAuth2 authorization-code flow (login → `/api/oauth/authorize`,
   callback → `/api/oauth/token`, central per-app permission store; guide :78,
@@ -464,19 +509,19 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   fixed in the F-009/#376 waves. **This mark was premature until 2026-09-28**: the
   Executive Summary still said "dual-layer" (:17) and Core Concepts still said "base64-encoded
   JSON session token" (:247). Both are now fixed (four layers at :17; JWT HS256 per
-  `lib/sessionTokens.ts:2`, cited at :262), along with the `page_passwords`
+  `lib/sessionTokens.ts:2`, cited at :263), along with the `page_passwords`
   collection name, the deleted `stats` pageType (the list at :331-332 equalled
   `PageType` in `lib/pagePassword.ts:14-22`), the users schema, and a real
   "Machine API Keys" section (:1189 at 4995024e, :1199 before) replacing
-  "Planned: API Keys". Re-read 2026-10-11 and 2026-11-14: the page-access grant
-  facts at :247 (cookie `page-access`, HS256, at most 40 grants, 12 hour expiry)
-  match `lib/pageAccess.ts:25,36,42,102,146` (unchanged). Since 8d6fae22
-  (2026-11-12) `PageType` has a ninth value, `global-report` (`lib/pagePassword.ts:23`),
-  which the list at :331-332 does not have (§11, ledger 88).
+  "Planned: API Keys" (:1195 today). The page-access grant facts at :248 (cookie
+  `page-access`, HS256, at most 40 grants, 12 hour expiry) match
+  `lib/pageAccess.ts:26,37,43,103,147`. Since 8d6fae22 (2026-11-12) `PageType`
+  has a ninth value, `global-report` (`lib/pagePassword.ts:23`), and the doc's
+  list names it (`:334`; §11, ledger 88).
 - ~~**docs/guides/guides-tutorial-camera-app.md:22-24**~~ FIXED: the "one direction"
   claim replaced with the verified bidirectional model (guide :24-52) —
-  messmass→Camera provisioning (org/partner/event) plus **four**
-  Camera→messmass inbound endpoints (it was two at the previous stamp):
+  messmass→Camera provisioning (org/partner/event) plus the
+  Camera→messmass inbound endpoints, four of them at 2026-10-11:
   `POST /api/integrations/camera/partners` upsert, `POST .../sso-session` mint,
   and, added since, `POST .../events/{id}/link-stats` (f893e634, 2026-10-07)
   and `GET .../events/{id}/frame-context` (f49700da, 2026-10-06); all four
@@ -486,31 +531,29 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   operator-backfill token distinction (`link-partners` and `provision-missing`
   take `FANMASS_INTEGRATION_TOKEN`, guide :183-196 at 9544f766, routes
   `app/api/integrations/camera/{link-partners,provision-missing}/route.ts`).
-  Re-read 2026-11-14: the guide now says **five** inbound endpoints (`:33`;
-  `photo-stats`, 62ce1679, was added at `:47-50`), but six routes call
-  `assertCameraSecret` (also `partners/[messmassPartnerId]/style-context`,
-  fddeb938), and its operator section (`:188-201`) and gotcha (`:226-231`)
-  still say "two" inbound and "two" operator endpoints, where the code has six
-  and four (`link-existing` and `sync-linked`, d5dac0fb) (§11, ledger 87).
+  The guide matches the code today: six inbound endpoints behind
+  `assertCameraSecret` (`:33`) and four operator endpoints (`link-partners`,
+  `provision-missing`, `link-existing`, `sync-linked`; `:214-228`) (§11,
+  ledger 87).
 - ~~**docs/api/api-reference.md:22-25,287-297** — admin login POST + a whole
   "WebSocket API" section, both fictional.~~ FIXED: :30 documents
   `POST /api/admin/login` as 410 Gone; there is no WebSocket section.
 - ~~**README.md**: v12.1.88 badge (:15); websocket start instructions (:68-73);
   NEXT_PUBLIC_WS_URL required (:87); "SSO optional, uses SSO_BASE_URL" (:100 —
   mandatory, needs client id+secret). No mention of camera/fanmass.~~ FIXED
-  2026-09-28, re-checked 2026-10-11 and 2026-11-14: badge v12.3.47 (:15; v12.3.42
-  at 9544f766; one release behind `package.json` 12.3.48 since f7cd84b1), no WebSocket or `NEXT_PUBLIC_WS_URL`, SSO-only with
-  `SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`JWT_SECRET` (:86-88, :97), and a Fleet
-  section (:147) and a Fanmass Integration section (:151, rewritten for the
-  per-photo contract; it says the legacy routes answer 410, which holds).
+  2026-09-28: no WebSocket or `NEXT_PUBLIC_WS_URL`, SSO-only with
+  `SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`JWT_SECRET` (:81-83, :92), and a Fleet
+  section (:142) and a Fanmass Integration section (:146, rewritten for the
+  per-photo contract; it says the legacy routes answer 410, which holds). The
+  badge is stale: v12.3.48 (:15) against `package.json` 12.9.8.
 
-## 2. ~~The vestigial WebSocket system~~ REMOVED (code) + docs FIXED (messmass#349; re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 23-24; earlier 9544f766, 2026-10-11)
+## 2. ~~The vestigial WebSocket system~~ REMOVED (code) + docs FIXED (messmass#349; re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 23-24; earlier 9544f766, 2026-10-11)
 **Code:** the WebSocket stack was not merely vestigial — it was fully DELETED in
 commit 03b3fde6 (v12.2.0, 2026-08-20): `server/` (incl. `server/websocket-server.js`),
 `hooks/useWebSocket.ts`, and the `ws` + `@types/ws` deps are gone; nothing opens a
 socket (no `new WebSocket(` in app, components, hooks or lib); `NEXT_PUBLIC_WS_URL`
 is consumed nowhere. Live updates are REST + polling only (the unread
-count polls every 30 s, `components/TopHeader.tsx:51`).
+count polls every 30 s, `components/TopHeader.tsx:52`).
 (This register's earlier "server/websocket-server.js exists (251 lines)" line was itself
 stale — the file no longer exists.)
 **Docs (FIXED @ 8271614b):** the live-server claims were removed or relabelled
@@ -526,7 +569,7 @@ docs/operations/operations-roadmap.md (relabelled the item as abandoned, not fut
 Re-checked 2026-10-11 and 2026-11-14 at the lines in ledger 24. The cleanup missed two places that
 carry the same kind of stale stack claim, listed in §10 (both fixed since).
 
-## 3. ~~The docs:audit gate has a hole~~ FIXED (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 25; earlier 9544f766, 2026-10-11)
+## 3. ~~The docs:audit gate has a hole~~ FIXED (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 25; earlier 9544f766, 2026-10-11)
 ~~scripts/docs-consistency-audit.js:93,98 version-header regex matches
 `**Version**: X` and `Version: X` but NOT `**Version:** X` — the exact format in
 docs/features/features-authentication.md:7, docs/api/api-reference.md:7,
@@ -539,7 +582,7 @@ content, header and footer (both files unchanged since 9544f766). Still true: it
 checks path patterns, npm-script existence, version stamps and fleet-map
 freshness, never factual accuracy.
 
-## 4. STALE / MISSING (selected) (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 26-31; earlier 9544f766, 2026-10-11)
+## 4. STALE / MISSING (selected) (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 26-31; earlier 9544f766, 2026-10-11)
 - docs/low-level-design.md is accurate but covers only 4 subsystems (Report Variant
   Period Selector `:11`, whose scope now also lists the global report, Mobile
   Admin Actions `:138`, Unified Admin Entity Forms `:160`, Public Report Shell
@@ -547,20 +590,20 @@ freshness, never factual accuracy.
   auth/integrations/data model). Its :158 (:150 at 9544f766) "no mechanical
   WHAT/WHY blocks" **no longer contradicts a written rule**:
   `docs/coding-standards.md:146` says the same (avoid `WHAT` / `WHY` boilerplate
-  that repeats the name). The tension is with practice — 575 of 767 TS/TSX files
+  that repeats the name). The tension is with practice — 623 of 848 TS/TSX files
   under app/, lib/, components/ and hooks/ carry a `WHAT:` comment (549 of 672 at
-  9544f766). The 27 backticked repo paths the file cites all exist.
+  9544f766). The 28 backticked repo paths the file cites all exist.
 - ~~HANDOVER.md stale by 6 patches (v12.1.89 vs .95)~~ FIXED: `HANDOVER.md:3`
-  reads "Last verified: 2026-11-06 (v12.3.47: ...)", a dated line (`package.json`
-  is 12.3.48).
+  reads "Last verified: 2026-12-05 evening (v12.9.7, ...)", a dated line
+  (`package.json` is 12.9.8).
   ~~its "fanmass always the outbound caller both directions"~~ FIXED in
-  650d4d12: the sentence (`HANDOVER.md:167-169` now, `:130-132` at 9544f766) says
-  fanmass is the caller on every channel except the `/sync` + `/callbacks` pull.
-  Stale again since 8b264603: that pull answers 410 and its code has no caller
+  650d4d12: the sentence (`HANDOVER.md:248-250` today) says fanmass is the caller
+  on every channel except the `/sync` + `/callbacks` pull. That pull answers 410
+  since 8b264603 and its code is removed; a dated note after the sentence says so
   (§11, ledger 92).
 - docs/V3/** (16 files) indexed as Active over a small live surface (16 files
-  in `docs/V3` and among the 227 entries of `docs/_audit/docs.json`;
-  `docs/index.md:35` tags the API spec "(Active)").
+  in `docs/V3` and among the 238 entries of `docs/_audit/docs.json`;
+  `docs/index.md:37` tags the API spec "(Active)").
   ~~12 routes behind a withOrgContext wrapper with a hardcoded org id~~ FIXED
   (#395, 39b6ab9f): 14 v3 route files; 11 go through `withOrgContext`
   (`lib/middleware/v3/orgContext.ts`), which resolves the org per user
@@ -574,11 +617,14 @@ freshness, never factual accuracy.
   that turned every protected event report's 401 into a JSON-parse crash. Spec
   and playbook now say so (spec :22 "Not implemented"); fallback deleted.
 
-## 5. CURRENT (verified — the good news) (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 32-34; earlier 9544f766, 2026-10-11)
-- **docs/design/design-system.md is the most accurate major doc** (v12.3.48 now;
+## 5. CURRENT (verified — the good news) (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 32-34; earlier 9544f766, 2026-10-11)
+- **docs/design/design-system.md is the most accurate major doc** (v12.9.8 now;
   GDS/Mantine/theme all verified: Mantine 8 `:21`, TailAdmin guidance rejected
-  `:31`; the 12 adapter paths in the table under `:38` equal the 12
-  `localAdapters` in `gds-adoption.json`). **Correction:** this entry used to say
+  `:31`; all 12 `localAdapters` of `gds-adoption.json` are in the table under
+  `:38`, but the table calls nine of them `planned` where the manifest says
+  `active` (e6d758e5), and it has three more rows, `UnifiedHashtagInput`,
+  `ReportChart` and `ReportContent`). "Most accurate" is the earlier judgement,
+  not re-assessed. **Correction:** this entry used to say
   the localAdapters are "cross-checked by gds:sync CI". They are not:
   `scripts/gds-sync-packages.sh` only runs `npm ls` on the three GDS packages at
   6.3.0. `npx gds-compliance check --manifest ./gds-adoption.json` does read
@@ -594,40 +640,43 @@ freshness, never factual accuracy.
   contract name `:263`, matching `lib/config.ts:141-143`,
   `lib/fanmassIntegration.ts:77,84,254` and `lib/aiAnalysisSummary.ts:27`; gap: no
   dashboard-snapshot/command/rescan channels). Re-read 2026-11-14: it was
-  rewritten for the per-photo contract (75 lines, Last Updated 2026-10-20) and
+  rewritten for the per-photo contract (88 lines now, Last Updated 2026-12-03) and
   the cited anchors are gone. It still matches the code on what it covers:
   contract `fanmass.messmass.photo-analysis.v2` (`:25`) =
-  `PHOTO_ANALYSIS_CONTRACT` (`lib/fanmassPhotoAnalyses.ts:12`); the integration
-  token `FANMASS_INTEGRATION_TOKEN` with the Messmass fallback (`:51`) =
-  `lib/config.ts:145`, checked by `requireFanmassIntegrationAuth`
-  (`lib/fanmassIntegration.ts:76-89`, 503 at `:79`, 401 at `:86`); legacy
-  endpoints answer 410 (`:49`). The old gap is moot: those channels are retired.
-  One sentence is now wrong: "Fanmass does not create events" (`:15`), while
-  `match-events` creates them (§11, ledger 86).
+  `PHOTO_ANALYSIS_CONTRACT` (`lib/fanmassPhotoAnalyses.ts:16`); the integration
+  token `FANMASS_INTEGRATION_TOKEN` with the Messmass fallback (`:64`) =
+  `lib/config.ts:123`, checked by `requireFanmassIntegrationAuth`
+  (`lib/fanmassIntegration.ts:75-88`, 503 at `:78`, 401 at `:85`); legacy
+  endpoints answer 410 (`:62`). Of the old gap, the dashboard-snapshot and rescan
+  channels are retired; the command routes are live and the guide does not cover
+  them. It names the one case where Fanmass creates an event (`:15`; §11, ledger
+  86).
 - AI-analytics contract-versioning, page-password and integration-token
   internals — verified at the entry points. The contract gate is no longer a
   major-version check in `lib/aiAnalysisSummary.ts` (rewritten into the
   mechanical photo summary, `:26`): the photo intake refuses any other contract
-  string with 409 `CONTRACT_MISMATCH` (`lib/fanmassPhotoAnalyses.ts:12,106-107`,
-  and `:616-617` for tombstones). `requirePageAccess` still gates the report data
-  route, grants are HS256 cookies (`lib/pageAccess.ts`, unchanged since
-  9544f766; rewritten in 9da6727c, v12.3.39, and not re-audited line by line),
-  and `requireFanmassIntegrationAuth` guards all 31 fanmass route files. The
-  distinct()/Stable-API note is true as a rule (`lib/mongodb.ts:13-17`;
-  architecture.md now `:4024-4025`) but one route breaks it (§10, ledger 68).
+  string with 409 `CONTRACT_MISMATCH` (`lib/fanmassPhotoAnalyses.ts:16,134-135`,
+  and `:704-705` for tombstones). `requirePageAccess` still gates the report data
+  route and grants are HS256 cookies. `lib/pageAccess.ts` changed on 2026-12-02
+  (2462e976, 4760c044) and was not re-audited line by line: reads go through
+  `gateScope` (`:399`), which also admits the owner organization's sessions and,
+  while `PAGE_ACCESS_SESSION_BYPASS` is not `enforce` (default `log`, `:366-367`),
+  any signed-in session, which it logs. `requireFanmassIntegrationAuth` guards
+  all 34 fanmass route files. The distinct()/Stable-API note is true as a rule
+  (`lib/mongodb.ts:13-17`) and no `.distinct(` call remains (§10, ledger 68).
 
-## 6. ~~Comment health~~ RESOLVED (messmass#353, re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 35-45; earlier 9544f766, 2026-10-11)
+## 6. ~~Comment health~~ RESOLVED (messmass#353, re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 35-45; earlier 9544f766, 2026-10-11)
 - WHAT/WHY adherence good but uneven: integration/auth surface (lib/fanmass*,
   aiRescan, apiGuards, pageAccess, app/api/integrations/**) is best-in-repo
-  (comments explain tradeoffs). ~~lib/sponsorshipHub.ts is 1432 lines with ZERO
+  (comments explain tradeoffs; "best-in-repo" was not re-assessed). ~~lib/sponsorshipHub.ts is 1432 lines with ZERO
   comments~~ FIXED: it now carries a WHAT/WHY/SOURCES header (`:1-22`)
   explaining it is the single sponsorship-hub read model behind the four
   scopes and three admin surfaces (1453 lines now). (app/api/partners/route.ts
-  is guarded — F-009/#386: `requireAdmin` at `:34,333,402`,
-  `requirePartnerWriteAccess` at `:169`.)
-- 3 TODO/FIXME matches in a 57.3k-LOC lib/ (50.7k at 9544f766, 45k with 8 matches
-  before that), and all three are comments that record a removed TODO
-  (`lib/bitly-aggregator.ts:254,295`, `lib/bitly.ts:447`); a heuristic scan of
+  is guarded — F-009/#386: `requireAdmin` at `:39,378,475`,
+  `requirePartnerWriteAccess` at `:185`.)
+- 2 TODO/FIXME matches in a 64.6k-LOC lib/ (3 in 57.3k at 4995024e, 8 in 45k
+  earlier), and both are comments that record a removed TODO
+  (`lib/bitly-aggregator.ts:254,295`); a heuristic scan of
   `lib/` for commented-out statements (import/export/const/await lines behind
   `//`) finds none.
 - ~~Comments contradicting code (9)~~ ALL RESOLVED, re-verified 2026-09-16.
@@ -643,10 +692,10 @@ freshness, never factual accuracy.
   ~~cameraClient.ts's header/assert comment now names the real inbound endpoints.~~
   Stale again on 2026-10-11 (the comment named two of the four routes that call
   `assertCameraSecret`, added by f49700da and f893e634), **FIXED** in messmass#470:
-  `lib/cameraClient.ts:12-14` names all four (§10, ledger 69). **Stale again on
-  2026-11-14**: six routes call it now (`photo-stats`, 62ce1679, and
-  `partners/[messmassPartnerId]/style-context`, fddeb938, joined), and the
-  comment still names four (§11, ledger 87).
+  the comment named all four (§10, ledger 69). Stale again on 2026-11-14, when
+  two more routes called it (`photo-stats`, 62ce1679, and
+  `partners/[messmassPartnerId]/style-context`, fddeb938); the comment now names
+  all six (`lib/cameraClient.ts:12-16`; §11, ledger 87).
   ~~lib/v3/middleware.ts uses symbolic constants (`DEFAULT_ORG_ID`/`MASTER_ORG_ID`)
   in distinct branches — no hardcoded production org ObjectId.~~ The file is gone:
   39b6ab9f (#395) found its sentinel strings matched no real organization and
@@ -655,12 +704,12 @@ freshness, never factual accuracy.
   `lib/users.ts` (left after e7b82f5c removed that fallback) were corrected
   2026-09-28 (650d4d12). The fit-in-fleet one-pager
   (docs/_audit/messmass-in-the-fleet.md) exists and names the camera
-  frame-context, link-stats and (since 2026-10-12) photo-stats endpoints
-  (`:10-15`), but not style-context (§11, ledger 87). A tenth contradicting
+  frame-context, link-stats, photo-stats and style-context endpoints and the
+  operator routes (`:6-26`; §11, ledger 87); its route counts are behind. A tenth contradicting
   comment turned up in the 2026-10-11 round: `lib/rateLimit.ts:4` (§10, ledger
   70), FIXED in messmass#470 and unchanged since.
 
-## 7. Obsoletion queue (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 46-55; earlier 9544f766, 2026-10-11)
+## 7. Obsoletion queue (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 46-55; earlier 9544f766, 2026-10-11)
 - Dead routes: ~~app/api/me, app/api/images (phantom cookies)~~ FIXED 2026-08-20
   (03b3fde6, v12.2.0); the 4 legacy SSO-validate admin routes: 2 deleted
   2026-09-04 (`/api/admin/{projects,users}`, 8271614b, messmass#386, see §0),
@@ -676,7 +725,7 @@ freshness, never factual accuracy.
   three and `vision-check`). The debug page stayed and still fetches the deleted
   route (`app/debug/hashtag-categories/page.tsx:42`, §11, ledger 91), and the docs
   that named the routes were not updated (§11, ledger 90). Both fixed 2026-11-15
-  (ff6f78e9: the page removed; the docs corrected).
+  (ff6f78e9, not in this clone: the page removed; the docs corrected).
 - Dead components (zero importers): ~~BlockEditor, LandingReportRoot,
   LandingValueChainSection + /api/landing-report~~ FIXED 2026-08-20 (03b3fde6,
   v12.2.0); ~~HashtagInput~~ FIXED 2026-09-08 (messmass#351 leftovers, this
@@ -703,7 +752,7 @@ freshness, never factual accuracy.
   their own changes: the comment, architecture and preflight gates and two
   one-off data scripts) and tracks 140 at 4995024e (28 more, among them the
   snapshot and universal-report index scripts, the SZRT and taxonomy scripts and
-  the partner and photo repair scripts), none in the keep-list by design. ~~The CI forbidden-color
+  the partner and photo repair scripts), none in the keep-list by design (152 tracked today). ~~The CI forbidden-color
   carve-out did NOT clear: `gds-compliance check` still reports 71 findings,
   only 4 of them in scripts/ (all kept seeders) and 65 in app/, components/,
   lib/, hooks/ — the "24, all in scripts/" figure in ci.yml was already stale
@@ -714,9 +763,10 @@ freshness, never factual accuracy.
   exempt lane, now also listed in `themeOwnershipPaths`); the `|| true`
   carve-out is gone and the step blocks CI.
 - DO NOT treat as dead: all /api/integrations/{fanmass,camera}/** (fanmass and
-  camera call them with tokens), /api/public/** (external Bearer), /api/cron/**.
-  Precisely, at 4995024e: 31 fanmass route files (18 at 9544f766; 13 of the 31
-  now answer 410 and are kept as retired endpoints); 10 camera route files (6 at
+  camera call them with tokens), /api/public/** (external Bearer), /api/cron/**
+  (`google-sheets-sync` is unscheduled since 2026-12-02; whether to keep it is not
+  decided here). Precisely, today: 34 fanmass route files (31 at 4995024e, 18 at
+  9544f766; 13 of the 34 answer 410 and are kept as retired endpoints); 10 camera route files (6 at
   9544f766), of which six are called by the camera app behind
   `assertCameraSecret` (`partners`, `sso-session`,
   `events/[messmassEventId]/frame-context`, `events/[messmassEventId]/link-stats`,
@@ -724,10 +774,10 @@ freshness, never factual accuracy.
   and four (`link-partners`, `provision-missing`, and since d5dac0fb
   `link-existing` and `sync-linked`) are operator routes behind the fanmass
   integration token — keep them; the first two are curl-only by design (camera
-  app guide :188-201, which does not know the other two, §11, ledger 87).
-  `endpoints.json` lists 248 routes.
+  app guide :214-228, which names all four).
+  `endpoints.json` lists 262 routes.
 
-## 8. Highest-value fixes, ranked (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 56-60; earlier 9544f766, 2026-10-11)
+## 8. Highest-value fixes, ranked (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 56-60; earlier 9544f766, 2026-10-11)
 1. ~~Remove the `'development_secret'` cron fallback (auth bypass).~~ FIXED
    (messmass#347/#348, §0).
 2. ~~Guard/delete the 8 google-sheet + hashtag-style unauthenticated
@@ -744,14 +794,14 @@ freshness, never factual accuracy.
    app/api/auth/sso/callback/route.ts (both instruct readers to use a 410
    endpoint).~~ FIXED (messmass#349, completed 2026-09-28; §1b).
 
-## 9. Wave 2026-09-16 — documentation audit (Phase 5) and the sweeps it triggered (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 61-66; earlier 9544f766, 2026-10-11)
+## 9. Wave 2026-09-16 — documentation audit (Phase 5) and the sweeps it triggered (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 61-66; earlier 9544f766, 2026-10-11)
 
 Twelve findings (F-025 … F-036) closed, plus four earlier security findings.
 Recorded here because several corrected claims this register had certified.
 
 **architecture.md: 4,665 → 3,799 lines** (3,877 at 9544f766, 3,968 after messmass#470 and
 4,053 at 4995024e, after the camera, dependency and auth sections were added and
-the Fanmass chapter was rewritten). 43 falsifiable claims were verified
+the Fanmass chapter was rewritten; 4,182 today). 43 falsifiable claims were verified
 false; roughly 85% of its file-path and line-count claims failed. Deleted as
 fiction: the Page Styles System (487 lines of invented endpoints and a hook),
 the Formula Validation System (built on a component that does not exist), the
@@ -773,7 +823,7 @@ went wrong, so the drift fails a build instead of accumulating:
 | `tests/comment-counts-match-code.test.ts` | a stated cardinality contradicting the live collection |
 | `tests/admin-only-comments-are-enforced.test.ts` | a route claiming admin-only while guarding on session alone |
 
-All five exist (`package.json:47,48,50`; the two tests under `tests/`).
+All five exist (`package.json:49,50,52`; the two tests under `tests/`).
 Note what they do not catch: `comments:check` accepts a comment that cites an
 existing path while naming too few of them (§10, ledger 69; it happened again,
 §11, ledger 87).
@@ -787,7 +837,8 @@ running app, not inferred — including `/api/hashtag-categories`, which was not
 unguarded but carried a local `validateAdminAccess()` returning true whenever an
 `admin-session` cookie was merely present, i.e. F-003 re-implemented in one file.
 (Now `requireAdmin()` on its three mutating handlers,
-`app/api/hashtag-categories/route.ts:179,275,383`.)
+`app/api/hashtag-categories/route.ts:181,277,385`. The five anonymous-write
+closures were not re-checked on 2026-12-10.)
 
 **Dead code**: 1,610 lines across five modules, each with authoritative-sounding
 comments and zero importers. Plus 70 unreachable CSS selectors, and 86 applied
@@ -806,8 +857,10 @@ dee3bd03 (#390, the 202 orphaned rows removed). The three commits exist; the
 data effect of dee3bd03 was not re-read, because this audit reads no
 production database.
 
-## 10. New drift found 2026-10-11 (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 68-85; found at 9544f766)
-Found while re-reading the entries above. Each has its proof. The ones marked
+## 10. New drift found 2026-10-11 (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 68-85; found at 9544f766)
+Found while re-reading the entries above. Each has its proof. Not re-checked on
+2026-12-10: the double chart-config fetch (71) and the Vercel documentation (80);
+154441c1 (68) and 73bc1e02 (82) are not in this clone. The ones marked
 FIXED were fixed by messmass#470 (the documentation and comment items, one rate
 limit change, two removals); NEW is still open. Line numbers in the entries are
 as found on 2026-10-11; each entry ends with what the 2026-11-14 re-read found.
@@ -855,7 +908,8 @@ as found on 2026-10-11; each entry ends with what the 2026-11-14 re-read found.
    Measures item; `RATE_LIMITS` has seven (`EDITOR_SAVE` came with 9da6727c);
    `docs/architecture.md:2335-2346` and `:3613` now list all seven. Re-read
    2026-11-14: `lib/rateLimit.ts` unchanged since messmass#470; the architecture.md
-   lines are now `:2464-2475` and `:3765`.
+   lines are now `:2464-2475` and `:3765`. Re-read 2026-12-10: `lib/rateLimit.ts`
+   has changed since (entry 71); `RATE_LIMITS` still has seven classes.
 71. **FIXED: the public rate-limit class was keyed on a deleted route.**
    `lib/rateLimit.ts` gave `RATE_LIMITS.PUBLIC` to paths starting with `/stats/`
    or `/hashtag/`; `app/stats` does not exist (the `stats` page type and its 202
@@ -883,7 +937,11 @@ as found on 2026-10-11; each entry ends with what the 2026-11-14 re-read found.
    unchanged, `next.config.js:98-99` still redirects `/hashtag/*`); the
    architecture.md lines are `:2464-2475`. Of the observations, the dashboard
    snapshot push is moot (the route answers 410 since 8b264603), and the second
-   chart-config fetch is now `app/report/[slug]/page.tsx:100`.
+   chart-config fetch is now `app/report/[slug]/page.tsx:100`. Re-read 2026-12-10:
+   the public class now also covers `/organization-report/`,
+   `/interactive-report/`, `/resources` and `/resources/`
+   (`lib/rateLimit.ts:291-302`, used at `:326`); `docs/architecture.md:2549` still
+   lists the first four only.
 72. **FIXED: architecture.md gave a dead URL.** "View:
    `https://messmass.com/stats/<uuid>`": there is no `app/stats`; the example now
    uses `/report/` (`docs/architecture.md:3500`; `:3653` at 4995024e).
@@ -1013,8 +1071,10 @@ as found on 2026-10-11; each entry ends with what the 2026-11-14 re-read found.
    Re-read 2026-11-14: still fixed; the core table rows that mention them are
    `docs/architecture.md:3669,3673`, and the cited code is unchanged.
 
-## 11. New drift found 2026-11-14 (re-verified @ 2c05a04a, 2026-11-25; earlier 4995024e; ledger 86-93)
-Found while re-reading the entries above. Each has its proof. None was fixed by
+## 11. New drift found 2026-11-14 (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e; ledger 86-93)
+Found while re-reading the entries above. Each has its proof. ff6f78e9 and
+c92611bb, cited below, are not in this clone; the resulting code and docs were
+read on 2026-12-10. None was fixed by
 that round, which changed only this page; 86 was fixed the same day (c64f1c43), and
 87 to 91 and 93 on 2026-11-15 (each entry says how); 92 is narrowed to its code.
 
@@ -1081,7 +1141,11 @@ that round, which changed only this page; 86 was fixed the same day (c64f1c43), 
    the names of the two tables. `fanmass_event_drive_photos` is opened through a
    constant in `lib/fanmassDrivePhotos.ts:15` and by name in
    `lib/hashtagReport/measured.ts`; `reportStyles` is a fallback read after
-   `report_styles` (`lib/interactiveReportAggregator.ts:288-289`).
+   `report_styles` (`lib/interactiveReportAggregator.ts:288-289`). Re-read
+   2026-12-10: code opens 76 literal names, the two tables list 68 (13 core, 55
+   other; the sentence at `docs/architecture.md:3737` says 54). Nine are missing
+   (listed in §1), seven of them already at 2c05a04a, and `bitly_sync_logs` is
+   listed but no longer opened.
 90. **FIXED (2026-11-15): deleted debug routes were still documented.** 93305c26
    (2026-11-08) deleted `app/api/debug/{categorized-hashtags,notifications,overview-block,vision-check}`
    and regenerated `docs/_audit/api-reference.md`, but `docs/architecture.md:2033`
@@ -1094,7 +1158,7 @@ that round, which changed only this page; 86 was fixed the same day (c64f1c43), 
    its troubleshooting list starts from `GET /api/notifications` (`:2131`); the
    `/debug` section of `api-reference-complete.md` is gone. Seen while doing it, not
    fixed: that file's coverage figures (341 methods in 228 route files, 2026-10-20)
-   are older than the 248 route files now.
+   are older than the 248 route files of 2026-11-15 (262 today).
 91. **FIXED (2026-11-15): a debug page fetched a deleted route.**
    `app/debug/hashtag-categories/page.tsx:42` fetches `/api/debug/categorized-hashtags`,
    deleted in 93305c26; the page renders only outside production (`notFound()`
@@ -1103,7 +1167,8 @@ that round, which changed only this page; 86 was fixed the same day (c64f1c43), 
    2026-11-15 (ff6f78e9): the page is removed with `components/HashtagCategoryDebug.tsx`
    and `components/HashtagCategoryDebug.module.css`, which only it used; the generated
    route inventory and module catalogue were regenerated (85 pages,
-   `docs/architecture.md:1000`). Production showed a 404 before and after.
+   `docs/architecture.md:1000`). Production showed a 404 before and after. Today the inventory has 94 pages
+   (`docs/architecture.md:1028`).
 92. **FIXED (2026-11-15: text c92611bb, code messmass#561, owner answer 529): HANDOVER.md still described the retired `/sync` + `/callbacks`
    pull, and its code is left without a caller.** `HANDOVER.md:167-169` says
    Fanmass "is the caller on every channel except one: messmass's `/sync` and
@@ -1123,7 +1188,8 @@ that round, which changed only this page; 86 was fixed the same day (c64f1c43), 
    then `config.fanmassBaseUrl` and `config.fanmassApiKey` (`lib/config.ts:143-144`)
    and `FANMASS_BASE_URL` and `FANMASS_API_KEY` in `.env.example:98-102` and the
    Vercel settings: one removal across code, the example environment file and the
-   deployment settings, for its own change.
+   deployment settings, for its own change. Re-read 2026-12-10: that code is gone
+   (messmass#561).
 93. **FIXED (2026-11-15): architecture.md's CSRF module section contradicted the code.**
    "#### 2. CSRF Protection Module" says the double-submit cookie is "secure,
    HttpOnly, SameSite=Lax" (`docs/architecture.md:2500`), that "Middleware sets

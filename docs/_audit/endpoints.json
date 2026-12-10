@@ -55,6 +55,7 @@
   {"path": "/api/analytics/ai/events/[eventId]/rescan", "methods": ["GET", "POST"], "file": "app/api/analytics/ai/events/[eventId]/rescan/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/analytics/ai/events/[eventId]/summary", "methods": ["GET"], "file": "app/api/analytics/ai/events/[eventId]/summary/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/analytics/ai/events", "methods": ["GET"], "file": "app/api/analytics/ai/events/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
+  {"path": "/api/analytics/ai/flagged-photos", "methods": ["GET"], "file": "app/api/analytics/ai/flagged-photos/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/analytics/ai/variables", "methods": ["GET"], "file": "app/api/analytics/ai/variables/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/analytics/benchmarks", "methods": ["GET"], "file": "app/api/analytics/benchmarks/route.ts", "auth_markers": ["requireSession"], "no_auth_marker": false},
   {"path": "/api/analytics/compare/partners", "methods": ["GET"], "file": "app/api/analytics/compare/partners/route.ts", "auth_markers": ["requireSession"], "no_auth_marker": false},

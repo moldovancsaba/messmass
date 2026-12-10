@@ -144,8 +144,12 @@ Go to `/admin/analytics` first, then choose the lens that matches the decision:
 Each card is a crop Fanmass sent as the proof of a brand or club. You can confirm it, reject it, correct it, send it back with a note, or add one of your own. Your decision always wins and is kept when Fanmass sends the same item again.
 
 - **Needs review** lists named samples nobody has decided on, weakest first.
-- **Unnamed (no brand or club yet)** lists things Fanmass found but cannot name. Choose **Name it…**, give the name and say whether it is a brand or a club, or choose **Reject** if it is neither. An unnamed find is not counted anywhere and never appears in a report. **Restore to automatic** undoes a name.
+- **Unnamed (no brand or club yet)** lists things Fanmass found but cannot name. Choose **Name it…**, give the name and say whether it is a brand or a club, or choose **Reject** if it is neither. An unnamed find is not counted anywhere and never appears in a report. **Restore to automatic** undoes a name. A word Fanmass read on several uploaded photos appears here once; the name you give it counts on every uploaded photo with that word.
 - A **Logo match** counts as proof only after you confirm or correct it.
+
+#### Flagged photos (`/admin/analytics/ai`)
+
+The safety check looks for nudity and sexual pictures only. Press **Show flagged photos** on the AI analytics page (all events, and folder photos in no event) or in an event's **Content safety check**. A linked photo opens in Camera. For any other, search for its name: an uploaded photo is in the zip you uploaded, the rest are in the photo folders on the Fanmass computer. Nothing is hidden or deleted by the check.
 
 ## Sharing Model
 

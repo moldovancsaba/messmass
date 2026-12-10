@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (261 endpoints, including the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (262 endpoints, including the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 261 of 261 routes documented, enforced by
+Coverage: 262 of 262 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -91,6 +91,7 @@ All reads; the aggregation store is `analytics_aggregates` / `partner_analytics`
 | /api/analytics/ai/events/[eventId]/summary | GET | getAdminUser + admin role | — | `{success,data}` or 404 `SUMMARY_NOT_FOUND` | reads the Messmass roll-up derived from active per-photo results |
 | /api/analytics/ai/events/[eventId]/photos | GET | getAdminUser + admin role | `?limit&offset` | `{success,data:{eventId,photos[],total,limit,offset}}` | reads Camera findings, or with `source=upload&offset=N`, one consented event upload with its full analysis and evidence |
 | /api/analytics/ai/events | GET | getAdminUser + admin role | `?limit` | `{success,data[]}` | derives event analytics rows and counts from active per-photo results; no coverage/progress claims |
+| /api/analytics/ai/flagged-photos | GET | getAdminUser + admin role | `?eventId` | `{success,data:{photos[]}}`, 401, 403, 422 | reads flagged rows of `fanmass_camera_photo_analyses`, `fanmass_event_drive_photos`, event names from `projects`; no writes |
 | /api/analytics/ai/variables | GET | getAdminUser + admin role | — | 410 `AI_VARIABLE_FILL_RATES_RETIRED` | no reads or writes |
 | /api/analytics/benchmarks | GET | requireSession | `?category&metric&period` | benchmark stats | reads `analytics_aggregates` |
 | /api/analytics/compare/partners | GET | requireSession | `?partnerIds&metrics` | comparison series | reads `partner_analytics` |
@@ -402,10 +403,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **225** |
+| Fully guarded (every method) | **226** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **31** |
-| **Total** | **261** |
+| **Total** | **262** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first

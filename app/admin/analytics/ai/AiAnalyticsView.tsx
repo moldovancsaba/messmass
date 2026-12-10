@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
 import styles from './AiAnalyticsView.module.css';
+import FlaggedPhotos from './FlaggedPhotos';
 
 interface AiPartnerSummary {
   id: string;
@@ -260,6 +261,10 @@ export default function AiAnalyticsView() {
         <p className={styles.note}>
           People model estimates are photo-level summed estimates, distinct from bounding boxes and unique attendee counts. The result count is how many analyses Messmass received; it is not the number of eligible Camera photos and does not imply event completion.
         </p>
+      </AnalyticsSectionCard>
+
+      <AnalyticsSectionCard title="Flagged photos" subtitle="Checked for nudity and sexual pictures only. A person decides about a flagged photo; nothing is hidden or deleted. Folder photos placed in no event are listed here too.">
+        <FlaggedPhotos />
       </AnalyticsSectionCard>
 
       <AnalyticsSectionCard title="Events" subtitle={`Showing ${visibleEvents.length} of ${events.length} events with Fanmass photo results or analysis in progress`} actions={<button type="button" className="btn btn-secondary" onClick={() => void load()}>Refresh</button>}>

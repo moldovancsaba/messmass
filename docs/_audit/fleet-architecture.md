@@ -8,9 +8,18 @@ camera/fanmass/try-on/savetheworld carry pointers to it
 (savetheworld: `docs/_audit/savetheworld-in-the-fleet.md`). Header-less by
 design (docs:audit version gate).
 
-Verified messmass `2c05a04a` (E2 and E4 re-verified 2026-11-25, see below; earlier `832dfcee` 2026-11-14) · camera
+Verified messmass `08781d73` (2026-12-10, messmass side only, see the pass below) · camera
 `8b99e60` · fanmass `f3fa7cb` · try-on `1ccd284` · savetheworld `d87c776`
-(2026-09-28). Everything else on the messmass side was last read at `7aa072cf`.
+(2026-09-28).
+
+**2026-12-10 pass (messmass `08781d73`, v12.9.8, plus the flagged-photos change committed with
+this note; no other repository was read).** Re-read: the messmass
+side of E2 to E6, the messmass crons and deploy gate, and the messmass security
+notes. Not verified: E1, E7, E8 and the other repositories' half of every edge;
+production data and counts (the figures in the 2026-10-20 paragraph included);
+Vercel variables and settings; the live page-access bypass mode and R2 token; the
+five anonymous-write closures and the API-key role gate. No tests or gates were
+run apart from `docs:audit` and `inventory:check`. Line numbers were refreshed only where re-read.
 
 **2026-10-20 integration architecture update.** Camera owns event/submission
 records, consent, identity, retention, and vetting; Camera does not enqueue or
@@ -88,9 +97,12 @@ current-HEAD markers, not fresh reads of those edges.
 ## 2026-10-02 operational notes
 *(State as of 2026-10-02. Since then, on 2026-10-10, the try-on integration and the
 image.direct callback were removed from camera, and camera runs three crons again;
-see the 2026-10-11 pass above. The try-on and fanmass services were not re-checked.)*
+see the 2026-10-11 pass above. The try-on and fanmass services were checked on this Mac on 2026-12-10, below.)*
 
-- **try-on and fanmass are paused on purpose** (owner, 2026-09-29/30): the
+- **try-on is paused; fanmass runs again.** Checked 2026-12-10:
+  `com.fanmass.supervisor` is running and ports 8787, 27017 and 11434 are open; no
+  try-on job is loaded and port 7860 is closed. The rest of this bullet describes
+  the pause of 2026-09-29/30 (owner), when the
   launchd jobs are stopped and disabled and ports 7860, 8787, 27017 and 11434
   are closed. Effects: E1's queue is unprocessed (no job has been created since
   2026-09-11 and camera now has `tryOn.enabled` off on every event); E3's media
@@ -180,7 +192,8 @@ shared Atlas queue) and E8 (camera ↔ image.direct) no longer exist on camera's
 side and are not drawn. Direction is the direction
 of the **call**, not of the data: try-on has no public inbound address, and
 Fanmass reads Camera Atlas and sends one photo result or tombstone at a time to
-Messmass. E2's event-summary integration remains for non-Camera Fanmass batches.
+Messmass. E2's event-summary integration is retired: the `analysis-summary` route
+answers 410 and messmass does not call fanmass.
 
 ## Edge contracts
 
@@ -249,15 +262,22 @@ Camera deletion/ineligibility uses the matching photo tombstone. Authentication
 uses `FANMASS_INTEGRATION_TOKEN`. Messmass checks the exact Camera event ID and
 partner ID against the linked Messmass event before it stores the result.
 
-Re-verified at messmass `2c05a04a` (2026-11-25; earlier `832dfcee`, 2026-11-14). Fanmass creates no partners,
+Re-verified at messmass `08781d73` (2026-12-10, messmass side only; earlier
+2026-11-25). Fanmass creates no partners,
 report variables or event summaries and sends no projected reach, completion or
 coverage values. Messmass owns the event aggregate and report variables, derived
 from received photo rows only. Since 2026-11-14 Fanmass also calls, all with the
 same token (`requireFanmassIntegrationAuth`):
-- drive photos (the SZRT library) one record per photo, into their event or the
-  library: `POST /api/integrations/fanmass/events/{id}/drive-photos`,
+- drive photos (the SZRT library, and photos of a consented zip upload: basis
+  `messmass_upload_consent`, with `uploadDetails` holding the result and JPEG
+  evidence) one record per photo, into their event or the library: `POST /api/integrations/fanmass/events/{id}/drive-photos`,
   `POST /api/integrations/fanmass/drive-photos` (`lib/fanmassDrivePhotos.ts`),
   each with its photo hashtags;
+- the zip uploads themselves: `GET /api/integrations/fanmass/photo-uploads`,
+  `GET .../photo-uploads/{uploadId}/parts/{index}` and
+  `POST .../photo-uploads/{uploadId}/status`;
+- evidence catalogue reads:
+  `GET /api/integrations/fanmass/evidence-training?catalogue=artwork|sports|brands`;
 - the event of a sports match it holds photos of, made exactly as Quick Add's
   match builder makes it, Camera mirror included, never twice:
   `POST /api/integrations/fanmass/match-events` (`lib/fanmassMatchEvents.ts`);
@@ -272,7 +292,8 @@ their remaining compatibility routes return `410 Gone`. The old `/admin/fanmass`
 event dashboard redirects to the canonical photo-level AI Analytics page.
 
 Fanmass's separate operational command queue remains an operations channel; it
-is not an analytics result channel. Camera photo delivery has its own durable
+is not an analytics result channel (it carries, for example, `event.reanalyse`).
+Camera photo delivery has its own durable
 single-photo outbox and does not depend on that command queue.
 
 ### E3 · Camera Atlas source → Fanmass queue → Messmass photo results
@@ -284,6 +305,8 @@ result, delivery-outbox, and cleanup records only in its own
 `fanmass_camera_pipeline` database. There is no Camera queue producer or Camera
 image-feed route. Fanmass delivers individual analysis results to Messmass over
 the authenticated per-photo API; it does not call Camera back.
+(2026-12-10: only the Messmass receiving side was read. The production and
+release-gate statements in this section were not checked.)
 
 - **Discovery and recovery:** Fanmass uses Atlas change streams for low latency
   and bounded resumable source/queue/result scans for recovery after missed
@@ -306,7 +329,7 @@ the authenticated per-photo API; it does not call Camera back.
 - **Result and reporting:** per-photo detail and boxes are stored in Fanmass,
   then sent individually to
   `POST /api/integrations/fanmass/events/{eventId}/photos/{photoId}`. The
-  `fanmass.messmass.photo-analysis.v1` payload includes Camera partner/event/
+  `fanmass.messmass.photo-analysis.v2` payload (any other contract gets 409) includes Camera partner/event/
   photo IDs, source revision, analysis generation, normalized report values,
   boxes, and allowlisted per-photo analysis. A durable outbox retries failed
   sends. Messmass stores a row in `fanmass_camera_photo_analyses`, acknowledges
@@ -337,17 +360,17 @@ the staged Camera/Fanmass source branches. The shared-secret email route is
 unrelated and remains.
 
 ### E4 · messmass ↔ camera (master data + session + email)
-Verified messmass `2c05a04a` (2026-11-25: `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
-`lib/cameraPartnerSync.ts`, `lib/cameraThemeNotify.ts`, `app/api/integrations/camera/*` and `app/api/auth/sso/*` re-checked against `832dfcee`; auth and payload contracts unchanged) · camera `50ac93b` (both sides re-read 2026-09-16;
+Verified messmass `08781d73` (2026-12-10; the 2026-11-25 pass over `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
+`lib/cameraPartnerSync.ts`, `lib/cameraThemeNotify.ts`, `app/api/integrations/camera/*` and `app/api/auth/sso/*` compared them with `832dfcee`) · camera `50ac93b` (both sides re-read 2026-09-16;
 messmass side re-checked 2026-09-28; re-read 2026-10-11 at messmass `e52eda13`:
-the line references below still hold, the only changes are the additions listed
+the line references below held then, the only changes are the additions listed
 under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
 `lib/messmassClient.ts` and `app/api/internal/messmass/*`). **Bidirectional.**
 - **messmass → camera (master, outbound)**: messmass is master; provisions
   organizations/partners/events into camera via
   `/api/internal/messmass/{organizations,partners,events}`, writing back
   cameraOrganizationId/cameraPartnerId/externalRefs.camera (messmass
-  lib/cameraProvision.ts:13-56, lib/cameraClient.ts:99-109). Auth
+  lib/cameraProvision.ts:13-56, lib/cameraClient.ts:110-118). Auth
   `x-messmass-secret` (or Bearer) = CAMERA_MESSMASS_INTERNAL_SECRET, camera
   verifies via assertInternalMessmassSecret (lib/messmass/internal.ts:14-25,
   fail-closed).
@@ -357,7 +380,7 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
   app/api/partners/route.ts + [partnerId]/route.ts via lib/messmassClient.ts
   `pushPartnerToMessmass` (:113-132),
   header `x-camera-secret` + Bearer = the SAME CAMERA_MESSMASS_INTERNAL_SECRET;
-  messmass verifies via assertCameraSecret, lib/cameraClient.ts:16). The former
+  messmass verifies via assertCameraSecret, lib/cameraClient.ts:18). The former
   "reverse direction does not exist" doc error is fixed: messmass
   docs/guides/guides-tutorial-camera-app.md:24 now says bidirectional.
 - **Cross-app session (both directions)**: each app's SSO callback forwards the
@@ -399,6 +422,18 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
     redirects the old `/admin/tryon/vetting` address to it, and `/admin/vetting`
     sends an `eventId` to that event's own Vetting tab (global admins only; any other
     user lands on `/admin`).
+- **Also on the messmass side** (read 2026-12-10; camera's side of these was not):
+  - `GET /api/integrations/camera/partners/{id}/style-context` (camera → messmass,
+    same shared secret);
+  - four operator routes under `/api/integrations/camera/` (`link-partners`,
+    `provision-missing`, `link-existing`, `sync-linked`), which take the Fanmass
+    integration token, not the camera secret;
+  - links into camera: the event page's vetting link
+    (`app/admin/events/[id]/page.tsx:193`), the AI summary's
+    `/admin/events/{id}/analysis` (`lib/aiAnalysisSummary.ts:180`) and, from the
+    flagged-photos change, its review link
+    `/admin/events/{cameraMongoId}/analysis/fanmass/review?photo=`
+    (`lib/flaggedPhotos.ts:69`).
 - **Email**: camera is the only sender. messmass calls camera
   `POST /api/internal/email/send` with `x-messmass-secret` + Bearer
   (lib/emailNotifications.ts:45-50; skipped when CAMERA_BASE_URL /
@@ -411,7 +446,7 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
 ### E5 · all apps → SSO (sso.doneisbetter.com)
 Verified consumer-side only (SSO repo not in scope).
 - **messmass**: CONFIDENTIAL client — client secret, PKCE skipped when
-  SSO_CLIENT_SECRET is set (lib/auth/ssoOAuth.ts:9-11, :74, :149-171). Local
+  SSO_CLIENT_SECRET is set (lib/auth/ssoOAuth.ts:9-12, :86-90, :136-195). Local
   login retired: POST /api/admin/{login,register} → 410 Gone. Two legacy
   routes still validate against the retired `{SSO_BASE_URL}/api/validate`
   (app/api/admin/projects/[id]/route.ts:16, app/api/admin/permissions/route.ts:16
@@ -437,11 +472,15 @@ Verified consumer-side only (SSO repo not in scope).
   (key, session cookie, or same-origin browser image load; app.py:346-368,
   7 uses).
 - **Common**: all three decode but do NOT cryptographically verify the ID token
-  (messmass ssoOAuth.ts:189-196, camera sso.ts:299, fanmass sso_oauth.py:122-127;
+  (messmass ssoOAuth.ts:202, camera sso.ts:299, fanmass sso_oauth.py:122-127;
   trusting TLS from the token endpoint) — a shared, deliberate design choice
   worth a single fleet note. Access requires the central per-app permission
   store to return approved. The cross-app session paths in E4 use userinfo,
   not the ID token.
+- **SSO → messmass (privacy erasure)**: messmass serves
+  `DELETE /api/integrations/privacy/erase-camera-photo` for SSO, behind
+  `MESSMASS_PRIVACY_ERASURE_SECRET`; it tombstones one Camera photo's analysis and
+  rebuilds the event totals. The caller in the SSO repository was not read.
 
 ### E6 · external tail
 - **Providers (try-on)**: Segmind IDM-VTON (api.segmind.com), fal/FASHN v1.6
@@ -449,14 +488,17 @@ Verified consumer-side only (SSO repo not in scope).
   provider with automatic fallback ladders. Circuit breaker under all calls.
 - **Vercel Blob / ImgBB**: try-on publishes results to Vercel Blob (required)
   with ImgBB as optional mirror; camera photo upload (lib/imgbb/upload.ts);
-  messmass browser-direct upload (NEXT_PUBLIC_IMGBB_API_KEY,
-  lib/imgbbClientUpload.ts).
-- **Cloudflare R2 (logos)**: partner logos live in one public bucket,
-  `messmass-logos`, written by messmass (`lib/logoStorage.ts`, Cloudflare REST API
-  at `api.cloudflare.com`; `docs/operations/logo-storage.md`). camera accepts only
-  that exact address for logos (`LOGO_STORAGE_HOST`, camera `lib/imgbb/url.ts`).
-- **messmass enrichment**: Bitly, Google Sheets+Drive, football-data.org,
-  api-sports.io, thesportsdb.com (docs/_audit/outbound-hosts.json).
+  messmass uploads go from the browser to its own `/api/media/upload`, which
+  stores them in R2 and mirrors them to ImgBB from the server (route.ts:94).
+- **Cloudflare R2**: messmass writes two buckets with `CLOUDFLARE_R2_API_TOKEN`:
+  the public `messmass-logos` (partner logos, and also brand logos, report images
+  and evidence crops; `lib/logoStorage.ts`, `lib/mediaStorage.ts`, Cloudflare REST
+  API at `api.cloudflare.com`; `docs/operations/logo-storage.md`) and the private
+  `messmass-photo-uploads` (upload zips; `lib/photoUploadStorage.ts`). camera
+  accepts only the public bucket's exact address for logos (`LOGO_STORAGE_HOST`, camera `lib/imgbb/url.ts`).
+- **messmass enrichment**: Google Sheets+Drive, football-data.org, api-sports.io,
+  thesportsdb.com, Open-Meteo, and map tiles (OpenStreetMap, CARTO, MapLibre)
+  (docs/_audit/outbound-hosts.json). Bitly is no longer called.
 - **fanmass**: Ollama/qwen2.5vl (default) or local Gemma/LiteRT fallback; local
   YOLO; Google Drive (local mount preferred over REST); Wikipedia + TheSportsDB
   egress from the entity-logo researcher (now documented in
@@ -545,8 +587,10 @@ and its commit log at `d19ec26`; its code was not read in this pass.
   (sso.doneisbetter.com).
   Production auto-deploys from git on every push to `main` and does not wait
   for GitHub Actions CI (verified 2026-09-28 via the Vercel API: the production
-  SHA equalled `origin/main` for all four). Crons via vercel.json (messmass:
-  bitly sync and refresh, analytics-aggregation, google-sheets sync; camera, re-read
+  SHA equalled `origin/main` for all four). messmass has since added a gate: a
+  Vercel deployment check requires the CI job `Verify` before promotion
+  (messmass#580, `.github/workflows/ci.yml:15-19`; the Vercel setting itself was
+  not checked). Crons via vercel.json (messmass: analytics-aggregation only; camera, re-read
   2026-10-11: the weekly activity export, the daily picture check and the daily
   follow-up e-mail, each of which answers 403 and does nothing until `CRON_SECRET`
   is set on the Vercel project).
@@ -558,7 +602,8 @@ and its commit log at `d19ec26`; its code was not read in this pass.
   agents (`com.tryon.app-server` on `127.0.0.1:7860`, `com.tryon.camera-worker`).
   All local services `KeepAlive=true`; secrets from `.env.*` files, never the
   plists.
-  **Both are stopped and disabled since 2026-09-29/30 (owner decision).**
+  **try-on is stopped and disabled since 2026-09-29/30 (owner decision);
+  fanmass was stopped then and runs again (checked 2026-12-10).**
 - **image.direct** (renderer, no live edge to camera since E8 was removed): Vercel
   app `imagedirect.vercel.app`, a local Mac worker, R2 for results, its own Atlas
   database.
@@ -591,12 +636,14 @@ State as of 2026-09-28; every item below is closed.
   fallback removed (analytics-aggregation fails closed), the 8 google-sheet
   routes + `POST /api/admin/hashtag-style` require a session. messmass#348 —
   CLOSED (97870f16, v12.3.17): the two remaining fail-open cron variants
-  (`/api/bitly/sync`, `/api/cron/bitly-refresh`) fail closed and the Bitly cron
-  actually fires. messmass#386 — CLOSED (8271614b, v12.3.18): every debt read
+  (`/api/bitly/sync`, `/api/cron/bitly-refresh`) were made to fail closed (both
+  routes and the Bitly cron were removed later, cf8718e0). messmass#386 — CLOSED (8271614b, v12.3.18): every debt read
   route guarded per verified caller, the two stale-SSO admin collection routes
   + lib/ssoClient.ts deleted. Page-password-protected pages now issue a signed
-  HttpOnly grant cookie and their data routes call requirePageAccess
-  (lib/pageAccess.ts:2-12, :125).
+  HttpOnly grant cookie and their data routes call requirePageAccess or gateScope
+  (lib/pageAccess.ts:488, :399). The gate also admits the owner organization's
+  sessions and, until `PAGE_ACCESS_SESSION_BYPASS=enforce` is set (default `log`,
+  :366-367), any signed-in session, which it logs (2462e976, 2026-12-02).
 - **messmass security wave 2026-09-16/17** (#388–#397, all CLOSED):
   admin-session cookie HS256-verified in middleware and permissions narrowed by
   role (#392/#391, 502b72f6); the server decides page protection (#393/#389,
@@ -606,7 +653,8 @@ State as of 2026-09-28; every item below is closed.
   e7b82f5c). Alongside: five anonymous-write routes closed (a76aa66e) and
   admin-only comments enforced (#400/#406/#407, c193e331). 12.3.37 then
   role-gated API-key management (`/api/admin/local-users/[id]/api-access`,
-  7aa072cf).
+  7aa072cf). The anonymous-write closures and this role gate were not re-checked
+  on 2026-12-10.
 
 ## How to keep this true (P6)
 Any change to a shared collection, cross-app endpoint, or integration token

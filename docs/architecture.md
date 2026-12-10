@@ -141,25 +141,25 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 146 | `components/` |
-| **Utility Modules** | 286 | `lib/` |
+| **Utility Modules** | 287 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 94 | `app/**/page.tsx` |
-| **API routes** | 261 | `app/api/**/route.ts` |
+| **API routes** | 262 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 132 | 185 |
+| `lib/config.ts` | 133 | 185 |
 | `lib/mongodb.ts` | 115 | 112 |
 | `lib/logger.ts` | 109 | 392 |
 | `lib/apiGuards.ts` | 99 | 390 |
-| `lib/auth.ts` | 95 | 118 |
+| `lib/auth.ts` | 96 | 118 |
+| `lib/fanmassIntegration.ts` | 53 | 331 |
 | `lib/db.ts` | 53 | 17 |
-| `lib/fanmassIntegration.ts` | 52 | 331 |
 | `lib/apiClient.ts` | 48 | 258 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
@@ -1124,7 +1124,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (261)
+### API routes (262)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1194,6 +1194,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/analytics/ai/events/[eventId]/photos` | GET | `getAdminUser` |
 | `/api/analytics/ai/events/[eventId]/rescan` | GET, POST | `getAdminUser` |
 | `/api/analytics/ai/events/[eventId]/summary` | GET | `getAdminUser` |
+| `/api/analytics/ai/flagged-photos` | GET | `getAdminUser` |
 | `/api/analytics/ai/variables` | GET | `getAdminUser` |
 | `/api/analytics/benchmarks` | GET | `requireSession` |
 | `/api/analytics/compare` | GET | `requireSession` |

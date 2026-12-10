@@ -7,6 +7,7 @@ import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
 import type { PhotoUpload } from '@/lib/photoUploads';
 import styles from './AiEventReport.module.css';
+import FlaggedPhotos from '../FlaggedPhotos';
 
 type Counts = Record<string, number>;
 interface Mention { name: string; count: number }
@@ -258,6 +259,7 @@ export default function AiEventReportView() {
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photos not checked</dt><dd className={styles.metricValue}>{summary.moderationPhotosUnchecked ?? 0}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Flagged share of checked photos</dt><dd className={styles.metricValue}>{summary.moderationPhotosReviewed ? `${Math.round(((summary.moderationFlaggedPhotos || 0) / summary.moderationPhotosReviewed) * 1000) / 10}%` : 'Not available'}</dd></div>
         </dl>
+        {!!summary.moderationFlaggedPhotos && <FlaggedPhotos eventId={eventId} />}
       </AnalyticsSectionCard>
       <CountsTable title="Flagged categories" counts={summary.prohibitedContentCounts} />
       <CountsTable title="Check severity" counts={summary.moderationSeverityCounts} />

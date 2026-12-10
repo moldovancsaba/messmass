@@ -36,6 +36,7 @@ photo-level result. Messmass is the only owner of event report aggregation.
 - `GET /api/analytics/ai/events`
 - `GET /api/analytics/ai/events/[eventId]/summary`
 - `GET /api/analytics/ai/events/[eventId]/photos`
+- `GET /api/analytics/ai/flagged-photos[?eventId=]`: the photos the content safety check flagged (Camera, upload, folder), admin only
 
 The former coverage and variable-catalogue endpoints return `410 Gone`; they
 reported event completion or fill-rate concepts that the photo-result contract
