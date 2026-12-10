@@ -122,6 +122,7 @@ function PredictiveEntityInput({
 
 const FILTERS: Array<[string, string]> = [
   ['needs_review', 'Needs review (weakest first)'],
+  ['unnamed', 'Unnamed (no brand or club yet)'],
   ['needs_investigation', 'Needs investigation'],
   ['confirmed', 'Confirmed'],
   ['corrected', 'Corrected'],
@@ -132,6 +133,7 @@ const FILTERS: Array<[string, string]> = [
 const PAGE = 20;
 const MAX_IMAGE_BYTES = 1_400_000;
 const pct = (v: number | null) => (v === null ? 'n/a' : `${Math.round(v * 100)}%`);
+const TIER_LABELS: Record<string, string> = { text_read: 'Text read', model_identified: 'Model guess', reference_match: 'Logo match' };
 
 async function call(url: string, method: string, body?: unknown): Promise<{ ok: boolean; data: any }> {
   const csrf = await ensureCsrfToken();
@@ -473,11 +475,11 @@ export default function SzrtEvidenceReviewPage() {
             return (
               <li key={row.id} className={styles.card}>
                 <div className={styles.cropFrame}>
-                  <img src={row.cropUrl} alt={`Crop for ${row.name}`} loading="lazy" />
+                  <img src={row.cropUrl} alt={row.unnamed ? 'Crop of a find without a name' : `Crop for ${row.name}`} loading="lazy" />
                 </div>
                 <div className={styles.body}>
                   <h2 className={styles.name}>
-                    <span>{row.name}</span>
+                    <span>{row.unnamed ? 'Unnamed' : row.name}</span>
                     <span className={styles.badge}>{row.entityKind}</span>
                     <span className={styles.badge}>{row.origin}</span>
                     {review ? (
@@ -491,7 +493,7 @@ export default function SzrtEvidenceReviewPage() {
                     <span>
                       {human
                         ? 'Added by a person'
-                        : `${row.tier === 'text_read' ? 'Text read' : 'Model guess'} · ${row.match ?? 'n/a'}`}
+                        : `${TIER_LABELS[row.tier] ?? row.tier}${row.match ? ` · ${row.match}` : ''}`}
                     </span>
                     {!human && <span>Text confidence {pct(row.ocrConfidence)}</span>}
                     {!human && <span>Overall {pct(row.confidence)}</span>}
@@ -507,7 +509,7 @@ export default function SzrtEvidenceReviewPage() {
                       {review.note && <span>“{review.note}”</span>}
                       {review.original && (
                         <span>
-                          was: {review.original.name} ({review.original.entityKind})
+                          was: {review.original.name || 'unnamed'} ({review.original.entityKind})
                         </span>
                       )}
                     </div>
@@ -515,7 +517,7 @@ export default function SzrtEvidenceReviewPage() {
                   {editing === row.id ? (
                     <div className={styles.inline}>
                       <div className={styles.field}>
-                        <label htmlFor={`${baseId}-edit-${row.id}`}>Correct name</label>
+                        <label htmlFor={`${baseId}-edit-${row.id}`}>{row.unnamed ? 'Name' : 'Correct name'}</label>
                         <PredictiveEntityInput
                           inputId={`${baseId}-edit-${row.id}`}
                           value={draft.name}
@@ -541,7 +543,7 @@ export default function SzrtEvidenceReviewPage() {
                         className={`${styles.button} ${styles.primary}`}
                         onClick={() => void act(row, { action: 'correct', name: draft.name, kind: draft.kind })}
                       >
-                        Save correction
+                        {row.unnamed ? 'Save name' : 'Save correction'}
                       </button>
                       <button type="button" className={styles.button} onClick={() => setEditing(null)}>
                         Cancel
@@ -551,12 +553,12 @@ export default function SzrtEvidenceReviewPage() {
                     <div className={styles.actions}>
                       <input
                         className={styles.input}
-                        aria-label={`Review note for ${row.name}`}
+                        aria-label={`Review note for ${row.unnamed ? 'this unnamed find' : row.name}`}
                         placeholder="Note (required to send back)"
                         value={notes[row.id] ?? ''}
                         onChange={(e) => setNotes({ ...notes, [row.id]: e.target.value })}
                       />
-                      {review?.status !== 'confirmed' && review?.status !== 'corrected' && !human && (
+                      {review?.status !== 'confirmed' && review?.status !== 'corrected' && !human && !row.unnamed && (
                         <button
                           type="button"
                           className={styles.button}
@@ -582,7 +584,7 @@ export default function SzrtEvidenceReviewPage() {
                           setDraft({ name: row.name, kind: row.entityKind, note: '' });
                         }}
                       >
-                        Correct…
+                        {row.unnamed ? 'Name it…' : 'Correct…'}
                       </button>
                       {review?.status !== 'needs_investigation' && (
                         <button

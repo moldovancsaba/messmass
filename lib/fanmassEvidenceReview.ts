@@ -1,7 +1,7 @@
 // Human-in-the-loop review of the global evidence library: the proof behind every brand and club figure Fanmass
 // produces, for any project or event. Optional to use, always possible: a person can read every sample (including
 // weak ones and rejected ones), confirm it, reject it, correct the name or kind it was matched to (via predictive
-// entity selection or adding a new name), send it back for further investigation with a note, add a sample of
+// entity selection or adding a new name), name a find Fanmass could not name, send it back for further investigation with a note, add a sample of
 // their own, or delete one they added. Every decision is also training data for the whole system:
 // `listTrainingRules` turns them into rules Fanmass applies to every later analysis, whatever the project.
 //
@@ -33,7 +33,7 @@ import { storeMedia } from './mediaStorage';
 export const REVIEW_PAGE_LIMIT = 100;
 export const MAX_OVERRIDES = 5000;
 
-export type ReviewFilter = 'needs_review' | 'needs_investigation' | 'confirmed' | 'rejected' | 'corrected' | 'human' | 'all';
+export type ReviewFilter = 'needs_review' | 'unnamed' | 'needs_investigation' | 'confirmed' | 'rejected' | 'corrected' | 'human' | 'all';
 export type ReviewAction = 'confirm' | 'reject' | 'correct' | 'investigate' | 'restore';
 
 type Cursor = { sort: (s: unknown) => Cursor; skip: (n: number) => Cursor; limit: (n: number) => Cursor; toArray: () => Promise<unknown[]> };
@@ -48,7 +48,7 @@ type ReviewCollection = {
 export type ReviewDb = { collection: (name: string) => ReviewCollection };
 
 const KINDS = new Set(['brand', 'club']);
-const REVIEW_FILTERS = new Set(['needs_review', 'needs_investigation', 'confirmed', 'rejected', 'corrected', 'human', 'all']);
+const REVIEW_FILTERS = new Set(['needs_review', 'unnamed', 'needs_investigation', 'confirmed', 'rejected', 'corrected', 'human', 'all']);
 const ACTIONS = new Set(['confirm', 'reject', 'correct', 'investigate', 'restore']);
 
 
@@ -70,7 +70,9 @@ export async function listEvidenceForReview(
 ): Promise<{ total: number; limit: number; offset: number; rows: Array<BrandEvidenceDoc & { id: string }> }> {
   const status = (REVIEW_FILTERS.has(input.status ?? '') ? input.status : 'needs_review') as ReviewFilter;
   const filter: Record<string, unknown> = {};
-  if (status === 'needs_review') Object.assign(filter, { review: { $exists: false }, source: { $ne: 'human' } });
+  // Unnamed finds have their own list: there is nothing to confirm in them, and they would bury the named ones
+  if (status === 'needs_review') Object.assign(filter, { review: { $exists: false }, source: { $ne: 'human' }, unnamed: { $ne: true } });
+  else if (status === 'unnamed') Object.assign(filter, { review: { $exists: false }, unnamed: true });
   else if (status === 'human') filter.source = 'human';
   else if (status !== 'all') filter['review.status'] = status;
   if (input.kind && KINDS.has(input.kind)) filter.entityKind = input.kind;
@@ -110,14 +112,15 @@ export async function reviewEvidence(
   let update: Record<string, unknown>;
   if (action === 'restore') {
     const original = doc.review?.original;
-    update = { $unset: { review: '' }, ...(original ? { $set: { name: original.name, nameKey: original.nameKey, entityKind: original.entityKind } } : {}) };
+    update = { $unset: { review: '' }, ...(original ? { $set: { name: original.name, nameKey: original.nameKey, entityKind: original.entityKind, unnamed: !original.name } } : {}) };
   } else if (action === 'correct') {
     const name = cleanName(body.name);
     const entityKind = cleanKind(body.kind ?? doc.entityKind);
     const original = doc.review?.original ?? { name: doc.name, nameKey: doc.nameKey, entityKind: doc.entityKind };
     const review: EvidenceReview = { status: 'corrected', ...stamp, original };
-    update = { $set: { name, nameKey: evidenceNameKey(name), entityKind, review } };
+    update = { $set: { name, nameKey: evidenceNameKey(name), entityKind, unnamed: false, review } };
   } else {
+    if (action === 'confirm' && doc.unnamed) invalid(409, 'EVIDENCE_UNNAMED', 'This find has no name yet. Name it, or reject it.');
     const status = action === 'confirm' ? 'confirmed' : action === 'investigate' ? 'needs_investigation' : 'rejected';
     const review: EvidenceReview = { status, ...stamp, ...(doc.review?.original ? { original: doc.review.original } : {}) };
     update = { $set: { review } };

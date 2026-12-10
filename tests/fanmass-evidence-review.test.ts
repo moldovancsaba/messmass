@@ -263,3 +263,56 @@ describe('sending a sample back for further investigation', () => {
     expect(alias).toEqual([]);
   });
 });
+
+describe('finds without a name (messmass issue 639)', () => {
+  const UPLOAD_KEY = 'Upload/upload_3f2b1c9a-1d2e-4f5a-9b8c-7d6e5f4a3b2c_00001.jpg';
+  const ID = `upload-a|${UPLOAD_KEY}#item_1`;
+  const sample = (over: Record<string, unknown> = {}, evidence: Record<string, unknown> = {}) => ({
+    fileKey: UPLOAD_KEY, sport: 'Upload', analyzedAt: now(), crop: JPEG, unnamed: true,
+    region: { regionId: 'item_1', bbox: { x: 0.1, y: 0.1, w: 0.2, h: 0.2 }, confidence: 0.7, evidence: { tier: 'model_identified', entityKind: 'brand', ...evidence } },
+    ...over,
+  });
+  const send = async (db: any, ...samples: unknown[]) => {
+    const { parsed, skipped } = parseEvidenceBatch({ pipeline: 'p', origin: 'upload-a', samples });
+    await storeEvidenceBatch(db, parsed, { upload: async () => 'https://cdn.example/u.jpg', now });
+    return skipped.map((s) => s.reason);
+  };
+
+  it('takes a find that says it has no name, and still refuses placeholder words as names', async () => {
+    const { db, store } = memory([]);
+    const region = sample().region;
+    expect(await send(db, sample(), sample({ region: { ...region, shortName: 'logo' } }), sample({ unnamed: false, region: { ...region, shortName: 'unknown' } }))).toEqual(['unnamed_with_name', 'placeholder_name']);
+    expect(store.get(ID)).toMatchObject({ unnamed: true, name: '', nameKey: '', entityKind: 'brand' });
+    expect(isProof(store.get(ID)!)).toBe(false);
+  });
+
+  it('keeps it in its own list, lets a person name it, returns the decision and can undo it', async () => {
+    const { db } = memory([]);
+    await send(db, sample());
+    expect((await listEvidenceForReview(db, {})).total).toBe(0);
+    expect((await listEvidenceForReview(db, { status: 'unnamed' })).rows.map((r) => r.id)).toEqual([ID]);
+    await expect(reviewEvidence(db, ID, { action: 'confirm' }, 'owner', now)).rejects.toMatchObject({ status: 409, code: 'EVIDENCE_UNNAMED' });
+
+    const named = await reviewEvidence(db, ID, { action: 'correct', name: 'Veolia', kind: 'brand' }, 'owner', now);
+    expect(named).toMatchObject({ name: 'Veolia', unnamed: false });
+    expect(isProof(named)).toBe(true);
+    expect((await listEvidenceForReview(db, { status: 'unnamed' })).total).toBe(0);
+    expect(await listReviewOverrides(db)).toEqual([expect.objectContaining({ fileKey: UPLOAD_KEY, regionId: 'item_1', status: 'corrected', name: 'Veolia', kind: 'brand' })]);
+
+    expect(await send(db, sample())).toEqual([]); // sent again: the person's name stays
+    expect((await listEvidenceForReview(db, { status: 'corrected' })).rows[0].name).toBe('Veolia');
+
+    const restored = await reviewEvidence(db, ID, { action: 'restore' }, 'owner', now);
+    expect(restored).toMatchObject({ name: '', unnamed: true });
+    expect(isProof(restored)).toBe(false);
+  });
+
+  it('takes a logo match, files sports bodies under clubs, and does not treat it as proof before a person confirms', async () => {
+    const { db, store } = memory([]);
+    const region = { ...sample().region, shortName: 'UEFA' };
+    await send(db, sample({ unnamed: false, region: { ...region, evidence: { tier: 'reference_match', entityKind: 'federation' } } }));
+    expect(store.get(ID)).toMatchObject({ tier: 'reference_match', entityKind: 'club', unnamed: false });
+    expect(isProof(store.get(ID)!)).toBe(false);
+    expect(isProof(await reviewEvidence(db, ID, { action: 'confirm' }, 'owner', now))).toBe(true);
+  });
+});

@@ -435,12 +435,17 @@ Fanmass analyses). A report reads only its own origin (the SZRT report reads `sz
   removes what Fanmass delivered earlier for those pictures, never a reviewed row or one a person added; an empty `samples`
   list is accepted with `replaceFiles`, to withdraw a proof that no longer holds. A reviewed row is never overwritten
   (`skipped` reason `human_reviewed`).
-- Review is optional, being able to is not: `GET /api/admin/fanmass-evidence?status=needs_review|confirmed|rejected|corrected|human|all&kind&name&origin&limit&offset`
+  A find Fanmass cannot name is sent with `unnamed: true` on the sample and an empty `region.shortName` (a name with it is
+  skipped, `unnamed_with_name`; placeholder words such as `unknown` stay refused). Tier `reference_match` (a logo matched
+  to Messmass artwork) is accepted too, with `confidence` like any sample; its `federation`, `nationalTeam` and `league`
+  kinds are filed as `club`. Neither is proof until a person names or confirms it.
+- Review is optional, being able to is not: `GET /api/admin/fanmass-evidence?status=needs_review|unnamed|needs_investigation|confirmed|rejected|corrected|human|all&kind&name&origin&limit&offset`
   (admin session, page `/admin/fanmass-evidence`) lists samples of any origin, weakest unreviewed proof first.
   `POST /api/admin/fanmass-evidence` adds a sample a person made: `{ name, kind, crop (base64 JPEG or PNG, up to 1.5 MB),
   origin?, sport?, readText?, note?, box? }`; it is stored in R2 and counts as proof (`tier: human`, `source: human`).
   `PATCH /api/admin/fanmass-evidence/[id]` with `{ action: confirm | reject | correct | restore, name?, kind?, note? }`
   stores `review: { status, by, at, note }` (a correction keeps the original name and kind; `restore` puts them back).
+  Correcting an unnamed find names it; confirming one answers `409 EVIDENCE_UNNAMED`.
   `DELETE /api/admin/fanmass-evidence/[id]` deletes only a sample a person added: an automatic one answers
   `409 AUTOMATIC_EVIDENCE_CANNOT_BE_DELETED` and must be rejected, so a delivery cannot bring it back.
 - A rejected sample is never returned as proof; a confirmed, corrected or person-added one is proof, marked as checked by a person.

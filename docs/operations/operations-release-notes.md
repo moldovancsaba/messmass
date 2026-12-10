@@ -11,6 +11,7 @@ Owner: Operations
 - **Added (owner 2026-12-10):** the event's photo box shows, per source (uploads, folder, Camera), how many photos Fanmass analysed, how many have the new people count and when it last worked, with an **Analyse again** button.
 - **Security (owner 2026-12-10):** database driver `mongodb` 6 to 7.10, `mongoose` 9.13.4 and `dompurify` 3.5.1, closing the 8 open GitHub alerts (1 critical).
 - **Content safety (fanmass#216):** folder and upload photos send a safety result and every event shows photos checked, flagged and not checked. Only nudity and sexual pictures are checked, and the screens say so. A flagged Camera photo shows as "unrated" in the severity table, because the check answers yes or no and does not grade.
+- **Added (owner 2026-12-10, #639):** the Proof Review screen takes finds without a name. Fanmass marks them `unnamed`, they have their own "Unnamed" list, a person names or rejects them, and they count nowhere until named. Logo matches against Messmass artwork are accepted too and count only after a person confirms them. Fanmass does not send either yet (fanmass#217).
 
 ## [v12.9.7] — 2026-12-05 — AI Analytics Places Library Photos by Evidence Only
 

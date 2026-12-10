@@ -4,7 +4,9 @@
 // each picture (Apple Vision OCR) and sends one sample per proven region; a report shows them, never a number
 // without a sample behind it. The people's decisions on these samples are the training data of the whole system.
 //
-// A name only a model recalled (`model_identified`) is stored and counted but never shown as proof.
+// A name only a model recalled (`model_identified`) is stored and counted but never shown as proof, and neither is a
+// logo matched to artwork (`reference_match`) until a person confirms it. A find with no name at all (`unnamed`) waits
+// for a person to name it; until then it is not a brand or a club and counts nowhere (messmass#639).
 //
 // A person can review every sample (lib/fanmassEvidenceReview.ts): confirm, reject, correct, send back for investigation, or add one. A reviewed
 // sample is never overwritten by a later delivery, a rejected or needs_investigation one is never shown, and a person's own sample is proof.
@@ -19,7 +21,7 @@ export const MAX_EVIDENCE_IMAGE_BYTES = 1_500_000;
 export const EVIDENCE_MEDIA_FOLDER = 'fanmass-evidence';
 
 export type EvidenceKind = 'brand' | 'club';
-export type EvidenceTier = 'text_read' | 'model_identified' | 'human';
+export type EvidenceTier = 'text_read' | 'model_identified' | 'reference_match' | 'human';
 export type ReviewStatus = 'confirmed' | 'rejected' | 'corrected' | 'needs_investigation';
 export type EvidenceSource = 'fanmass' | 'human';
 
@@ -46,8 +48,11 @@ export interface BrandEvidenceDoc {
   fileKey: string;
   sport: string;
   entityKind: EvidenceKind;
+  /** Empty while `unnamed`. */
   name: string;
   nameKey: string;
+  /** Fanmass found something it cannot name; a person's correction names it. */
+  unnamed?: boolean;
   tier: EvidenceTier;
   method: string;
   match: string | null;
@@ -128,6 +133,9 @@ export const ORIGIN = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 // Drive copies are named like "<uuid> (1).jpg": spaces and brackets are allowed in the file name, never a path step
 const FILE_KEY = /^[A-Za-z0-9 _-]{1,40}\/[A-Za-z0-9 ()._-]{1,120}$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,40}$/;
+const DELIVERED_TIERS = new Set(['text_read', 'model_identified', 'reference_match']);
+// Artwork carries finer sports kinds; the library keeps brands and clubs, as the counts do
+const SPORT_KINDS = new Set(['club', 'federation', 'nationalTeam', 'league']);
 
 export function invalid(status: number, code: string, message: string): never {
   throw Object.assign(new Error(message), { status, code });
@@ -184,6 +192,7 @@ export function evidenceScore(confidence: number, ocrConfidence: number | null, 
 /**
  * One envelope of samples from Fanmass: `{ pipeline, samples: [{ fileKey, sport, analyzedAt, region, crop, photo? }] }`,
  * where `region` is one brand region of the Fanmass analysis and `crop` / `photo` are base64 images.
+ * `unnamed: true` on a sample says the find has no name: `region.shortName` must then be empty.
  * A broken envelope is refused; a bad sample is skipped with its reason so the rest still arrives.
  */
 export function parseEvidenceBatch(body: unknown): { parsed: ParsedEvidenceSample[]; skipped: EvidenceSkip[]; replaceFiles: string[]; origin: string } {
@@ -219,11 +228,15 @@ export function parseEvidenceBatch(body: unknown): { parsed: ParsedEvidenceSampl
     if (!FILE_KEY.test(fileKey)) return fail('invalid_file_key');
     const regionId = text(region.regionId, 40);
     if (!SAFE_ID.test(regionId)) return fail('invalid_region_id');
+    // A find without a name says so; a placeholder word in the name is still refused, so no echoed prompt gets in
+    const unnamed = sample.unnamed === true;
     const name = text(region.shortName, 100);
-    if (PLACEHOLDERS.has(name.toLowerCase())) return fail('placeholder_name');
-    const tier = evidence.tier === 'text_read' || evidence.tier === 'model_identified' ? evidence.tier : null;
+    if (unnamed && name) return fail('unnamed_with_name');
+    if (!unnamed && PLACEHOLDERS.has(name.toLowerCase())) return fail('placeholder_name');
+    const tier = DELIVERED_TIERS.has(String(evidence.tier)) ? (evidence.tier as EvidenceTier) : null;
     if (!tier) return fail('invalid_tier');
-    const entityKind = evidence.entityKind === 'club' ? 'club' : evidence.entityKind === 'brand' ? 'brand' : null;
+    const kind = String(evidence.entityKind);
+    const entityKind = kind === 'brand' ? 'brand' : kind === 'club' || (tier === 'reference_match' && SPORT_KINDS.has(kind)) ? 'club' : null;
     if (!entityKind) return fail('invalid_entity_kind');
     const box = parseBox(region.bbox);
     if (!box) return fail('invalid_box');
@@ -254,6 +267,7 @@ export function parseEvidenceBatch(body: unknown): { parsed: ParsedEvidenceSampl
         entityKind,
         name,
         nameKey: evidenceNameKey(name),
+        unnamed,
         tier,
         method: text(evidence.method, 40) || 'ocr',
         match,
@@ -333,13 +347,14 @@ export async function storeEvidenceBatch(
 }
 
 /** Proof: the name was read from the picture, or a person confirmed, corrected or added it. A rejected or needs_investigation sample never is. */
-export function isProof(doc: Pick<BrandEvidenceDoc, 'tier' | 'review' | 'source'>): boolean {
-  if (doc.review?.status === 'rejected' || doc.review?.status === 'needs_investigation') return false;
+export function isProof(doc: Pick<BrandEvidenceDoc, 'tier' | 'review' | 'source' | 'unnamed'>): boolean {
+  if (doc.unnamed || doc.review?.status === 'rejected' || doc.review?.status === 'needs_investigation') return false;
   return doc.tier === 'text_read' || doc.tier === 'human' || doc.source === 'human' || doc.review?.status === 'confirmed' || doc.review?.status === 'corrected';
 }
 
 /** The Mongo filter that selects the same rows as `isProof`. */
 export const PROOF_FILTER = {
+  unnamed: { $ne: true },
   'review.status': { $nin: ['rejected', 'needs_investigation'] },
   $or: [{ tier: 'text_read' }, { tier: 'human' }, { source: 'human' }, { 'review.status': { $in: ['confirmed', 'corrected'] } }],
 } as const;

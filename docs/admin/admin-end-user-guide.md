@@ -139,6 +139,14 @@ Go to `/admin/analytics` first, then choose the lens that matches the decision:
 - `Executive`, `Marketing`, or `Operations` for role-specific portfolio review
 - `Insights` for anomalies, patterns, and review cues
 
+#### Fanmass Proof Review (`/admin/fanmass-evidence`)
+
+Each card is a crop Fanmass sent as the proof of a brand or club. You can confirm it, reject it, correct it, send it back with a note, or add one of your own. Your decision always wins and is kept when Fanmass sends the same item again.
+
+- **Needs review** lists named samples nobody has decided on, weakest first.
+- **Unnamed (no brand or club yet)** lists things Fanmass found but cannot name. Choose **Name it…**, give the name and say whether it is a brand or a club, or choose **Reject** if it is neither. An unnamed find is not counted anywhere and never appears in a report. **Restore to automatic** undoes a name.
+- A **Logo match** counts as proof only after you confirm or correct it.
+
 ## Sharing Model
 
 The default interaction grammar is:
