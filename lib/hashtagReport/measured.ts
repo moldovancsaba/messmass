@@ -463,6 +463,8 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
       genders: breakdown('genders'),
       ageGroups: breakdown('ageGroups'),
       emotions: breakdown('emotions'),
+      smiling: breakdown('smiling'),
+      accessories: breakdown('accessories'),
       merchandiseCounts: breakdown('merchandiseCounts'),
       brandAppearanceTypes: breakdown('brandAppearanceTypes'),
       referenceMarks: names('referenceMarks'),
@@ -475,7 +477,7 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
 }
 
 type Row = { _id: unknown; count: number };
-type DriveFacet = { totals?: Array<Record<string, number>>; genders?: Row[]; ageGroups?: Row[]; emotions?: Row[]; referenceMarks?: Row[]; countryMarks?: Row[]; merchandiseCounts?: Row[]; brandAppearanceTypes?: Row[]; brands?: Row[]; clubs?: Row[]; events?: Row[] };
+type DriveFacet = { totals?: Array<Record<string, number>>; genders?: Row[]; ageGroups?: Row[]; emotions?: Row[]; smiling?: Row[]; accessories?: Row[]; referenceMarks?: Row[]; countryMarks?: Row[]; merchandiseCounts?: Row[]; brandAppearanceTypes?: Row[]; brands?: Row[]; clubs?: Row[]; events?: Row[] };
 
 /** The result of driveSummaryPipeline as the measured drive block, plus the photo count of every event (key: event id). */
 export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): { drive: MeasuredDrivePhotos; byEvent: Map<string, number> } {
@@ -488,6 +490,7 @@ export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): 
       photos: t.photos ?? 0, placed: t.placed ?? 0, placedOverHalf: t.placedOverHalf ?? 0, analysed: t.analysed ?? 0,
       withOptIn: t.withOptIn ?? 0, people: t.people ?? 0,
       genders: map(f.genders), ageGroups: map(f.ageGroups), emotions: map(f.emotions),
+      smiling: map(f.smiling), accessories: map(f.accessories),
       ...(f.referenceMarks?.length ? { referenceMarks: map(f.referenceMarks) } : {}),
       ...(f.countryMarks?.length ? { countryMarks: map(f.countryMarks) } : {}),
       merchandiseCounts: map(f.merchandiseCounts), brandAppearanceTypes: map(f.brandAppearanceTypes),

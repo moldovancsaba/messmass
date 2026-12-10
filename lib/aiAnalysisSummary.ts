@@ -4,6 +4,7 @@ import { rebuildFanmassPhotoEventSummary } from './fanmassPhotoAnalyses';
 import { driveSummaryPipeline, readDriveSummary } from './hashtagReport/measured';
 import config from './config';
 import { uploadPhotoFindings } from './uploadPhotoFindings';
+import { accessoriesWithUnknown, withUnknown } from './peopleBreakdown';
 
 /** A Messmass-derived event roll-up over durable single-photo result rows. */
 export interface AiAnalysisSummaryDoc {
@@ -123,20 +124,17 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
 
     const prevPeople = Number(((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured) ?? 0);
     const details = await uploadPhotoFindings(db, eventId);
-    const withUnknown = (known: Record<string, number>) => {
-      const missing = drive.people - Object.values(known).reduce((sum, n) => sum + n, 0);
-      return missing > 0 ? { ...known, unknown: (known.unknown ?? 0) + missing } : known;
-    };
     combinedSummary = {
       ...combinedSummary,
       photoResultsReceived: Number(combinedSummary.photoResultsReceived ?? 0) + drive.analysed,
       optInPhotos: Number(combinedSummary.optInPhotos ?? 0) + drive.withOptIn,
       peopleCounts: { measured: prevPeople + drive.people },
-      genderProjection: addCounts(combinedSummary.genderProjection, withUnknown(drive.genders)),
-      ageProjection: addCounts(combinedSummary.ageProjection, withUnknown(drive.ageGroups)),
+      genderProjection: addCounts(combinedSummary.genderProjection, drive.genders),
+      ageProjection: addCounts(combinedSummary.ageProjection, drive.ageGroups),
       personBoxes: Number(combinedSummary.personBoxes ?? 0) + details.personBoxes,
       faceBoxes: Number(combinedSummary.faceBoxes ?? 0) + details.faceBoxes,
-      accessoryProjection: addCounts(combinedSummary.accessoryProjection, details.accessories),
+      accessoryProjection: addCounts(addCounts(combinedSummary.accessoryProjection, details.accessories), drive.accessories ?? {}),
+      smileProjection: addCounts(combinedSummary.smileProjection, drive.smiling ?? {}),
       moderationPhotosReviewed: Number(combinedSummary.moderationPhotosReviewed ?? 0) + details.reviewed,
       moderationFlaggedPhotos: Number(combinedSummary.moderationFlaggedPhotos ?? 0) + details.flagged,
       moderationSeverityCounts: addCounts(combinedSummary.moderationSeverityCounts, details.severity),
@@ -153,6 +151,18 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
       clubMentions: mergeMentions(combinedSummary.clubMentions, drive.clubs),
     };
   }
+
+  // Every people breakdown of the event, both sources together, adds up to its people (lib/peopleBreakdown.ts)
+  const people = Number((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured ?? 0);
+  const counts = (key: string) => (combinedSummary[key] ?? {}) as Record<string, number>;
+  combinedSummary = {
+    ...combinedSummary,
+    genderProjection: withUnknown(counts('genderProjection'), people),
+    ageProjection: withUnknown(counts('ageProjection'), people),
+    emotionProjection: withUnknown(counts('emotionProjection'), people),
+    smileProjection: withUnknown(counts('smileProjection'), people),
+    accessoryProjection: accessoriesWithUnknown(counts('accessoryProjection'), people),
+  };
 
   const project = await db.collection('projects').findOne(
     { _id: new ObjectId(eventId) },

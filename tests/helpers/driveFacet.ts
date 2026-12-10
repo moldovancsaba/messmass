@@ -8,8 +8,8 @@ const whole = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v 
 
 export function driveFacet(rows: Row[]) {
   const totals = { photos: 0, placed: 0, placedOverHalf: 0, withOptIn: 0, analysed: 0, people: 0 };
-  const maps: Record<'genders' | 'ageGroups' | 'emotions' | 'merchandiseCounts' | 'brandAppearanceTypes' | 'brands' | 'clubs' | 'events', Map<unknown, number>> = {
-    genders: new Map(), ageGroups: new Map(), emotions: new Map(), merchandiseCounts: new Map(), brandAppearanceTypes: new Map(), brands: new Map(), clubs: new Map(), events: new Map(),
+  const maps: Record<'genders' | 'ageGroups' | 'emotions' | 'smiling' | 'accessories' | 'merchandiseCounts' | 'brandAppearanceTypes' | 'brands' | 'clubs' | 'events', Map<unknown, number>> = {
+    genders: new Map(), ageGroups: new Map(), emotions: new Map(), smiling: new Map(), accessories: new Map(), merchandiseCounts: new Map(), brandAppearanceTypes: new Map(), brands: new Map(), clubs: new Map(), events: new Map(),
   };
   const bump = (map: Map<unknown, number>, key: unknown, by = 1) => map.set(key, (map.get(key) ?? 0) + by);
   for (const r of rows) {
@@ -24,7 +24,7 @@ export function driveFacet(rows: Row[]) {
     if (!a || typeof a !== 'object') continue;
     totals.analysed += 1;
     totals.people += whole(a.people);
-    for (const field of ['genders', 'ageGroups', 'emotions', 'merchandiseCounts', 'brandAppearanceTypes'] as const) {
+    for (const field of ['genders', 'ageGroups', 'emotions', 'smiling', 'accessories', 'merchandiseCounts', 'brandAppearanceTypes'] as const) {
       for (const [k, v] of Object.entries(a[field] && typeof a[field] === 'object' ? a[field] : {})) if (whole(v) > 0) bump(maps[field], k, whole(v));
     }
     for (const field of ['brands', 'clubs'] as const) for (const name of new Set(Array.isArray(a[field]) ? a[field] : [])) bump(maps[field], name);
@@ -32,7 +32,7 @@ export function driveFacet(rows: Row[]) {
   const rowsOf = (map: Map<unknown, number>) => [...map].map(([_id, count]) => ({ _id, count }));
   return {
     totals: rows.length ? [totals] : [],
-    genders: rowsOf(maps.genders), ageGroups: rowsOf(maps.ageGroups), emotions: rowsOf(maps.emotions),
+    genders: rowsOf(maps.genders), ageGroups: rowsOf(maps.ageGroups), emotions: rowsOf(maps.emotions), smiling: rowsOf(maps.smiling), accessories: rowsOf(maps.accessories),
     merchandiseCounts: rowsOf(maps.merchandiseCounts), brandAppearanceTypes: rowsOf(maps.brandAppearanceTypes),
     brands: rowsOf(maps.brands), clubs: rowsOf(maps.clubs), events: rowsOf(maps.events),
   };

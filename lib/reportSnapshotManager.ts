@@ -41,8 +41,9 @@ export interface SnapshotResult {
  *        every uploaded photo (owner answers 680, 681, 2026-12-03).
  *  - 13: an event with uploaded zips shows the uploaded photos as its submitted / approved / declined photos and headline
  *        photo total (owner answer 682).
+ *  - 14: people breakdowns show an unknown part, so each adds up to the people (messmass#638).
  */
-export const SNAPSHOT_SCHEMA_VERSION = 13;
+export const SNAPSHOT_SCHEMA_VERSION = 14;
 
 // In-flight request stampede deduplication lock (INV-003)
 const inFlightSnapshots = new Map<string, Promise<SnapshotResult>>();

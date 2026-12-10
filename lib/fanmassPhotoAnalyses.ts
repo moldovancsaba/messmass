@@ -11,6 +11,7 @@ import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHas
 import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
 import { info as logInfo } from './logger';
+import { ageGroupsFromAges } from './peopleBreakdown';
 
 export const PHOTO_ANALYSIS_CONTRACT = 'fanmass.messmass.photo-analysis.v2';
 export const PHOTO_ANALYSIS_COLLECTION = 'fanmass_camera_photo_analyses';
@@ -332,6 +333,7 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
   let personBoxes = 0;
   let faceBoxes = 0;
   let smilingCount = 0;
+  let notSmilingCount = 0;
   let moderationPhotosReviewed = 0;
   let moderationFlaggedPhotos = 0;
   let humanConfirmedPhotos = 0;
@@ -356,7 +358,7 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     faceBoxes += Array.isArray(boxes.faces) ? boxes.faces.length : 0;
     countMapAdd(genders, summary.genderProjection);
     countMapAdd(emotions, summary.emotionProjection);
-    countMapAdd(accessories, summary.accessoryProjection);
+    countMapAdd(accessories, record(summary.accessories) ?? summary.accessoryProjection); // never both
     countMapAdd(merchandise, summary.merchandiseCounts);
     namedCountsAdd(brands, summary.brandMentions);
     namedCountsAdd(clubs, summary.clubMentions);
@@ -424,7 +426,8 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     // Fanmass sends each photo's age groups (children, teens, adults, seniors) read from the face crops, falling
     // back to estimated years (fanmass 2026-12-05); its local model gives years for only ~2% of people. A photo
     // without them (delivered before) still counts its years by generation; never both, so nobody counts twice.
-    const ageGroups = record(summary.ageGroups);
+    const byYear = record(summary.ages);
+    const ageGroups = byYear ? ageGroupsFromAges(byYear) : record(summary.ageGroups);
     if (ageGroups) {
       countMapAdd(generations, ageGroups);
     } else {
@@ -437,8 +440,9 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
         }
       }
     }
-    const oneSmilingCount = number(summary.smilingCount);
-    smilingCount += oneSmilingCount;
+    const smile = record(summary.smiling);
+    smilingCount += number(smile?.yes ?? summary.smilingCount);
+    notSmilingCount += number(smile?.no);
     const analyzedAt = typeof photo.analyzedAt === 'string' ? photo.analyzedAt : '';
     if (analyzedAt > latestAnalysisAt) latestAnalysisAt = analyzedAt;
   }
@@ -466,6 +470,7 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     accessoryProjection: accessories,
     smilingCount,
     smilingPct,
+    smileProjection: Object.fromEntries(Object.entries({ yes: smilingCount, no: notSmilingCount }).filter(([, n]) => n > 0)),
     merchandiseCounts: merchandise,
     brandAppearanceTypes,
     brandRegionCount: photos.reduce((sum, photo) => sum + number(record(photo.summary)?.brandRegionCount), 0),

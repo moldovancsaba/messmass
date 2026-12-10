@@ -26,6 +26,7 @@ interface SummaryDoc {
     faceBoxes?: number;
     genderProjection?: Counts;
     ageProjection?: Counts;
+    smileProjection?: Counts;
     emotionProjection?: Counts;
     accessoryProjection?: Counts;
     merchandiseCounts?: Counts;
@@ -247,6 +248,7 @@ export default function AiEventReportView() {
       <CountsTable title="Gender detections" counts={summary.genderProjection} />
       <CountsTable title="Age detections" counts={summary.ageProjection} />
       <CountsTable title="Emotion detections" counts={summary.emotionProjection} />
+      <CountsTable title="Smile detections" counts={summary.smileProjection} />
       <CountsTable title="Accessory detections" counts={summary.accessoryProjection} />
       <AnalyticsSectionCard title="Prohibited content checks" subtitle="Counts cover only received photos with a completed check. A photo can match more than one category.">
         <dl className={styles.metricsGrid}>

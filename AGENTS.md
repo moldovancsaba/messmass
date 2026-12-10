@@ -109,6 +109,14 @@ Current organization management behavior verified in code:
 - Google Sheets schema check: `npm run check:google-sheets-schema`
 - Verify production flag safety: `npm run security:verify-production-flags`
 
+## Data analytics rule (strict, owner 2026-12-10)
+
+- Data supports the goal; it is one input to a decision. More is better; there will always be anomalies.
+- Decide rather than answer "unknown": more than 50% yes, less than 50% no, exactly 50% unidentified. Age is the exact year; store the year and group later.
+- An estimate read from the photo is data and stays marked as an estimate. A number with nothing observed behind it is invented and not allowed.
+- Brands and clubs: a name when possible, "unknown" when not, and a person can correct it.
+- Every people breakdown adds up to the number of people (`lib/peopleBreakdown.ts`); unknown is shown as unknown, never as 0.
+
 ## Notes
 
 - Many data and migration scripts expect `.env.local`; prefer the existing `npm run ...` aliases when available because they already wire `dotenv` consistently.

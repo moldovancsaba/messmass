@@ -21,6 +21,8 @@ interface DetailRow {
   faceBoxes: number;
   subjects: Array<{ subjectType?: string; hasCap?: boolean; hasGlasses?: boolean }>;
   excluded?: boolean;
+  /** The row sends its own cap and glasses counts, which the drive summary adds up. */
+  counted?: boolean;
   fashionNames: string[];
   sportsItems?: Array<{ name?: string; entityType?: string }>;
   regions?: Array<{ shortName?: string; brandType?: string; evidence?: { tier?: string } }>;
@@ -37,6 +39,7 @@ export async function uploadPhotoFindings(db: Db, eventId: string) {
     { $project: {
       _id: 0, people: '$analysis.people', personBoxes: uploadPersonBoxes, faceBoxes: uploadFaceBoxes,
       excluded: `${root}.excludedFromCounts`,
+      counted: { $eq: [{ $type: '$analysis.accessories' }, 'object'] },
       subjects: { $map: { input: { $ifNull: [`${root}.people`, []] }, as: 'p',
         in: { subjectType: '$$p.subjectType', hasCap: '$$p.hasCap', hasGlasses: '$$p.hasGlasses' } } },
       referenceMarks: '$analysis.referenceMarks',
@@ -71,7 +74,7 @@ export function summarizeUploadFindings(rows: DetailRow[]) {
     bump(groupSizes, String(row.people));
     personBoxes += row.personBoxes;
     faceBoxes += row.faceBoxes;
-    for (const p of row.excluded ? [] : row.subjects) {
+    for (const p of row.excluded || row.counted ? [] : row.subjects) {
       if ((p.subjectType ?? 'real') !== 'real') continue;
       if (typeof p.hasCap === 'boolean') bump(accessories, p.hasCap ? 'withCap' : 'withoutCap');
       if (typeof p.hasGlasses === 'boolean') bump(accessories, p.hasGlasses ? 'withGlasses' : 'withoutGlasses');

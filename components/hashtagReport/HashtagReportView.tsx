@@ -7,6 +7,7 @@
 
 import type { Calculation, HashtagReport, NamedCount } from '@/lib/hashtagReport/types';
 import styles from './hashtag-report.module.css';
+import { withUnknown } from '@/lib/peopleBreakdown';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
@@ -159,9 +160,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
           </section>
 
           <div className={styles.columns}>
-            <Bars title="Gender" counts={photos.genders} note={sentence(calculated.maleShare, 'are men')} />
-            <Bars title="Age groups" counts={photos.ageGroups} note="People with a measured age" />
-            <Bars title="Emotions" counts={photos.emotions} note={sentence(calculated.smilingShare, 'are smiling')} />
+            <Bars title="Gender" counts={withUnknown(photos.genders, photos.people.measured)} note={sentence(calculated.maleShare, 'are men')} />
+            <Bars title="Age groups" counts={withUnknown(photos.ageGroups, photos.people.measured)} />
+            <Bars title="Emotions" counts={withUnknown(photos.emotions, photos.people.measured)} note={sentence(calculated.smilingShare, 'are smiling')} />
           </div>
           <div className={styles.columns}>
             <Names title="Sponsor Brands" list={photos.brands} note="Fan photos featuring sponsor brand visibility" />
@@ -183,9 +184,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
                 </div>
               </section>
               <div className={styles.columns}>
-                <Bars icon="👥" title="Gender" counts={drive.genders} note={drive.analysed > 0 ? `${fmt(drive.people)} people in ${fmt(drive.analysed)} analysed photos` : undefined} />
-                <Bars icon="🎂" title="Age groups" counts={drive.ageGroups} />
-                <Bars icon="😊" title="Emotions" counts={drive.emotions} />
+                <Bars icon="👥" title="Gender" counts={withUnknown(drive.genders, drive.people)} note={drive.analysed > 0 ? `${fmt(drive.people)} people in ${fmt(drive.analysed)} analysed photos` : undefined} />
+                <Bars icon="🎂" title="Age groups" counts={withUnknown(drive.ageGroups, drive.people)} />
+                <Bars icon="😊" title="Emotions" counts={withUnknown(drive.emotions, drive.people)} />
               </div>
               <div className={styles.columns}>
                 <Names icon="🏷️" title="Sponsor Brands" list={drive.brands} note="Photos featuring sponsor brand visibility" />

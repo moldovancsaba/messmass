@@ -1,8 +1,13 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-05T00:00:00.000Z
+Last Updated: 2026-12-10T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [v12.9.8] — 2026-12-10 — People Counts Add Up, Exact Ages Kept
+
+- **Changed (owner 2026-12-10):** the AI event report and the hashtag report show gender, age, emotion, smile, cap and glasses with an "unknown" part, so each adds up to the number of people. The AI event report also shows smiling.
+- **Added:** Fanmass can send each person's exact age in years and the unidentified, unknown, smile, cap and glasses counts (messmass#638). The age groups are derived from the years.
 
 ## [v12.9.7] — 2026-12-05 — AI Analytics Places Library Photos by Evidence Only
 

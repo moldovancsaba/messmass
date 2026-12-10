@@ -10,6 +10,7 @@
 import type { Db } from 'mongodb';
 import { ObjectId } from 'mongodb';
 import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHashtags';
+import { ageGroupsFromAges } from './peopleBreakdown';
 
 export const DRIVE_PHOTOS_CONTRACT = 'fanmass.messmass.event-drive-photos.v1';
 export const DRIVE_PHOTOS_COLLECTION = 'fanmass_event_drive_photos';
@@ -29,6 +30,14 @@ export interface DrivePhotoAnalysis {
   countryMarks?: string[];
   merchandiseCounts?: Record<string, number>;
   brandAppearanceTypes?: Record<string, number>;
+  // Sent by the one-list people reader (messmass#638); older rows have none of these.
+  unidentified?: number;
+  /** Key: age in years. ageGroups are derived from it. */
+  ages?: Record<string, number>;
+  ageUnknown?: number;
+  smiling?: Record<string, number>;
+  accessories?: Record<string, number>;
+  readerVersion?: number;
   /** Names read from the picture only. */
   brands: string[];
   clubs: string[];
@@ -97,6 +106,16 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
     if (!/^[a-z_]{1,30}$/.test(k)) invalid(`${at}.analysis.emotions has an invalid name.`);
     emotions[k] = count(v, `${at}.analysis.emotions.${k}`);
   }
+  function ages(): Record<string, number> | undefined {
+    if (a.ages === undefined) return undefined;
+    const values = rec(a.ages) ?? invalid(`${at}.analysis.ages must be an object.`);
+    return Object.fromEntries(Object.entries(values).map(([k, v]) => {
+      if (!/^(?:[0-9]|[1-9][0-9]|1[01][0-9]|120)$/.test(k)) invalid(`${at}.analysis.ages has an invalid age.`);
+      return [k, count(v, `${at}.analysis.ages.${k}`)];
+    }));
+  }
+  const byYear = ages();
+  const optionalCount = (field: string) => (a[field] === undefined ? {} : { [field]: count(a[field], `${at}.analysis.${field}`) });
   function itemCounts(field: string, allowed: string[]) {
     if (a[field] === undefined) return {};
     const values = rec(a[field]) ?? invalid(`${at}.analysis.${field} must be an object.`);
@@ -111,11 +130,17 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
     ...itemCounts('brandAppearanceTypes', ['clothing', 'shoes', 'bag', 'accessory', 'logo', 'other']),
     people: count(a.people ?? 0, `${at}.analysis.people`),
     genders: { male: count(g.male ?? 0, `${at}.male`), female: count(g.female ?? 0, `${at}.female`) },
-    ageGroups: {
+    ageGroups: byYear ? ageGroupsFromAges(byYear) : {
       children: count(ag.children ?? 0, `${at}.children`), teens: count(ag.teens ?? 0, `${at}.teens`),
       adults: count(ag.adults ?? 0, `${at}.adults`), seniors: count(ag.seniors ?? 0, `${at}.seniors`),
     },
     emotions,
+    ...(byYear ? { ages: byYear } : {}),
+    ...optionalCount('unidentified'),
+    ...optionalCount('ageUnknown'),
+    ...optionalCount('readerVersion'),
+    ...itemCounts('smiling', ['yes', 'no', 'unknown']),
+    ...itemCounts('accessories', ['withCap', 'withoutCap', 'capUnknown', 'withGlasses', 'withoutGlasses', 'glassesUnknown']),
     ...(a.referenceMarks !== undefined ? { referenceMarks: names(a.referenceMarks, `${at}.analysis.referenceMarks`) } : {}),
     ...(a.countryMarks !== undefined ? { countryMarks: names(a.countryMarks, `${at}.analysis.countryMarks`) } : {}),
     brands: names(a.brands, `${at}.analysis.brands`),

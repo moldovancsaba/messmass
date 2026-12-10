@@ -4,7 +4,7 @@ Last Updated: 2026-10-20T16:53:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.9.7
+**Version:** 12.9.8
 
 ## Purpose
 
@@ -343,6 +343,24 @@ Event-level `/analysis-summary`, `/stats`, `/sync`, callback, and
 `/dashboard-snapshot` writes are retired and return HTTP 410. The former
 `fanmass.messmass.analytics-summary.v1` and dashboard-snapshot contracts are
 historical only; they must not be used for Camera photo analytics.
+
+## People counts per photo (messmass#638)
+
+Both photo intakes (placed Drive and uploaded photos: `analysis`; Camera: `summary`) accept these optional counts.
+Rows without them stay valid.
+
+| Field | Meaning |
+| --- | --- |
+| `unidentified` | people whose gender was read at exactly 50% |
+| `ages` | `{"<age in years>": people}`; the four age groups are derived from it (under 13, 13-19, 20-64, 65 and over) |
+| `ageUnknown` | people with no age |
+| `smiling` | `{yes, no, unknown}` |
+| `accessories` | `{withCap, withoutCap, capUnknown, withGlasses, withoutGlasses, glassesUnknown}`; used instead of the older cap and glasses counts, never both |
+| `readerVersion` | version of the Fanmass people reader |
+
+The event summary and the hashtag report show every people breakdown with an `unknown` part (people minus the known
+parts), so each adds up to the people (`lib/peopleBreakdown.ts`). Rows read by the old method can count more faces than
+people; their breakdown then gets no unknown part.
 
 ## SZRT brand proof samples
 
