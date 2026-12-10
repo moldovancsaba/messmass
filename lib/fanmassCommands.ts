@@ -20,7 +20,8 @@ export type FanmassCommandType =
   | 'entity.rename'
   | 'entity.merge'
   | 'settings.update'
-  | 'settings.rotateApiKey';
+  | 'settings.rotateApiKey'
+  | 'event.reanalyse';
 
 export type FanmassCommandStatus = 'pending' | 'applied';
 
@@ -121,6 +122,10 @@ export async function findPendingDuplicate(
   if (type === 'settings.update') {
     const incomingKeys = new Set(Object.keys(payload));
     const match = pending.find((doc) => Object.keys(doc.payload || {}).some((k) => incomingKeys.has(k)));
+    return match ? toFanmassCommand(match) : null;
+  }
+  if (type === 'event.reanalyse') {
+    const match = pending.find((doc) => doc.payload?.messmassEventId === payload.messmassEventId);
     return match ? toFanmassCommand(match) : null;
   }
   return toFanmassCommand(pending[0]);

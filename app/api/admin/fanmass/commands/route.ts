@@ -29,6 +29,7 @@ const KNOWN_COMMAND_TYPES: FanmassCommandType[] = [
   'entity.merge',
   'settings.update',
   'settings.rotateApiKey',
+  'event.reanalyse',
 ];
 
 // WHAT: Minimal per-type shape check — presence of required keys only, not
@@ -57,6 +58,8 @@ function validatePayloadShape(type: FanmassCommandType, payload: Record<string, 
       return Object.keys(payload).length > 0 ? null : 'payload must contain at least one setting or rotateApiKey.';
     case 'settings.rotateApiKey':
       return null;
+    case 'event.reanalyse':
+      return typeof payload.messmassEventId === 'string' && /^[a-f0-9]{24}$/i.test(payload.messmassEventId) ? null : 'messmassEventId is required.';
     default:
       return null;
   }

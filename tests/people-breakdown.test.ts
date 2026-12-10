@@ -39,7 +39,8 @@ describe('people breakdowns', () => {
 
   it('keeps the exact ages and rejects a broken one', () => {
     expect(parsed(newRow)).toMatchObject({ ages: newRow.ages, unidentified: 1, readerVersion: 1, ageGroups: { children: 1, teens: 1, adults: 1, seniors: 0 } });
-    for (const bad of [{ ages: { '121': 1 } }, { ages: { x: 1 } }, { ageUnknown: -1 }, { smiling: { maybe: 1 } }]) {
+    expect(parsed({ ...newRow, analysedAt: '2026-12-10T12:36:47.229187Z' })).toMatchObject({ analysedAt: '2026-12-10T12:36:47.229187Z' });
+    for (const bad of [{ ages: { '121': 1 } }, { ages: { x: 1 } }, { ageUnknown: -1 }, { smiling: { maybe: 1 } }, { analysedAt: 'yesterday' }]) {
       expect(() => parsed({ ...newRow, ...bad })).toThrow();
     }
   });

@@ -38,6 +38,8 @@ export interface DrivePhotoAnalysis {
   smiling?: Record<string, number>;
   accessories?: Record<string, number>;
   readerVersion?: number;
+  /** When Fanmass last read the photo (ISO). */
+  analysedAt?: string;
   /** Names read from the picture only. */
   brands: string[];
   clubs: string[];
@@ -72,6 +74,11 @@ const rec = (value: unknown): Record<string, unknown> | null =>
 function count(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 100000) invalid(`${field} must be a whole number.`);
   return value as number;
+}
+
+function isoDate(value: unknown, field: string): string {
+  if (typeof value !== 'string' || value.length > 40 || !/^\d{4}-\d{2}-\d{2}T/.test(value) || Number.isNaN(Date.parse(value))) invalid(`${field} must be a date.`);
+  return value as string;
 }
 
 function names(value: unknown, field: string): string[] {
@@ -139,6 +146,7 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
     ...optionalCount('unidentified'),
     ...optionalCount('ageUnknown'),
     ...optionalCount('readerVersion'),
+    ...(a.analysedAt !== undefined ? { analysedAt: isoDate(a.analysedAt, `${at}.analysis.analysedAt`) } : {}),
     ...itemCounts('smiling', ['yes', 'no', 'unknown']),
     ...itemCounts('accessories', ['withCap', 'withoutCap', 'capUnknown', 'withGlasses', 'withoutGlasses', 'glassesUnknown']),
     ...(a.referenceMarks !== undefined ? { referenceMarks: names(a.referenceMarks, `${at}.analysis.referenceMarks`) } : {}),

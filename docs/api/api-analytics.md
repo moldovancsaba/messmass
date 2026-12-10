@@ -344,6 +344,18 @@ Event-level `/analysis-summary`, `/stats`, `/sync`, callback, and
 `fanmass.messmass.analytics-summary.v1` and dashboard-snapshot contracts are
 historical only; they must not be used for Camera photo analytics.
 
+## Fanmass activity and "Analyse again"
+
+`GET /api/photo-uploads?projectId=` (admin) also returns `activity` (`lib/fanmassActivity.ts`): `sources[]` with
+`source` (`upload`, `folder`, `camera`), `photos`, `analysed`, `newPeopleCount`, `sinceRequest`, `lastAnalysedAt`, and
+`request` (`requestedAt`, `accepted`, `photos`) for the last reanalysis asked, or null. `activity` is null if it cannot
+be read; the upload list is still returned.
+
+The button queues the command `event.reanalyse` with `payload.messmassEventId` (`POST /api/admin/fanmass/commands`,
+one pending per event). Fanmass runs the whole analysis again and answers with `cameraPhotos`, `uploadPhotos` and
+`folderPhotos`. A photo a person reviewed in Camera keeps its result. Drive and upload photo results may carry
+`analysis.analysedAt` (ISO), which is what "last analysed" shows.
+
 ## People counts per photo (messmass#638)
 
 Both photo intakes (placed Drive and uploaded photos: `analysis`; Camera: `summary`) accept these optional counts.

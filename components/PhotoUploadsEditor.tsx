@@ -20,6 +20,8 @@ import drive from './DriveFoldersEditor.module.css';
 import styles from './PhotoUploadsEditor.module.css';
 import { apiPost, apiRequest } from '@/lib/apiClient';
 import type { PhotoUpload } from '@/lib/photoUploads';
+import FanmassActivity, { requestState } from './FanmassActivity';
+import type { FanmassActivity as Activity } from '@/lib/fanmassActivity';
 
 interface PhotoUploadsEditorProps {
   projectId: string;
@@ -106,6 +108,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
   const fileInputId = useId();
   const consentId = useId();
   const [uploads, setUploads] = useState<PhotoUploadRow[]>([]);
+  const [activity, setActivity] = useState<Activity | null>(null);
   const [loading, setLoading] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
@@ -126,6 +129,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
       const res = await fetch(`/api/photo-uploads?projectId=${encodeURIComponent(projectId)}`);
       const data = await res.json();
       setUploads(data.success && Array.isArray(data.uploads) ? data.uploads : []);
+      setActivity(data.success && data.activity ? data.activity : null);
     } catch (err) {
       console.error('Failed to load photo uploads:', err);
       if (!quiet) setUploads([]);
@@ -140,7 +144,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
 
   // Owner 2026-12-03: a finished upload still read "Uploading" on screen. While any upload can
   // still change (uploading, waiting for Fanmass, analysing), the list refreshes itself.
-  const allSettled = uploads.every(isSettled);
+  const allSettled = uploads.every(isSettled) && !(activity && requestState(activity)?.open);
   useEffect(() => {
     if (allSettled) return;
     const timer = setInterval(() => loadUploads(true), REFRESH_MS);
@@ -334,6 +338,8 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
           })}
         </ul>
       )}
+
+      {activity && <FanmassActivity projectId={projectId} activity={activity} onAsked={() => loadUploads(true)} />}
     </div>
   );
 }

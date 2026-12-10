@@ -4,7 +4,7 @@
 //     fanmass project per event. Contract: /Users/Shared/Projects/_specs/photo-upload-zip.md.
 // AUTH: requireAdmin (admin or superadmin session).
 // ENDPOINTS:
-//   GET  ?projectId=  - This event's uploads, newest first
+//   GET  ?projectId=  - This event's uploads, newest first, and `activity`: when Fanmass worked on its photos
 //   POST              - Start an upload: { projectId, fileName, sizeBytes, consent: true }
 //                       -> 201 { success, uploadId, partSize, partCount }; the parts follow
 //                       through PUT /api/photo-uploads/<uploadId>/parts/<index>.
@@ -13,6 +13,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/apiGuards';
 import { getAdminUser } from '@/lib/auth';
 import { createPhotoUpload, listPhotoUploadsForEvent } from '@/lib/photoUploads';
+import { fanmassActivity } from '@/lib/fanmassActivity';
+import { getDb } from '@/lib/fanmassIntegration';
 import { error as logError } from '@/lib/logger';
 
 function errorResponse(err: unknown, where: string): NextResponse {
@@ -36,7 +38,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'projectId is required', code: 'INVALID_EVENT_ID' }, { status: 400 });
     }
     const uploads = await listPhotoUploadsForEvent(projectId);
-    return NextResponse.json({ success: true, uploads });
+    // The upload list must show even if the activity cannot be read
+    const activity = await getDb().then((db) => fanmassActivity(db, projectId)).catch((err) => {
+      logError('GET /api/photo-uploads activity error', { context: 'photo-uploads' }, err instanceof Error ? err : new Error(String(err)));
+      return null;
+    });
+    return NextResponse.json({ success: true, uploads, activity });
   } catch (err) {
     return errorResponse(err, 'GET /api/photo-uploads error');
   }

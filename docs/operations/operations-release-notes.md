@@ -8,6 +8,7 @@ Owner: Operations
 
 - **Changed (owner 2026-12-10):** the AI event report and the hashtag report show gender, age, emotion, smile, cap and glasses with an "unknown" part, so each adds up to the number of people. The AI event report also shows smiling.
 - **Added:** Fanmass can send each person's exact age in years and the unidentified, unknown, smile, cap and glasses counts (messmass#638). The age groups are derived from the years.
+- **Added (owner 2026-12-10):** the event's photo box shows, per source (uploads, folder, Camera), how many photos Fanmass analysed, how many have the new people count and when it last worked, with an **Analyse again** button.
 
 ## [v12.9.7] — 2026-12-05 — AI Analytics Places Library Photos by Evidence Only
 

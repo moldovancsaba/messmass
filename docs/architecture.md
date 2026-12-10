@@ -140,8 +140,8 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 145 | `components/` |
-| **Utility Modules** | 285 | `lib/` |
+| **UI Components** | 146 | `components/` |
+| **Utility Modules** | 286 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -159,8 +159,8 @@ largest, and the ones to read first:
 | `lib/apiGuards.ts` | 99 | 390 |
 | `lib/auth.ts` | 95 | 118 |
 | `lib/db.ts` | 53 | 17 |
-| `lib/fanmassIntegration.ts` | 51 | 331 |
-| `lib/apiClient.ts` | 47 | 258 |
+| `lib/fanmassIntegration.ts` | 52 | 331 |
+| `lib/apiClient.ts` | 48 | 258 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
