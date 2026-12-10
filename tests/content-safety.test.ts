@@ -1,5 +1,6 @@
 // Photos = safe + flagged + not checked (fanmass#216).
 import { DRIVE_PHOTOS_CONTRACT, parseDrivePhotos } from '@/lib/fanmassDrivePhotos';
+import { aggregatePhotos } from '@/lib/fanmassPhotoAnalyses';
 import { readDriveSummary } from '@/lib/hashtagReport/measured';
 import { summarizeUploadFindings } from '@/lib/uploadPhotoFindings';
 import { driveFacet } from './helpers/driveFacet';
@@ -25,4 +26,11 @@ it('rejects a safety key it does not know', () => {
 it('does not count an upload photo twice', () => {
   const row = { people: 0, personBoxes: 0, faceBoxes: 0, subjects: [], fashionNames: [], proven: [], moderation: { status: 'completed', flagged: true, flags: ['nudity'] } };
   expect(summarizeUploadFindings([{ ...row, safetyCounted: true }, row])).toMatchObject({ reviewed: 1, flagged: 1, flags: { nudity: 1 } });
+});
+
+it('keeps a flagged Camera photo in the severity table although the check does not grade it', () => {
+  const photo = (flagged: boolean) => ({ summary: { moderation: { status: 'completed', flagged, severity: flagged ? 'unrated' : 'none', flags: flagged ? ['nudity'] : [] } } });
+  expect(aggregatePhotos(eventId, [photo(true), photo(false)])).toMatchObject({
+    moderationPhotosReviewed: 2, moderationFlaggedPhotos: 1, moderationSeverityCounts: { none: 1, unrated: 1 },
+  });
 });

@@ -20,7 +20,8 @@ const PROHIBITED_CONTENT_CATEGORIES = [
   'nudity', 'sexualContent', 'middleFinger', 'hateSymbols', 'hateWords',
   'alcohol', 'drugs', 'violence', 'weapons', 'other',
 ] as const;
-const MODERATION_SEVERITIES = ['none', 'low', 'medium', 'high'] as const;
+// 'unrated': flagged by a yes/no check that does not grade (fanmass#216), so the severities still add up
+const MODERATION_SEVERITIES = ['none', 'low', 'medium', 'high', 'unrated'] as const;
 const BRAND_APPEARANCE_ITEM_TYPES = ['clothing', 'shoes', 'bag', 'accessory', 'logo', 'other'] as const;
 type PhotoAnalysisRecord = Record<string, unknown> & { _id: string };
 
