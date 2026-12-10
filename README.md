@@ -83,7 +83,7 @@ SSO_CLIENT_SECRET=your_sso_client_secret
 JWT_SECRET=long_random_session_signing_secret
 CRON_SECRET=long_random_cron_bearer_secret
 MESSMASS_R2_ACCOUNT_ID=your_cloudflare_account_id
-MESSMASS_R2_API_TOKEN=your_r2_object_read_write_token
+CLOUDFLARE_R2_API_TOKEN=your_r2_object_read_write_token
 MESSMASS_R2_LOGOS_BUCKET=messmass-logos
 MESSMASS_R2_LOGOS_PUBLIC_BASE_URL=https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev
 ```

@@ -28,7 +28,7 @@ never fails because of the logo.
 | Variable | Meaning |
 |---|---|
 | `MESSMASS_R2_ACCOUNT_ID` | Cloudflare account id (32 hex characters). |
-| `MESSMASS_R2_API_TOKEN` | R2 token; limit it to "Object Read & Write" on `messmass-logos`. |
+| `CLOUDFLARE_R2_API_TOKEN` | R2 token; limit it to "Object Read & Write" on `messmass-logos`. |
 | `MESSMASS_R2_LOGOS_BUCKET` | `messmass-logos`. |
 | `MESSMASS_R2_LOGOS_PUBLIC_BASE_URL` | Public `r2.dev` address of the bucket, `https`, no trailing path. |
 

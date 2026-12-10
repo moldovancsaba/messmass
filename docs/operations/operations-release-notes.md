@@ -6,6 +6,7 @@ Owner: Operations
 
 ## [v12.9.8] — 2026-12-10 — People Counts Add Up, Exact Ages Kept
 
+- **Fixed (owner 2026-12-10, #642):** the storage key is read from `CLOUDFLARE_R2_API_TOKEN`. `MESSMASS_R2_API_TOKEN` is not read any more (Cloudflare rejected that key, so no new picture could be saved). A refused write is now logged with its status.
 - **Changed (owner 2026-12-10):** the AI event report and the hashtag report show gender, age, emotion, smile, cap and glasses with an "unknown" part, so each adds up to the number of people. The AI event report also shows smiling.
 - **Added:** Fanmass can send each person's exact age in years and the unidentified, unknown, smile, cap and glasses counts (messmass#638). The age groups are derived from the years.
 - **Added (owner 2026-12-10):** the event's photo box shows, per source (uploads, folder, Camera), how many photos Fanmass analysed, how many have the new people count and when it last worked, with an **Analyse again** button.

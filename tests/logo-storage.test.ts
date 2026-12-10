@@ -8,7 +8,7 @@ import { downloadLogo, isFetchableLogoUrl, isStoredLogoUrl, logoExtension, logoS
 
 const ENV = {
   MESSMASS_R2_ACCOUNT_ID: 'a'.repeat(32),
-  MESSMASS_R2_API_TOKEN: 'token-value',
+  CLOUDFLARE_R2_API_TOKEN: 'token-value',
   MESSMASS_R2_LOGOS_BUCKET: 'messmass-logos',
   MESSMASS_R2_LOGOS_PUBLIC_BASE_URL: 'https://logos.test.example/',
 };

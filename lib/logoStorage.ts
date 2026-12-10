@@ -2,7 +2,7 @@
 // WHAT: Stores partner logos in the public Cloudflare R2 bucket `messmass-logos`, under their SHA-256 (docs/operations/logo-storage.md).
 // WHY: imgbb links turn slow, time out or become the "image not found" picture, and every guest page of camera shows a broken logo then.
 //     A file stored under its hash is stored once, its link never changes content and can be cached for good.
-// HOW: Cloudflare's R2 REST API (not the S3-compatible one), authorised by MESSMASS_R2_API_TOKEN, server-side only. Anything that cannot be
+// HOW: Cloudflare's R2 REST API (not the S3-compatible one), authorised by CLOUDFLARE_R2_API_TOKEN, server-side only. Anything that cannot be
 //     stored (not configured, not an image, too big, not a public https address) leaves the caller with the link it had: a save never fails.
 
 import { createHash } from 'node:crypto';
@@ -28,7 +28,7 @@ export interface LogoStorageConfig {
 /** The settings, or null when any of the four is missing or malformed (the caller then keeps the link as it is). */
 export function logoStorageConfig(env: NodeJS.ProcessEnv = process.env): LogoStorageConfig | null {
   const accountId = env.MESSMASS_R2_ACCOUNT_ID?.trim();
-  const apiToken = env.MESSMASS_R2_API_TOKEN?.trim();
+  const apiToken = env.CLOUDFLARE_R2_API_TOKEN?.trim();
   const bucket = env.MESSMASS_R2_LOGOS_BUCKET?.trim();
   let base: URL | null = null;
   try {

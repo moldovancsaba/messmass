@@ -15,7 +15,7 @@ import {
 
 const ENV = {
   MESSMASS_R2_ACCOUNT_ID: 'a'.repeat(32),
-  MESSMASS_R2_API_TOKEN: 'token-value',
+  CLOUDFLARE_R2_API_TOKEN: 'token-value',
   MESSMASS_R2_LOGOS_BUCKET: 'messmass-logos',
   MESSMASS_R2_LOGOS_PUBLIC_BASE_URL: 'https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev',
 };
@@ -36,6 +36,8 @@ describe('mediaStorageConfig', () => {
     for (const key of Object.keys(ENV)) {
       expect(mediaStorageConfig({ ...ENV, [key]: '' } as any)).toBeNull();
     }
+    // The old token name is not read any more.
+    expect(mediaStorageConfig({ ...ENV, CLOUDFLARE_R2_API_TOKEN: '', MESSMASS_R2_API_TOKEN: 'old' } as any)).toBeNull();
   });
 });
 

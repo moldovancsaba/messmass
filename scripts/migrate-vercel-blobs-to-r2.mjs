@@ -35,7 +35,7 @@ function loadEnv() {
 
 const env = loadEnv();
 const accountId = env.MESSMASS_R2_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID;
-const apiToken = env.MESSMASS_R2_API_TOKEN || env.CLOUDFLARE_R2_API_TOKEN;
+const apiToken = env.CLOUDFLARE_R2_API_TOKEN;
 const bucket = env.MESSMASS_R2_LOGOS_BUCKET || env.CLOUDFLARE_R2_BUCKET || 'messmass-logos';
 const publicBase = env.MESSMASS_R2_LOGOS_PUBLIC_BASE_URL || env.CLOUDFLARE_R2_PUBLIC_BASE_URL;
 const mongoUri = env.MONGODB_URI;

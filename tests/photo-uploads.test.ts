@@ -145,7 +145,7 @@ const auth = { authorization: 'Bearer secret-token' };
 
 beforeAll(() => {
   process.env.MESSMASS_R2_ACCOUNT_ID = 'a'.repeat(32);
-  process.env.MESSMASS_R2_API_TOKEN = 'test-token';
+  process.env.CLOUDFLARE_R2_API_TOKEN = 'test-token';
   process.env.MESSMASS_R2_UPLOADS_BUCKET = 'messmass-photo-uploads';
   global.fetch = fetchMock as unknown as typeof fetch;
 });

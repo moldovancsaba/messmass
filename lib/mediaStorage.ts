@@ -1,7 +1,7 @@
 // lib/mediaStorage.ts
 // WHAT: Stores report images, media, and assets in Cloudflare R2 bucket `messmass-logos` under their SHA-256.
 // WHY: ImgBB links are unreliable, slow, or return 404 "image not found". R2 with immutable caching provides high reliability and fast delivery.
-// HOW: Cloudflare R2 REST API authorized by MESSMASS_R2_API_TOKEN. Server-side only.
+// HOW: Cloudflare R2 REST API authorized by CLOUDFLARE_R2_API_TOKEN. Server-side only.
 
 import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
@@ -28,7 +28,7 @@ export interface MediaStorageConfig {
 //     account and token as this one; one reader keeps the variable names in one place.
 export function r2Credentials(env: NodeJS.ProcessEnv = process.env): { accountId: string; apiToken: string } | null {
   const accountId = (env.MESSMASS_R2_ACCOUNT_ID || env.R2_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID)?.trim();
-  const apiToken = (env.MESSMASS_R2_API_TOKEN || env.R2_API_TOKEN || env.CLOUDFLARE_R2_API_TOKEN)?.trim();
+  const apiToken = env.CLOUDFLARE_R2_API_TOKEN?.trim();
   if (!accountId || !/^[a-f0-9]{32}$/i.test(accountId) || !apiToken) return null;
   return { accountId, apiToken };
 }
@@ -155,7 +155,11 @@ export async function storeMedia(
       body: new Uint8Array(bytes),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // A rejected key must show up in the logs, not only as a missing picture (messmass issue 642).
+      console.error(`R2 refused a write: HTTP ${res.status}`);
+      return null;
+    }
     const result = (await res.json().catch(() => null)) as { success?: boolean; result?: { size?: number; key?: string } } | null;
     if (result?.success !== true || Number(result.result?.size) !== bytes.length || result.result?.key !== key) return null;
   } catch {
