@@ -307,7 +307,7 @@ export const INTERACTIVE_REPORT_CHART_ALGORITHMS: InteractiveChartAlgorithmSeed[
   },
   {
     chartId: 'fanmass-content-safety',
-    title: 'Fanmass Content Safety Pass vs Flagged',
+    title: 'Fanmass Nudity Check',
     type: 'pie',
     order: 20,
     isActive: true,
@@ -315,7 +315,7 @@ export const INTERACTIVE_REPORT_CHART_ALGORITHMS: InteractiveChartAlgorithmSeed[
     elements: [
       {
         id: 'safety-passed',
-        label: 'Passed Content Check',
+        label: 'No Nudity Found',
         formula: '[fanmassModerationPhotosReviewed] - [fanmassModerationFlaggedPhotos]',
         color: CHART_COLOR.green,
       },

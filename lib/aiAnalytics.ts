@@ -177,7 +177,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         people: number;
         brandAppearances: number;
         clubAppearances: number;
-        merchandiseDetections: number; personBoxes: number; faceBoxes: number;
+        merchandiseDetections: number; personBoxes: number; faceBoxes: number; safetyChecked: number; safetyFlagged: number;
         updatedAt: string | null;
       }>([
         { $match: { eventId: { $type: 'string', $ne: '' } } },
@@ -190,6 +190,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
             clubAppearances: { $sum: { $size: safeArray('$analysis.clubs') } },
             merchandiseDetections: { $sum: sumItemCounts(driveItemCounts) },
             personBoxes: { $sum: uploadPersonBoxes }, faceBoxes: { $sum: uploadFaceBoxes },
+            safetyChecked: { $sum: toNumber('$analysis.safety.checked') },
+            safetyFlagged: { $sum: toNumber('$analysis.safety.flagged') },
             updatedAt: { $max: '$receivedAt' },
           },
         },
@@ -229,7 +231,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     }
   }
 
-  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; merchandiseDetections: number; personBoxes: number; faceBoxes: number; updatedAt: string | null }>();
+  const driveCountByEvent = new Map<string, { count: number; people: number; brandAppearances: number; clubAppearances: number; merchandiseDetections: number; personBoxes: number; faceBoxes: number; safetyChecked: number; safetyFlagged: number; updatedAt: string | null }>();
   let totalDrivePlaced = 0;
   for (const row of driveByEventRows) {
     const c = finiteNumber(row.count);
@@ -241,6 +243,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       clubAppearances: finiteNumber(row.clubAppearances),
       merchandiseDetections: finiteNumber(row.merchandiseDetections),
       personBoxes: finiteNumber(row.personBoxes), faceBoxes: finiteNumber(row.faceBoxes),
+      safetyChecked: finiteNumber(row.safetyChecked), safetyFlagged: finiteNumber(row.safetyFlagged),
       updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : null,
     });
   }
@@ -260,8 +263,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           brandAppearances: dInfo.brandAppearances,
           clubAppearances: dInfo.clubAppearances,
           merchandiseDetections: dInfo.merchandiseDetections,
-          moderationPhotosReviewed: 0,
-          moderationFlaggedPhotos: 0,
+          moderationPhotosReviewed: dInfo.safetyChecked,
+          moderationFlaggedPhotos: dInfo.safetyFlagged,
           lastAnalyzedAt: dInfo.updatedAt,
         };
         grouped.push(synthRow);
@@ -274,6 +277,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         row.brandAppearances += dInfo.brandAppearances;
         row.clubAppearances += dInfo.clubAppearances;
         row.merchandiseDetections += dInfo.merchandiseDetections;
+        row.moderationPhotosReviewed += dInfo.safetyChecked;
+        row.moderationFlaggedPhotos += dInfo.safetyFlagged;
       }
     }
   }

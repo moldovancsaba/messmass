@@ -40,6 +40,8 @@ export interface DrivePhotoAnalysis {
   readerVersion?: number;
   /** When Fanmass last read the photo (ISO). */
   analysedAt?: string;
+  /** The content safety check (nudity only, fanmass#216): checked 1, then flagged and nudity 0 or 1. Absent: not checked. */
+  safety?: Record<string, number>;
   /** Names read from the picture only. */
   brands: string[];
   clubs: string[];
@@ -148,6 +150,7 @@ function analysis(value: unknown, at: string): DrivePhotoAnalysis | null {
     ...optionalCount('readerVersion'),
     ...(a.analysedAt !== undefined ? { analysedAt: isoDate(a.analysedAt, `${at}.analysis.analysedAt`) } : {}),
     ...itemCounts('smiling', ['yes', 'no', 'unknown']),
+    ...itemCounts('safety', ['checked', 'flagged', 'nudity']),
     ...itemCounts('accessories', ['withCap', 'withoutCap', 'capUnknown', 'withGlasses', 'withoutGlasses', 'glassesUnknown']),
     ...(a.referenceMarks !== undefined ? { referenceMarks: names(a.referenceMarks, `${at}.analysis.referenceMarks`) } : {}),
     ...(a.countryMarks !== undefined ? { countryMarks: names(a.countryMarks, `${at}.analysis.countryMarks`) } : {}),

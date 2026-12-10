@@ -254,7 +254,7 @@ export default function AiAnalyticsView() {
           <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Brand appearances</dt><dd className={styles.coverageValue}>{totals.brandAppearances.toLocaleString()}</dd></div>
           <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Club appearances</dt><dd className={styles.coverageValue}>{totals.clubAppearances.toLocaleString()}</dd></div>
           <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Merchandise detections</dt><dd className={styles.coverageValue}>{totals.merchandiseDetections.toLocaleString()}</dd></div>
-          <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Photos with content checks</dt><dd className={styles.coverageValue}>{totals.moderationPhotosReviewed.toLocaleString()}</dd></div>
+          <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Photos checked for nudity</dt><dd className={styles.coverageValue}>{totals.moderationPhotosReviewed.toLocaleString()}</dd></div>
           <div className={styles.coverageItem}><dt className={styles.coverageLabel}>Photos flagged for review</dt><dd className={styles.coverageValue}>{totals.moderationFlaggedPhotos.toLocaleString()}</dd></div>
         </dl>
         <p className={styles.note}>

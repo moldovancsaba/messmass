@@ -88,6 +88,7 @@ export interface MeasuredDrivePhotos {
   emotions: Record<string, number>;
   smiling?: Record<string, number>;
   accessories?: Record<string, number>;
+  safety?: Record<string, number>;
   referenceMarks?: Record<string, number>;
   countryMarks?: Record<string, number>;
   merchandiseCounts?: Record<string, number>;

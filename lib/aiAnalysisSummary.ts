@@ -93,6 +93,9 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
         prohibitedContentCounts: {},
       };
 
+  // Photos = safe + flagged + not checked: the Camera results and every drive photo of the event
+  const cameraReceived = Number((combinedSummary.photoResultsReceived as number | undefined) ?? 0);
+
   if (drive.photos > 0) {
     const addCounts = (a: unknown, b: Record<string, number>): Record<string, number> => {
       const out: Record<string, number> = { ...((a && typeof a === 'object' ? (a as Record<string, number>) : {})) };
@@ -135,10 +138,10 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
       faceBoxes: Number(combinedSummary.faceBoxes ?? 0) + details.faceBoxes,
       accessoryProjection: addCounts(addCounts(combinedSummary.accessoryProjection, details.accessories), drive.accessories ?? {}),
       smileProjection: addCounts(combinedSummary.smileProjection, drive.smiling ?? {}),
-      moderationPhotosReviewed: Number(combinedSummary.moderationPhotosReviewed ?? 0) + details.reviewed,
-      moderationFlaggedPhotos: Number(combinedSummary.moderationFlaggedPhotos ?? 0) + details.flagged,
+      moderationPhotosReviewed: Number(combinedSummary.moderationPhotosReviewed ?? 0) + details.reviewed + (drive.safety?.checked ?? 0),
+      moderationFlaggedPhotos: Number(combinedSummary.moderationFlaggedPhotos ?? 0) + details.flagged + (drive.safety?.flagged ?? 0),
       moderationSeverityCounts: addCounts(combinedSummary.moderationSeverityCounts, details.severity),
-      prohibitedContentCounts: addCounts(combinedSummary.prohibitedContentCounts, details.flags),
+      prohibitedContentCounts: addCounts(addCounts(combinedSummary.prohibitedContentCounts, details.flags), { nudity: drive.safety?.nudity ?? 0 }),
       uploadGroupSizes: details.groupSizes,
       uploadFashionCandidates: details.candidates,
       uploadSportsCandidates: details.sportsCandidates,
@@ -157,6 +160,7 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
   const counts = (key: string) => (combinedSummary[key] ?? {}) as Record<string, number>;
   combinedSummary = {
     ...combinedSummary,
+    moderationPhotosUnchecked: Math.max(0, cameraReceived + drive.photos - Number(combinedSummary.moderationPhotosReviewed ?? 0)),
     genderProjection: withUnknown(counts('genderProjection'), people),
     ageProjection: withUnknown(counts('ageProjection'), people),
     emotionProjection: withUnknown(counts('emotionProjection'), people),

@@ -41,6 +41,7 @@ interface SummaryDoc {
     brandAppearanceTypes?: Counts;
     moderationPhotosReviewed?: number;
     moderationFlaggedPhotos?: number;
+    moderationPhotosUnchecked?: number;
     moderationSeverityCounts?: Counts;
     prohibitedContentCounts?: Counts;
   };
@@ -119,7 +120,7 @@ function UploadCoverage({ uploads }: { uploads: PhotoUpload[] }) {
     <p>Missing age bands recovered by face matching: {total('recoveredAgeBands')}</p>
     <p>Changed photo results awaiting delivery: {total('resultDeliveryPending')}</p>
     <p>Merchandise failures: {total('merchandiseFailed')}</p>
-    <p>Automated moderation unassessed: {total('moderationUnassessed')} photos</p>
+    <p>Safety not checked yet: {total('moderationUnassessed')} photos</p>
     <p>Age available for {total('ageKnown')} of {total('countedPeople')} person appearances</p>
     <ul>{transferred.map((row) => <li key={row.uploadId}>{row.fileName} · Uploader vetting: {row.approval ?? 'unrecorded'}</li>)}</ul>
   </AnalyticsSectionCard>;
@@ -250,10 +251,11 @@ export default function AiEventReportView() {
       <CountsTable title="Emotion detections" counts={summary.emotionProjection} />
       <CountsTable title="Smile detections" counts={summary.smileProjection} />
       <CountsTable title="Accessory detections" counts={summary.accessoryProjection} />
-      <AnalyticsSectionCard title="Prohibited content checks" subtitle="Counts cover only received photos with a completed check. A photo can match more than one category.">
+      <AnalyticsSectionCard title="Content safety check" subtitle="Checked for nudity and sexual pictures only. Gestures, hate symbols or words, drink, drugs, violence and weapons are not checked. A person decides about a flagged photo.">
         <dl className={styles.metricsGrid}>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photos checked</dt><dd className={styles.metricValue}>{summary.moderationPhotosReviewed ?? 0}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photos flagged</dt><dd className={styles.metricValue}>{summary.moderationFlaggedPhotos ?? 0}</dd></div>
+          <div className={styles.metricItem}><dt className={styles.metricLabel}>Photos not checked</dt><dd className={styles.metricValue}>{summary.moderationPhotosUnchecked ?? 0}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Flagged share of checked photos</dt><dd className={styles.metricValue}>{summary.moderationPhotosReviewed ? `${Math.round(((summary.moderationFlaggedPhotos || 0) / summary.moderationPhotosReviewed) * 1000) / 10}%` : 'Not available'}</dd></div>
         </dl>
       </AnalyticsSectionCard>

@@ -21,9 +21,9 @@ add('fanmassBrandTypesDetected', 'Distinct brand labels', 'count', 'Distinct bra
 add('fanmassBrandAppearances', 'Brand appearances', 'count', 'Brand detections summed across the received photo analyses.');
 add('fanmassClubTypesDetected', 'Distinct club labels', 'count', 'Distinct club/federation labels observed in received photo analyses.');
 add('fanmassClubAppearances', 'Club and federation appearances', 'count', 'Club and federation detections summed across the received photo analyses.');
-add('fanmassModerationPhotosReviewed', 'Photos with a completed content check', 'count', 'Received photos for which Fanmass returned a completed prohibited-content check.');
-add('fanmassModerationFlaggedPhotos', 'Photos flagged for review', 'count', 'Received photos flagged by the completed prohibited-content check.');
-add('fanmassModerationFlaggedPct', 'Flagged photos', 'percentage', 'Flagged photos as a share of received photos with a completed content check.', '%');
+add('fanmassModerationPhotosReviewed', 'Photos checked for nudity', 'count', 'Received photos Fanmass checked for nudity and sexual pictures. Nothing else is checked.');
+add('fanmassModerationFlaggedPhotos', 'Photos flagged for review', 'count', 'Received photos the nudity check flagged for a person to look at.');
+add('fanmassModerationFlaggedPct', 'Flagged photos', 'percentage', 'Flagged photos as a share of the photos checked for nudity.', '%');
 
 const prohibitedLabels: Record<string, string> = {
   nudity: 'Nudity', sexualContent: 'Sexual content', middleFinger: 'Obscene gesture',

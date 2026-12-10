@@ -29,6 +29,8 @@ interface DetailRow {
   referenceMarks?: string[];
   countryMarks?: string[];
   proven: string[];
+  /** The row sends its own safety count, which the drive summary adds up. */
+  safetyCounted?: boolean;
   moderation?: { status?: string; flagged?: boolean; severity?: string; flags?: string[] };
 }
 
@@ -40,6 +42,7 @@ export async function uploadPhotoFindings(db: Db, eventId: string) {
       _id: 0, people: '$analysis.people', personBoxes: uploadPersonBoxes, faceBoxes: uploadFaceBoxes,
       excluded: `${root}.excludedFromCounts`,
       counted: { $eq: [{ $type: '$analysis.accessories' }, 'object'] },
+      safetyCounted: { $eq: [{ $type: '$analysis.safety' }, 'object'] },
       subjects: { $map: { input: { $ifNull: [`${root}.people`, []] }, as: 'p',
         in: { subjectType: '$$p.subjectType', hasCap: '$$p.hasCap', hasGlasses: '$$p.hasGlasses' } } },
       referenceMarks: '$analysis.referenceMarks',
@@ -91,7 +94,7 @@ export function summarizeUploadFindings(rows: DetailRow[]) {
     for (const name of new Set(fashion)) {
       if (typeof name === 'string' && name.trim() && !proven.has(name.toLowerCase())) candidates.set(name, (candidates.get(name) ?? 0) + 1);
     }
-    if (row.moderation?.status === 'completed') {
+    if (!row.safetyCounted && row.moderation?.status === 'completed') {
       reviewed++;
       if (row.moderation.flagged) flagged++;
       if (row.moderation.severity) bump(severity, row.moderation.severity);
