@@ -131,7 +131,7 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
     const url = new URL(window.location.href);
     if (searchTerm) url.searchParams.set('q', searchTerm);
     else url.searchParams.delete('q');
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }, [searchTerm]);
   // WHAT: Always call useDebouncedValue (React Hooks rules)
   // WHY: Hooks must be called unconditionally, then decide whether to use result
