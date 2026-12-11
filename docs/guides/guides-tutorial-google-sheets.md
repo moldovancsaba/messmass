@@ -120,7 +120,7 @@ Then click **Pull All Events** on the partner page. messmass creates three event
 | AL–AM | Bitly | Total Bitly Clicks, Unique Bitly Clicks |
 | AN–AP | Sync metadata | Last Modified, Sync Status (read-only), Notes |
 - **Bitly totals show up here.** Columns for **Total Bitly Clicks** and **Unique Bitly Clicks** carry the same numbers you manage in the [Bitly integration](guides-tutorial-bitly.md), so partners see click evidence alongside their events.
-- **Conflict handling.** Both directions compare timestamps (the sheet's "Last Modified" column against messmass's stored modified time). If the destination is newer than the source, a confirmation modal warns you before overwriting; otherwise the sync proceeds.
+- **What wins.** A pull writes a number only when its cell changed since the last pull or push, or the event has no number yet, so counts made in messmass after the last sync stay. A cell that is not a number is left alone. Both are listed after the pull. On the first sync a number the event already has stays: to apply the sheet's number, change the cell and pull again. A push overwrites the sheet row with the messmass numbers. Neither direction asks before writing.
 - **Scheduled sync is pull-only.** The nightly job never pushes. If you want messmass numbers reflected in the sheet, push manually.
 
 ### The nightly sync in detail

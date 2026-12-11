@@ -1,6 +1,6 @@
 # Google Sheets Integration - Feature Guide (v12.0.0)
 Status: Active
-Last Updated: 2026-02-08T00:00:00.000Z
+Last Updated: 2026-12-11T13:20:00.000Z
 Canonical: Yes
 Owner: Product
 
@@ -41,7 +41,7 @@ Owner: Product
 - ✅ **Automated Daily Sync**: 3:00 AM UTC cron job for all enabled partners
 - ✅ **UUID Tracking**: Column A stores {messmass} UUID for row matching
 - ✅ **Event Type Detection**: Auto-generate event names based on partner columns
-- ✅ **Conflict Detection**: Compare timestamps, show confirmation modal
+- ✅ **Pull protection**: a cell is applied only when it changed since the last sync, or the event has no number yet
 - ✅ **Hardcoded Mapping**: 42 columns (A-AP) map to {messmass} fields
 - ✅ **Backward Compatible**: Existing events and partners unchanged
 - ✅ **Phase 2 UI Reliability**: Partner detail status card and partner metadata refresh after connect/disconnect/pull/push so the UI never shows stale sync state.
@@ -368,11 +368,7 @@ Expected output:
    g. Update sync metadata (timestamps, status)
 3. Return summary: {created: 5, updated: 7, errors: []}
 
-**Conflict Handling**:
-- Compare `googleSheetModifiedAt` ({messmass}) vs `lastModified` (Sheet column AN)
-- If {messmass} newer: Show confirmation modal "Sheet data is older. Overwrite?"
-- If Sheet newer: Pull without confirmation
-- If timestamps equal: Pull without confirmation
+**Conflict handling**: no timestamps are compared and nothing asks before writing. The event keeps what its row last said (`googleSheetValues`); a stat is written only when the cell differs from that, or the event has no number yet (see "Data Flow (Pull Operation)" above). A push overwrites the row with the {messmass} values and records them.
 
 ### Push Data ({messmass} → Sheet)
 
@@ -448,45 +444,7 @@ function detectEventType(row: unknown[]): EventType {
 
 ## Conflict Resolution
 
-### Timestamp Comparison
-
-**Fields**:
-- **{messmass}**: `googleSheetModifiedAt` (ISO 8601)
-- **Sheet**: Column AN "Last Modified" (ISO 8601)
-
-**Logic**:
-```typescript
-function hasConflict(messmassMod: string, sheetMod: string, direction: 'pull' | 'push'): boolean {
-  const messDate = new Date(messmassMod);
-  const sheetDate = new Date(sheetMod);
-  
-  if (direction === 'pull') {
-    // Conflict if {messmass} is newer (pulling would overwrite)
-    return messDate > sheetDate;
-  } else {
-    // Conflict if Sheet is newer (pushing would overwrite)
-    return sheetDate > messDate;
-  }
-}
-```
-
-### Confirmation Modal
-
-**Title**: "⚠️ Data Conflict Detected"
-
-**Message**:
-```
-{messmass} last modified: 2025-01-15 14:30:00 UTC
-Sheet last modified: 2025-01-15 10:00:00 UTC
-
-{messmass} data is newer. Pulling from sheet will overwrite your changes.
-
-Do you want to continue?
-```
-
-**Actions**:
-- **Cancel**: Abort sync operation
-- **Continue**: Proceed with sync (overwrite)
+There is no confirmation window. A pull is protected by the rule above (a cell is applied only when it changed since the last sync); a push overwrites the sheet row.
 
 ---
 
