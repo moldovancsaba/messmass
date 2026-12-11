@@ -7,7 +7,7 @@ Owner: Operations
 ## [v12.9.9] — 2026-12-11 — Four Ways Counts and Layouts Could Be Lost
 
 - **Fixed:** a Camera report of scans and link clicks now adds only what is new since its previous report. Before, it rebuilt the four numbers from an old starting value and removed what had been counted or typed since.
-- **Fixed (#596):** a report template in use cannot be deleted. The check now reads events, partners, saved report variants and organizations; a deleted template is first copied to `report_templates_deleted`. The template page shows the same real users.
+- **Fixed (#596):** a report template in use cannot be deleted. The check now reads events, partners, saved report variants and organizations; a deleted template is first copied to `report_templates_deleted`. The template page shows the same real users. Bringing a deleted template back is described in `docs/admin/admin-report-template-model.md`.
 - **Fixed:** a Google Sheet pull no longer writes 0 for a cell it cannot read as a number, and no longer puts the sheet's old numbers back over newer counts. Cells not applied are listed after the pull.
 - **Fixed:** the first tap on a counter that had no number yet is sent as a count, so a second device no longer overwrites the first.
 

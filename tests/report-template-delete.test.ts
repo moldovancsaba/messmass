@@ -47,7 +47,9 @@ test.each([
   rows[collection] = [{ _id: new ObjectId(), ...doc }];
   const response = await DELETE(request());
   expect(response.status).toBe(409);
-  expect((await response.json()).code).toBe('template_in_use');
+  const body = await response.json();
+  expect(body.code).toBe('template_in_use');
+  expect(Object.values(body.usage).reduce((sum: number, n) => sum + (n as number), 0)).toBe(1);
   expect(calls).toEqual([]);
 });
 

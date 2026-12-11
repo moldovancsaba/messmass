@@ -2,7 +2,7 @@
 Status: Active
 Spec Version: 1.1.0
 Created: 2026-01-16T11:09:32.000Z
-Last Updated: 2026-11-06T18:30:00.000Z
+Last Updated: 2026-12-11T13:00:00.000Z
 Canonical: Yes
 Owner: Admin (Katja)
 Audience: Admin operators, developers
@@ -124,6 +124,11 @@ Canonical logic: app/api/report-config/[identifier]/route.ts
 - Partner template overrides global default.
 - If no database default exists, the system uses the hardcoded fallback.
 
-8 References
+8 Deleting a template and bringing it back
+- DELETE /api/report-templates refuses the default template, and answers 409 (code template_in_use, with usage counts) while an event, partner, saved report variant, organization or V3 mirror record uses it (lib/reportTemplateUsage.ts).
+- Before the delete the whole template is copied to report_templates_deleted as { template, deletedAt, deletedBy }. If the copy fails, nothing is deleted.
+- To bring one back: insert the `template` object of that copy into report_templates unchanged (same _id). There is no screen for this.
+
+9 References
 - docs/admin/admin-layout-v2-schema.md
 - docs/admin/admin-layout-v2-template-builder.md

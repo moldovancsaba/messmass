@@ -198,6 +198,7 @@ async function deleteTemplate(request: Request) {
         {
           success: false,
           code: 'template_in_use',
+          usage: { events: used.events.length, partners: used.partners.length, variants: used.variants, organizations: used.organizations, mirror: used.mirror },
           error: `Template is still used by ${used.events.length} event(s), ${used.partners.length} partner(s), ${used.variants} saved report(s), ${used.organizations} organization(s) and ${used.mirror} V3 record(s)`,
         },
         { status: 409 }

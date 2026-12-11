@@ -1858,7 +1858,7 @@ export default function VisualizationPage() {
             {/* Delete Section */}
             <div className={vizStyles.templateManagementSection}>
               <label className="form-label-block">Delete Template</label>
-              <p className={vizStyles.templateHint}>
+              <p id="delete-template-hint" className={vizStyles.templateHint}>
                 {selectedTemplate.isDefault 
                   ? '⚠️ Cannot delete default template. Mark another template as default first.'
                   : ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0)) > 0
@@ -1873,6 +1873,7 @@ export default function VisualizationPage() {
               <button
                 type="button"
                 className="btn btn-danger"
+                aria-describedby="delete-template-hint"
                 onClick={handleDeleteTemplate}
                 disabled={selectedTemplate.isDefault || ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0)) > 0}
               >
