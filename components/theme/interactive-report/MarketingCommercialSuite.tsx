@@ -69,10 +69,6 @@ export default function MarketingCommercialSuite({
   const effectiveOptIns = totalOptIns > 0 ? totalOptIns : 0;
   // WHAT: Registrations and marketing opt-ins are separate records; one never stands in for the other (owner answer 555-2).
   const effectiveRegistered = totalRegistered > 0 ? totalRegistered : 0;
-  const rightsDenom = totalPhotosProcessed > 0 ? totalPhotosProcessed : effectiveRegistered;
-  const rightsConsentPct = rightsDenom > 0 && effectiveRegistered > 0
-    ? Math.min(100, Math.round((effectiveRegistered / rightsDenom) * 1000) / 10)
-    : null;
   const optInPct = effectiveRegistered > 0 && effectiveOptIns > 0
     ? Math.min(Math.round((effectiveOptIns / effectiveRegistered) * 10000) / 100, 100)
     : null;
@@ -100,7 +96,7 @@ export default function MarketingCommercialSuite({
 
   const ageBrackets = totalAges > 0
     ? [
-        { label: 'Children (< 12 yrs)', count: children, pct: Math.round((children / totalAges) * 100) },
+        { label: 'Children (< 13 yrs)', count: children, pct: Math.round((children / totalAges) * 100) },
         { label: 'Teens (13 - 19 yrs)', count: teens, pct: Math.round((teens / totalAges) * 100) },
         { label: 'Adults (20 - 64 yrs)', count: adults, pct: Math.round((adults / totalAges) * 100) },
         {
@@ -138,34 +134,16 @@ export default function MarketingCommercialSuite({
             <div className={styles.suiteSectionHeader}>
               <div>
                 <span className={styles.gdsEyebrow}>Verified Direct Engagement & Leads</span>
-                <h3 className={styles.gdsSectionTitle}>Marketing Consent & Fan Acquisition</h3>
+                <h3 className={styles.gdsSectionTitle}>Marketing Opt-ins</h3>
               </div>
               <span className={styles.gdsCaption}>
-                Confirmed direct GDPR opt-ins captured through matchday fan photo interactions
+                Registrations and marketing opt-ins as they were recorded
               </span>
             </div>
 
             <div className={styles.suiteGrid4}>
-              {rightsConsentPct !== null && (
-              <div className={`${styles.executiveCard} ${styles.suiteCardColumn}`}>
-                <div className={styles.suiteCardTop}>
-                  <span className={styles.gdsBody}>Privacy, Terms & Image Rights</span>
-                  <div className={styles.suiteIconBox}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                  </div>
-                </div>
-                <div className={styles.suiteCardBottom}>
-                  <div className={styles.gdsSectionKpi}>
-                    {`${rightsConsentPct.toFixed(1)}%`}
-                  </div>
-                  <div className={styles.gdsCaption}>
-                    {effectiveRegistered.toLocaleString()} of {rightsDenom.toLocaleString()} consented to Privacy, Terms & image rights
-                  </div>
-                </div>
-              </div>
+              {optInPct === null && effectiveOptIns === 0 && totalPhotosProcessed === 0 && (
+                <p className={styles.gdsCaption}>No registrations, opt-ins or analysed photos are recorded for this view.</p>
               )}
 
               {optInPct !== null && (
@@ -188,6 +166,7 @@ export default function MarketingCommercialSuite({
               </div>
               )}
 
+              {effectiveOptIns > 0 && (
               <div className={`${styles.executiveCard} ${styles.suiteCardColumn}`}>
                 <div className={styles.suiteCardTop}>
                   <span className={styles.gdsBody}>Verified Marketing Leads</span>
@@ -206,7 +185,9 @@ export default function MarketingCommercialSuite({
                   </div>
                 </div>
               </div>
+              )}
 
+              {totalPhotosProcessed > 0 && (
               <div className={`${styles.executiveCard} ${styles.suiteCardColumn}`}>
                 <div className={styles.suiteCardTop}>
                   <span className={styles.gdsBody}>Active Fan Interactions</span>
@@ -220,13 +201,14 @@ export default function MarketingCommercialSuite({
                 </div>
                 <div className={styles.suiteCardBottom}>
                   <div className={styles.gdsSectionKpi}>
-                    {(totalPhotosProcessed > 0 ? totalPhotosProcessed : effectiveRegistered).toLocaleString()}
+                    {totalPhotosProcessed.toLocaleString()}
                   </div>
                   <div className={styles.gdsCaption}>
                     Analyzed fan photos across verified matchday activations
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 

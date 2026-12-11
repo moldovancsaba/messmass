@@ -150,7 +150,8 @@
 /* KPI Strip */
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* fewer tiles share the whole row */
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 11px;
   margin-top: var(--mm-space-6);
   padding-top: var(--mm-space-5);
@@ -224,6 +225,11 @@
   margin-top: var(--mm-space-1);
   line-height: 1.15;
   overflow-wrap: break-word;
+}
+
+/* "241 / 2,096" stays on one line in a narrow tile */
+.kpiValue.kpiValueLong {
+  font-size: clamp(17px, 1.4vw, 21px);
 }
 
 .kpiValueStatus {
@@ -541,6 +547,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--mm-space-5);
+}
+
+/* a lone card takes the whole row */
+.twoColGrid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .actionLinkBtn {
@@ -2947,7 +2958,7 @@
 
 .decisionList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   padding: var(--mm-space-4) var(--mm-space-2);
 }
 
@@ -2979,10 +2990,16 @@
 /* ============================================================================
    12-Column Executive Bento Grid (Reference Report Architecture)
    ============================================================================ */
+/* Cards share each row: a card with no data is not rendered and leaves no hole */
 .bentoGrid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 13px;
+}
+
+.bentoGrid > * {
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 .bentoPanel {
@@ -2996,27 +3013,31 @@
   flex-direction: column;
 }
 
-.bentoAudience,
-.bentoActivation,
-.bentoProtection,
-.bentoRankings {
-  grid-column: span 3;
-  min-height: 347px;
+.bentoGrid > .bentoCommercial,
+.bentoGrid > .bentoMerchandise {
+  flex-basis: 440px;
 }
 
-.bentoLocation {
-  grid-column: span 3;
-  min-height: 258px;
+/* The plain list cards (logo matches, country names, merchandise items) */
+.bentoData {
+  padding: 16px;
 }
 
-.bentoCommercial {
-  grid-column: span 5;
-  min-height: 258px;
+.bentoDataFigure {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 8px 0 4px;
 }
 
-.bentoMerchandise {
-  grid-column: span 4;
-  min-height: 258px;
+.bentoData dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bentoData dd {
+  margin: 0;
 }
 
 .bentoPanelHeader {
@@ -3310,6 +3331,13 @@
 .bentoFunnelStage5 {
   width: 64%;
   background: var(--report-accent, var(--ir-brand-teal));
+}
+
+/* separate counts are listed, not narrowed into a funnel */
+.bentoFunnelPlain > .bentoFunnelStage {
+  width: 100%;
+  clip-path: none;
+  border-radius: 8px;
 }
 
 .bentoFunnelInfo {
@@ -3659,6 +3687,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
   align-items: stretch;
+}
+
+.bentoTwoCol > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .bentoTwoCol > .bentoPanel {
@@ -4290,40 +4322,15 @@
   .bentoTwoCol .bentoPanelHeader {
     min-height: unset;
   }
-  .bentoGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .bentoAudience,
-  .bentoActivation,
-  .bentoProtection,
-  .bentoRankings,
-  .bentoLocation,
-  .bentoMerchandise {
-    grid-column: span 1;
-    min-height: unset;
-  }
-  .bentoCommercial {
-    grid-column: span 2;
-    min-height: unset;
-  }
 }
 
 @media (max-width: 670px) {
-  .bentoGrid {
-    grid-template-columns: 1fr;
-  }
   .bentoGrid .bentoBenefit,
   .bentoGrid .bentoPanelHeader {
     min-height: unset;
   }
-  .bentoAudience,
-  .bentoActivation,
-  .bentoProtection,
-  .bentoRankings,
-  .bentoLocation,
-  .bentoCommercial,
-  .bentoMerchandise {
-    grid-column: span 1;
+  .bentoGrid > * {
+    flex-basis: 100%;
   }
   .bentoCommercialGrid,
   .bentoMerchGrid {

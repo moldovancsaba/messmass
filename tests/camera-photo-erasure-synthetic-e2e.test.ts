@@ -142,6 +142,7 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
           findOne: jest.fn(async (filter: any) => {
             return photoStore.get(filter._id) || null;
           }),
+          aggregate: jest.fn(() => ({ toArray: async () => [] })), // no name was read from these photos
           find: jest.fn((filter: any) => ({
             toArray: async () => {
               const rows: any[] = [];

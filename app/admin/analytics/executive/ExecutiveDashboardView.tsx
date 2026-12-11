@@ -126,7 +126,7 @@ export function ExecutiveDashboardView({
   const revenueDatasets: LineChartDataset[] = trends && Array.isArray(trends.labels) && trends.labels.length > 0
     ? [
         {
-          label: 'Revenue',
+          label: 'Media Value (Est.)',
           data: trends.labels.map((label, i) => ({ label, value: trends.revenue?.[i] ?? 0 })),
           color: CHART_COLOR.green,
           fill: true,
@@ -178,9 +178,8 @@ export function ExecutiveDashboardView({
 
       <div className={styles.metricsGrid}>
         <MetricCard title="Total Fans" value={metrics?.totalFans ?? 0} previousValue={metrics?.previousPeriod?.totalFans ?? undefined} format="number" icon="👥" loading={loading} periodLabel={period} />
-        <MetricCard title="Total Revenue" value={metrics?.totalRevenue ?? 0} previousValue={metrics?.previousPeriod?.totalRevenue ?? undefined} format="currency" icon="💰" loading={loading} periodLabel={period} />
-        <MetricCard title="Total ROI (Est.)" value={metrics?.totalROI ?? 0} previousValue={metrics?.previousPeriod?.totalROI ?? undefined} format="currency" icon="📈" loading={loading} periodLabel={period} />
-        <MetricCard title="Avg Engagement" value={metrics?.avgEngagement ?? 0} previousValue={metrics?.previousPeriod?.avgEngagement ?? undefined} format="percentage" icon="🎯" loading={loading} periodLabel={period} />
+        <MetricCard title="Media Value (Est.)" value={metrics?.totalRevenue ?? 0} previousValue={metrics?.previousPeriod?.totalRevenue ?? undefined} format="currency" icon="💰" loading={loading} periodLabel={period} />
+        <MetricCard title="Fans per 100 Attendees" value={metrics?.avgEngagement ?? 0} previousValue={metrics?.previousPeriod?.avgEngagement ?? undefined} format="rate" icon="🎯" loading={loading} periodLabel={period} />
         <MetricCard title="Events Tracked" value={metrics?.eventCount ?? 0} previousValue={metrics?.previousPeriod?.eventCount ?? undefined} format="number" icon="📅" loading={loading} periodLabel={period} />
         <MetricCard title="Period Growth" value={metrics?.growth ?? 0} format="percentage" trend={metrics ? ((metrics.growth ?? 0) > 0 ? 'up' : (metrics.growth ?? 0) < 0 ? 'down' : 'neutral') : undefined} icon="🚀" loading={loading} periodLabel={period} />
       </div>
@@ -215,8 +214,8 @@ export function ExecutiveDashboardView({
                       <th>Event</th>
                       <th>Date</th>
                       <th>Fans</th>
-                      <th>Revenue</th>
-                      <th>Engagement</th>
+                      <th>Media Value (Est.)</th>
+                      <th>Fans / 100 Attendees</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -233,7 +232,7 @@ export function ExecutiveDashboardView({
                           <td>{event.date ? new Date(event.date).toLocaleDateString() : 'N/A'}</td>
                           <td>{(typeof event.fans === 'number' && !isNaN(event.fans) ? event.fans : 0).toLocaleString()}</td>
                           <td>€{(typeof event.revenue === 'number' && !isNaN(event.revenue) ? event.revenue : 0).toLocaleString()}</td>
-                          <td>{(typeof event.engagement === 'number' && !isNaN(event.engagement) ? event.engagement : 0).toFixed(1)}%</td>
+                          <td>{(typeof event.engagement === 'number' && !isNaN(event.engagement) ? event.engagement : 0).toFixed(1)}</td>
                         </tr>
                       ))
                     )}
@@ -244,15 +243,15 @@ export function ExecutiveDashboardView({
           />
 
           <AnalyticsChartTablePanel
-            title="Revenue Trend and Critical Insights"
-            subtitle="Keep revenue movement and the highest-priority review cues in one decision surface."
+            title="Estimated Media Value Trend and Critical Insights"
+            subtitle="Keep media value movement and the highest-priority review cues in one decision surface."
             accentColor="var(--mm-chart-green)"
             chart={(
               <LineChart
-                title="Revenue Trend"
+                title="Estimated Media Value Trend"
                 subtitle={`Last ${period === '30d' ? '30' : '90'} days`}
                 datasets={revenueDatasets}
-                filename="revenue-trend"
+                filename="media-value-trend"
                 height={300}
                 formatValue={(v) => (typeof v === 'number' && !isNaN(v) ? `€${v.toLocaleString()}` : '€0')}
               />

@@ -237,7 +237,9 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
       {success && <div className={drive.success} role="status">{success}</div>}
 
       {/* A plain div, not a <form>: this sits inside FormModal's own <form>, and a
-          nested form is invalid HTML whose submit can reach the modal's handler. */}
+          nested form is invalid HTML whose submit can reach the modal's handler.
+          No `required` here: it would block the outer form's Save. The Upload button
+          stays off until a file, the approval and the consent are all given. */}
       <div className={styles.uploadForm}>
         <label htmlFor={fileInputId} className={styles.fieldLabel}>
           Photo archive (.zip)
@@ -259,7 +261,7 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
         <fieldset className={styles.approvalGroup} disabled={busy}>
           <legend className={styles.fieldLabel}>These photos were</legend>
           <label className={styles.consentLabel}>
-            <input type="radio" name={`${consentId}-approval`} value="approved" checked={approval === 'approved'} onChange={() => setApproval('approved')} required />
+            <input type="radio" name={`${consentId}-approval`} value="approved" checked={approval === 'approved'} onChange={() => setApproval('approved')} />
             {' '}Approved
           </label>
           <label className={styles.consentLabel}>
@@ -273,7 +275,6 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
             type="checkbox"
             className={styles.checkbox}
             checked={consent}
-            required
             disabled={busy}
             onChange={(e) => setConsent(e.target.checked)}
           />

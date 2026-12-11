@@ -6,6 +6,7 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { gateScope } from '@/lib/pageAccess';
 import { escapeRegex } from '@/lib/regex';
 import { info as logInfo, error as logError } from '@/lib/logger';
+import { countedOnce } from '@/lib/eventTotals';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -147,7 +148,9 @@ const db = client.db(config.dbName);
       if (projectDate > newestDate) {
         newestDate = projectDate;
       }
+    });
 
+    countedOnce(projects).forEach(project => {
       // Aggregate all stats: finite numbers only, so a text value is never concatenated (MB-041)
       Object.keys(aggregatedStats).forEach(key => {
         const n = Number(project.stats?.[key]);

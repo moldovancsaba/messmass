@@ -4,6 +4,7 @@ import { MongoClient, ObjectId } from 'mongodb'
 import clientPromise from '@/lib/mongodb'
 import config from '@/lib/config'
 import { requireAdmin } from '@/lib/apiGuards';
+import { buildProjectUpdate } from '@/lib/projectUpdate';
 import { error as logError, info as logInfo } from '@/lib/logger'
 
 interface RouteParams {
@@ -99,7 +100,6 @@ export async function PUT(
     const db = client.db(config.dbName)
     const collection = db.collection('projects')
     
-    // Ensure stats object exists and merge with new data
     const existingProject = await collection.findOne({ _id: new ObjectId(id) })
     if (!existingProject) {
       return NextResponse.json(
@@ -107,72 +107,8 @@ export async function PUT(
         { status: 404 }
       )
     }
-    
-    const updatedStats = {
-      ...existingProject.stats,
-      ...updateData.stats
-    }
-    
-    // Ensure derived metrics are present and up-to-date
-    const { addDerivedMetrics } = await import('@/lib/projectStatsUtils');
-    const statsWithDerived = addDerivedMetrics(updatedStats);
 
-    const setFields: Record<string, any> = {
-      ...updateData,
-      stats: statsWithDerived,
-      updatedAt: new Date()
-    };
-    const unsetFields: Record<string, any> = {};
-
-    // Normalize organizationId
-    if ('organizationId' in updateData) {
-      const orgId = updateData.organizationId;
-      if (orgId === null || orgId === '' || orgId === 'null' || orgId === 'none') {
-        delete setFields.organizationId;
-        unsetFields.organizationId = '';
-        unsetFields.federationOrganizationId = '';
-      } else if (ObjectId.isValid(String(orgId))) {
-        setFields.organizationId = new ObjectId(String(orgId));
-      }
-    }
-
-    // Normalize competitionType
-    if ('competitionType' in updateData) {
-      const ct = updateData.competitionType;
-      if (ct === null || ct === '' || ct === 'null' || ct === 'none') {
-        delete setFields.competitionType;
-        unsetFields.competitionType = '';
-      } else if (typeof ct === 'string') {
-        setFields.competitionType = ct.trim();
-      }
-    }
-
-    // Normalize partner1Id
-    if ('partner1Id' in updateData) {
-      const p1 = updateData.partner1Id;
-      if (p1 === null || p1 === '' || p1 === 'null' || p1 === 'none') {
-        delete setFields.partner1Id;
-        unsetFields.partner1Id = '';
-      } else if (ObjectId.isValid(String(p1))) {
-        setFields.partner1Id = new ObjectId(String(p1));
-      }
-    }
-
-    // Normalize partner2Id
-    if ('partner2Id' in updateData) {
-      const p2 = updateData.partner2Id;
-      if (p2 === null || p2 === '' || p2 === 'null' || p2 === 'none') {
-        delete setFields.partner2Id;
-        unsetFields.partner2Id = '';
-      } else if (ObjectId.isValid(String(p2))) {
-        setFields.partner2Id = new ObjectId(String(p2));
-      }
-    }
-
-    const updateOps: Record<string, any> = { $set: setFields };
-    if (Object.keys(unsetFields).length > 0) {
-      updateOps.$unset = unsetFields;
-    }
+    const updateOps = buildProjectUpdate(existingProject, updateData)
 
     const result = await collection.updateOne(
       { _id: new ObjectId(id) },

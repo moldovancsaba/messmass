@@ -28,6 +28,8 @@ import SportsExecutiveInsights from './SportsExecutiveInsights';
 import { REPORT_CHART_PALETTE } from '@/lib/theme/interactiveReportPalette';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
+import { mappedVenues } from './TerritoryMapCanvas';
 
 const SPORT_COLORS: Record<string, string> = {
   Football: REPORT_CHART_PALETTE.blue,
@@ -186,7 +188,8 @@ export default function OverviewTab({
   const registeredFans = summary.totalRegistered > 0 ? summary.totalRegistered : null;
   // WHAT: Marketing opt-ins, photo opt-ins (image consent) and registrations are three different records; none stands in
   // for another (owner answer 555-2), so a rate is only shown when both of its own records exist.
-  const resolvedOptIns = vision?.marketingOptInImages !== undefined ? vision.marketingOptInImages : summary.totalOptIns;
+  // one opt-in figure for the whole page, by the header's rule: the Camera photo count only when it holds them all
+  const resolvedOptIns = vision?.marketingOptInImages !== undefined && vision.marketingOptInImages >= summary.totalOptIns ? vision.marketingOptInImages : summary.totalOptIns;
   const resolvedRegistered = summary.totalRegistered > 0 ? summary.totalRegistered : 0;
   const resolvedCtaClicks = summary.totalCtaClicks > 0 ? summary.totalCtaClicks : (vision?.ctaClickImages ?? 0);
   const resolvedPhotosProcessed = analyzedImages ?? (summary.totalPhotos > 0 ? summary.totalPhotos : 0);
@@ -278,6 +281,8 @@ export default function OverviewTab({
 
   const visibleSports = sports.filter((s) => s.matchesCount > 0 || s.photos > 0);
 
+  const hasFunnel = (data.funnel || []).some((step) => step.value > 0);
+
   // Takeaways are sentences built from the stored figures; each one only appears when its data exists.
   const takeaways: Array<{ title: string; text: string }> = [];
   if (summary.optInRate !== null) {
@@ -295,23 +300,23 @@ export default function OverviewTab({
   if (summary.totalPhotos > 0 && summary.hostessPhotos > 0 && summary.selfies > 0) {
     takeaways.push({
       title: 'Photo Sources',
-      text: `Hostesses took ${summary.hostessShare}% of the ${summary.totalPhotos.toLocaleString()} photos; fan selfies accounted for ${summary.selfieShare}%.`,
+      text: `Hostesses took ${summary.hostessShare}% of the ${summary.totalPhotos.toLocaleString()} photos; the other ${summary.selfieShare}% were selfies, remote or of no recorded source.`,
     });
   }
   const topEvents = [...(data.matches || [])]
     .filter((m) => m.submitted > 0)
     .sort((a, b) => b.submitted - a.submitted)
     .slice(0, 3);
-  if (topEvents.length > 0) {
+  if (topEvents.length > 1) {
     takeaways.push({
       title: 'Highest Photo Volume',
-      text: topEvents.map((m) => `${m.cleanName} (${m.submitted.toLocaleString()} photos)`).join(', ') + '.',
+      text: topEvents.map((m) => `${m.cleanName} (${m.submitted.toLocaleString()} ${m.submitted === 1 ? 'photo' : 'photos'})`).join(', ') + '.',
     });
   }
   if (summary.vettingApprovalRate !== null) {
     takeaways.push({
       title: 'Photo Vetting',
-      text: `${summary.vettingApprovalRate}% of submitted photos were approved in photo vetting.`,
+      text: `${summary.vettingApprovalRate}% of checked photos were approved in photo vetting.`,
     });
   }
 
@@ -345,7 +350,7 @@ export default function OverviewTab({
             lastUpdated={vision?.lastUpdated ?? null}
             matchdayAnalytics={data.matchdayAnalytics}
           />
-        ) : sportOptions.length >= 2 ? (
+        ) : comparableSports(sportOptions) ? (
           <div className={`${styles.executiveCard} ${styles.gdsRowBetween}`}>
             <span className={styles.gdsEyebrow}>Filter by Sport</span>
             <div className={styles.gdsRow}>
@@ -385,22 +390,24 @@ export default function OverviewTab({
           referenceMarks={selectedSport === 'all' ? vision?.aggregates?.referenceMarks : undefined}
           countryMarks={selectedSport === 'all' ? vision?.aggregates?.countryMarks : undefined}
           detectedMerchandise={selectedSport === 'all' ? vision?.aggregates?.detectedMerchandise : undefined}
+          fansWithMerch={selectedSport === 'all' ? vision?.aggregates?.fansWithMerch : undefined}
           brands={filteredBrands}
           clubs={filteredClubs}
           indoorMatchesCount={data.matchdayAnalytics?.indoorMatchesCount ?? 0}
           outdoorMatchesCount={data.matchdayAnalytics?.outdoorMatchesCount ?? 0}
           totalVenueCapacity={data.matchdayAnalytics?.totalVenueCapacity ?? 0}
           capacityUtilization={data.matchdayAnalytics?.avgCapacityUtilization ?? null}
+          attendanceWithCapacity={data.matchdayAnalytics?.attendanceWithCapacity ?? 0}
+          sightings={data.matchdayAnalytics?.sightingsPer100 ?? null}
           totalGateAttendance={data.matchdayAnalytics?.totalGateAttendance ?? 0}
           topEmotions={vision?.aggregates?.topEmotions || []}
           onSelectBrand={(brand) => setSelectedBrandForModal(brand)}
           onSelectClub={(club) => setSelectedClubForModal(club)}
           onViewAllBrands={() => setIsAllBrandsOpen(true)}
           onViewAllClubs={() => setIsAllClubsOpen(true)}
-          onViewFunnel={onViewFunnel}
+          onViewFunnel={hasFunnel ? onViewFunnel : undefined}
           onViewTerritoryMap={
-            data.scope?.type !== 'event' &&
-            (scopedMatches.some((m) => Boolean(m.venue && m.venue.trim())) || filteredClubs.length > 0)
+            data.scope?.type !== 'event' && mappedVenues(data.matches || [], vision).length > 0
               ? onViewTerritoryMap
               : undefined
           }
@@ -425,6 +432,10 @@ export default function OverviewTab({
               ? Math.round((topMatch.submitted / summary.totalPhotos) * 1000) / 10
               : null;
 
+          const hasOptInRate = summary.optInRate !== null && summary.totalRegistered > 0;
+          const benchmark = topEvents.length > 1 ? topMatch : null;
+          if (!topBrand && !benchmark && !hasOptInRate) return null;
+
           return (
             <section className={styles.decisionsPanel} aria-label="Next activation decisions">
               <div className={styles.decisionsIdentity}>
@@ -436,43 +447,35 @@ export default function OverviewTab({
                 </span>
               </div>
               <div className={styles.decisionList}>
-                <div className={styles.decisionItem}>
-                  <div className={styles.gdsEyebrow}>COMMERCIAL · BRAND EXPOSURE</div>
-                  <div className={styles.gdsCardTitle}>
-                    {topBrand ? `Review ${topBrand.brand} placement` : 'Run AI Vision brand scan'}
+                {topBrand && (
+                  <div className={styles.decisionItem}>
+                    <div className={styles.gdsEyebrow}>COMMERCIAL · BRAND EXPOSURE</div>
+                    <div className={styles.gdsCardTitle}>Review {topBrand.brand} placement</div>
+                    <div className={styles.gdsCaption}>
+                      {`${topBrand.count.toLocaleString()} AI-detected appearances${analyzedImages ? ` across ${analyzedImages.toLocaleString()} analyzed images` : ''}. Click any brand bar or podium card to inspect sample frames.`}
+                    </div>
                   </div>
-                  <div className={styles.gdsCaption}>
-                    {topBrand
-                      ? `${topBrand.count.toLocaleString()} AI-detected appearances${analyzedImages ? ` across ${analyzedImages.toLocaleString()} analyzed images` : ''}. Click any brand bar or podium card to inspect sample frames.`
-                      : 'No commercial brand logos counted in this scope yet. Process event photos in AI Vision to quantify sponsor exposure.'}
-                  </div>
-                </div>
+                )}
 
-                <div className={styles.decisionItem}>
-                  <div className={styles.gdsEyebrow}>EVENTS · PHOTO CONCENTRATION</div>
-                  <div className={styles.gdsCardTitle}>
-                    {topMatch ? `Benchmark ${topMatch.cleanName}` : 'Capture match-level volume'}
+                {benchmark && (
+                  <div className={styles.decisionItem}>
+                    <div className={styles.gdsEyebrow}>EVENTS · PHOTO CONCENTRATION</div>
+                    <div className={styles.gdsCardTitle}>Benchmark {benchmark.cleanName}</div>
+                    <div className={styles.gdsCaption}>
+                      {`${benchmark.submitted.toLocaleString()} fan photos${topMatchShare !== null ? ` (${topMatchShare}% of scope total)` : ''}. Open the match report to inspect peak fan activation.`}
+                    </div>
                   </div>
-                  <div className={styles.gdsCaption}>
-                    {topMatch
-                      ? `${topMatch.submitted.toLocaleString()} fan photos${topMatchShare !== null ? ` (${topMatchShare}% of scope total)` : ''}. Open the match report to inspect peak fan activation.`
-                      : 'No match-level fan photos recorded in this scope yet.'}
-                  </div>
-                </div>
+                )}
 
-                <div className={styles.decisionItem}>
-                  <div className={styles.gdsEyebrow}>CONVERSION · OPT-IN FUNNEL</div>
-                  <div className={styles.gdsCardTitle}>
-                    {summary.optInRate !== null && summary.totalRegistered > 0
-                      ? `${summary.optInRate}% marketing opt-in`
-                      : 'Track gate-to-opt-in funnel'}
+                {hasOptInRate && (
+                  <div className={styles.decisionItem}>
+                    <div className={styles.gdsEyebrow}>CONVERSION · OPT-IN FUNNEL</div>
+                    <div className={styles.gdsCardTitle}>{summary.optInRate}% marketing opt-in</div>
+                    <div className={styles.gdsCaption}>
+                      {`${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()} registered fans opted in${summary.avgPhotosPerUser ? ` (${summary.avgPhotosPerUser} photos/fan avg)` : ''}. Review the Conversion Funnel tab to isolate drop-off stages.`}
+                    </div>
                   </div>
-                  <div className={styles.gdsCaption}>
-                    {summary.optInRate !== null && summary.totalRegistered > 0
-                      ? `${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()} registered fans opted in${summary.avgPhotosPerUser ? ` (${summary.avgPhotosPerUser} photos/fan avg)` : ''}. Review the Conversion Funnel tab to isolate drop-off stages.`
-                      : `${summary.totalPhotos.toLocaleString()} total photos recorded in this scope. Connect registration and opt-in tracking to measure conversion.`}
-                  </div>
-                </div>
+                )}
               </div>
             </section>
           );
@@ -507,9 +510,9 @@ export default function OverviewTab({
                   <tr className={styles.tableHeadRow}>
                     <th className={styles.thCell}>Match</th>
                     <th className={styles.thCell}>Date</th>
-                    <th className={styles.thCell}>Venue</th>
-                    <th className={styles.thCell}>Score</th>
-                    <th className={styles.thCell}>Attendance</th>
+                    {scopedMatches.some((m) => m.venue) && <th className={styles.thCell}>Venue</th>}
+                    {scopedMatches.some((m) => m.homeScore != null && m.visitorScore != null) && <th className={styles.thCell}>Score</th>}
+                    {scopedMatches.some((m) => (m.attendance ?? 0) > 0) && <th className={styles.thCell}>Attendance</th>}
                     <th className={styles.thCell}>Fan Photos</th>
                   </tr>
                 </thead>
@@ -541,9 +544,9 @@ export default function OverviewTab({
                           )}
                         </td>
                         <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.date || '—'}</td>
-                        <td className={styles.thCell}>{m.venue || '—'}</td>
-                        <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{hasScore ? `${m.homeScore} : ${m.visitorScore}` : '—'}</td>
-                        <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.attendance && m.attendance > 0 ? m.attendance.toLocaleString() : '—'}</td>
+                        {scopedMatches.some((x) => x.venue) && <td className={styles.thCell}>{m.venue || '—'}</td>}
+                        {scopedMatches.some((x) => x.homeScore != null && x.visitorScore != null) && <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{hasScore ? `${m.homeScore} : ${m.visitorScore}` : '—'}</td>}
+                        {scopedMatches.some((x) => (x.attendance ?? 0) > 0) && <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.attendance && m.attendance > 0 ? m.attendance.toLocaleString() : '—'}</td>}
                         <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.submitted.toLocaleString()}</td>
                       </tr>
                     );
@@ -671,7 +674,7 @@ export default function OverviewTab({
             </span>{' '}
             <strong className={styles.filterValue}>{activePeriod.name}</strong>
             <div className={styles.cardSubtitle} style={{ marginTop: '4px' }}>
-              📸 {activePeriod.allPhotos.toLocaleString()} Total Photos ({activePeriod.hostessPhotos.toLocaleString()} Hostess • {activePeriod.selfies.toLocaleString()} Selfies) • 👥 {activePeriod.registered.toLocaleString()} Registered{activePeriod.optInRate !== null ? ` (${activePeriod.optInRate}% Opt-in)` : ''}
+              📸 {activePeriod.allPhotos.toLocaleString()} Total Photos ({activePeriod.hostessPhotos.toLocaleString()} Hostess • {activePeriod.selfies.toLocaleString()} Other) • 👥 {activePeriod.registered.toLocaleString()} Registered{activePeriod.optInRate !== null ? ` (${activePeriod.optInRate}% Opt-in)` : ''}
             </div>
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -704,7 +707,7 @@ export default function OverviewTab({
       />
 
       {/* Sports Breakdown Grid: only sports with recorded activity */}
-      {visibleSports.length > 0 && (
+      {comparableSports(visibleSports.map((x) => x.sport)) && (
         <div>
           <div className={styles.cardHeader}>
             <h3 className={styles.cardTitle}>
@@ -738,7 +741,9 @@ export default function OverviewTab({
                   {s.photos.toLocaleString()} <span className={styles.sportPhotosUnit}>photos</span>
                 </div>
                 <div className={styles.sportStats}>
-                  <strong>{s.approved.toLocaleString()}</strong> approved • <strong>{s.hostessRatio}%</strong> hostess assist
+                  {s.approved > 0 && <><strong>{s.approved.toLocaleString()}</strong> approved</>}
+                  {s.approved > 0 && s.hostessRatio > 0 && ' • '}
+                  {s.hostessRatio > 0 && <><strong>{s.hostessRatio}%</strong> hostess assist</>}
                 </div>
               </div>
             ))}
@@ -756,50 +761,23 @@ export default function OverviewTab({
                 📱 Fan Acquisition Touchpoints
               </h3>
               <div className={styles.generationList}>
-                <div>
-                  <div className={styles.generationHeader}>
-                    <span>Social Links</span>
-                    <strong>
-                      {summary.touchpoints.social.toLocaleString()} ({socialPct}%)
-                    </strong>
+                {[
+                  { label: 'Social Links', count: summary.touchpoints.social, pct: socialPct, bar: styles.maleBar },
+                  { label: 'Web URL & Match Links', count: summary.touchpoints.url, pct: urlPct, bar: styles.genBarFillHighlight },
+                  { label: 'QR Codes', count: summary.touchpoints.qr, pct: qrPct, bar: styles.genBarFill },
+                ].filter((t) => t.count > 0).map((t) => (
+                  <div key={t.label}>
+                    <div className={styles.generationHeader}>
+                      <span>{t.label}</span>
+                      <strong>
+                        {t.count.toLocaleString()} ({t.pct}%)
+                      </strong>
+                    </div>
+                    <div className={styles.genBarTrack}>
+                      <div className={t.bar} style={{ width: `${t.pct}%`, height: '100%' }} />
+                    </div>
                   </div>
-                  <div className={styles.genBarTrack}>
-                    <div
-                      className={styles.maleBar}
-                      style={{ width: `${socialPct}%`, height: '100%' }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className={styles.generationHeader}>
-                    <span>Web URL & Match Links</span>
-                    <strong>
-                      {summary.touchpoints.url.toLocaleString()} ({urlPct}%)
-                    </strong>
-                  </div>
-                  <div className={styles.genBarTrack}>
-                    <div
-                      className={styles.genBarFillHighlight}
-                      style={{ width: `${urlPct}%`, height: '100%' }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className={styles.generationHeader}>
-                    <span>QR Codes</span>
-                    <strong>
-                      {summary.touchpoints.qr.toLocaleString()} ({qrPct}%)
-                    </strong>
-                  </div>
-                  <div className={styles.genBarTrack}>
-                    <div
-                      className={styles.genBarFill}
-                      style={{ width: `${qrPct}%`, height: '100%' }}
-                    />
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}
@@ -818,14 +796,14 @@ export default function OverviewTab({
                 ))}
               </ul>
 
-              <div className={styles.tableScroll}>
+              {hasFunnel && <div className={styles.tableScroll}>
                 <button
                   onClick={onViewFunnel}
                   className={styles.actionLinkBtn}
                 >
                   Analyze Conversion Funnel →
                 </button>
-              </div>
+              </div>}
             </div>
           )}
         </div>
@@ -851,18 +829,18 @@ export default function OverviewTab({
         <aside className={styles.bentoNotesDrawer}>
           <h3 className={styles.gdsCardTitle}>Source and measurement definitions</h3>
           <ul className={styles.bentoNotesList}>
-            <li>
+            {resolvedPhotosProcessed > 0 && <li>
               <strong>Analyzed images &amp; people detections:</strong>{' '}
               {resolvedPhotosProcessed.toLocaleString()} photos processed
               {fanAppearances !== null ? ` with ${fanAppearances.toLocaleString()} detected face/person appearances` : ''}.
               People detections may include repeated appearances across frames.
-            </li>
-            <li>
+            </li>}
+            {resolvedOptIns > 0 && <li>
               <strong>Consent &amp; marketing opt-in denominators:</strong>{' '}
               {resolvedRegistered > 0
                 ? `${resolvedOptIns.toLocaleString()} opt-ins out of ${resolvedRegistered.toLocaleString()} registered records.`
                 : `${resolvedOptIns.toLocaleString()} opt-ins recorded.`}
-            </li>
+            </li>}
             <li>
               <strong>Sample-based visual classifications:</strong>{' '}
               Gender and age distributions reflect AI-classified face samples in this scope and are not general stadium attendance demographics.

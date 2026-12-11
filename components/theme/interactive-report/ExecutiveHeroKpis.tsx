@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './executive-view.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface ExecutiveHeroKpisProps {
   title?: string;
@@ -27,9 +28,11 @@ interface ExecutiveHeroKpisProps {
   /** Aggregated matchday, venue capacity, outcomes, and weather intelligence. */
   matchdayAnalytics?: {
     totalVenueCapacity: number;
+    attendanceWithCapacity?: number;
     totalGateAttendance: number;
     avgCapacityUtilization: number | null;
     avgVisualCaptureRate: number | null;
+    fansPer100?: import('@/lib/attendanceRate').Per100 | null;
     homeWins: number;
     draws: number;
     awayWins: number;
@@ -94,7 +97,7 @@ export default function ExecutiveHeroKpis({
       icon: resolveSportIcon(sport),
     })),
   ];
-  const showSwitcher = sportOptions.length >= 2;
+  const showSwitcher = comparableSports(sportOptions);
 
   const peoplePerImage =
     analyzedImages !== null &&
@@ -145,8 +148,8 @@ export default function ExecutiveHeroKpis({
       valueTitle: scopeLabel,
       compactValue: true,
       subtext:
-        eventCount !== null && eventCount > 0
-          ? `${eventCount.toLocaleString()} ${eventCount === 1 ? 'event' : 'events'}`
+        eventCount !== null && eventCount > 1
+          ? `${eventCount.toLocaleString()} events`
           : undefined,
       icon: selectedSport !== 'all' ? resolveSportIcon(selectedSport, '🎯') : sportOptions.length === 1 ? resolveSportIcon(sportOptions[0], '🎯') : '🎯',
       iconBackground: '#f3e8ff',
@@ -172,19 +175,24 @@ export default function ExecutiveHeroKpis({
         value: matchdayAnalytics.totalGateAttendance.toLocaleString(),
         // No occupancy line when it is unknown (n/a, never 0%)
         ...(matchdayAnalytics.avgCapacityUtilization !== null
-          ? { subtext: `${matchdayAnalytics.avgCapacityUtilization}% average stadium seat occupancy` }
+          ? {
+              subtext: matchdayAnalytics.totalGateAttendance > (matchdayAnalytics.attendanceWithCapacity ?? matchdayAnalytics.totalGateAttendance)
+                ? `${matchdayAnalytics.avgCapacityUtilization}% seat occupancy for the ${matchdayAnalytics.attendanceWithCapacity!.toLocaleString()} at venues with a known capacity`
+                : `${matchdayAnalytics.avgCapacityUtilization}% average stadium seat occupancy`,
+            }
           : {}),
         icon: '🎟️',
         iconBackground: '#eff6ff',
         iconColor: '#2563eb',
       });
     }
-    if (matchdayAnalytics.avgVisualCaptureRate !== null && matchdayAnalytics.avgVisualCaptureRate > 0) {
+    if (matchdayAnalytics.fansPer100) {
+      const { per100, people, events } = matchdayAnalytics.fansPer100;
       cards.push({
         key: 'visual-capture',
-        label: 'Photo Participation Rate',
-        value: `${matchdayAnalytics.avgVisualCaptureRate}%`,
-        subtext: 'People in photos vs. attendance',
+        label: 'Fans per 100 Attendees',
+        value: String(per100),
+        subtext: `${people.toLocaleString()} fans counted at ${events.toLocaleString()} events with attendance`,
         icon: '📸',
         iconBackground: '#fdf2f8',
         iconColor: '#db2777',
@@ -192,23 +200,28 @@ export default function ExecutiveHeroKpis({
     }
     const completedMatches =
       matchdayAnalytics.homeWins + matchdayAnalytics.draws + matchdayAnalytics.awayWins;
-    if (completedMatches > 0 && matchdayAnalytics.homeWinRate !== null) {
+    if (completedMatches > 1 && matchdayAnalytics.homeWinRate !== null) {
       cards.push({
         key: 'competitive-outcomes',
         label: 'Home Win Rate',
         value: `${matchdayAnalytics.homeWinRate}%`,
-        subtext: `${matchdayAnalytics.homeWins} Home · ${matchdayAnalytics.draws} Draw · ${matchdayAnalytics.awayWins} Away`,
+        subtext: [[matchdayAnalytics.homeWins, 'Home'], [matchdayAnalytics.draws, 'Draw'], [matchdayAnalytics.awayWins, 'Away']]
+          .filter(([n]) => (n as number) > 0)
+          .map(([n, what]) => `${n} ${what}`)
+          .join(' · '),
         icon: '🏆',
         iconBackground: '#fefce8',
         iconColor: '#ca8a04',
       });
     }
     if (matchdayAnalytics.avgTemperatureC !== null) {
+      const venueSplit = [[matchdayAnalytics.outdoorMatchesCount, 'outdoor'], [matchdayAnalytics.indoorMatchesCount, 'indoor arena']]
+        .filter(([n]) => (n as number) > 0);
       cards.push({
         key: 'weather-climate',
         label: 'Matchday Climate',
-        value: `${matchdayAnalytics.avgTemperatureC}°C Avg`,
-        subtext: `${matchdayAnalytics.outdoorMatchesCount} outdoor · ${matchdayAnalytics.indoorMatchesCount} indoor arena 🏟️`,
+        value: `${matchdayAnalytics.avgTemperatureC}°C${matchdayAnalytics.outdoorMatchesCount + matchdayAnalytics.indoorMatchesCount > 1 ? ' Avg' : ''}`,
+        subtext: venueSplit.map(([n, what]) => `${n} ${what}`).join(' · ') || undefined,
         icon: '🌤️',
         iconBackground: '#f0fdf4',
         iconColor: '#16a34a',

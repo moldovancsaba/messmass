@@ -5,6 +5,7 @@ import React, { useState, useMemo } from 'react';
 import { MatchItem } from './types';
 import { REPORT_CHART_PALETTE } from '@/lib/theme/interactiveReportPalette';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface WeatherTurnoutCorrelationMatrixProps {
   matches: MatchItem[];
@@ -98,7 +99,7 @@ export default function WeatherTurnoutCorrelationMatrix({
         </div>
 
         {/* Sport Filter Toggle (only shown when 2+ sports exist) */}
-        {sportsList.length >= 2 && (
+        {comparableSports(sportsList) && (
           <div className={styles.bentoToggle} role="tablist" aria-label="Filter weather by sport">
             <button
               type="button"
@@ -127,7 +128,7 @@ export default function WeatherTurnoutCorrelationMatrix({
 
       <div className={`${styles.bentoPanelBody} ${styles.gdsStack}`}>
         <p className={styles.bentoBenefit}>
-          Compares outdoor attendance in cold, mild, and rainy weather against indoor arenas so you can forecast turnout.
+          Seat occupancy of outdoor matches in cold, mild and rainy weather, beside indoor arenas. A few matches are not a pattern.
         </p>
         {/* Climate Tier Comparison (only render bands with data) */}
         <div className={styles.bentoFourCol}>

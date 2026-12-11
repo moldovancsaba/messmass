@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 146 | `components/` |
-| **Utility Modules** | 288 | `lib/` |
+| **Utility Modules** | 295 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -165,8 +165,8 @@ largest, and the ones to read first:
 | `components/MaterialIcon.tsx` | 39 | 119 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
-| `components/theme/interactive-report/types.ts` | 23 | 260 |
-| `lib/report-calculator.ts` | 20 | 1021 |
+| `components/theme/interactive-report/types.ts` | 23 | 271 |
+| `lib/report-calculator.ts` | 20 | 1023 |
 | `lib/mongoose-v3.ts` | 20 | 66 |
 
 Importers are counted by resolved import specifier, not by symbol name, so

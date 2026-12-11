@@ -46,17 +46,19 @@ export function calculate(layer: MeasuredLayer): CalculatedLayer {
   const placed = drive.placed > 0 ? drive.placed : null;
   const all = drive.photos > 0 ? drive.photos : null;
   return {
-    drivePlacedShare: share(all === null ? null : drive.placed, all, 'drive photos', 'photos placed in an event'),
-    driveConfidentShare: share(placed === null ? null : drive.placedOverHalf, placed, 'drive photos placed in events', 'photos placed with over 50% confidence'),
-    driveAnalysedShare: share(all === null ? null : drive.analysed, all, 'drive photos', 'photos analysed'),
-    driveOptInShare: share(all === null ? null : drive.withOptIn, all, 'drive photos', 'photos with a recorded opt-in'),
+    drivePlacedShare: share(all === null ? null : drive.placed, all, 'library photos', 'photos placed in an event'),
+    driveConfidentShare: share(placed === null ? null : drive.placedOverHalf, placed, 'library photos placed in events', 'photos placed with over 50% confidence'),
+    driveAnalysedShare: share(all === null ? null : drive.analysed, all, 'library photos', 'photos analysed'),
+    driveOptInShare: share(all === null ? null : drive.withOptIn, all, 'library photos', 'photos with a recorded opt-in'),
     analysedShare: share(photos.analysed > 0 ? photos.analysed : null, taken, 'photos taken', 'photos analysed'),
     approvalRate: share(approved, decided, 'photos decided in vetting', 'photos approved'),
     optInShare: share(photos.withOptIn, photos.analysed > 0 ? photos.analysed : null, 'photos analysed', 'photos with a recorded opt-in'),
     photoOptInShare: photoOptIn(layer),
     consentShare: share(counter(layer, 'camera_consents_accepted'), taken, 'photos taken', 'photos with an accepted consent'),
     maleShare: share(male + female > 0 ? male : null, male + female > 0 ? male + female : null, 'people with a measured gender', 'men'),
-    smilingShare: share(photos.demographicPeople > 0 ? photos.smiling : null, photos.demographicPeople > 0 ? photos.demographicPeople : null, 'people with an observation', 'people smiling'),
+    smilingShare: (photos.notSmiling ?? 0) > 0
+      ? share(photos.smiling, photos.smiling + (photos.notSmiling ?? 0), 'people whose smile could be read', 'people smiling')
+      : share(photos.demographicPeople > 0 ? photos.smiling : null, photos.demographicPeople > 0 ? photos.demographicPeople : null, 'people with an observation', 'people smiling'),
     journeyCompletionRate: share(counter(layer, 'camera_journeys_completed'), counter(layer, 'camera_journey_opens'), 'journeys opened', 'journeys completed'),
   };
 }

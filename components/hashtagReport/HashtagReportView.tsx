@@ -53,8 +53,8 @@ function Bars({ title, counts, note, icon = '📊' }: { title: string; counts: R
         <div key={name} className={styles.barRow}>
           <span>{name}</span>
           <svg viewBox="0 0 100 8" preserveAspectRatio="none" className={styles.bar} aria-label={`${name}: ${fmt(count)}`}>
-            <rect x="0" y="0" width="100" height="8" rx="4" className={styles.barTrack} />
-            <rect x="0" y="0" width={Math.max(2, Math.round((count / max) * 100))} height="8" rx="4" className={styles.barFill} />
+            <rect x="0" y="0" width="100" height="8" className={styles.barTrack} />
+            <rect x="0" y="0" width={Math.max(2, Math.round((count / max) * 100))} height="8" className={styles.barFill} />
           </svg>
           <span className={styles.barCount}>{fmt(count)}</span>
         </div>
@@ -86,8 +86,8 @@ function Names({ title, list, note, icon = '🏷️', wide = false }: { title: s
         >
           <span>{row.name}</span>
           <svg viewBox="0 0 100 8" preserveAspectRatio="none" className={styles.bar} aria-label={`${row.name}: ${fmt(row.count)}`}>
-            <rect x="0" y="0" width="100" height="8" rx="4" className={styles.barTrack} />
-            <rect x="0" y="0" width={Math.max(2, Math.round((row.count / top) * 100))} height="8" rx="4" className={styles.barFill} />
+            <rect x="0" y="0" width="100" height="8" className={styles.barTrack} />
+            <rect x="0" y="0" width={Math.max(2, Math.round((row.count / top) * 100))} height="8" className={styles.barFill} />
           </svg>
           <span className={styles.barCount}>
             {fmt(row.count)}
@@ -108,6 +108,8 @@ export default function HashtagReportView({ report, embedded = false }: { report
   // The Camera block shows only when Camera measured something for this hashtag; drive photos have their own block
   const hasCameraData = coverage.eventsWithCounters > 0 || coverage.eventsWithPhotoResults > 0 || photos.tagged > 0;
   const all = scope.type === 'all';
+  // an event report: one event and no hashtag, so "matched to events" says nothing
+  const oneEvent = !all && scope.tags.length === 0 && coverage.events === 1;
   const label = all ? 'All events' : scope.tags.map((tag) => `#${tag}`).join(' + ');
   const byPhotos = measured.events.filter((event) => event.joinedBy === 'photos').length;
   const byHashtag = coverage.events - byPhotos;
@@ -144,7 +146,7 @@ export default function HashtagReportView({ report, embedded = false }: { report
       ) : (
         <>
           {/* The opt-in headline: every photo of the report with a stored opt-in record */}
-          {calculated.photoOptInShare.value !== null && (
+          {calculated.photoOptInShare.value !== null && hasCameraData && (
           <section className={styles.kpiGrid} aria-label="Opt-in">
             <Kpi label="Photos with opt-in" value={percent(calculated.photoOptInShare)} text={detail(calculated.photoOptInShare)} />
           </section>
@@ -165,20 +167,20 @@ export default function HashtagReportView({ report, embedded = false }: { report
             <Bars title="Emotions" counts={withUnknown(photos.emotions, photos.people.measured)} note={sentence(calculated.smilingShare, 'are smiling')} />
           </div>
           <div className={styles.columns}>
-            <Names title="Sponsor Brands" list={photos.brands} note="Fan photos featuring sponsor brand visibility" />
+            <Names title="Brands Seen" list={photos.brands} note="Fan photos where the brand name was read" />
             <Names title="Teams & Clubs" list={photos.clubs} note="Fan photos featuring team & club apparel" />
           </div>
           </>)}
           {drive.photos > 0 && (
             <>
               <section className={styles.card}>
-                <h2 className={styles.cardTitle}>{all ? 'Photo Library' : `Photo library tagged ${label}`}</h2>
+                <h2 className={styles.cardTitle}>{all ? 'Photo Library' : label ? `Photo library tagged ${label}` : 'Photo library'}</h2>
                 <p className={styles.cardNote}>
-                  Matched event photos analyzed for sport, clubs, sponsor brands, emotions, and audience demographics.
+                  Matched event photos analyzed for sport, clubs, brands, emotions, and audience demographics.
                 </p>
                 <div className={styles.kpiGrid}>
-                  <Kpi label="Library photos" value={fmt(drive.photos)} text={detail(calculated.drivePlacedShare)} />
-                  <Kpi label="Matched to events" value={drive.placed > 0 ? fmt(drive.placed) : null} text={drive.placed > 0 ? `${fmt(drive.placedOverHalf)} matched with high confidence` : undefined} />
+                  <Kpi label="Library photos" value={fmt(drive.photos)} text={oneEvent ? undefined : detail(calculated.drivePlacedShare)} />
+                  <Kpi label="Matched to events" value={drive.placed > 0 && !oneEvent ? fmt(drive.placed) : null} text={drive.placed > 0 ? `${fmt(drive.placedOverHalf)} matched with high confidence` : undefined} />
                   <Kpi label="Analysed" value={percent(calculated.driveAnalysedShare)} text={detail(calculated.driveAnalysedShare)} />
                   <Kpi label="Opt-in recorded" value={percent(calculated.driveOptInShare)} text={detail(calculated.driveOptInShare)} />
                 </div>
@@ -189,9 +191,10 @@ export default function HashtagReportView({ report, embedded = false }: { report
                 <Bars icon="😊" title="Emotions" counts={withUnknown(drive.emotions, drive.people)} />
               </div>
               <div className={styles.columns}>
-                <Names icon="🏷️" title="Sponsor Brands" list={drive.brands} note="Photos featuring sponsor brand visibility" />
+                <Names icon="🏷️" title="Brands Seen" list={drive.brands} note="Photos where the brand name was read" />
                 <Names icon="🛡️" title="Teams & Clubs" list={drive.clubs} note="Photos featuring team & club apparel" />
-                <Names icon="📅" wide title="Events" list={drive.events} note="Photos per event" />
+                {/* one bar for the report's only event says nothing; photos no event carries still name where they came from */}
+                {(drive.events.length > 1 || coverage.events === 0) && <Names icon="📅" wide title="Events" list={drive.events} note="Photos per event" />}
               </div>
             </>
           )}
@@ -210,15 +213,15 @@ export default function HashtagReportView({ report, embedded = false }: { report
           <div className={styles.tableScroll}>
           <table className={styles.table}>
             <thead>
-              <tr><th>Month</th><th>Events</th><th>Library photos</th><th>Captured photos</th></tr>
+              <tr><th>Month</th><th>Events</th>{measured.months.some((r) => r.drivePhotos > 0) && <th>Library photos</th>}{measured.months.some((r) => r.cameraPhotos > 0) && <th>Captured photos</th>}</tr>
             </thead>
             <tbody>
               {measured.months.map((row) => (
                 <tr key={row.month}>
                   <td>{monthName(row.month)}</td>
                   <td>{fmt(row.events)}</td>
-                  <td>{fmt(row.drivePhotos)}</td>
-                  <td>{fmt(row.cameraPhotos)}</td>
+                  {measured.months.some((r) => r.drivePhotos > 0) && <td>{fmt(row.drivePhotos)}</td>}
+                  {measured.months.some((r) => r.cameraPhotos > 0) && <td>{fmt(row.cameraPhotos)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -227,17 +230,17 @@ export default function HashtagReportView({ report, embedded = false }: { report
         </section>
       )}
 
-      {coverage.events > 0 && (
+      {measured.events.length > 1 && (
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>Events in this report</h2>
           <p className={styles.cardNote}>
             {fmt(coverage.eventsWithCounters)} of {fmt(coverage.events)} have event photo counters and{' '}
-            {fmt(coverage.eventsWithPhotoResults)} have analysed photos. An event without them adds nothing to the figures above{all ? ', so only the events with measured data are listed' : ''}.
+            {fmt(measured.events.filter((event) => event.hasPhotoResults || event.drivePhotos > 0).length)} have analysed photos. An event without them adds nothing to the figures above{all ? ', so only the events with measured data are listed' : ''}.
           </p>
           <div className={styles.tableScroll}>
           <table className={styles.table}>
             <thead>
-              <tr><th>Event</th><th>Date</th><th>Photo counters</th><th>Photo analysis</th><th>Library photos</th><th>Captured photos</th></tr>
+              <tr><th>Event</th><th>Date</th><th>Photo counters</th><th>Photo analysis</th>{measured.events.some((e) => e.drivePhotos > 0) && <th>Library photos</th>}{measured.events.some((e) => e.cameraPhotos > 0) && <th>Captured photos</th>}</tr>
             </thead>
             <tbody>
               {measured.events.filter((event) => !all || event.hasCounters || event.hasPhotoResults || event.drivePhotos > 0).map((event) => (
@@ -254,9 +257,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
                   </td>
                   <td>{event.date ?? 'No date'}</td>
                   <td><span className={event.hasCounters ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasCounters ? 'Yes' : 'No'}</span></td>
-                  <td><span className={event.hasPhotoResults ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasPhotoResults ? 'Yes' : 'No'}</span></td>
-                  <td>{fmt(event.drivePhotos)}</td>
-                  <td>{fmt(event.cameraPhotos)}</td>
+                  <td><span className={event.hasPhotoResults || event.drivePhotos > 0 ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasPhotoResults || event.drivePhotos > 0 ? 'Yes' : 'No'}</span></td>
+                  {measured.events.some((e) => e.drivePhotos > 0) && <td>{fmt(event.drivePhotos)}</td>}
+                  {measured.events.some((e) => e.cameraPhotos > 0) && <td>{fmt(event.cameraPhotos)}</td>}
                 </tr>
               ))}
             </tbody>

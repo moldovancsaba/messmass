@@ -192,8 +192,9 @@ function calculatePeriodMetrics(aggregates: AnalyticsAggregate[]): Omit<Executiv
   const totalROI = aggregates.reduce((sum, agg) => sum + (agg.adMetrics?.totalROI || 0), 0);
 
   // WHAT: Calculate average engagement rate across events
-  // WHY: Engagement = (total images / total fans) * 100
-  const avgEngagement = aggregates.reduce((sum, agg) => sum + (agg.fanMetrics?.engagementRate || 0), 0) / aggregates.length;
+  // WHY: Engagement = fans counted per 100 attendees, over the events where fans were counted
+  const counted = aggregates.filter((agg) => (agg.fanMetrics?.totalFans || 0) > 0);
+  const avgEngagement = counted.reduce((sum, agg) => sum + (agg.fanMetrics?.engagementRate || 0), 0) / (counted.length || 1);
 
   const eventCount = aggregates.length;
 

@@ -1,6 +1,7 @@
 // WHAT: API endpoint to fetch partner data with related events for public reports
 // WHY: Provide shareable partner profile pages with aggregated event information
 
+import { leagueEventsFilter } from '@/lib/partnerEvents';
 import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
@@ -12,6 +13,7 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
 import { partnerAliasIds, reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
+import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +73,7 @@ const db = client.db(config.dbName);
 
     const partnerObjectId = new ObjectId(partner._id);
     const showOnlyTeam1Events = resolvedVariant.variant.showOnlyTeam1Events ?? (partner.showOnlyTeam1Events === true);
-    const eventQuery = showOnlyTeam1Events
+    const asTeam = showOnlyTeam1Events
       ? {
           $or: [
             { partner1: partnerObjectId },
@@ -87,10 +89,13 @@ const db = client.db(config.dbName);
           ],
         };
 
+    const leagueEvents = await leagueEventsFilter(db, partner as { name?: unknown; organizationId?: unknown });
+    const eventQuery = leagueEvents ? { $or: [...asTeam.$or, leagueEvents] } : asTeam;
+
     // Fetch all report-eligible events associated with this partner
     // WHAT: partner1 / partner1Id represent the local-home side in existing builders
     // WHY: Some partner reports should aggregate only local-home appearances
-    let allEvents = await db
+    const allEvents = await db
       .collection('projects')
       .find(eventQuery)
       .sort({ eventDate: -1 }) // Most recent events first
@@ -113,44 +118,6 @@ const db = client.db(config.dbName);
       })
       .toArray();
 
-    // If a league/umbrella partner has no direct partner1/partner2 events because
-    // events are stored under its parent organization (e.g. EuroLeague Women),
-    // aggregate the organization's events when the partner name matches the organization.
-    if (allEvents.length === 0 && (partner as any).organizationId) {
-      const parentOrgId = ObjectId.isValid(String((partner as any).organizationId))
-        ? new ObjectId(String((partner as any).organizationId))
-        : null;
-      if (parentOrgId) {
-        const parentOrg = await db.collection('organizations').findOne({ _id: parentOrgId });
-        if (
-          parentOrg &&
-          typeof parentOrg.name === 'string' &&
-          parentOrg.name.trim().toLowerCase() === String(partner.name || '').trim().toLowerCase()
-        ) {
-          allEvents = await db
-            .collection('projects')
-            .find({ organizationId: parentOrgId })
-            .sort({ eventDate: -1 })
-            .project({
-              _id: 1,
-              eventName: 1,
-              eventDate: 1,
-              viewSlug: 1,
-              organizationId: 1,
-              federationOrganizationId: 1,
-              competitionType: 1,
-              isSyntheticRollup: 1,
-              hashtags: 1,
-              categorizedHashtags: 1,
-              createdAt: 1,
-              updatedAt: 1,
-              stats: 1,
-            })
-            .toArray();
-        }
-      }
-    }
-
     const scopedEvents = filterEventsByReportVariant(allEvents, resolvedVariant.variant);
     const events = scopedEvents.filter((event) => isEventDateInPeriod(event.eventDate, resolvedVariant.period));
 
@@ -159,10 +126,10 @@ const db = client.db(config.dbName);
       ? { ...(partner.stats || {}) }
       : { ...((resolvedVariant.variant.statsOverrides || {}) as Record<string, number | string>) };
 
-    events.forEach(event => {
+    countedOnce(events).forEach(event => {
       const eventStats = event.stats || {};
       Object.entries(eventStats).forEach(([key, value]) => {
-        if (typeof value === 'number') {
+        if (typeof value === 'number' && isAdditiveStat(key)) {
           const currentValue = aggregatedStats[key];
           // Only aggregate if current value is also a number (or undefined)
           if (typeof currentValue === 'number') {

@@ -19,6 +19,7 @@
  */
 
 import { ObjectId } from 'mongodb';
+import { AD_MODEL_CONSTANTS } from '@/lib/adModel';
 import type {
   AnalyticsAggregate,
   FanMetrics,
@@ -111,24 +112,9 @@ export interface ProjectStats {
   visitCta3?: number;
 }
 
-/**
- * WHAT: Business model constants for advertisement value calculations
- * WHY: Centralize CPM values and multipliers for easy updates
- */
-export const AD_MODEL_CONSTANTS = {
-  // CPM values (Cost Per Mille - per 1000 impressions)
-  EMAIL_OPTIN_CPM: 4.87,                // €4.87 avg market cost per email opt-in in Europe, 2025
-  EMAIL_ADDON_CPM: 1.07,                // €1.07 avg CPM email value add per send
-  STADIUM_AD_CPM: 6.00,                 // €6.00 per 1,000 attendees per 30s slot
-  SOCIAL_ORGANIC_CPM: 14.50,            // €14.50 CPM for social organic impressions
-  YOUTH_PREMIUM: 2.14,                  // €2.14 avg value of youth contact vs older groups
-  
-  // Multipliers and assumptions
-  SOCIAL_SHARES_PER_IMAGE: 20,          // 20+ users per image average share rate
-  AVG_VIEWS_PER_SHARE: 300,             // 300 avg views per shared image
-  EMAIL_OPEN_RATE: 0.35,                // 35% average email open rate
-  STADIUM_AD_EXPOSURE_RATIO: 0.2,       // 6s exposure = 0.2 of 30s CPM
-} as const;
+
+/** Bump when a formula changes: the scheduled aggregation then recalculates every stored event that has an older version. */
+export const AGGREGATE_VERSION = '2.0';
 
 /**
  * WHAT: Safe division helper to avoid NaN and Infinity
@@ -161,10 +147,12 @@ function calculateRemoteFans(stats: ProjectStats): number {
 export function calculateFanMetrics(stats: ProjectStats): FanMetrics {
   const remoteFans = calculateRemoteFans(stats);
   const stadium = stats.stadium || 0;
-  const totalFans = remoteFans + stadium;
+  // WHAT: Fans are the people counted (female + male). Stadium and remote only say where they were, and many events do not fill them.
+  const totalFans = (stats.female || 0) + (stats.male || 0);
   
   const allImages = stats.remoteImages + stats.hostessImages + stats.selfies;
-  const eventAttendees = stats.eventAttendees || 1; // Avoid division by zero
+  // 0 stays 0: safeDivide then gives 0, where a stand-in of 1 gave rates in the thousands of percent
+  const eventAttendees = stats.eventAttendees || 0;
   
   return {
     totalFans,
@@ -184,8 +172,8 @@ export function calculateFanMetrics(stats: ProjectStats): FanMetrics {
  * WHY: Pre-compute penetration rates, diversity index, high-value vs. casual fans
  */
 export function calculateMerchMetrics(stats: ProjectStats, fanMetrics: FanMetrics): MerchMetrics {
-  const totalFans = fanMetrics.totalFans || 1; // Avoid division by zero
-  const eventAttendees = stats.eventAttendees || 1;
+  const totalFans = fanMetrics.totalFans;
+  const eventAttendees = stats.eventAttendees || 0;
   
   // Count number of different merch types purchased (diversity index)
   const merchTypes = [
@@ -220,8 +208,7 @@ export function calculateMerchMetrics(stats: ProjectStats, fanMetrics: FanMetric
  */
 export function calculateAdMetrics(stats: ProjectStats, fanMetrics: FanMetrics): AdMetrics {
   const allImages = stats.remoteImages + stats.hostessImages + stats.selfies;
-  const totalFans = fanMetrics.totalFans || 1;
-  const eventAttendees = stats.eventAttendees || 1;
+  const totalFans = fanMetrics.totalFans;
   const propositionVisits = stats.eventValuePropositionVisited || 0;
   const propositionPurchases = stats.eventValuePropositionPurchases || 0;
   
@@ -321,7 +308,7 @@ export function calculateVisitMetrics(stats: ProjectStats, fanMetrics: FanMetric
   const social = stats.socialVisit || 0;
   
   const totalVisits = qrCode + shortUrl + web + social;
-  const totalFans = fanMetrics.totalFans || 1;
+  const totalFans = fanMetrics.totalFans;
   
   const propositionVisits = stats.eventValuePropositionVisited || 0;
   const propositionPurchases = stats.eventValuePropositionPurchases || 0;
@@ -353,7 +340,7 @@ export function calculateBitlyMetrics(stats: ProjectStats): BitlyMetrics | undef
   const mobile = stats.bitlyMobileClicks || 0;
   const desktop = stats.bitlyDesktopClicks || 0;
   const tablet = stats.bitlyTabletClicks || 0;
-  const eventAttendees = stats.eventAttendees || 1;
+  const eventAttendees = stats.eventAttendees || 0;
   
   return {
     clicks: totalClicks,
@@ -476,7 +463,7 @@ export function aggregateEventMetrics(
     
     createdAt: now,
     updatedAt: now,
-    version: '1.0',
+    version: AGGREGATE_VERSION,
   };
 }
 

@@ -31,6 +31,25 @@ export function singleSlice(elements: RuleElement[]): { share: string; label: st
   return nonZero.length === 1 ? { share: '100%', label: nonZero[0].label } : null;
 }
 
+/**
+ * A two-part chart where one part was never recorded and the other was: drawn, it reads as a full 100% ("nothing refused" where
+ * refusals were never counted). AI counts are left alone: there an absent count means none was seen.
+ */
+export function oneSideMissing(formulas: Array<string | undefined>, stats: Record<string, unknown>): boolean {
+  if (formulas.length !== 2) return false;
+  const names = formulas.map((f) => /^\s*\[?(?:stats\.)?([A-Za-z0-9_]+)\]?\s*$/.exec(f ?? '')?.[1]);
+  if (!names[0] || !names[1] || names.some((n) => n!.startsWith('fanmass'))) return false;
+  const missing = (n: string) => stats[n] === undefined || stats[n] === null || stats[n] === '';
+  return (missing(names[0]) && Number(stats[names[1]]) > 0) || (missing(names[1]) && Number(stats[names[0]]) > 0);
+}
+
+/**
+ * A comparison across sports needs two named sports: one sport (an event, a league, a championship) has nothing to be compared
+ * with, and "Other" is not a sport (owner 2026-12-11: no data, no chart).
+ */
+export const comparableSports = (sports: string[]) =>
+  new Set(sports.map((s) => s.trim().toLowerCase()).filter((s) => !/^(other|unknown)?$/.test(s))).size >= 2;
+
 const OTHER = /^(other|others|egy[ée]b)$/i;
 // ponytail: label heuristic for "this order means something" (age bands, totals first, numbered ranges).
 // Add a per-chart "keep order" setting if a chart is ever mis-sorted.
@@ -58,7 +77,7 @@ export type RowChart = { type?: string; title?: string; subtitle?: string; compa
 type EuroFormatting = { prefix?: string; suffix?: string } | undefined;
 export function isEuroChart(chart: { formatting?: EuroFormatting; kpiFormatting?: EuroFormatting; barFormatting?: EuroFormatting; elements?: Array<{ formatting?: EuroFormatting }> }): boolean {
   const all = [chart.formatting, chart.kpiFormatting, chart.barFormatting, ...(chart.elements ?? []).map((el) => el.formatting)];
-  return all.some((f) => /€|\bEUR\b/i.test(`${f?.prefix ?? ''}${f?.suffix ?? ''}`));
+  return all.some((f) => /€|£|\b(EUR|GBP)\b/i.test(`${f?.prefix ?? ''}${f?.suffix ?? ''}`));
 }
 
 /** The line under an estimate's title: "Estimate · <method>" (the chart's subtitle holds the method). */

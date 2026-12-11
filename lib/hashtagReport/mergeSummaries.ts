@@ -46,6 +46,7 @@ export function mergePhotoSummaries(rollups: Rollup[]): MeasuredPhotos {
     out.people.boxes += num(rollup.personBoxes);
     out.people.faceBoxes += num(rollup.faceBoxes);
     out.smiling += num(rollup.smilingCount);
+    out.notSmiling = (out.notSmiling ?? 0) + num((rollup.smileProjection as Record<string, unknown> | undefined)?.no);
     out.demographicPeople += num(rollup.demographicPeopleMeasured);
     out.moderation.reviewed += num(rollup.moderationPhotosReviewed);
     out.moderation.flagged += num(rollup.moderationFlaggedPhotos);
@@ -54,6 +55,7 @@ export function mergePhotoSummaries(rollups: Rollup[]): MeasuredPhotos {
     addCounts(out.emotions, rollup.emotionProjection);
     addCounts(out.accessories, rollup.accessoryProjection);
     addCounts(out.merchandise, rollup.merchandiseCounts);
+    out.fansWithMerch = (out.fansWithMerch ?? 0) + num(rollup.fansWithMerch);
   }
   return out;
 }

@@ -191,23 +191,23 @@ export default function D3BubbleExplorer({ matches, onSelectMatch }: D3BubbleExp
               {hoveredMatch.cleanName}
             </div>
             <div className={styles.tooltipGrid}>
-              <div>
-                Submitted: <strong>{hoveredMatch.submitted}</strong>
-              </div>
-              <div>
-                Approved: <strong className={styles.valApproved}>{hoveredMatch.approved}</strong>
-              </div>
-              <div>
-                Hostess: <strong>{hoveredMatch.hostess}</strong>
-              </div>
-              <div>
-                Selfies: <strong>{hoveredMatch.selfies}</strong>
-              </div>
+              {([
+                ['Submitted', hoveredMatch.submitted],
+                ['Approved', hoveredMatch.approved],
+                ['Hostess', hoveredMatch.hostess],
+                ['Selfies', hoveredMatch.selfies],
+              ] as const).filter(([, n]) => n > 0).map(([label, n]) => (
+                <div key={label}>
+                  {label}: <strong>{n}</strong>
+                </div>
+              ))}
             </div>
-            <div className={styles.tooltipFooter}>
-              <span>Image Rights Consent:</span>
-              <strong className={styles.valApproved}>{hoveredMatch.approvalRate}%</strong>
-            </div>
+            {hoveredMatch.approved > 0 && (
+              <div className={styles.tooltipFooter}>
+                <span>Approved of checked photos:</span>
+                <strong className={styles.valApproved}>{hoveredMatch.approvalRate}%</strong>
+              </div>
+            )}
           </div>
         )}
       </div>

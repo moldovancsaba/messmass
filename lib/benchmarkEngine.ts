@@ -120,7 +120,8 @@ export function benchmarkMetric(
   const percentile = calculatePercentile(value, dataset);
   
   // WHAT: Calculate rank
-  const rank = calculateRank(value, dataset);
+  // `dataset` holds the other events: this one ranks among all of them and itself, or "#2 of 1" can happen
+  const rank = calculateRank(value, [...dataset, value]);
   
   // WHAT: Calculate relative performance as percentage
   const relativePerformance = benchmark === 0 ? 0 : ((value - benchmark) / benchmark) * 100;
@@ -139,7 +140,7 @@ export function benchmarkMetric(
   };
   
   let message = `${metric}: ${ratingEmoji[rating]} ${rating.replace('_', ' ')} — `;
-  message += `ranked #${rank} of ${dataset.length} in ${contextText} `;
+  message += `ranked #${rank} of ${dataset.length + 1} in ${contextText} `;
   message += `(${percentile}th percentile)`;
   
   if (Math.abs(relativePerformance) > 5) {
@@ -155,7 +156,7 @@ export function benchmarkMetric(
     relativePerformance,
     rating,
     rank,
-    totalInCategory: dataset.length,
+    totalInCategory: dataset.length + 1,
     message,
   };
 }

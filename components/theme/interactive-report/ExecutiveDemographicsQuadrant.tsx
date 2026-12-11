@@ -255,7 +255,7 @@ export default function ExecutiveDemographicsQuadrant({
             {/* Children */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>
-                <span>Children (&lt;14)</span>
+                <span>Children (&lt;13)</span>
                 <strong>{childPct}% ({ageGroups.children.toLocaleString()})</strong>
               </div>
               <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>
@@ -277,7 +277,7 @@ export default function ExecutiveDemographicsQuadrant({
             {/* Adults */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>
-                <span>Adults (25-54)</span>
+                <span>Adults (20-64)</span>
                 <strong>{adultPct}% ({ageGroups.adults.toLocaleString()})</strong>
               </div>
               <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>
@@ -288,7 +288,7 @@ export default function ExecutiveDemographicsQuadrant({
             {/* Older Adults */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#334155', marginBottom: '4px' }}>
-                <span>Older Adults (55+)</span>
+                <span>Seniors (65+)</span>
                 <strong>{seniorPct}% ({ageGroups.seniors.toLocaleString()})</strong>
               </div>
               <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>

@@ -27,7 +27,7 @@ export function MarketingDashboardView() {
         if (m) {
           const totalFans = typeof m.totalFans === 'number' ? m.totalFans : 0;
           const totalOptIns = typeof m.totalOptIns === 'number' ? m.totalOptIns : 0;
-          const totalRegistered = typeof m.totalRegistered === 'number' ? m.totalRegistered : totalFans;
+          const totalRegistered = typeof m.totalRegistered === 'number' ? m.totalRegistered : 0;
           setMetrics({
             totalFans,
             totalOptIns,

@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { MatchItem, VisionProgressData } from './types';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface MatchdayAnalyticsSuiteProps {
   matches: MatchItem[];
@@ -156,7 +157,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
     return {
       hasAnyTime,
       rows: acc
-        .filter((b) => b.matches > 0)
+        .filter((b) => b.fillCount > 0)
         .map((b) => ({
           ...b,
           avgFill: b.fillCount > 0 ? Math.round((b.fillSum / b.fillCount) * 10) / 10 : 0,
@@ -187,7 +188,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
     const order = [1, 2, 3, 4, 5, 6, 0];
     return order
       .map((idx) => map.get(idx))
-      .filter((r): r is NonNullable<typeof r> => Boolean(r && r.matches > 0))
+      .filter((r): r is NonNullable<typeof r> => Boolean(r && r.fillCount > 0))
       .map((r) => ({
         ...r,
         avgFill: r.fillCount > 0 ? Math.round((r.fillSum / r.fillCount) * 10) / 10 : 0,
@@ -333,7 +334,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
   return (
     <div className={styles.suiteStack}>
       {/* Tier 2 & 3: Photo Engagement & Crowd Composition First */}
-      {sportVisionStats.length > 1 && (
+      {comparableSports(sportVisionStats.map((r) => r.sport)) && (
         <article className={styles.bentoPanel}>
           <header className={styles.bentoPanelHeader}>
             <div className={styles.bentoPanelTitle}>
@@ -381,15 +382,15 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
           <header className={styles.bentoPanelHeader}>
             <div className={styles.bentoPanelTitle}>
               <span className={styles.bentoPanelIcon} aria-hidden="true">📅</span>
-              <h2 className={styles.gdsCardTitle}>Monthly attendance &amp; stadium fill</h2>
+              <h2 className={styles.gdsCardTitle}>{trendPoints.length > 0 ? 'Monthly attendance & stadium fill' : 'Monthly attendance'}</h2>
             </div>
             <span className={styles.bentoPanelStatus}>
-              Bars: Attendance · Line: Seat Occupancy % ({monthlyStats.length} months)
+              {trendPoints.length > 0 ? 'Bars: Attendance · Line: Seat Occupancy %' : 'Attendance'} ({monthlyStats.length} months)
             </span>
           </header>
           <div className={styles.bentoPanelBody}>
             <p className={styles.bentoBenefit}>
-              Tracks seasonal peaks and dips in crowd size so you can schedule big sponsor campaigns during top months.
+              {trendPoints.length > 0 ? 'Attendance and seat occupancy' : 'Attendance'} by month, from the matches that have these figures.
             </p>
             <svg viewBox={`0 0 ${mW} ${mH}`} className={styles.svgChart} role="img" aria-label="Monthly stadium attendance and fill rate trend">
               {[0, 0.5, 1].map((frac) => {
@@ -402,9 +403,11 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
                     <text x={mPadL - 6} y={y + 3} textAnchor="end" className={styles.svgAxisText}>
                       {attTick >= 1000 ? `${Math.round(attTick / 1000)}k` : attTick}
                     </text>
+                    {trendPoints.length > 0 && (
                     <text x={mW - mPadR + 6} y={y + 3} textAnchor="start" className={styles.svgAxisText}>
                       {pctTick}%
                     </text>
+                    )}
                   </g>
                 );
               })}
@@ -419,7 +422,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
                 return (
                   <g key={row.month}>
                     <rect x={x} y={y} width={mBarW} height={barH} rx={3} className={styles.svgBarPrimary}>
-                      <title>{`${row.label}: ${row.attendance.toLocaleString()} fans (${row.matches} matches, ${row.avgFill ?? 'n/a'}% fill, ${row.photos.toLocaleString()} photos)`}</title>
+                      <title>{`${row.label}: ${row.attendance.toLocaleString()} fans (${row.matches} matches, ${row.avgFill != null ? `${row.avgFill}% fill, ` : ''}${row.photos.toLocaleString()} photos)`}</title>
                     </rect>
                     {showTickLabel && (
                       <text x={cx} y={mPadT + mPlotH + 16} textAnchor="middle" className={styles.svgAxisText}>
@@ -447,14 +450,14 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
       )}
 
       {/* Row A: Start Time vs Attendance + Day of Week Turnout */}
-      {((kickoffStats.hasAnyTime && kickoffStats.rows.length > 0) || weekdayStats.length > 0) && (
+      {((kickoffStats.hasAnyTime && kickoffStats.rows.length > 1) || weekdayStats.length > 1 || competitivenessStats.length > 1 || comparableSports(sportStats.map((r) => r.sport)) || weatherConditionsStats.length > 1 || capacityTierStats.length > 1) && (
       <div className={styles.bentoTwoCol}>
-        {kickoffStats.hasAnyTime && kickoffStats.rows.length > 0 && (
+        {kickoffStats.hasAnyTime && kickoffStats.rows.length > 1 && (
         <article className={styles.bentoPanel}>
           <header className={styles.bentoPanelHeader}>
             <div className={styles.bentoPanelTitle}>
               <span className={styles.bentoPanelIcon} aria-hidden="true">🕒</span>
-              <h2 className={styles.gdsCardTitle}>Best kickoff times for turnout</h2>
+              <h2 className={styles.gdsCardTitle}>Turnout by kickoff time</h2>
             </div>
             <span className={styles.bentoPanelStatus}>
               {`${kickoffStats.rows.length} windows`}
@@ -462,7 +465,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
           </header>
           <div className={styles.bentoPanelBody}>
             <p className={styles.bentoBenefit}>
-              Shows which match start times fill the stands best so you can optimize scheduling and fan-zone hours.
+              Average seat occupancy by start time. “5m” under a bar means 5 matches; a few matches are not a pattern.
             </p>
             <ColumnChartSvg
               data={kickoffStats.rows.map((r) => ({
@@ -484,13 +487,13 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
             <header className={styles.bentoPanelHeader}>
               <div className={styles.bentoPanelTitle}>
                 <span className={styles.bentoPanelIcon} aria-hidden="true">📆</span>
-                <h2 className={styles.gdsCardTitle}>Best days of the week for turnout</h2>
+                <h2 className={styles.gdsCardTitle}>Turnout by day of the week</h2>
               </div>
               <span className={styles.bentoPanelStatus}>{weekdayStats.length} days</span>
             </header>
             <div className={styles.bentoPanelBody}>
               <p className={styles.bentoBenefit}>
-                Compares weekday vs. weekend stadium fill so you know when fans are most likely to show up.
+                Average seat occupancy by weekday, from the matches that have it. A few matches are not a pattern.
               </p>
               <ColumnChartSvg
                 data={weekdayStats.map((r) => ({
@@ -515,13 +518,13 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
             <header className={styles.bentoPanelHeader}>
               <div className={styles.bentoPanelTitle}>
                 <span className={styles.bentoPanelIcon} aria-hidden="true">⚡</span>
-                <h2 className={styles.gdsCardTitle}>Do close games drive more photos?</h2>
+                <h2 className={styles.gdsCardTitle}>Photos by score margin</h2>
               </div>
               <span className={styles.bentoPanelStatus}>Scored matches</span>
             </header>
             <div className={styles.bentoPanelBody}>
               <p className={styles.bentoBenefit}>
-                Compares average fan photos in tight, nail-biting matches versus blowouts.
+                Average fan photos in close and one-sided matches. A few matches are not a pattern.
               </p>
               <ColumnChartSvg
                 data={competitivenessStats.map((r) => ({
@@ -537,7 +540,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
           </article>
         )}
 
-        {sportStats.length >= 2 && sportStats.some((r) => r.avgFill > 0) && (
+        {comparableSports(sportStats.map((r) => r.sport)) && sportStats.some((r) => r.avgFill > 0) && (
           <article className={styles.bentoPanel}>
             <header className={styles.bentoPanelHeader}>
               <div className={styles.bentoPanelTitle}>
@@ -594,18 +597,18 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
 
       {/* Row C: Venue Capacity Tier + Background Weather Context */}
       <div className={styles.bentoTwoCol}>
-        {weatherConditionsStats.length >= 2 && (
+        {weatherConditionsStats.some((r) => r.label.startsWith('Rain') || r.label.startsWith('Windy')) && weatherConditionsStats.length >= 2 && (
           <article className={styles.bentoPanel}>
             <header className={styles.bentoPanelHeader}>
               <div className={styles.bentoPanelTitle}>
                 <span className={styles.bentoPanelIcon} aria-hidden="true">🌧️</span>
-                <h2 className={styles.gdsCardTitle}>Rain &amp; wind impact on outdoor games</h2>
+                <h2 className={styles.gdsCardTitle}>Outdoor turnout by weather</h2>
               </div>
               <span className={styles.bentoPanelStatus}>Outdoor matches</span>
             </header>
             <div className={styles.bentoPanelBody}>
               <p className={styles.bentoBenefit}>
-                Measures how much rain or strong wind reduces outdoor attendance compared to dry matchdays.
+                Average seat occupancy of outdoor matches by weather. A few matches are not a pattern.
               </p>
               <ColumnChartSvg
                 data={weatherConditionsStats.map((r) => ({
@@ -622,7 +625,7 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
           </article>
         )}
 
-        {capacityTierStats.length > 0 && (
+        {capacityTierStats.length > 1 && (
           <article className={styles.bentoPanel}>
             <header className={styles.bentoPanelHeader}>
               <div className={styles.bentoPanelTitle}>

@@ -1,4 +1,6 @@
 import clientPromise from '@/lib/mongodb';
+import { leagueEventsFilter } from './partnerEvents';
+import { per100Attendees } from '@/lib/attendanceRate';
 import { escapeRegex } from './regex';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
@@ -305,6 +307,9 @@ export function computeMatchdayAnalytics(matches: MatchItem[]): MatchdayAnalytic
   return {
     totalVenueCapacity,
     totalGateAttendance,
+    attendanceWithCapacity,
+    fansPer100: per100Attendees(matches, (m) => (m.demographics?.female ?? 0) + (m.demographics?.male ?? 0)),
+    sightingsPer100: per100Attendees(matches, (m) => m.peopleDetected ?? 0),
     avgCapacityUtilization: totalVenueCapacity > 0 ? Math.round((attendanceWithCapacity / totalVenueCapacity) * 1000) / 10 : null,
     avgVisualCaptureRate: visualCaptureCount > 0 ? Math.round((visualCaptureSum / visualCaptureCount) * 10) / 10 : null,
     homeWins,
@@ -431,11 +436,12 @@ export async function getScopedInteractiveReportData(
       // An approved count above the submitted count cannot be a real approval: it is dropped (0, no vetting data)
       const approvedCell = storedApproved !== null && storedApproved <= submitted ? storedApproved : null;
       const approved = approvedCell ?? 0;
-      const rejected = (colIdx.rejected !== -1 ? parseCellCount(cols[colIdx.rejected]) : null) ?? 0;
+      const rejectedCell = colIdx.rejected !== -1 ? parseCellCount(cols[colIdx.rejected]) : null;
+      const rejected = rejectedCell ?? 0;
       const hostess = (colIdx.hostess !== -1 ? parseCellCount(cols[colIdx.hostess]) : null) ?? 0;
       const selfies = Math.max(0, submitted - hostess);
-      const hasVettingData = approvedCell !== null && submitted > 0;
-      const approvalRate = hasVettingData ? Math.round((approved / submitted) * 100) : 0;
+      const hasVettingData = approvedCell !== null && rejectedCell !== null && approved + rejected > 0;
+      const approvalRate = hasVettingData ? Math.round((approved / (approved + rejected)) * 100) : 0;
 
       let sport = detectSport(`${rawMatchName} ${partnerName} ${venue}`);
       if (sport === 'Other') {
@@ -498,8 +504,12 @@ export async function getScopedInteractiveReportData(
   for (const p of campaignProjects) {
     if (campaignNames.includes(p.eventName)) continue;
     const s = p.stats || {};
-    const submitted =
-      toCount(s.allImages) || toCount(s.approvedImages) || toCount(s.remoteImages) + toCount(s.hostessImages);
+    // The largest of the three stored views of the same photos: a total of 0 next to recorded approvals and refusals used to show 100% approved
+    const submitted = Math.max(
+      toCount(s.allImages),
+      toCount(s.approvedImages) + toCount(s.rejectedImages),
+      toCount(s.remoteImages) + toCount(s.hostessImages) + toCount(s.selfies),
+    );
     const isDirectScope = scopeType === 'partner' || scopeType === 'event' || scopeType === 'organization';
     if ((!submitted || submitted <= 0) && !isDirectScope) continue;
 
@@ -526,6 +536,7 @@ export async function getScopedInteractiveReportData(
       if (p.venue?.name) existing.venue = p.venue.name;
       if (venueCap) existing.venueCapacity = venueCap;
       if (matchAtt) existing.attendance = matchAtt;
+      if (toCount(s.fanmassPeopleDetections)) existing.peopleDetected = toCount(s.fanmassPeopleDetections);
       const score = storedMatchScore(s, p.match);
       if (score.home !== null) existing.homeScore = score.home;
       if (score.visitor !== null) existing.visitorScore = score.visitor;
@@ -546,8 +557,9 @@ export async function getScopedInteractiveReportData(
       // An approved count above the submitted count cannot be a real approval: it is dropped (0, no vetting data)
       const storedApproved = toCount(s.approvedImages);
       const approved = storedApproved <= submitted ? storedApproved : 0;
-      const hasVettingData = approved > 0;
-      const rejected = toCount(s.rejectedImages) || (hasVettingData ? Math.max(0, submitted - approved) : 0);
+      // Checked = approved + refused, as recorded. A photo with neither verdict is unchecked, never "refused".
+      const rejected = toCount(s.rejectedImages);
+      const hasVettingData = approved > 0 && typeof s.rejectedImages === 'number';
 
       let sport = detectSport(
         `${p.eventName} ${partnerName} ${p.competition || ''} ${Array.isArray(p.hashtags) ? p.hashtags.join(' ') : ''}`
@@ -604,6 +616,7 @@ export async function getScopedInteractiveReportData(
         venue: venueName,
         venueCapacity: venueCap,
         attendance: matchAtt,
+        peopleDetected: toCount(s.fanmassPeopleDetections),
         homeScore: storedMatchScore(s, p.match).home,
         visitorScore: storedMatchScore(s, p.match).visitor,
         outcome: storedMatchOutcome(s, p.match) as MatchItem['outcome'],
@@ -616,7 +629,7 @@ export async function getScopedInteractiveReportData(
         rejected,
         hostess,
         selfies: Math.max(0, submitted - hostess),
-        approvalRate: hasVettingData && submitted > 0 ? Math.round((approved / submitted) * 100) : 0,
+        approvalRate: hasVettingData ? Math.round((approved / (approved + rejected)) * 100) : 0,
         demographics: {
           male: s.male || 0,
           female: s.female || 0,
@@ -784,7 +797,7 @@ export async function getScopedInteractiveReportData(
 
   // Photo vetting: only matches that recorded an approved count take part in the rate
   const vettedMatches = matchesList.filter((m) => vettedMatchKeys.has(m.id));
-  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + (vettedApprovalBase.get(cur.id) ?? cur.submitted), 0);
+  const vettedSubmitted = vettedMatches.reduce((acc, cur) => acc + (vettedApprovalBase.get(cur.id) ?? cur.approved + cur.rejected), 0);
   const vettedApproved = vettedMatches.reduce((acc, cur) => acc + cur.approved, 0);
 
   const totalPhotos = computedTotalPhotos > 0 ? computedTotalPhotos : matchSubmitted;
@@ -794,8 +807,7 @@ export async function getScopedInteractiveReportData(
   const totalOptIns = computedTotalOptIns;
   const totalCtaClicks = computedTotalCta1 + computedTotalCta2;
 
-  // Approved / submitted in photo vetting; null when no match recorded an approved count
-  // (matches whose stored approved count exceeds the submitted count are left out above, so no cap is needed)
+  // Approved / checked (approved + refused) in photo vetting; null when no match recorded both counts
   const vettingApprovalRate = consistentRate(vettedApproved, vettedSubmitted);
 
   // Opt-ins / registered, the same two counts that are printed next to it;
@@ -848,14 +860,14 @@ export async function getScopedInteractiveReportData(
     {
       step: 'Photo Submissions',
       value: totalPhotos,
-      detail: `${hostessPhotos.toLocaleString()} Hostess Assisted + ${selfies.toLocaleString()} Direct Selfies${avgPhotosPerUser !== null ? ` • ${avgPhotosPerUser} photos/fan avg` : ''}`,
+      detail: `${hostessPhotos.toLocaleString()} Hostess Assisted + ${selfies.toLocaleString()} Other Photos${avgPhotosPerUser !== null ? ` • ${avgPhotosPerUser} photos/fan avg` : ''}`,
     },
     {
       step: 'Approved in Photo Vetting',
       value: vettedApproved,
       detail:
         vettingApprovalRate !== null
-          ? `${vettingApprovalRate.toFixed(1)}% of submitted photos approved in photo vetting`
+          ? `${vettedApproved.toLocaleString()} of ${vettedSubmitted.toLocaleString()} checked photos approved (${vettingApprovalRate.toFixed(1)}%)${totalPhotos > vettedSubmitted ? `; ${(totalPhotos - vettedSubmitted).toLocaleString()} submitted photos have no vetting record` : ''}`
           : 'n/a (no photo vetting data)',
     },
     {
@@ -869,11 +881,7 @@ export async function getScopedInteractiveReportData(
       detail:
         weightedOptInRate !== null
           ? `${weightedOptInRate.toFixed(1)}% Opt-In to Marketing Campaigns`
-          : totalRegistered > 0
-            ? 'Opt-in rate n/a (stored opt-ins exceed stored registrations)'
-            : totalOptIns > 0
-              ? 'Opt-in rate n/a (no stored registrations to compare)'
-              : 'n/a (no opt-ins stored)',
+          : `${totalOptIns.toLocaleString()} opt-ins recorded`,
     },
     {
       step: 'CTA Click Conversions',
@@ -966,7 +974,7 @@ export async function getScopedInteractiveReportData(
             currentFile: '',
             lastUpdated: projectsReport.generatedAt,
             optInImages: drive.withOptIn + (photos.withOptIn ?? 0),
-            ...(mktOptIn !== null ? { marketingOptInImages: mktOptIn } : {}),
+            ...(mktOptIn !== null ? { marketingOptInImages: mktOptIn, marketingOptInBase: photos.withOptIn ?? 0 } : {}),
             ...(ctaClicksCount > 0 ? { ctaClickImages: ctaClicksCount } : {}),
             aggregates: {
               totalPeople: drive.people + photos.people.measured,
@@ -974,6 +982,7 @@ export async function getScopedInteractiveReportData(
               referenceMarks: drive.referenceMarks,
               countryMarks: drive.countryMarks,
               detectedMerchandise: addMap(drive.merchandiseCounts ?? {}, photos.merchandise),
+              fansWithMerch: (drive.fansWithMerch ?? 0) + (photos.fansWithMerch ?? 0),
               ageGroups: {
                 children: (rawAges.children ?? 0) + (rawAges.genAlpha ?? 0),
                 teens: (rawAges.teens ?? 0) + (rawAges.genZ ?? 0),
@@ -1342,6 +1351,8 @@ export async function getScopedInteractiveReportData(
         lastUpdated: visionDoc.lastUpdated || '',
         ...(visionDoc.optIn ? { optInImages: toCount(visionDoc.optIn.images) } : visionDoc.optInImages !== undefined ? { optInImages: toCount(visionDoc.optInImages) } : {}),
         ...(visionDoc.marketingOptInImages !== undefined ? { marketingOptInImages: toCount(visionDoc.marketingOptInImages) } : {}),
+        // without its own base the share was divided by every opted-in photo, library photos included
+        ...(visionDoc.marketingOptInBase !== undefined ? { marketingOptInBase: toCount(visionDoc.marketingOptInBase) } : {}),
         ...(visionDoc.ctaClickImages !== undefined && toCount(visionDoc.ctaClickImages) > 0 ? { ctaClickImages: toCount(visionDoc.ctaClickImages) } : {}),
         ...(Array.isArray(visionDoc.cameraProof) && visionDoc.cameraProof.length > 0 ? { cameraProof: visionDoc.cameraProof } : {}),
         aggregates: {
@@ -1365,6 +1376,7 @@ export async function getScopedInteractiveReportData(
           referenceMarks: visionDoc.aggregates?.referenceMarks,
           countryMarks: visionDoc.aggregates?.countryMarks,
           detectedMerchandise: visionDoc.aggregates?.detectedMerchandise,
+          fansWithMerch: visionDoc.aggregates?.fansWithMerch,
           merchandise: visionDoc.aggregates?.merchandise || undefined,
           sportsBreakdown: enrichedSportsBreakdown,
         },
@@ -1993,6 +2005,8 @@ export async function resolveScopeProjectIds(
         { partner2: partnerIdStr },
       ],
     };
+    const leagueEvents = await leagueEventsFilter(db, partner);
+    if (leagueEvents) partnerProjectFilter.$or.push(leagueEvents);
     if (organizationId) {
       partnerProjectFilter.organizationId = organizationId;
     }

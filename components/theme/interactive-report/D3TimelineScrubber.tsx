@@ -252,7 +252,8 @@ export default function D3TimelineScrubber({
   }, [activeTimeline, selectedPeriodId, onSelectPeriod, containerWidth, activeGranularity]);
 
   // No period carries any activity: nothing to scrub.
-  if (periodsWithData.length === 0) return null;
+  // one period is not a timeline
+  if (periodsWithData.length < 2) return null;
 
   return (
     <div className={styles.reportCard}>
@@ -332,7 +333,7 @@ export default function D3TimelineScrubber({
               <strong>{tooltip.period.hostessPhotos.toLocaleString()}</strong>
             </div>
             <div className={styles.timelineTooltipRow}>
-              <span>Fan Selfies:</span>
+              <span>Other Photos:</span>
               <strong>{tooltip.period.selfies.toLocaleString()}</strong>
             </div>
             <div className={styles.timelineTooltipRow}>

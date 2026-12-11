@@ -19,6 +19,9 @@ const SPORT_COLORS: Record<string, string> = {
   Other: REPORT_CHART_PALETTE.slate,
 };
 
+/** Approved or refused at least one photo: only then is there an approval rate (0 otherwise means "nobody checked"). */
+const isChecked = (m: MatchItem) => m.approved > 0;
+
 export default function MatchesTable({ matches, isFanmass = false }: MatchesTableProps) {
   const [search, setSearch] = useState('');
   const [selectedSport, setSelectedSport] = useState<string>('All');
@@ -71,6 +74,14 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
       setSortBy(field);
       setSortDesc(true);
     }
+  };
+
+  const has = {
+    venue: filteredMatches.some((m) => Boolean(m.venue || m.partnerName)),
+    score: filteredMatches.some((m) => m.homeScore !== null && m.homeScore !== undefined && m.visitorScore !== null && m.visitorScore !== undefined),
+    attendance: filteredMatches.some((m) => (m.attendance ?? 0) > 0),
+    weather: filteredMatches.some((m) => Boolean(m.weather)),
+    approval: !isFanmass && filteredMatches.some(isChecked),
   };
 
   return (
@@ -132,17 +143,17 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
               >
                 Date {sortBy === 'date' ? (sortDesc ? '↓' : '↑') : ''}
               </th>
-              <th className={styles.thCell}>Venue &amp; Capacity</th>
-              <th className={styles.thCell}>Result</th>
-              <th className={styles.thCell}>Attendance</th>
-              <th className={styles.thCell}>Weather</th>
+              {has.venue && <th className={styles.thCell}>Venue &amp; Capacity</th>}
+              {has.score && <th className={styles.thCell}>Result</th>}
+              {has.attendance && <th className={styles.thCell}>Attendance</th>}
+              {has.weather && <th className={styles.thCell}>Weather</th>}
                 <th
                   onClick={() => handleSort('submitted')}
                   className={styles.thSortable}
                 >
                   Photos {sortBy === 'submitted' ? (sortDesc ? '↓' : '↑') : ''}
                 </th>
-                {!isFanmass && <th className={styles.thCell}>Approval</th>}
+                {has.approval && <th className={styles.thCell}>Approval</th>}
               </tr>
           </thead>
           <tbody>
@@ -191,77 +202,85 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                     )}
                   </td>
                   <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.date}</td>
-                  <td className={styles.thCell}>
-                    <div className={styles.matchVenueTitle}>
-                      {m.venue || m.partnerName || '—'}
-                    </div>
-                    {m.venueCapacity && (
-                      <div className={styles.cardSubtitle}>
-                        {m.venueCapacity.toLocaleString()} seats{' '}
-                        {m.weather?.isIndoor ? '• Indoor' : ''}
+                  {has.venue && (
+                    <td className={styles.thCell}>
+                      <div className={styles.matchVenueTitle}>
+                        {m.venue || m.partnerName || '—'}
                       </div>
-                    )}
-                  </td>
-                  <td className={`${styles.thCell} ${styles.gdsNowrap}`}>
-                    {hasScore ? (
-                      <div className={styles.matchScoreCol}>
-                        <span className={`${styles.matchScoreNum} ${styles.gdsNum}`}>
-                          {m.homeScore} : {m.visitorScore}
-                        </span>
-                        {outcomeBadge && (
-                          <span className={`${styles.matchOutcomeBadge} ${outcomeBadge.cls} ${styles.gdsNowrap}`}>
-                            {outcomeBadge.label}
+                      {m.venueCapacity && (
+                        <div className={styles.cardSubtitle}>
+                          {m.venueCapacity.toLocaleString()} seats{' '}
+                          {m.weather?.isIndoor ? '• Indoor' : ''}
+                        </div>
+                      )}
+                    </td>
+                  )}
+                  {has.score && (
+                    <td className={`${styles.thCell} ${styles.gdsNowrap}`}>
+                      {hasScore ? (
+                        <div className={styles.matchScoreCol}>
+                          <span className={`${styles.matchScoreNum} ${styles.gdsNum}`}>
+                            {m.homeScore} : {m.visitorScore}
                           </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className={styles.cardSubtitle}>—</span>
-                    )}
-                  </td>
-                  <td className={styles.thCell}>
-                    {m.attendance && m.attendance > 0 ? (
-                      <div>
-                        <span className={`${styles.matchAttNum} ${styles.gdsNum}`}>
-                          {m.attendance.toLocaleString()}
-                        </span>
-                        {m.capacityUtilizationRate && (
-                          <div className={`${styles.matchFillRate} ${styles.gdsNum}`}>
-                            {m.capacityUtilizationRate}% fill
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <span className={styles.cardSubtitle}>—</span>
-                    )}
-                  </td>
-                  <td className={styles.thCell}>
-                    {m.weather ? (
-                      <div className={styles.matchWeatherCell}>
-                        {m.weather.isIndoor ? (
-                          <span title={`Outside: ${m.weather.tempC}°C, ${m.weather.condition}`}>
-                            Outside: {m.weather.tempC}°C · 🏟️
+                          {outcomeBadge && (
+                            <span className={`${styles.matchOutcomeBadge} ${outcomeBadge.cls} ${styles.gdsNowrap}`}>
+                              {outcomeBadge.label}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className={styles.cardSubtitle}>—</span>
+                      )}
+                    </td>
+                  )}
+                  {has.attendance && (
+                    <td className={styles.thCell}>
+                      {m.attendance && m.attendance > 0 ? (
+                        <div>
+                          <span className={`${styles.matchAttNum} ${styles.gdsNum}`}>
+                            {m.attendance.toLocaleString()}
                           </span>
-                        ) : (
-                          <span title={`${m.weather.condition}, ${m.weather.precipitationMm}mm rain`}>
-                            {m.weather.tempC}°C {m.weather.condition}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className={styles.cardSubtitle}>—</span>
-                    )}
-                  </td>
+                          {m.capacityUtilizationRate && (
+                            <div className={`${styles.matchFillRate} ${styles.gdsNum}`}>
+                              {m.capacityUtilizationRate}% fill
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span className={styles.cardSubtitle}>—</span>
+                      )}
+                    </td>
+                  )}
+                  {has.weather && (
+                    <td className={styles.thCell}>
+                      {m.weather ? (
+                        <div className={styles.matchWeatherCell}>
+                          {m.weather.isIndoor ? (
+                            <span title={`Outside: ${m.weather.tempC}°C, ${m.weather.condition}`}>
+                              Outside: {m.weather.tempC}°C · 🏟️
+                            </span>
+                          ) : (
+                            <span title={`${m.weather.condition}, ${m.weather.precipitationMm}mm rain`}>
+                              {m.weather.tempC}°C {m.weather.condition}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className={styles.cardSubtitle}>—</span>
+                      )}
+                    </td>
+                  )}
                   <td className={`${styles.thCell} ${styles.matchTitle} ${styles.gdsNum} ${styles.gdsNowrap}`}>
                     {m.submitted}
                   </td>
-                  {!isFanmass && (
+                  {has.approval && (
                     <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>
-                      {m.submitted > 0 ? (
+                      {isChecked(m) ? (
                         <span className={m.approvalRate >= 95 ? styles.brandPassHigh : styles.brandPassMed}>
                           {m.approvalRate}%
                         </span>
                       ) : (
-                        <span className={styles.cardSubtitle}>n/a</span>
+                        <span className={styles.cardSubtitle}>—</span>
                       )}
                     </td>
                   )}

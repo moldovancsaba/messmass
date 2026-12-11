@@ -1,5 +1,6 @@
 'use client';
 
+import { consistentRate } from '@/lib/consistentRate';
 import React, { useState } from 'react';
 import { CommercialBrandStat, ClubPodiumStat } from './ExecutivePodiumGrid';
 import styles from './interactive-report.module.css';
@@ -32,6 +33,7 @@ export interface ExecutiveBentoGridProps {
   referenceMarks?: Record<string, number>;
   countryMarks?: Record<string, number>;
   detectedMerchandise?: Record<string, number>;
+  fansWithMerch?: number;
   brands: CommercialBrandStat[];
   clubs: ClubPodiumStat[];
   indoorMatchesCount?: number;
@@ -39,13 +41,15 @@ export interface ExecutiveBentoGridProps {
   totalVenueCapacity?: number;
   /** Attendance ÷ seats over matches that have both; null when unknown (owner answer 555-2). */
   capacityUtilization?: number | null;
+  attendanceWithCapacity?: number;
+  sightings?: import('@/lib/attendanceRate').Per100 | null;
   totalGateAttendance?: number;
   topEmotions?: Array<{ emotion: string; count: number }>;
   onSelectBrand: (brand: CommercialBrandStat) => void;
   onSelectClub: (club: ClubPodiumStat) => void;
   onViewAllBrands: () => void;
   onViewAllClubs: () => void;
-  onViewFunnel: () => void;
+  onViewFunnel?: () => void;
   onViewTerritoryMap?: () => void;
 }
 
@@ -67,12 +71,15 @@ export default function ExecutiveBentoGrid({
   referenceMarks,
   countryMarks,
   detectedMerchandise,
+  fansWithMerch = 0,
   brands,
   clubs,
   indoorMatchesCount = 0,
   outdoorMatchesCount = 0,
   totalVenueCapacity = 0,
   capacityUtilization = null,
+  attendanceWithCapacity = 0,
+  sightings = null,
   totalGateAttendance = 0,
   topEmotions = [],
   onSelectBrand,
@@ -101,11 +108,17 @@ export default function ExecutiveBentoGrid({
     : [];
   const ageTotal = ageRows.reduce((sum, r) => sum + r.count, 0);
 
-  const itemRows = Object.entries(detectedMerchandise ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const merch = detectedMerchandise ?? {};
+  const itemRows = ([
+    ['Jerseys and kits', (merch.jersey ?? 0) + (merch.kit ?? 0)],
+    ['Scarves', merch.scarf ?? 0],
+    ['Flags', merch.flag ?? 0],
+    ['Caps', merch.cap ?? 0],
+  ] as Array<[string, number]>).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 
   // Funnel calculations
   const stage1Val = analyzedImages ?? totalPhotos;
-  const stage2Val = fanAppearances ?? registeredFans ?? 0;
+  const stage2Val = fanAppearances ?? 0;
   const stage3Val = resolvedOptIns;
   const computedOptInPct =
     optInRate !== null
@@ -114,13 +127,16 @@ export default function ExecutiveBentoGrid({
         ? Math.round((resolvedOptIns / resolvedRegistered) * 1000) / 10
         : null;
 
+  const hasAttendance = totalVenueCapacity > 0 && totalGateAttendance > 0;
+  const journeySteps = hasAttendance
+    ? 2 + [stage2Val, resolvedRegistered, stage3Val].filter((n) => n > 0).length
+    : [stage1Val, stage2Val, stage3Val].filter((n) => n > 0).length;
+
   // Brand Protection / Consent calculations
   const hasVetting = vettingApprovalRate !== null;
   const refusedPct = hasVetting ? Math.max(0, Math.round((100 - vettingApprovalRate) * 10) / 10) : 0;
-  const consentPct =
-    resolvedRegistered > 0 && resolvedOptIns > 0
-      ? Math.min(100, Math.round((resolvedOptIns / resolvedRegistered) * 1000) / 10)
-      : null;
+  const consentShare = resolvedOptIns > 0 ? consistentRate(resolvedOptIns, resolvedRegistered) : null;
+  const consentPct = consentShare === null ? null : Math.round(consentShare * 10) / 10;
 
   // Rankings (Brands / Clubs)
   const sortedBrands = [...brands].sort((a, b) => b.count - a.count);
@@ -179,25 +195,23 @@ export default function ExecutiveBentoGrid({
                 </div>
               </div>
               <div className={styles.bentoLegend}>
-                <div className={styles.bentoLegendRow}>
+                {genders.male > 0 && <div className={styles.bentoLegendRow}>
                   <span className={styles.bentoLegendDotPrimary} />
                   <div>
                     <div className={`${styles.gdsCardTitle} ${styles.gdsNum}`}>{malePct}%</div>
                     <div className={styles.gdsCaption}>Male ({genders.male.toLocaleString()})</div>
                   </div>
-                </div>
-                <div className={styles.bentoLegendRow}>
+                </div>}
+                {genders.female > 0 && <div className={styles.bentoLegendRow}>
                   <span className={styles.bentoLegendDotMuted} />
                   <div>
                     <div className={`${styles.gdsCardTitle} ${styles.gdsNum}`}>{femalePct}%</div>
                     <div className={styles.gdsCaption}>Female ({genders.female.toLocaleString()})</div>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
-          ) : (
-            <div className={styles.gdsCaption}>No gender classifications measured in this scope.</div>
-          )}
+          ) : null}
 
           {ageTotal > 0 && (
             <>
@@ -206,7 +220,7 @@ export default function ExecutiveBentoGrid({
                 <span className={styles.gdsCaption}>{ageTotal.toLocaleString()} samples</span>
               </div>
               <div className={styles.bentoBarList}>
-                {ageRows.map((row) => {
+                {ageRows.filter((row) => row.count > 0).map((row) => {
                   const pct = Math.round((row.count / ageTotal) * 1000) / 10;
                   return (
                     <div key={row.label} className={styles.bentoBarRow}>
@@ -224,46 +238,52 @@ export default function ExecutiveBentoGrid({
             </>
           )}
           <div className={styles.bentoFootnote}>
-            {fanAppearances !== null && fanAppearances >= Math.max(ageTotal, genderTotal) &&
-              `Unknown gender: ${(fanAppearances - genderTotal).toLocaleString()} · Unknown age: ${(fanAppearances - ageTotal).toLocaleString()}`}
+            {fanAppearances !== null &&
+              [['Unknown gender', fanAppearances - genderTotal], ['Unknown age', fanAppearances - ageTotal]]
+                .filter(([, n]) => (n as number) > 0)
+                .map(([label, n]) => `${label}: ${(n as number).toLocaleString()}`)
+                .join(' · ')}
           </div>
         </div>
       </article>
       )}
 
-      {referenceMarks && Object.keys(referenceMarks).length > 0 && <article className={styles.bentoPanel}>
+      {referenceMarks && Object.keys(referenceMarks).length > 0 && <article className={`${styles.bentoPanel} ${styles.bentoData}`}>
         <h2 className={styles.gdsCardTitle}>Logos matched to reference images</h2>
         <p className={styles.gdsCaption}>Photos where logo features match catalogue artwork or a verified photo crop. The same photo can also contain a readable name.</p>
         <dl>{Object.entries(referenceMarks).sort((a, b) => b[1] - a[1]).map(([name, count]) =>
           <div key={name}><dt>{name}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
       </article>}
-      {countryMarks && Object.keys(countryMarks).length > 0 && <article className={styles.bentoPanel}>
+      {countryMarks && Object.keys(countryMarks).length > 0 && <article className={`${styles.bentoPanel} ${styles.bentoData}`}>
         <h2 className={styles.gdsCardTitle}>Country names visible in photos</h2>
         <p className={styles.gdsCaption}>Photos with readable country lettering on clothing, flags, banners or signs. Each country counts once per photo.</p>
         <dl>{Object.entries(countryMarks).sort((a, b) => b[1] - a[1]).map(([name, count]) =>
           <div key={name}><dt>{name}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
       </article>}
-      {itemRows.length > 0 && <article className={styles.bentoPanel}>
-        <h2 className={styles.gdsCardTitle}>Detected merchandise items</h2>
-        <p className={styles.gdsCaption}>{itemRows.reduce((n, [, count]) => n + count, 0).toLocaleString()} item detections across photos</p>
+      {fansWithMerch > 0 && <article className={`${styles.bentoPanel} ${styles.bentoData}`}>
+        <h2 className={styles.gdsCardTitle}>Fans with merchandise</h2>
+        <div className={`${styles.bentoDataFigure} ${styles.gdsNum}`}>{fansWithMerch.toLocaleString()}</div>
+        <p className={styles.gdsCaption}>
+          Estimate{fanAppearances ? `: ${((fansWithMerch / fanAppearances) * 100).toFixed(1)}% of the ${fanAppearances.toLocaleString()} people seen in photos` : ''}.
+          Each item seen counts for one person, so the real number is likely higher.
+        </p>
         <dl>{itemRows.map(([item, count]) => <div key={item}><dt>{item}</dt><dd>{count.toLocaleString()}</dd></div>)}</dl>
       </article>}
       {/* 2. ACTIVATION & FUNNEL */}
+      {journeySteps >= 2 && (
       <article className={`${styles.bentoPanel} ${styles.bentoActivation}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">📈</span>
-            <h2 className={styles.gdsCardTitle}>Fan Journey: Attendance to Opt-In</h2>
+            <h2 className={styles.gdsCardTitle}>{hasAttendance ? 'From Attendance to Opt-In' : 'Photos, People and Opt-ins'}</h2>
           </div>
-          <span className={styles.bentoPanelStatus}>
-            {eventsCount > 0 ? `${eventsCount} ${eventsCount === 1 ? 'match' : 'matches'}` : 'Scope'}
-          </span>
+          {eventsCount > 1 && <span className={styles.bentoPanelStatus}>{eventsCount.toLocaleString()} matches</span>}
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Pinpoints where fans drop off between attending a match, taking a photo, and opting in to hear from you.
+            Each figure is its own count: they are not steps of the same people.
           </p>
-          {totalVenueCapacity > 0 && totalGateAttendance > 0 ? (
+          {hasAttendance ? (
             <div className={styles.bentoFunnelSteps}>
               <div className={styles.bentoFunnelStage}>
                 <div className={styles.bentoFunnelInfo}>
@@ -276,19 +296,24 @@ export default function ExecutiveBentoGrid({
                 <div className={styles.bentoFunnelInfo}>
                   <span className={styles.bentoFunnelTitle}>Gate attendance</span>
                   {capacityUtilization !== null && (
-                    <span className={styles.bentoFunnelSub}>{capacityUtilization}% utilization</span>
+                    <span className={styles.bentoFunnelSub}>
+                      {capacityUtilization}% of those seats
+                      {totalGateAttendance > attendanceWithCapacity
+                        ? ` • ${(totalGateAttendance - attendanceWithCapacity).toLocaleString()} more at events with no stored capacity`
+                        : ''}
+                    </span>
                   )}
                 </div>
-                <strong className={styles.bentoFunnelVal}>{totalGateAttendance.toLocaleString()}</strong>
+                <strong className={styles.bentoFunnelVal}>{(attendanceWithCapacity || totalGateAttendance).toLocaleString()}</strong>
               </div>
               {stage2Val > 0 && (
               <div className={`${styles.bentoFunnelStage} ${styles.bentoFunnelStage3}`}>
                 <div className={styles.bentoFunnelInfo}>
                   <span className={styles.bentoFunnelTitle}>Photo audience</span>
                   <span className={styles.bentoFunnelSub}>
-                    {totalGateAttendance > 0
-                      ? `${Math.round((stage2Val / totalGateAttendance) * 1000) / 10}% photo participation`
-                      : 'Detected fans'}
+                    {sightings
+                      ? `${sightings.per100} sightings per 100 attendees${sightings.events > 1 ? ` (${sightings.events.toLocaleString()} events with both)` : ''}`
+                      : 'People seen in photos, counted once per photo'}
                   </span>
                 </div>
                 <strong className={styles.bentoFunnelVal}>
@@ -324,7 +349,7 @@ export default function ExecutiveBentoGrid({
               )}
             </div>
           ) : (
-            <div className={styles.bentoFunnelSteps}>
+            <div className={`${styles.bentoFunnelSteps} ${styles.bentoFunnelPlain}`}>
               {stage1Val > 0 && (
               <div className={styles.bentoFunnelStage}>
                 <div className={styles.bentoFunnelInfo}>
@@ -365,32 +390,35 @@ export default function ExecutiveBentoGrid({
             </div>
           )}
 
-          <div className={styles.bentoFunnelSummary}>
-            <span className={styles.gdsCaption}>
-              {computedOptInPct !== null ? 'Opt-in conversion' : 'Conversion drill-down'}
-            </span>
-            <button type="button" onClick={onViewFunnel} className={styles.actionLinkBtn}>
-              {computedOptInPct !== null ? `${computedOptInPct}% · Details →` : 'Open Funnel →'}
-            </button>
-          </div>
+          {onViewFunnel && (
+            <div className={styles.bentoFunnelSummary}>
+              <span className={styles.gdsCaption}>
+                {computedOptInPct !== null ? 'Opt-in conversion' : 'All counts'}
+              </span>
+              <button type="button" onClick={onViewFunnel} className={styles.actionLinkBtn}>
+                {computedOptInPct !== null ? `${computedOptInPct}% · Details →` : 'Open Funnel →'}
+              </button>
+            </div>
+          )}
         </div>
       </article>
+      )}
 
       {/* 3. BRAND PROTECTION & CONSENT */}
-      {(hasVetting || consentPct !== null || resolvedOptIns > 0) && (
+      {(hasVetting || consentPct !== null || resolvedCtaClicks > 0) && (
       <article className={`${styles.bentoPanel} ${styles.bentoProtection}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">🛡️</span>
-            <h2 className={styles.gdsCardTitle}>Image Rights Consent</h2>
+            <h2 className={styles.gdsCardTitle}>{hasVetting ? 'Photo Moderation' : 'Opt-ins & Clicks'}</h2>
           </div>
           <span className={styles.bentoPanelStatus}>
-            {hasVetting ? 'Moderation' : 'Consent check'}
+            {hasVetting ? 'Checked photos' : 'As recorded'}
           </span>
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Confirms fans accepted privacy terms and image rights so you can safely reuse photos in marketing.
+            {hasVetting ? 'How many of the checked photos were approved or refused. It says nothing about consent.' : 'Marketing opt-ins and link clicks as they were recorded.'}
           </p>
           {hasVetting ? (
             <div className={styles.bentoDonutMajor}>
@@ -418,13 +446,13 @@ export default function ExecutiveBentoGrid({
                     <div className={styles.gdsCaption}>Approved</div>
                   </div>
                 </div>
-                <div className={styles.bentoLegendRow}>
+                {refusedPct > 0 && <div className={styles.bentoLegendRow}>
                   <span className={styles.bentoLegendDotMuted} />
                   <div>
                     <div className={`${styles.gdsCardTitle} ${styles.gdsNum}`}>{refusedPct}%</div>
                     <div className={styles.gdsCaption}>Refused</div>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           ) : (
@@ -462,18 +490,11 @@ export default function ExecutiveBentoGrid({
                       {resolvedCtaClicks.toLocaleString()}
                     </strong>
                   </div>
-                  <div className={styles.gdsCaption}>
-                    {resolvedRegistered > 0
-                      ? `${Math.round((resolvedCtaClicks / resolvedRegistered) * 1000) / 10}% click-through`
-                      : 'Sponsor portal interactions'}
-                  </div>
+                  <div className={styles.gdsCaption}>Sponsor portal interactions</div>
                 </div>
               )}
             </div>
           )}
-          <div className={styles.bentoFootnote}>
-            Consent and moderation counts are shown with exact source denominators.
-          </div>
         </div>
       </article>
       )}
@@ -484,7 +505,7 @@ export default function ExecutiveBentoGrid({
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">🏆</span>
-            <h2 className={styles.gdsCardTitle}>Sponsor Brands &amp; Clubs</h2>
+            <h2 className={styles.gdsCardTitle}>Brands &amp; Clubs Seen</h2>
           </div>
           {sortedBrands.length > 0 && sortedClubs.length > 0 && (
             <div className={styles.bentoToggle} role="tablist" aria-label="Ranking type">
@@ -511,7 +532,7 @@ export default function ExecutiveBentoGrid({
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Ranks the sponsors and teams seen most often in fan photos, proving real matchday visibility.
+            Ranks the brands and teams whose names were read most often in fan photos.
           </p>
           {activeItems.length >= 3 ? (
             <div className={styles.bentoPodiumArea}>
@@ -594,9 +615,7 @@ export default function ExecutiveBentoGrid({
                 {activeItems[0].count === 1 ? 'detection' : 'detections'} · click to inspect
               </span>
             </div>
-          ) : (
-            <div className={styles.gdsCaption}>No detections counted in this scope.</div>
-          )}
+          ) : null}
 
           <div className={styles.bentoFootnote}>
             <button
@@ -614,12 +633,12 @@ export default function ExecutiveBentoGrid({
       )}
 
       {/* 5. FAN LOCATION & ATMOSPHERE */}
-      {(totalVenueCoded > 0 || topEmotion !== null) && (
+      {(totalVenueCoded >= 2 || topEmotion !== null) && (
       <article className={`${styles.bentoPanel} ${styles.bentoLocation}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
-            <span className={styles.bentoPanelIcon} aria-hidden="true">📍</span>
-            <h2 className={styles.gdsCardTitle}>Venue Type &amp; Fan Sentiment</h2>
+            <span className={styles.bentoPanelIcon} aria-hidden="true">{totalVenueCoded >= 2 ? '📍' : '😊'}</span>
+            <h2 className={styles.gdsCardTitle}>{totalVenueCoded >= 2 ? 'Venue Type' : 'Facial Expressions'}</h2>
           </div>
           {onViewTerritoryMap && (
             <button type="button" onClick={onViewTerritoryMap} className={styles.actionLinkBtn}>
@@ -629,9 +648,9 @@ export default function ExecutiveBentoGrid({
         </header>
         <div className={styles.bentoPanelBody}>
           <p className={styles.bentoBenefit}>
-            Shows whether photos come from indoor arenas or outdoor stadiums alongside the crowd mood.
+            {totalVenueCoded >= 2 ? 'How many matches with a known venue were indoors or outdoors.' : 'The expression the AI read most often on faces in the photos.'}
           </p>
-          {totalVenueCoded > 0 ? (
+          {totalVenueCoded >= 2 ? (
             <div className={styles.bentoDonutMajor}>
               <div className={styles.bentoDonut}>
                 <svg viewBox="0 0 42 42" className={styles.donutSvg} aria-hidden="true">
@@ -650,43 +669,42 @@ export default function ExecutiveBentoGrid({
                 </div>
               </div>
               <div className={styles.bentoLegend}>
-                <div className={styles.bentoLegendRow}>
+                {indoorMatchesCount > 0 && <div className={styles.bentoLegendRow}>
                   <span className={styles.bentoLegendDotPrimary} />
                   <div>
                     <div className={`${styles.gdsCardTitle} ${styles.gdsNum}`}>{indoorPct}%</div>
                     <div className={styles.gdsCaption}>Indoor ({indoorMatchesCount})</div>
                   </div>
-                </div>
-                <div className={styles.bentoLegendRow}>
+                </div>}
+                {outdoorMatchesCount > 0 && <div className={styles.bentoLegendRow}>
                   <span className={styles.bentoLegendDotMuted} />
                   <div>
                     <div className={`${styles.gdsCardTitle} ${styles.gdsNum}`}>{outdoorPct}%</div>
                     <div className={styles.gdsCaption}>Outdoor ({outdoorMatchesCount})</div>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           ) : topEmotion ? (
             <div className={styles.bentoSummaryStat}>
-              <span className={styles.gdsEyebrow}>DOMINANT FAN SENTIMENT</span>
+              <span className={styles.gdsEyebrow}>MOST FREQUENT EXPRESSION</span>
               <strong className={styles.gdsSectionTitle}>{topEmotion.emotion}</strong>
               <span className={styles.gdsCaption}>
-                {topEmotion.count.toLocaleString()} face detections
+                {topEmotion.count.toLocaleString()} of {topEmotions.reduce((sum, e) => sum + e.count, 0).toLocaleString()} readable expressions
               </span>
             </div>
-          ) : (
-            <div className={styles.gdsCaption}>No venue environment split recorded in this scope.</div>
-          )}
+          ) : null}
         </div>
       </article>
       )}
 
       {/* 6. COMMERCIAL INTELLIGENCE */}
+      {topCommercialBrands.length > 0 && (
       <article className={`${styles.bentoPanel} ${styles.bentoCommercial}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">📊</span>
-            <h2 className={styles.gdsCardTitle}>Sponsor Brand Visibility</h2>
+            <h2 className={styles.gdsCardTitle}>Brand Visibility</h2>
           </div>
           <span className={styles.bentoPanelStatus}>Brand exposures</span>
         </header>
@@ -696,8 +714,7 @@ export default function ExecutiveBentoGrid({
           </p>
           <div className={styles.bentoCommercialGrid}>
           <div className={styles.bentoBarList}>
-            {topCommercialBrands.length > 0 ? (
-              topCommercialBrands.map((b) => {
+              {topCommercialBrands.map((b) => {
                 const pct = Math.round((b.count / maxCommercialCount) * 100);
                 return (
                   <div
@@ -722,10 +739,7 @@ export default function ExecutiveBentoGrid({
                     <strong className={`${styles.gdsBody} ${styles.gdsNum}`}>{b.count.toLocaleString()}</strong>
                   </div>
                 );
-              })
-            ) : (
-              <div className={styles.gdsCaption}>No commercial brands detected yet.</div>
-            )}
+              })}
           </div>
           <div className={styles.bentoCommercialSide}>
             <div className={styles.bentoSummaryStat}>
@@ -734,7 +748,7 @@ export default function ExecutiveBentoGrid({
               </strong>
               <span className={styles.gdsCaption}>Distinct brands detected</span>
             </div>
-            {eventsCount > 0 && (
+            {eventsCount > 1 && (
             <div className={styles.bentoSummaryStat}>
               <strong className={`${styles.gdsSectionTitle} ${styles.gdsNum}`}>
                 {eventsCount.toLocaleString()}
@@ -746,8 +760,10 @@ export default function ExecutiveBentoGrid({
         </div>
         </div>
       </article>
+      )}
 
       {/* 7. CLUB & APPAREL INTELLIGENCE */}
+      {topClubsList.length > 0 && (
       <article className={`${styles.bentoPanel} ${styles.bentoMerchandise}`}>
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
@@ -767,8 +783,7 @@ export default function ExecutiveBentoGrid({
             <span className={styles.gdsCaption}>Distinct clubs and federations</span>
           </div>
           <div className={styles.bentoBarList}>
-            {topClubsList.length > 0 ? (
-              topClubsList.map((c) => {
+              {topClubsList.map((c) => {
                 const pct = Math.round((c.count / maxClubCount) * 100);
                 return (
                   <div
@@ -793,14 +808,12 @@ export default function ExecutiveBentoGrid({
                     <strong className={`${styles.gdsCaption} ${styles.gdsNum}`}>{c.count.toLocaleString()}</strong>
                   </div>
                 );
-              })
-            ) : (
-              <div className={styles.gdsCaption}>No clubs or federations identified.</div>
-            )}
+              })}
           </div>
         </div>
         </div>
       </article>
+      )}
     </section>
   );
 }

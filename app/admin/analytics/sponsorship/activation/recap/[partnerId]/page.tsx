@@ -13,6 +13,7 @@ import type {
   SponsorshipHubScopeType,
 } from '@/lib/sponsorshipHub';
 import styles from './page.module.css';
+import { MEDIA_VALUE_NOTE } from '@/lib/adModel';
 
 function formatDate(value: string | null) {
   if (!value) return 'N/A';
@@ -42,7 +43,8 @@ function buildRecapEmailDraft(partner: SponsorshipActivationRecapPackage) {
     '',
     `Ready projects: ${partner.readyProjectCount}/${partner.totalProjectCount}`,
     `Fans: ${partner.totalFans.toLocaleString('en-US')}`,
-    `Media value: €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    `Media value (modelled estimate): €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    MEDIA_VALUE_NOTE,
     `Bitly clicks: ${partner.totalBitlyClicks.toLocaleString('en-US')}`,
     `Latest ready event: ${formatDate(partner.latestEventDate)}`,
     `Included events: ${partner.readyProjects.map((project) => project.eventName).join(', ') || 'None yet'}`,
@@ -59,7 +61,8 @@ function buildRecapSummary(partner: SponsorshipActivationRecapPackage) {
     `Status: ${partner.packageStatus === 'ready' ? 'Full package ready' : 'Partial package ready'}`,
     `Ready projects: ${partner.readyProjectCount}/${partner.totalProjectCount}`,
     `Fans: ${partner.totalFans.toLocaleString('en-US')}`,
-    `Media value: €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    `Media value (modelled estimate): €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    MEDIA_VALUE_NOTE,
     `Bitly clicks: ${partner.totalBitlyClicks.toLocaleString('en-US')}`,
     `Latest ready event: ${formatDate(partner.latestEventDate)}`,
     `Included events: ${partner.readyProjects.map((project) => project.eventName).join(', ') || 'None yet'}`,
@@ -96,7 +99,8 @@ function buildDeliveryPacketMarkdown(
     `- Ready projects: ${partner.readyProjectCount}/${partner.totalProjectCount}`,
     `- Ready events in current proof set: ${readyCount}`,
     `- Fans: ${partner.totalFans.toLocaleString('en-US')}`,
-    `- Media value: €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    `- Media value (modelled estimate): €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    MEDIA_VALUE_NOTE,
     `- Bitly clicks: ${partner.totalBitlyClicks.toLocaleString('en-US')}`,
     `- Latest ready event: ${formatDate(partner.latestEventDate)}`,
     `- Partner report: ${reportUrl}`,
@@ -341,7 +345,7 @@ export default function SponsorshipActivationRecapBriefPage() {
               <MetricCard title="Ready Projects" value={recapPackage.readyProjectCount} format="number" icon="📦" />
               <MetricCard title="Scoped Projects" value={recapPackage.totalProjectCount} format="number" icon="🗂️" />
               <MetricCard title="Fans" value={recapPackage.totalFans} format="number" icon="👥" />
-              <MetricCard title="Media Value" value={recapPackage.totalAdValue} format="currency" icon="💶" />
+              <MetricCard title="Media Value (Est.)" value={recapPackage.totalAdValue} format="currency" icon="💶" />
               <MetricCard title="Bitly Clicks" value={recapPackage.totalBitlyClicks} format="number" icon="🔗" />
             </div>
 
@@ -439,7 +443,7 @@ export default function SponsorshipActivationRecapBriefPage() {
                       <span className={styles.insightValue}>{recapPackage.totalFans.toLocaleString('en-US')}</span>
                     </div>
                     <div className={styles.insightItem}>
-                      <span className={styles.insightLabel}>Media Value</span>
+                      <span className={styles.insightLabel}>Media Value (Est.)</span>
                       <span className={styles.insightValue}>€{Math.round(recapPackage.totalAdValue).toLocaleString('en-US')}</span>
                     </div>
                     <div className={styles.insightItem}>

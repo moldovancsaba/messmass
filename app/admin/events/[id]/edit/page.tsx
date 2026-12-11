@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { apiPut } from '@/lib/apiClient';
@@ -73,8 +73,12 @@ export default function EventEditPage() {
   const [categorizedHashtags, setCategorizedHashtags] = useState<Record<string, string[]>>({});
   const [cameraEventId, setCameraEventId] = useState<string>('');
 
+  // The form as loaded: a save sends only what differs from it, so untouched settings are never rewritten
+  const loaded = useRef<Record<string, unknown> | null>(null);
+
   const loadData = useCallback(async () => {
     if (!id) return;
+    loaded.current = null;
     setLoading(true);
     setError(null);
     try {
@@ -124,7 +128,7 @@ export default function EventEditPage() {
         setSponsorTitle(p.competition.sponsorTitle || '');
         setSeason(p.competition.season || '2025/2026');
       }
-      setStyleId(p.styleId ? String(p.styleId) : '');
+      setStyleId(String(p.styleIdEnhanced || p.styleId || ''));
       setReportTemplateId(p.reportTemplateId ? String(p.reportTemplateId) : '');
       setHashtags(Array.isArray(p.hashtags) ? p.hashtags : []);
       setCategorizedHashtags(p.categorizedHashtags || {});
@@ -157,6 +161,37 @@ export default function EventEditPage() {
     );
   };
 
+  const formPayload = () => ({
+    eventName: eventName.trim(),
+    eventDate: eventDate || undefined,
+    location: location.trim(),
+    description: description.trim(),
+    viewSlug: viewSlug.trim() || undefined,
+    editSlug: editSlug.trim() || undefined,
+    partner1Id: partner1Id || null,
+    partner2Id: partner2Id || null,
+    organizationId: organizationId || null,
+    organizationIds: Array.from(new Set([...(organizationId ? [organizationId] : []), ...organizationIds])),
+    competitionType: competitionType || null,
+    competition: {
+      sport,
+      governingOrgId: organizationId || null,
+      format,
+      division,
+      tierLabel: tierLabel.trim() || null,
+      sponsorTitle: sponsorTitle.trim() || null,
+      season: season.trim() || '2025/2026',
+    },
+    styleId: styleId || null,
+    reportTemplateId: reportTemplateId || null,
+    hashtags,
+    categorizedHashtags,
+  });
+
+  useEffect(() => {
+    if (!loading && !loaded.current) loaded.current = formPayload();
+  });
+
   const handleSave = async () => {
     if (!eventName.trim()) {
       setError('Event Name is required.');
@@ -166,39 +201,24 @@ export default function EventEditPage() {
     setError(null);
     setSuccessMessage(null);
     try {
-      const mergedOrgIds = Array.from(
-        new Set([...(organizationId ? [organizationId] : []), ...organizationIds])
+      const current: Record<string, unknown> = formPayload();
+      const changed = Object.fromEntries(
+        Object.entries(current).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(loaded.current?.[key]))
       );
-      const res = await apiPut(`/api/projects/${id}`, {
-        eventName: eventName.trim(),
-        eventDate: eventDate || undefined,
-        location: location.trim(),
-        description: description.trim(),
-        viewSlug: viewSlug.trim() || undefined,
-        editSlug: editSlug.trim() || undefined,
-        partner1Id: partner1Id || null,
-        partner2Id: partner2Id || null,
-        organizationId: organizationId || null,
-        organizationIds: mergedOrgIds,
-        competitionType: competitionType || null,
-        competition: {
-          sport,
-          governingOrgId: organizationId || null,
-          format,
-          division,
-          tierLabel: tierLabel.trim() || null,
-          sponsorTitle: sponsorTitle.trim() || null,
-          season: season.trim() || '2025/2026',
-        },
-        styleId: styleId || null,
-        reportTemplateId: reportTemplateId || null,
-        hashtags,
-        categorizedHashtags,
-      });
+      // the primary organisation and the list are saved together
+      if ('organizationId' in changed || 'organizationIds' in changed) {
+        Object.assign(changed, { organizationId: current.organizationId, organizationIds: current.organizationIds });
+      }
+      if (Object.keys(changed).length === 0) {
+        setSuccessMessage('Nothing was changed.');
+        return;
+      }
+      const res = await apiPut(`/api/projects/${id}`, changed);
 
       if (!res.success) {
         throw new Error(res.error || 'Failed to save event settings');
       }
+      loaded.current = current;
       setSuccessMessage('Event settings saved.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save event settings');

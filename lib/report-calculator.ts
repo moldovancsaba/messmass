@@ -2,6 +2,7 @@
 // WHY: Single source of truth for all chart calculations - replaces 5+ scattered calculation files
 // HOW: Class-based calculator with formula evaluation, type checking, and error handling
 
+import { oneSideMissing } from '@/lib/reportChartRules';
 import { evaluateFormula } from './formulaEngine';
 import { estimateLine, isEuroChart } from './reportChartRules';
 import type { ChartError } from './chartErrorTypes';
@@ -510,7 +511,8 @@ export class ReportCalculator {
       });
 
     // Filter out invalid elements (non-numeric or negative)
-    const validElements = elements.filter(el => 
+    const unrecorded = chart.type === 'pie' && oneSideMissing((chart.elements || []).map((el) => el.formula), this.stats as unknown as Record<string, unknown>);
+    const validElements = unrecorded ? [] : elements.filter(el => 
       typeof el.value === 'number' && el.value >= 0
     );
 

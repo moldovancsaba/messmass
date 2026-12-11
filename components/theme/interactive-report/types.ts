@@ -18,6 +18,8 @@ export interface MatchItem {
   approvalRate: number;
   venueCapacity?: number;
   attendance?: number;
+  /** People the AI saw in this event's photos (one per person per photo: sightings, not different people). */
+  peopleDetected?: number;
   homeScore?: number | null;
   visitorScore?: number | null;
   outcome?: 'home_win' | 'draw' | 'away_win' | 'scheduled' | 'unrecorded';
@@ -100,6 +102,8 @@ export interface VisionProgressData {
   optInImages?: number;
   /** Photos with a recorded marketing communication opt-in (optional marketing checkbox accepted). */
   marketingOptInImages?: number;
+  /** Photos that could carry a marketing opt-in: Camera photos with an opt-in record. Library photos cannot. */
+  marketingOptInBase?: number;
   /** Photos where the user clicked the in-flow pop-up CTA banner. */
   ctaClickImages?: number;
   aggregates: {
@@ -141,6 +145,7 @@ export interface VisionProgressData {
     referenceMarks?: Record<string, number>;
     countryMarks?: Record<string, number>;
     detectedMerchandise?: Record<string, number>;
+    fansWithMerch?: number;
     merchandise?: Array<{ item: string; count: number; percentage: number }>;
     sportsBreakdown: Record<
       string,
@@ -227,6 +232,7 @@ export interface InteractiveReportData {
     vettingApprovalRate: number | null;
     totalCtaClicks: number;
     totalMatches: number;
+    eventsInScope?: number;
     touchpoints: {
       qr: number;
       url: number;
@@ -246,6 +252,11 @@ export interface InteractiveReportData {
     /** Null when unknown (n/a, never 0): no match with both capacity and attendance, no stored rate, no decided match. */
     avgCapacityUtilization: number | null;
     avgVisualCaptureRate: number | null;
+    /** Attendance of the matches that also have a stored capacity: the number the utilisation is calculated from. */
+    attendanceWithCapacity?: number;
+    /** Over the events that have both numbers; null when none does. */
+    fansPer100?: import('@/lib/attendanceRate').Per100 | null;
+    sightingsPer100?: import('@/lib/attendanceRate').Per100 | null;
     homeWins: number;
     draws: number;
     awayWins: number;

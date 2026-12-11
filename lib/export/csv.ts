@@ -4,6 +4,7 @@
    WHY: Allow users to download complete report data including metadata, stats, chart results, and content
    HOW: Generate structured CSV with clear sections for each data type */
 
+import { isEuroChart } from '@/lib/reportChartRules';
 import type { ChartResult } from '@/lib/report-calculator';
 import type { ProjectStats } from '@/lib/report-calculator';
 import { hasValidChartData } from './chartValidation';
@@ -155,7 +156,9 @@ export async function exportReportToCSV(
         // WHAT: Only include numbers and strings
         // WHY: Avoid complex objects in CSV
         if (typeof value === 'number' || typeof value === 'string') {
-          rows.push(`${esc('Clicker Data')},${esc(key)},${esc(value)}`);
+          // WHY: figures measured by the AI or Camera were exported under "Clicker Data", as if someone had typed them
+          const section = key.startsWith('fanmass') ? 'AI Data' : key.startsWith('camera_') ? 'Camera Data' : 'Clicker Data';
+          rows.push(`${esc(section)},${esc(key)},${esc(value)}`);
         }
       }
     }
@@ -187,7 +190,9 @@ export async function exportReportToCSV(
         return a.chartId.localeCompare(b.chartId);
       });
 
-      for (const result of sortedCharts) {
+      for (const found of sortedCharts) {
+        // the report marks money charts as estimates; the spreadsheet has to as well
+        const result = isEuroChart(found) ? { ...found, title: `${found.title} (estimate)` } : found;
         // WHAT: Handle different chart types appropriately
         switch (result.type) {
           case 'kpi':

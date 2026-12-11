@@ -9,6 +9,7 @@ import { proofNameKey } from '@/lib/hashtagReport/cameraProof';
 import { isSportFranchise, isVenue, mergeBrandVariants } from '@/lib/brandEntityClustering';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
+import { mappedVenues } from './TerritoryMapCanvas';
 
 interface InteractiveReportHeaderProps {
   data: InteractiveReportData;
@@ -87,10 +88,10 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
   }, [rawTopBrands, fanmass]);
 
   const isSingleEvent = scope?.type === 'event';
-  const hasVenueOrClubLocation =
-    (data.matches || []).some((m) => Boolean(m.venue && m.venue.trim())) ||
-    (vision?.aggregates?.topClubs?.length ?? 0) > 0;
-  const hasTerritoryData = !isSingleEvent && hasVenueOrClubLocation;
+  const hasTerritoryData = !isSingleEvent && mappedVenues(data.matches || [], vision).length > 0;
+  const hasFunnel = (data.funnel || []).some((step) => step.value > 0);
+  const hasDemographics =
+    (data.demographics?.male ?? 0) + (data.demographics?.female ?? 0) > 0 || (data.demographics?.generations || []).some((g) => g.count > 0);
   const visionLabel =
     vision && vision.totalImages > 0
       ? `Fan Photo & Brand Proof (${vision.processedCount.toLocaleString()}/${vision.totalImages.toLocaleString()})`
@@ -107,7 +108,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
   const tabs: Array<{ id: typeof activeTab; label: string; icon: string }> = fanmass ? [
     ...(vision ? [{ id: 'overview' as const, label: 'Executive Overview', icon: '🏆' }] : []),
     ...(vision ? [{ id: 'vision' as const, label: visionLabel, icon: '📸' }] : []),
-    ...((data.funnel?.length ?? 0) > 0 ? [{ id: 'funnel' as const, label: 'Marketing Funnel', icon: '📈' }] : []),
+    ...(hasFunnel ? [{ id: 'funnel' as const, label: 'Marketing Funnel', icon: '📈' }] : []),
     ...(!isSingleEvent && (data.matches?.length ?? 0) > 1 ? [{ id: 'table' as const, label: `Matches & Event Reports (${data.matches.length})`, icon: matchesTabIcon }] : []),
     ...(hasTerritoryData ? [{ id: 'territory' as const, label: 'Territory Map', icon: '🗺️' }] : []),
     { id: 'figures', label: 'Data Audit & Figures', icon: '📋' },
@@ -117,8 +118,8 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
     ...(vision ? [{ id: 'vision' as const, label: visionLabel, icon: '📸' }] : []),
     ...(hasTerritoryData ? [{ id: 'territory' as const, label: 'Territory Map', icon: '🗺️' }] : []),
     ...(!isSingleEvent && (data.matches?.length ?? 0) > 1 ? [{ id: 'bubble' as const, label: 'Match Explorer', icon: '🫧' }] : []),
-    { id: 'funnel', label: 'Marketing Funnel', icon: '🎯' },
-    { id: 'demographics', label: 'Audience Demographics', icon: '👥' },
+    ...(hasFunnel ? [{ id: 'funnel' as const, label: 'Marketing Funnel', icon: '🎯' }] : []),
+    ...(hasDemographics ? [{ id: 'demographics' as const, label: 'Audience Demographics', icon: '👥' }] : []),
     ...(!isSingleEvent && (data.matches?.length ?? 0) > 1 ? [{ id: 'table' as const, label: 'All Match Data', icon: matchesTabIcon }] : []),
   ];
 
@@ -196,16 +197,17 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
               }
               if (commercialBrands.length > 0) {
                 cards.push({
-                  label: 'Sponsor Brands',
+                  label: 'Brands Seen',
                   valueText: commercialBrands.length.toLocaleString(),
                   subtext: commercialBrands[0] ? `Top: ${commercialBrands[0].brand} (${commercialBrands[0].count.toLocaleString()})` : null,
                 });
               }
-              if (data.scope?.type !== 'event' && fanmass.coverage.events > 0) {
+              if (data.scope?.type !== 'event' && fanmass.coverage.events > 1) {
+                const inScope = summary.eventsInScope ?? 0;
                 cards.push({
-                  label: 'Matches',
+                  label: inScope > fanmass.coverage.events ? 'Events with photo data' : 'Events',
                   valueText: fanmass.coverage.events.toLocaleString(),
-                  subtext: `${data.matches?.length ?? fanmass.coverage.events} matches in scope`,
+                  subtext: inScope > fanmass.coverage.events ? `of ${inScope.toLocaleString()} events` : null,
                 });
               }
               if (summary.totalRegistered > 0) {
@@ -226,25 +228,27 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
                     : null,
                 });
               }
-              if (vision?.marketingOptInImages !== undefined && (vision.optInImages ?? 0) > 0) {
+              const marketingBase = vision?.marketingOptInBase ?? vision?.optInImages ?? 0;
+              // the share of Camera photos stands for the report only when it holds every opt-in the report has
+              if (vision?.marketingOptInImages !== undefined && marketingBase >= vision.marketingOptInImages && marketingBase > 0 && vision.marketingOptInImages >= summary.totalOptIns) {
                 cards.push({
                   label: 'Marketing Opt-In',
-                  valueText: `${Math.round((vision.marketingOptInImages / (vision.optInImages || 1)) * 1000) / 10}%`,
-                  subtext: `${vision.marketingOptInImages.toLocaleString()} of ${(vision.optInImages || 0).toLocaleString()} consented`,
+                  valueText: `${Math.round((vision.marketingOptInImages / marketingBase) * 1000) / 10}%`,
+                  subtext: `${vision.marketingOptInImages.toLocaleString()} of ${marketingBase.toLocaleString()} consented`,
                 });
               } else if (summary.totalOptIns > 0) {
                 cards.push({
                   label: 'Marketing Opt-In',
                   valueText: summary.optInRate !== null ? `${summary.optInRate}%` : summary.totalOptIns.toLocaleString(),
-                  subtext: summary.totalRegistered > 0
+                  subtext: summary.totalRegistered > 0 && summary.totalOptIns <= summary.totalRegistered
                     ? `${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()} registered`
-                    : `${summary.totalOptIns.toLocaleString()} opt-ins`,
+                    : null,
                 });
               }
               return cards.map((card, i) => (
                 <div key={card.label} className={`${styles.kpiCard} ${tileClasses[i % tileClasses.length]}`}>
                   <span className={styles.kpiLabel}>{card.label}</span>
-                  <span className={card.valueText === 'Not measured' ? styles.kpiValueStatus : styles.kpiValue}>
+                  <span className={card.valueText === 'Not measured' ? styles.kpiValueStatus : card.valueText.length > 9 ? `${styles.kpiValue} ${styles.kpiValueLong}` : styles.kpiValue}>
                     {card.valueText}
                   </span>
                   {card.subtext && <span className={styles.kpiSubtext}>{card.subtext}</span>}
@@ -304,7 +308,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
             <span className={styles.kpiValue}>
               {`${summary.vettingApprovalRate}%`}
             </span>
-            <span className={styles.kpiSubtext}>Approved of submitted photos</span>
+            <span className={styles.kpiSubtext}>Approved of checked photos</span>
           </div>
           )}
 
@@ -320,7 +324,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
           </div>
           )}
 
-          {!isSingleEvent && summary.totalMatches > 0 && (
+          {!isSingleEvent && summary.totalMatches > 1 && (
           <div className={`${styles.kpiCard} ${styles.kpiTile6}`}>
             <span className={styles.kpiLabel}>Events</span>
             <span className={styles.kpiValue}>

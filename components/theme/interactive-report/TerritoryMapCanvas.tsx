@@ -84,6 +84,79 @@ const VENUE_REGISTRY: VenueGeo[] = [
   { id: 'pecs-lauber', name: 'Lauber Dezső Sportcsarnok', city: 'Pécs', region: 'Dél-Dunántúl', coordinates: [18.2108, 46.0689], clubKeys: ['NKA Universitas Pécs'] },
 ];
 
+/**
+ * The venues of the map that this report can name: a linked match or a detected club. The map only knows Hungarian venues, so
+ * most reports from elsewhere have none, and with none there is no map: never a default view of a country.
+ */
+export function mappedVenues(matches: TerritoryMapCanvasProps['matches'], vision: TerritoryMapCanvasProps['vision']): VenueDetail[] {
+  const baseAgg = vision?.aggregates;
+  const result: VenueDetail[] = [];
+
+  for (const v of VENUE_REGISTRY) {
+    const venueMatches = (matches || []).filter((m) => {
+      const text = `${m.matchName || ''} ${m.cleanName || ''} ${m.partnerName || ''} ${m.venue || ''}`.toLowerCase();
+      return (
+        text.includes(v.city.toLowerCase()) ||
+        text.includes(v.name.toLowerCase()) ||
+        v.clubKeys.some((c) => text.includes(c.toLowerCase()))
+      );
+    });
+
+    const matchSelfies = venueMatches.reduce((acc, m) => acc + (m.selfies || 0), 0);
+
+    let visionSightings = 0;
+    const detectedClubs: ClubStat[] = [];
+    for (const tc of baseAgg?.topClubs || []) {
+      if (!tc.club) continue;
+      if (v.clubKeys.some((c) => tc.club.toLowerCase().includes(c.toLowerCase()))) {
+        visionSightings += tc.count || 0;
+        detectedClubs.push({
+          club: tc.club,
+          count: tc.count || 0,
+          logoUrl: tc.logoUrl,
+          partnerId: tc.partnerId,
+          partnerSlug: tc.partnerSlug,
+          partnerName: tc.partnerName,
+          sport: tc.sport,
+        });
+      }
+    }
+    for (const tv of baseAgg?.topVenues || []) {
+      if (!tv.venue) continue;
+      const venueLow = tv.venue.toLowerCase();
+      if (venueLow.includes(v.name.toLowerCase()) || v.name.toLowerCase().includes(venueLow)) {
+        visionSightings += tv.count || 0;
+      }
+    }
+    detectedClubs.sort((a, b) => b.count - a.count);
+
+    const totalSightings = matchSelfies > 0 ? matchSelfies : visionSightings;
+    if (venueMatches.length === 0 && totalSightings === 0) continue;
+
+    const sportSet = new Set<string>();
+    for (const m of venueMatches) {
+      if (m.sport && m.sport !== 'Other') sportSet.add(m.sport);
+    }
+    for (const dc of detectedClubs) {
+      if (dc.sport && dc.sport.trim()) sportSet.add(dc.sport.trim());
+    }
+
+    result.push({
+      id: v.id,
+      name: v.name,
+      city: v.city,
+      region: v.region,
+      coordinates: v.coordinates,
+      sports: Array.from(sportSet),
+      totalSightings,
+      matchCount: venueMatches.length,
+      detectedClubs,
+    });
+  }
+
+  return result.sort((a, b) => b.totalSightings - a.totalSightings);
+}
+
 export default function TerritoryMapCanvas({
   matches,
   vision,
@@ -107,76 +180,7 @@ export default function TerritoryMapCanvas({
   // Connected Selfies Modal state for club inspection
   const [modalClub, setModalClub] = useState<ClubStat | null>(null);
 
-  // 1. Per-venue figures come from the report's matches and the vision analysis only.
-  //    A venue with no linked match and no detected club is not listed.
-  const venuesWithMetrics: VenueDetail[] = useMemo(() => {
-    const baseAgg = vision?.aggregates;
-    const result: VenueDetail[] = [];
-
-    for (const v of VENUE_REGISTRY) {
-      const venueMatches = (matches || []).filter((m) => {
-        const text = `${m.matchName || ''} ${m.cleanName || ''} ${m.partnerName || ''} ${m.venue || ''}`.toLowerCase();
-        return (
-          text.includes(v.city.toLowerCase()) ||
-          text.includes(v.name.toLowerCase()) ||
-          v.clubKeys.some((c) => text.includes(c.toLowerCase()))
-        );
-      });
-
-      const matchSelfies = venueMatches.reduce((acc, m) => acc + (m.selfies || 0), 0);
-
-      let visionSightings = 0;
-      const detectedClubs: ClubStat[] = [];
-      for (const tc of baseAgg?.topClubs || []) {
-        if (!tc.club) continue;
-        if (v.clubKeys.some((c) => tc.club.toLowerCase().includes(c.toLowerCase()))) {
-          visionSightings += tc.count || 0;
-          detectedClubs.push({
-            club: tc.club,
-            count: tc.count || 0,
-            logoUrl: tc.logoUrl,
-            partnerId: tc.partnerId,
-            partnerSlug: tc.partnerSlug,
-            partnerName: tc.partnerName,
-            sport: tc.sport,
-          });
-        }
-      }
-      for (const tv of baseAgg?.topVenues || []) {
-        if (!tv.venue) continue;
-        const venueLow = tv.venue.toLowerCase();
-        if (venueLow.includes(v.name.toLowerCase()) || v.name.toLowerCase().includes(venueLow)) {
-          visionSightings += tv.count || 0;
-        }
-      }
-      detectedClubs.sort((a, b) => b.count - a.count);
-
-      const totalSightings = matchSelfies > 0 ? matchSelfies : visionSightings;
-      if (venueMatches.length === 0 && totalSightings === 0) continue;
-
-      const sportSet = new Set<string>();
-      for (const m of venueMatches) {
-        if (m.sport && m.sport !== 'Other') sportSet.add(m.sport);
-      }
-      for (const dc of detectedClubs) {
-        if (dc.sport && dc.sport.trim()) sportSet.add(dc.sport.trim());
-      }
-
-      result.push({
-        id: v.id,
-        name: v.name,
-        city: v.city,
-        region: v.region,
-        coordinates: v.coordinates,
-        sports: Array.from(sportSet),
-        totalSightings,
-        matchCount: venueMatches.length,
-        detectedClubs,
-      });
-    }
-
-    return result.sort((a, b) => b.totalSightings - a.totalSightings);
-  }, [matches, vision]);
+  const venuesWithMetrics = useMemo(() => mappedVenues(matches, vision), [matches, vision]);
 
   // Sport chips are built from the sports present in the data.
   const sportOptions = useMemo(() => {
@@ -504,6 +508,14 @@ export default function TerritoryMapCanvas({
     });
   };
 
+  if (venuesWithMetrics.length === 0) {
+    return embedded ? null : (
+      <div className={styles.mapPageRoot}>
+        <div className={styles.emptyNotice}>No venue of this report is on the map.</div>
+      </div>
+    );
+  }
+
   return (
     <div className={embedded ? styles.embeddedRoot : styles.mapPageRoot}>
       {/* 1. Full-bleed GPU Map Canvas */}
@@ -536,13 +548,15 @@ export default function TerritoryMapCanvas({
 
         {/* Sport Chip Band ("map-band") */}
         <div className={styles.chipBandRow}>
+          {sportOptions.length >= 2 && (
           <button
             onClick={() => setActiveSport('all')}
             className={`${styles.chipBtn} ${activeSport === 'all' ? styles.chipBtnActive : ''}`}
           >
             🏆 All Sports ({venuesWithMetrics.length} Venues)
           </button>
-          {sportOptions.map((sport) => (
+          )}
+          {sportOptions.length >= 2 && sportOptions.map((sport) => (
             <button
               key={sport}
               onClick={() => setActiveSport(sport)}
@@ -570,7 +584,7 @@ export default function TerritoryMapCanvas({
 
       {/* 3. Floating Detail Inspector Panel */}
       <div className={styles.floatingSidePanel}>
-        {selectedVenue ? (
+        {selectedVenue && (
           <>
             <div className={styles.panelHeader}>
               <div>
@@ -601,11 +615,11 @@ export default function TerritoryMapCanvas({
               </div>
 
               {/* Clubs detected by the vision analysis at this venue */}
-              <div className={styles.venueFeatureCard}>
-                <div className={styles.sectionLabel}>
-                  🛡️ Clubs Detected
-                </div>
-                {selectedVenue.detectedClubs.length > 0 ? (
+              {selectedVenue.detectedClubs.length > 0 && (
+                <div className={styles.venueFeatureCard}>
+                  <div className={styles.sectionLabel}>
+                    🛡️ Clubs Detected
+                  </div>
                   <div className={styles.venueClubsStack}>
                     {selectedVenue.detectedClubs.map((c) => (
                       <button
@@ -619,10 +633,8 @@ export default function TerritoryMapCanvas({
                       </button>
                     ))}
                   </div>
-                ) : (
-                  <div className={styles.venueItemMeta}>n/a</div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Quick Venue List Switcher */}
               <div>
@@ -652,12 +664,6 @@ export default function TerritoryMapCanvas({
               </div>
             </div>
           </>
-        ) : (
-          <div className={styles.panelContent}>
-            <div className={styles.emptyNotice}>
-              n/a (no venue is linked to the matches or detected clubs of this report)
-            </div>
-          </div>
         )}
       </div>
 

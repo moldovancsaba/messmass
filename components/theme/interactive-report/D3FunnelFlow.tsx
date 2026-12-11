@@ -24,22 +24,7 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
   const maxValue = Math.max(0, ...funnel.map((item) => item.value));
 
   // Without a single non-zero step there is nothing to chart.
-  if (maxValue <= 0) {
-    return (
-      <div className={styles.reportCard}>
-        <div className={styles.cardHeader}>
-          <div>
-            <h3 className={styles.cardTitle}>
-              📈 Marketing Conversion Funnel
-            </h3>
-            <p className={styles.cardSubtitle}>
-              No funnel measurements for this scope.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (maxValue <= 0) return null;
 
   const visibleSteps = funnel.filter((item) => typeof item.value === 'number' && item.value > 0);
   if (visibleSteps.length === 0) {
@@ -47,6 +32,9 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
   }
 
   const { optInRate, totalOptIns, totalRegistered, avgPhotosPerUser, totalPhotos, vettingApprovalRate, totalCtaClicks } = summary;
+
+  // without a rate the box only repeats the opt-in bar above it
+  const showOptIn = totalOptIns > 0 && (optInRate !== null || !visibleSteps.some((step) => /opt-?in/i.test(step.step)));
 
   return (
     <div className={styles.reportCard}>
@@ -56,7 +44,7 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
             📈 Marketing Conversion Funnel
           </h3>
           <p className={styles.cardSubtitle}>
-            Fan conversion journey from first touchpoint to marketing opt-in.
+            Each count is its own record, from its own events: the bars are not steps of the same people.
           </p>
         </div>
       </div>
@@ -65,9 +53,6 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
         {visibleSteps.map((item, index) => {
           const valueText = item.value.toLocaleString();
           const widthPercent = Math.max(12, Math.round((item.value / maxValue) * 100));
-          const prevValue = index > 0 ? visibleSteps[index - 1].value : null;
-          const stepConversion =
-            prevValue && prevValue > 0 ? Math.round((item.value / prevValue) * 100) : null;
           const isOptIn = /opt-?in/i.test(item.step);
           const isRegistration = /registration/i.test(item.step);
 
@@ -116,25 +101,15 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
                 )}
               </div>
 
-              {/* Step Conversion Badge */}
-              <div className={styles.valRight}>
-                {stepConversion !== null ? (
-                  <span className={`${styles.conversionBadge} ${isOptIn ? styles.conversionBadgeHighlight : ''}`}>
-                    {stepConversion}% step-through
-                  </span>
-                ) : index === 0 ? (
-                  <span className={styles.cardSubtitle}>100% Baseline</span>
-                ) : null}
-              </div>
             </div>
           );
         })}
       </div>
 
       {/* Highlights Bar */}
-      {(totalOptIns > 0 || vettingApprovalRate !== null || totalCtaClicks > 0 || (avgPhotosPerUser !== null && avgPhotosPerUser !== undefined)) && (
+      {(showOptIn || vettingApprovalRate !== null || totalCtaClicks > 0 || (avgPhotosPerUser !== null && avgPhotosPerUser !== undefined)) && (
       <div className={styles.highlightsGrid}>
-        {totalOptIns > 0 && (
+        {showOptIn && (
         <div className={styles.highlightBoxGreen}>
           <div className={styles.highlightLabelGreen}>Marketing Opt-In</div>
           {/* The stored count is the figure; the rate is shown next to it only when it can be derived from the stored counts */}
@@ -144,7 +119,7 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
               ? `${optInRate}% of registrations`
               : totalRegistered > 0
                 ? `Rate not shown: more opt-ins (${totalOptIns.toLocaleString()}) than registrations (${totalRegistered.toLocaleString()}) are stored`
-                : 'Rate not shown: no registrations stored'}
+                : null}
           </div>
         </div>
         )}
@@ -152,7 +127,7 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
         <div className={styles.highlightBoxGray}>
           <div className={styles.highlightLabelGray}>Vetting Approval</div>
           <div className={styles.highlightValGray}>{formatPercent(vettingApprovalRate)}</div>
-          <div className={styles.cardSubtitle}>Approved of submitted photos</div>
+          <div className={styles.cardSubtitle}>Approved of checked photos</div>
         </div>
         )}
         {totalCtaClicks > 0 && (

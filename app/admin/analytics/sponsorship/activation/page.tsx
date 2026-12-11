@@ -15,6 +15,7 @@ import type {
   SponsorshipHubScopeType,
 } from '@/lib/sponsorshipHub';
 import styles from '../page.module.css';
+import { MEDIA_VALUE_NOTE } from '@/lib/adModel';
 
 function formatDate(value: string | null) {
   if (!value) return 'N/A';
@@ -91,7 +92,8 @@ function buildRecapEmailDraft(partner: SponsorshipHubResponse['activationWorkspa
     ``,
     `Ready projects: ${partner.readyProjectCount}/${partner.totalProjectCount}`,
     `Fans: ${partner.totalFans.toLocaleString('en-US')}`,
-    `Media value: €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    `Media value (modelled estimate): €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    MEDIA_VALUE_NOTE,
     `Bitly clicks: ${partner.totalBitlyClicks.toLocaleString('en-US')}`,
     `Latest ready event: ${formatDate(partner.latestEventDate)}`,
     `Included events: ${partner.readyProjectNames.join(', ') || 'None yet'}`,
@@ -108,7 +110,8 @@ function buildRecapSummary(partner: SponsorshipHubResponse['activationWorkspace'
     `Status: ${partner.packageStatus === 'ready' ? 'Full package ready' : 'Partial package ready'}`,
     `Ready projects: ${partner.readyProjectCount}/${partner.totalProjectCount}`,
     `Fans: ${partner.totalFans.toLocaleString('en-US')}`,
-    `Media value: €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    `Media value (modelled estimate): €${Math.round(partner.totalAdValue).toLocaleString('en-US')}`,
+    MEDIA_VALUE_NOTE,
     `Bitly clicks: ${partner.totalBitlyClicks.toLocaleString('en-US')}`,
     `Latest ready event: ${formatDate(partner.latestEventDate)}`,
     `Included events: ${partner.readyProjectNames.join(', ') || 'None yet'}`,
@@ -413,7 +416,7 @@ export default function SponsorshipActivationWorkspacePage() {
                       <span className={styles.insightValue}>{filteredReadyCount}</span>
                     </div>
                     <div className={styles.insightItem}>
-                      <span className={styles.insightLabel}>Media Value In View</span>
+                      <span className={styles.insightLabel}>Media Value In View (Est.)</span>
                       <span className={styles.insightValue}>€{Math.round(filteredPotentialValue).toLocaleString('en-US')}</span>
                     </div>
                   </div>
@@ -488,7 +491,7 @@ export default function SponsorshipActivationWorkspacePage() {
                               {partner.packageStatus === 'ready' ? 'Full package ready' : 'Partial package ready'}
                             </span>
                             <span>
-                              €{Math.round(partner.totalAdValue).toLocaleString('en-US')} media value • {partner.totalBitlyClicks.toLocaleString('en-US')} Bitly clicks
+                              €{Math.round(partner.totalAdValue).toLocaleString('en-US')} media value (est.) • {partner.totalBitlyClicks.toLocaleString('en-US')} Bitly clicks
                             </span>
                             <span>
                               {partner.totalFans.toLocaleString('en-US')} fans • latest ready event {formatDate(partner.latestEventDate)}
@@ -597,7 +600,7 @@ export default function SponsorshipActivationWorkspacePage() {
                           <span className={styles.insightValue}>{selectedRecapPackage.totalFans.toLocaleString('en-US')}</span>
                         </div>
                         <div className={styles.insightItem}>
-                          <span className={styles.insightLabel}>Media Value</span>
+                          <span className={styles.insightLabel}>Media Value (Est.)</span>
                           <span className={styles.insightValue}>€{Math.round(selectedRecapPackage.totalAdValue).toLocaleString('en-US')}</span>
                         </div>
                         <div className={styles.insightItem}>
@@ -709,7 +712,7 @@ export default function SponsorshipActivationWorkspacePage() {
                         <th>Priority</th>
                         <th>Gap Reasons</th>
                         <th>Fans</th>
-                        <th>Media Value</th>
+                        <th>Media Value (Est.)</th>
                         <th>Bitly</th>
                         <th>Recommended Fix</th>
                         <th>Actions</th>
@@ -787,7 +790,7 @@ export default function SponsorshipActivationWorkspacePage() {
                           <span><strong>{partner.emoji ? `${partner.emoji} ` : ''}{partner.name}</strong></span>
                           <span>{partner.projectCount} project{partner.projectCount === 1 ? '' : 's'} in scope</span>
                           <span>{partner.readyProjectCount} ready • {partner.gapProjectCount} with gaps</span>
-                          <span>€{Math.round(partner.totalAdValue).toLocaleString('en-US')} media value • {partner.totalBitlyClicks.toLocaleString('en-US')} Bitly clicks</span>
+                          <span>€{Math.round(partner.totalAdValue).toLocaleString('en-US')} media value (est.) • {partner.totalBitlyClicks.toLocaleString('en-US')} Bitly clicks</span>
                         </div>
                         <div className={styles.actionRow}>
                           <button

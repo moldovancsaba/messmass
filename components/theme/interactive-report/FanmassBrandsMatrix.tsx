@@ -109,6 +109,11 @@ export default function FanmassBrandsMatrix({
     return filteredBrands.slice(0, 24);
   }, [filteredBrands, isExpanded, searchQuery, filter]);
 
+  if (commercialBrands.length === 0) return null;
+
+  // A filter needs two groups to choose between
+  const hasGroups = Object.entries(clusterCounts).filter(([id, n]) => id !== 'all' && n > 0).length >= 2;
+
   return (
     <div className={styles.reportCard}>
       <div className={styles.cardHeader}>
@@ -140,7 +145,7 @@ export default function FanmassBrandsMatrix({
         {/* Search and Category Filter Buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end', width: '100%' }}>
           {/* Cluster Granularity Pills (only non-zero categories) */}
-          <div className={styles.granularityToggle} style={{ flexWrap: 'wrap', gap: '4px' }}>
+          {hasGroups && <div className={styles.granularityToggle} style={{ flexWrap: 'wrap', gap: '4px' }}>
             <button
               onClick={() => setFilter('all')}
               className={`${styles.granularityBtn} ${filter === 'all' ? styles.granularityBtnActive : ''}`}
@@ -203,7 +208,7 @@ export default function FanmassBrandsMatrix({
                 🧢 Lifestyle &amp; Retail ({clusterCounts.lifestyle})
               </button>
             )}
-          </div>
+          </div>}
 
           {/* Quick Search Input */}
           <div style={{ position: 'relative', width: '260px' }}>
@@ -275,19 +280,21 @@ export default function FanmassBrandsMatrix({
                   <div className={styles.brandInfo}>
                     <div className={styles.brandRankRow}>
                       <span className={styles.brandRankBadge}>#{idx + 1}</span>
-                      <span
-                        className={styles.brandTagSponsor}
-                        style={{
-                          background: cluster.badgeBg,
-                          color: cluster.badgeColor,
-                          fontSize: '10px',
-                          padding: '1px 6px',
-                          borderRadius: '9999px',
-                          fontWeight: 700,
-                        }}
-                      >
-                        {cluster.icon} {cluster.label}
-                      </span>
+                      {cluster.label !== 'Unclassified' && (
+                        <span
+                          className={styles.brandTagSponsor}
+                          style={{
+                            background: cluster.badgeBg,
+                            color: cluster.badgeColor,
+                            fontSize: '10px',
+                            padding: '1px 6px',
+                            borderRadius: '9999px',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {cluster.icon} {cluster.label}
+                        </span>
+                      )}
                     </div>
                     <h4 className={styles.brandName} title={item.brand}>{item.brand}</h4>
                   </div>

@@ -148,7 +148,7 @@ export async function GET(
     // Accumulate metrics
     aggregates.forEach((agg) => {
       summary.totalFans += agg.fanMetrics?.totalFans || 0;
-      summary.totalImages += agg.fanMetrics?.totalImages || 0;
+      summary.totalImages += (agg.rawStats?.remoteImages || 0) + (agg.rawStats?.hostessImages || 0) + (agg.rawStats?.selfies || 0);
       summary.totalMerched += agg.merchMetrics?.totalMerched || 0;
       summary.totalAdValue += agg.adMetrics?.totalROI || 0;
       summary.avgEngagementRate += agg.fanMetrics?.engagementRate || 0;
@@ -156,8 +156,10 @@ export async function GET(
     });
     
     // Calculate averages
-    summary.avgEngagementRate /= aggregates.length;
-    summary.avgPenetrationRate /= aggregates.length;
+    // only events where fans were counted can have a rate; the others would pull the average towards 0
+    const counted = aggregates.filter((agg) => (agg.fanMetrics?.totalFans || 0) > 0).length || 1;
+    summary.avgEngagementRate /= counted;
+    summary.avgPenetrationRate /= counted;
     
     // Optionally include individual event breakdown
     const events = includeEvents

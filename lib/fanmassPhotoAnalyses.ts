@@ -1,6 +1,7 @@
 // Store one Fanmass result per Camera photo, then build Messmass event reports
 // from the live set of photo records. Fanmass never submits event aggregates.
 
+import { fansWithMerch } from './fanMerch';
 import { createHash, randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { deriveCompleteFanmassReportStats } from './aiDemographicStats';
@@ -12,6 +13,7 @@ import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
 import { info as logInfo } from './logger';
 import { ageGroupsFromAges } from './peopleBreakdown';
+import { cameraProofPipeline, readCameraProof } from './hashtagReport/cameraProof';
 
 export const PHOTO_ANALYSIS_CONTRACT = 'fanmass.messmass.photo-analysis.v2';
 export const PHOTO_ANALYSIS_COLLECTION = 'fanmass_camera_photo_analyses';
@@ -331,10 +333,14 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
   const brandRegionNames = new Map<string, number>();
   const brandWeightAccum = new Map<string, { photos: number; appearances: number; weightedSum: number; soloPhotos: number; coOccurrencePhotos: number }>();
   let measuredPeople = 0;
+  let merchFans = 0;
   let personBoxes = 0;
   let faceBoxes = 0;
   let smilingCount = 0;
   let notSmilingCount = 0;
+  // photos that say both: how many smiled and how many did not (the others could not be read)
+  let smileReadYes = 0;
+  let smileReadAll = 0;
   let moderationPhotosReviewed = 0;
   let moderationFlaggedPhotos = 0;
   let humanConfirmedPhotos = 0;
@@ -361,6 +367,7 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     countMapAdd(emotions, summary.emotionProjection);
     countMapAdd(accessories, record(summary.accessories) ?? summary.accessoryProjection); // never both
     countMapAdd(merchandise, summary.merchandiseCounts);
+    merchFans += fansWithMerch(summary.merchandiseCounts, number(people.measured));
     namedCountsAdd(brands, summary.brandMentions);
     namedCountsAdd(clubs, summary.clubMentions);
     const photoBrandCounts = new Map<string, number>();
@@ -444,6 +451,10 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     const smile = record(summary.smiling);
     smilingCount += number(smile?.yes ?? summary.smilingCount);
     notSmilingCount += number(smile?.no);
+    if (smile && smile.no !== undefined) {
+      smileReadYes += number(smile.yes);
+      smileReadAll += number(smile.yes) + number(smile.no);
+    }
     const analyzedAt = typeof photo.analyzedAt === 'string' ? photo.analyzedAt : '';
     if (analyzedAt > latestAnalysisAt) latestAnalysisAt = analyzedAt;
   }
@@ -454,7 +465,9 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     Object.values(generations).reduce((sum, value) => sum + value, 0),
     Object.values(emotions).reduce((sum, value) => sum + value, 0),
   );
-  const smilingPct = demographicSample > 0 ? Math.round((smilingCount / demographicSample) * 1000) / 10 : null;
+  const smilingPct = smileReadAll > 0
+    ? Math.round((smileReadYes / smileReadAll) * 1000) / 10
+    : demographicSample > 0 ? Math.round((smilingCount / demographicSample) * 1000) / 10 : null;
   return {
     contractVersion: 'messmass.camera-photo-results.v1',
     messmassEventId: eventId,
@@ -473,6 +486,7 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     smilingPct,
     smileProjection: Object.fromEntries(Object.entries({ yes: smilingCount, no: notSmilingCount }).filter(([, n]) => n > 0)),
     merchandiseCounts: merchandise,
+    fansWithMerch: merchFans,
     brandAppearanceTypes,
     brandRegionCount: photos.reduce((sum, photo) => sum + number(record(photo.summary)?.brandRegionCount), 0),
     brandRegionTypes,
@@ -580,7 +594,12 @@ export async function rebuildFanmassPhotoEventSummary(
     return { eventId, imageCount: photos.length, receivedAt: new Date().toISOString() };
   }
 
-  const stats: Record<string, unknown> = { ...deriveCompleteFanmassReportStats(summary) };
+  // Only names read from the picture reach the report figures; the summary's own names are model guesses (owner answer 773).
+  const proof = readCameraProof(await db.collection('fanmass_camera_photo_analyses')
+    .aggregate(cameraProofPipeline(withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' })))
+    .toArray(), () => '');
+  const named = (kind: 'brand' | 'club') => proof.filter((entry) => entry.kind === kind).map((entry) => ({ name: entry.name, count: entry.appearances ?? entry.photos }));
+  const stats: Record<string, unknown> = { ...deriveCompleteFanmassReportStats({ ...summary, brandMentions: named('brand'), clubMentions: named('club') }) };
   stats.fanmassPhotoResultsReceived = photos.length;
   stats.fanmassOptInPhotos = Number(summary.optInPhotos || 0);
   stats.fanmassHumanConfirmedPhotos = Number(summary.humanConfirmedPhotos || 0);

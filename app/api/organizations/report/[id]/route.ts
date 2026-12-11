@@ -9,6 +9,7 @@ import { resolveReportVariant, resolveOrganizationReportScope } from '@/lib/repo
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
+import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -38,7 +39,7 @@ function aggregateNumericStats(
   if (!nextStats) return;
 
   Object.entries(nextStats).forEach(([key, value]) => {
-    if (typeof value !== 'number') {
+    if (typeof value !== 'number' || !isAdditiveStat(key)) {
       return;
     }
 
@@ -129,7 +130,7 @@ export async function GET(
         ...((variant.statsOverrides || {}) as Record<string, number | string>),
       };
 
-      projects.forEach((project) => {
+      countedOnce(projects).forEach((project) => {
         aggregateNumericStats(aggregatedStats, (project.stats || {}) as Record<string, unknown>);
       });
 

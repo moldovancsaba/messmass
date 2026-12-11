@@ -3,11 +3,13 @@
 // WHY: Unit tests have no database. The rule here (counts add, whole positive numbers per photo, names once per photo,
 //     only analysed photos give a breakdown) was checked equal to the pipeline on a real MongoDB on 2026-11-14.
 
+import { fansWithMerch } from '../../lib/fanMerch';
+
 type Row = Record<string, any>;
 const whole = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
 
 export function driveFacet(rows: Row[]) {
-  const totals = { photos: 0, placed: 0, placedOverHalf: 0, withOptIn: 0, analysed: 0, people: 0 };
+  const totals = { photos: 0, placed: 0, placedOverHalf: 0, withOptIn: 0, analysed: 0, people: 0, fansWithMerch: 0 };
   const maps: Record<'genders' | 'ageGroups' | 'emotions' | 'smiling' | 'safety' | 'accessories' | 'merchandiseCounts' | 'brandAppearanceTypes' | 'brands' | 'clubs' | 'events', Map<unknown, number>> = {
     genders: new Map(), ageGroups: new Map(), emotions: new Map(), smiling: new Map(), safety: new Map(), accessories: new Map(), merchandiseCounts: new Map(), brandAppearanceTypes: new Map(), brands: new Map(), clubs: new Map(), events: new Map(),
   };
@@ -24,6 +26,7 @@ export function driveFacet(rows: Row[]) {
     if (!a || typeof a !== 'object') continue;
     totals.analysed += 1;
     totals.people += whole(a.people);
+    totals.fansWithMerch += fansWithMerch(a.merchandiseCounts, whole(a.people));
     for (const field of ['genders', 'ageGroups', 'emotions', 'smiling', 'safety', 'accessories', 'merchandiseCounts', 'brandAppearanceTypes'] as const) {
       for (const [k, v] of Object.entries(a[field] && typeof a[field] === 'object' ? a[field] : {})) if (whole(v) > 0) bump(maps[field], k, whole(v));
     }

@@ -7,6 +7,7 @@ import { resolveReportVariant } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
 
 import config from '@/lib/config';
+import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 const MONGODB_DB = config.dbName;
 
 async function connectToDatabase() {
@@ -129,12 +130,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     console.log(`✅ Found ${projects.length} projects matching filter`);
 
     // Aggregate statistics from all matching projects (reuse existing logic)
-    const aggregatedStats = projects.reduce((acc, project) => {
+    const aggregatedStats = countedOnce(projects).reduce((acc, project) => {
       const stats = project.stats || {};
       
       // Sum up all numeric stats
       Object.keys(stats).forEach(key => {
-        if (typeof stats[key] === 'number') {
+        if (typeof stats[key] === 'number' && isAdditiveStat(key)) {
           const currentValue = typeof acc[key] === 'number' ? acc[key] : 0;
           acc[key] = currentValue + stats[key];
         }

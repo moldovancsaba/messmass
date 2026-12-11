@@ -13,7 +13,7 @@
 import { Db } from 'mongodb';
 import clientPromise from './mongodb';
 import config from './config';
-import { aggregateEventMetrics, isProjectAggregatable } from './analyticsCalculator';
+import { aggregateEventMetrics, isProjectAggregatable, AGGREGATE_VERSION } from './analyticsCalculator';
 import type { AnalyticsAggregate } from './analytics.types';
 
 const LAST_RUN_KEY = 'analytics_aggregation_last_run';
@@ -67,6 +67,17 @@ export async function runEventAggregation(
     .sort({ updatedAt: 1 })
     .limit(MAX_PROJECTS_PER_RUN)
     .toArray();
+
+  // WHAT: Stored events calculated with an older formula are recalculated too, changed or not (at most one per event, so no cap).
+  const outdated = await db
+    .collection('analytics_aggregates')
+    .find({ version: { $ne: AGGREGATE_VERSION } }, { projection: { projectId: 1 } })
+    .toArray();
+  if (outdated.length > 0) {
+    const taken = new Set(projects.map((project) => String(project._id)));
+    const again = await db.collection('projects').find({ _id: { $in: outdated.map((row) => row.projectId) } }).toArray();
+    projects.push(...again.filter((project) => !taken.has(String(project._id))));
+  }
 
   if (projects.length === 0) {
     await setLastRunTime(db, runAt);

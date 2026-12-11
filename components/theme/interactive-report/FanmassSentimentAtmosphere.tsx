@@ -32,7 +32,7 @@ export default function FanmassSentimentAtmosphere({
   }, [emotions]);
 
   const positiveEmotions = useMemo(() => {
-    return emotions.filter((e) => e.emotion.toLowerCase() !== 'neutral' && e.emotion.toLowerCase() !== 'focused');
+    return emotions.filter((e) => ['happy', 'surprised'].includes(e.emotion.toLowerCase()));
   }, [emotions]);
 
   const positiveCount = useMemo(() => {
@@ -41,6 +41,8 @@ export default function FanmassSentimentAtmosphere({
 
   const celebrationIndex =
     totalDetections > 0 ? `${((positiveCount / totalDetections) * 100).toFixed(1)}%` : 'n/a';
+
+  if (totalDetections <= 0) return null;
 
   return (
     <div className={styles.reportCard}>
@@ -71,7 +73,7 @@ export default function FanmassSentimentAtmosphere({
 
       {/* Grid of Emotions */}
       <div className={styles.emotionsGrid}>
-        {emotions.map((item) => {
+        {emotions.filter((e) => e.count > 0).map((item) => {
           const norm = item.emotion.toLowerCase();
           const meta = EMOTION_META[norm] || { emoji: '✨', color: '#88ca45', label: item.emotion };
           const pctValue = totalDetections > 0 ? (item.count / totalDetections) * 100 : null;

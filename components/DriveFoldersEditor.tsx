@@ -196,9 +196,9 @@ export default function DriveFoldersEditor({ projectId, projectName }: DriveFold
               onKeyDown={(e) => {
                 // This input still lives inside FormModal's own outer <form>
                 // (only the add-panel wrapper stopped being one). preventDefault
-                // unconditionally on Enter so an invalid-but-non-empty value —
-                // which still satisfies the native `required` constraint — can
-                // never fall through to the outer form's implicit submit.
+                // unconditionally on Enter so an invalid value can never fall
+                // through to the outer form's implicit submit. No `required`
+                // here either: it would block the outer form's Save.
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
                 if (previewFolderId) {
@@ -207,7 +207,6 @@ export default function DriveFoldersEditor({ projectId, projectName }: DriveFold
               }}
               placeholder="Paste a Google Drive folder link"
               className={styles.input}
-              required
             />
             {showInvalidHint && (
               <p className={styles.inputHint}>

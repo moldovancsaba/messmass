@@ -152,6 +152,9 @@
   width: 100%;
   height: 9px;
   display: block;
+  /* corners on the box: inside a stretched drawing they become pointed */
+  border-radius: 5px;
+  overflow: hidden;
 }
 
 .barTrack {

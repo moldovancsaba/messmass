@@ -5,6 +5,7 @@
 //     them one by one, so a clicker stat, a sheet import or a typed table is never even fetched. Photo figures come
 //     from the per-photo Fanmass rollups. Both are sums over events, so they add up exactly.
 
+import { FAN_MERCH_TYPES } from '../fanMerch';
 import { ObjectId } from 'mongodb';
 
 import { parseHashtagQuery } from '../hashtagCategoryUtils';
@@ -162,7 +163,7 @@ export async function loadMeasuredLayer(db: ReportDb, hashtags: string[] | null,
       ).toArray()
     : [];
   const [facet] = await drivePhotos.aggregate(driveSummaryPipeline(driveFilter)).toArray();
-  const { drive, byEvent: driveByEvent } = readDriveSummary(facet);
+  const { drive, byEvent: driveByEvent, peopleByEvent } = readDriveSummary(facet);
   // In the report because its photos carry the hashtag (placed there, or among its Fanmass hashtags), not typed on it
   const typedSet = new Set(typedIds);
   const joinedSet = new Set([...tagged, ...joined].map((p) => String(p._id)).filter((id) => !typedSet.has(id)));
@@ -211,6 +212,8 @@ export async function loadMeasuredLayer(db: ReportDb, hashtags: string[] | null,
         hasPhotoResults: Number(rollup?.photoResultsReceived ?? 0) > 0,
         drivePhotos: driveByEvent.get(String(project._id)) ?? 0,
         cameraPhotos: Math.max(0, Math.round(Number(rollup?.photoResultsReceived ?? 0)) || 0),
+        // sightings in this event's analysed photos, both lanes
+        people: (peopleByEvent.get(String(project._id)) ?? 0) + (Number((rollup?.peopleCounts as { measured?: number } | undefined)?.measured) || 0),
         joinedBy: joinedSet.has(String(project._id)) ? 'photos' as const : 'hashtag' as const,
       };
     })
@@ -276,7 +279,7 @@ export async function loadMeasuredLayerForProjects(
     cameraRollups(db, eventIds),
   ]);
 
-  const { drive, byEvent: driveByEvent } = readDriveSummary(facet);
+  const { drive, byEvent: driveByEvent, peopleByEvent } = readDriveSummary(facet);
 
   // Every Camera figure below (opt-ins, proof, rollups) leaves the drive duplicates out, as the opt-in count always did
   const cameraOnlyFilter = withoutDriveDuplicates({ eventId: { $in: eventIds }, tombstone: { $ne: true }, status: 'completed' });
@@ -333,6 +336,8 @@ export async function loadMeasuredLayerForProjects(
         hasPhotoResults: Number(rollup?.photoResultsReceived ?? 0) > 0,
         drivePhotos: driveByEvent.get(String(project._id)) ?? 0,
         cameraPhotos: Math.max(0, Math.round(Number(rollup?.photoResultsReceived ?? 0)) || 0),
+        // sightings in this event's analysed photos, both lanes
+        people: (peopleByEvent.get(String(project._id)) ?? 0) + (Number((rollup?.peopleCounts as { measured?: number } | undefined)?.measured) || 0),
         joinedBy: 'hashtag' as const,
       };
     })
@@ -355,52 +360,10 @@ export async function loadMeasuredLayerForProjects(
     ...(entry.coOccurrencePhotos !== undefined ? { coOccurrencePhotos: entry.coOccurrencePhotos } : {}),
     ...(entry.avgSharePct !== undefined ? { avgSharePct: entry.avgSharePct } : {}),
   });
-  const proofBrands = cameraProof.filter((entry) => entry.kind === 'brand').map(toNamedCount);
-  const proofClubs = cameraProof.filter((entry) => entry.kind === 'club').map(toNamedCount);
-
-  const brandMap = new Map<string, number>();
-  const clubMap = new Map<string, number>();
-  for (const r of rollupByEvent.values()) {
-    const bm = Array.isArray(r.brandMentions) ? r.brandMentions : [];
-    for (const item of bm) {
-      const name = typeof item?.name === 'string' ? item.name.trim() : typeof item?.brand === 'string' ? item.brand.trim() : '';
-      const count = Math.max(0, Math.round(Number(item?.count ?? 0)) || 0);
-      if (name && count > 0 && name.toLowerCase() !== 'brand short name') {
-        brandMap.set(name, (brandMap.get(name) ?? 0) + count);
-      }
-    }
-    const cm = Array.isArray(r.clubMentions) ? r.clubMentions : [];
-    for (const item of cm) {
-      const name = typeof item?.name === 'string' ? item.name.trim() : typeof item?.club === 'string' ? item.club.trim() : '';
-      const count = Math.max(0, Math.round(Number(item?.count ?? 0)) || 0);
-      if (name && count > 0) {
-        clubMap.set(name, (clubMap.get(name) ?? 0) + count);
-      }
-    }
-  }
-
-  const mergeWithProof = (
-    proofList: ReturnType<typeof toNamedCount>[],
-    rollupMap: Map<string, number>,
-  ): ReturnType<typeof toNamedCount>[] => {
-    const merged = new Map<string, ReturnType<typeof toNamedCount>>();
-    for (const entry of proofList) {
-      merged.set(entry.name.toLowerCase().trim(), { ...entry });
-    }
-    for (const [name, count] of rollupMap.entries()) {
-      const key = name.toLowerCase().trim();
-      const existing = merged.get(key);
-      if (existing) {
-        existing.count = Math.max(existing.count, count);
-      } else {
-        merged.set(key, { name, count });
-      }
-    }
-    return [...merged.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  };
-
-  photos.brands = mergeWithProof(proofBrands, brandMap);
-  photos.clubs = mergeWithProof(proofClubs, clubMap);
+  // Only names read from the picture, as in the hashtag and all-events reports: the rollups' names are model guesses and
+  // are not shown until a person approves them (owner answer 773, 2026-12-11).
+  photos.brands = cameraProof.filter((entry) => entry.kind === 'brand').map(toNamedCount);
+  photos.clubs = cameraProof.filter((entry) => entry.kind === 'club').map(toNamedCount);
   const activeEvents = events.filter((e) => e.drivePhotos > 0 || e.hasPhotoResults || e.hasCounters);
   return { events: activeEvents.length > 0 ? activeEvents : events, counters, photos, drive, cameraProof, months: monthsOf(events) };
 }
@@ -459,6 +422,11 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
         withOptIn: { $sum: { $cond: [{ $eq: ['$optIn.received', true] }, 1, 0] } },
         analysed: { $sum: { $cond: [isAnalysed, 1, 0] } },
         people: { $sum: { $cond: [isAnalysed, wholeExpr('$analysis.people'), 0] } },
+        // the database twin of fansWithMerch (lib/fanMerch.ts)
+        fansWithMerch: { $sum: { $cond: [isAnalysed, { $min: [
+          { $add: FAN_MERCH_TYPES.map((kind) => wholeExpr(`$analysis.merchandiseCounts.${kind}`)) },
+          wholeExpr('$analysis.people'),
+        ] }, 0] } },
       } }],
       genders: breakdown('genders'),
       ageGroups: breakdown('ageGroups'),
@@ -472,16 +440,16 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
       countryMarks: names('countryMarks'),
       brands: names('brands'),
       clubs: names('clubs'),
-      events: [{ $group: { _id: '$eventId', count: { $sum: 1 } } }],
+      events: [{ $group: { _id: '$eventId', count: { $sum: 1 }, people: { $sum: { $cond: [isAnalysed, wholeExpr('$analysis.people'), 0] } } } }],
     } },
   ];
 }
 
-type Row = { _id: unknown; count: number };
+type Row = { _id: unknown; count: number; people?: number };
 type DriveFacet = { totals?: Array<Record<string, number>>; genders?: Row[]; ageGroups?: Row[]; emotions?: Row[]; smiling?: Row[]; safety?: Row[]; accessories?: Row[]; referenceMarks?: Row[]; countryMarks?: Row[]; merchandiseCounts?: Row[]; brandAppearanceTypes?: Row[]; brands?: Row[]; clubs?: Row[]; events?: Row[] };
 
 /** The result of driveSummaryPipeline as the measured drive block, plus the photo count of every event (key: event id). */
-export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): { drive: MeasuredDrivePhotos; byEvent: Map<string, number> } {
+export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): { drive: MeasuredDrivePhotos; byEvent: Map<string, number>; peopleByEvent: Map<string, number> } {
   const f = (facet ?? {}) as DriveFacet;
   const t = f.totals?.[0] ?? {};
   const map = (rows?: Row[]) => Object.fromEntries((rows ?? []).map((row) => [String(row._id), row.count]));
@@ -489,7 +457,7 @@ export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): 
   return {
     drive: {
       photos: t.photos ?? 0, placed: t.placed ?? 0, placedOverHalf: t.placedOverHalf ?? 0, analysed: t.analysed ?? 0,
-      withOptIn: t.withOptIn ?? 0, people: t.people ?? 0,
+      withOptIn: t.withOptIn ?? 0, people: t.people ?? 0, fansWithMerch: t.fansWithMerch ?? 0,
       genders: map(f.genders), ageGroups: map(f.ageGroups), emotions: map(f.emotions),
       smiling: map(f.smiling), accessories: map(f.accessories), safety: map(f.safety),
       ...(f.referenceMarks?.length ? { referenceMarks: map(f.referenceMarks) } : {}),
@@ -498,5 +466,6 @@ export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): 
       brands: list(f.brands), clubs: list(f.clubs), events: [],
     },
     byEvent: new Map((f.events ?? []).map((row) => [String(row._id ?? ''), row.count])),
+    peopleByEvent: new Map((f.events ?? []).map((row) => [String(row._id ?? ''), row.people ?? 0])),
   };
 }

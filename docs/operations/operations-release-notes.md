@@ -4,9 +4,30 @@ Last Updated: 2026-12-11T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
-## [v12.9.9] — 2026-12-11 — Four Ways Counts and Layouts Could Be Lost
+## [v12.9.9] — 2026-12-11 — Data Loss and False Numbers
+
+**Reports and analytics: numbers that could not be true are corrected or hidden.** Many figures change; this is intended.
+
+- **Fans** are the female and male people counted. The stored remote + stadium total is no longer used as the fan count. Stored analytics are recalculated by the daily aggregation.
+- **Totals over several events** add counts only (never rates), and a month row and its week rows are no longer both added.
+- **Participation %** is replaced by sightings per 100 attendees (AI reports) and fans per 100 attendees (Clicker figures), over the events that have both numbers. Occupancy, approval, opt-in and smile shares use parts and totals from the same events; where they cannot, no rate is shown.
+- **Brand and club names** on reports are only those read from a picture (or approved by a person). Model guesses are no longer listed. Titles say "seen", not "sponsor".
+- **Euro figures** are marked as estimates, in exports too, and pound figures as well. The AI report prices each sighting once; merchandise that was not sold is not added to media value. Rates are in `lib/rateCard.ts`; they have no recorded source.
+- **Labels** now match what is counted: photo moderation is not consent, a card without venue data is not titled "Venue Type", age bands are under 13, 13-19, 20-64 and 65+, the celebration score counts happy and surprised only, weather and schedule cards give no advice from a few matches.
+- **Layout:** the three list cards are no longer squeezed to a strip, and the top cards wrap instead of pushing the page sideways.
+- **Admin insights:** an event ranks among the compared events and itself, and no ranking is given for fewer than five.
+- Money, consent and conversion figures that were derived from another record (for example photos counted as registrations) are removed.
+- **No data, no block:** an empty card, bar, slice or column is not drawn; sports, periods and venue types are compared only when there are at least two; a single-event report has no event list; the territory map appears only when a venue of the report is on it.
+- **Fans with merchandise** (event overview): jerseys, kits, scarves, caps and flags seen, one person per item and never more than the people in a photo (`lib/fanMerch.ts`). It is an estimate, and likely low.
+- **League and competition partners** (a partner named like its organisation) report every event filed under that organisation, not only those naming them as a team. The photo-analysis view says how many of the events have photo data.
+- **Fixed:** the marketing opt-in share of Camera photos was divided by every opted-in photo; partner event cards count fans like the page total.
+
+### Data loss (same version)
+
 
 - **Fixed:** a Camera report of scans and link clicks now adds only what is new since its previous report. Before, it rebuilt the four numbers from an old starting value and removed what had been counted or typed since.
+- **Fixed:** the event's **Setup & Edit** screen saves only what was changed. Before, every save rewrote all settings, recalculated stored totals, stored the report template and style in a form other parts of the app do not use (a chosen style had no effect), and added fields nobody set.
+- **Fixed:** **Save Changes** on an event was blocked until the photo upload box further down was filled in.
 - **Fixed (#596):** a report template in use cannot be deleted. The check now reads events, partners, saved report variants and organizations; a deleted template is first copied to `report_templates_deleted`. The template page shows the same real users. Bringing a deleted template back is described in `docs/admin/admin-report-template-model.md`.
 - **Fixed:** a Google Sheet pull no longer writes 0 for a cell it cannot read as a number, and no longer puts the sheet's old numbers back over newer counts. Cells not applied are listed after the pull.
 - **Fixed:** the first tap on a counter that had no number yet is sent as a count, so a second device no longer overwrites the first.

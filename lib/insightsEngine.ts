@@ -213,6 +213,8 @@ function generateBenchmarkInsights(
   competitorValues: number[]
 ): Insight[] {
   const insights: Insight[] = [];
+  // a ranking among fewer than five events says nothing
+  if (competitorValues.length < 4) return insights;
   
   const benchmarkResult = benchmarkMetric(
     currentValue,

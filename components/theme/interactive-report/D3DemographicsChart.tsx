@@ -11,20 +11,7 @@ interface D3DemographicsChartProps {
 
 export default function D3DemographicsChart({ demographics }: D3DemographicsChartProps) {
   if (!demographics) {
-    return (
-      <div className={styles.reportCard}>
-        <div className={styles.cardHeader}>
-          <div>
-            <h3 className={styles.cardTitle}>
-              👥 Audience Demographics
-            </h3>
-            <p className={styles.cardSubtitle}>
-              No audience measurements for this scope.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const hasGender = demographics.male + demographics.female > 0;
@@ -128,11 +115,6 @@ export default function D3DemographicsChart({ demographics }: D3DemographicsChar
           </div>
         )}
 
-        {!hasGender && generations.length === 0 && (
-          <div className={styles.cardSubtitle}>
-            No audience measurements for this scope.
-          </div>
-        )}
       </div>
     </div>
   );

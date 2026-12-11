@@ -114,7 +114,7 @@
 /* 2. Top-4 Hero KPI Band */
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -183,9 +183,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* 3. Dual Podium Section (Brands vs Clubs) */
@@ -787,7 +785,7 @@
 /* Responsive */
 @media (max-width: 1024px) {
   .kpiGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .podiumGrid {
     /* minmax(0, ...): a podium card may shrink below its content's width instead of pushing the page sideways */
@@ -803,7 +801,7 @@
 
 @media (max-width: 640px) {
   .kpiGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .scopeSwitcher {
     width: 100%;

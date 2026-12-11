@@ -116,17 +116,21 @@ function EventCard({ event, showDetails = true }: { event: Event; showDetails?: 
       {/* WHAT: Conditionally show stats based on showDetails */}
       {showDetails && (
         <div className={styles.eventStats}>
+          {totalImages > 0 && (
           <div className={styles.stat}>
             <span className={styles.statIcon}>📸</span>
-            <span className={styles.statValue}>{totalImages}</span>
+            <span className={styles.statValue}>{totalImages.toLocaleString()}</span>
             <span className={styles.statLabel}>Images</span>
           </div>
+          )}
           
+          {totalFans > 0 && (
           <div className={styles.stat}>
             <span className={styles.statIcon}>👥</span>
-            <span className={styles.statValue}>{totalFans}</span>
+            <span className={styles.statValue}>{totalFans.toLocaleString()}</span>
             <span className={styles.statLabel}>Fans</span>
           </div>
+          )}
         </div>
       )}
       
@@ -168,21 +172,8 @@ function getTotalImages(stats?: Event['stats']): number {
 }
 
 function getTotalFans(stats?: Event['stats']): number {
-  if (!stats) {
-    return 0;
-  }
-
-  const totalFans = toFiniteNumber(stats.totalFans);
-  if (totalFans !== null) {
-    return totalFans;
-  }
-
-  const remoteFans = toFiniteNumber(stats.remoteFans);
-  const derivedRemoteFans = remoteFans !== null
-    ? remoteFans
-    : Number(stats.indoor || 0) + Number(stats.outdoor || 0);
-
-  return derivedRemoteFans + Number(stats.stadium || 0);
+  // Fans are the people counted, the same rule as the report's own total (owner answer 775)
+  return (toFiniteNumber(stats?.female) ?? 0) + (toFiniteNumber(stats?.male) ?? 0);
 }
 
 function toFiniteNumber(value: unknown): number | null {

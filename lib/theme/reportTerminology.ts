@@ -47,7 +47,7 @@ export const REPORT_TERMS = {
   genderSplit: 'Gender Split',
   ageGroups: 'Age Groups',
   fanSentiment: 'Fan Sentiment',
-  under60Share: 'Under-60 Audience Share',
+  under60Share: 'Under-65 Audience Share',
 
   // Valuation & Digital
   estimatedMediaValue: 'Estimated Media Value (EMV)',

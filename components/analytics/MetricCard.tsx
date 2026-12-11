@@ -15,7 +15,7 @@ import React from 'react';
 import { MetricCard as GdsMetricCard } from '@sovereignsquad/gds-core';
 import { Skeleton, Text } from '@mantine/core';
 
-export type MetricFormat = 'number' | 'currency' | 'percentage';
+export type MetricFormat = 'number' | 'currency' | 'percentage' | 'rate';
 export type TrendDirection = 'up' | 'down' | 'neutral';
 
 interface MetricCardProps {
@@ -39,6 +39,8 @@ interface MetricCardProps {
 function formatMetricValue(value: number | undefined | null, format: MetricFormat): string {
   const safeVal = typeof value === 'number' && !isNaN(value) ? value : 0;
   switch (format) {
+    case 'rate':
+      return safeVal.toFixed(1);
     case 'currency':
       return `€${safeVal.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
     case 'percentage':

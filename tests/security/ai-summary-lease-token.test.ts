@@ -8,6 +8,7 @@ describe('ai_analysis_summaries distributed leasing (INV-003)', () => {
     const summariesCollection = { findOneAndUpdate, updateOne };
 
     const photosCollection = {
+      aggregate: () => ({ toArray: async () => [] }), // no name was read from these photos
       find: () => ({
         toArray: async () => [],
       }),

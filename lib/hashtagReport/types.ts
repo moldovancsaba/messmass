@@ -32,7 +32,11 @@ export interface MeasuredPhotos {
   emotions: Record<string, number>;
   accessories: Record<string, number>;
   merchandise: Record<string, number>;
+  /** People with a jersey, kit, scarf, cap or flag, counted per photo (lib/fanMerch.ts): an estimate. */
+  fansWithMerch?: number;
   smiling: number;
+  /** People whose smile was read and who did not smile. */
+  notSmiling?: number;
   /** People with a gender, age or emotion observation: the denominator of the demographic shares. */
   demographicPeople: number;
   moderation: { reviewed: number; flagged: number };
@@ -53,6 +57,8 @@ export interface HashtagEvent {
   drivePhotos: number;
   /** Camera photo results Fanmass stored for the event (its photo rollup). */
   cameraPhotos: number;
+  /** People seen in the event's analysed photos (sightings, not unique people). */
+  people?: number;
   /** Why the event is in the report: it carries the hashtag, or Fanmass placed photos of the hashtag in it. */
   joinedBy: 'hashtag' | 'photos';
 }
@@ -92,6 +98,7 @@ export interface MeasuredDrivePhotos {
   referenceMarks?: Record<string, number>;
   countryMarks?: Record<string, number>;
   merchandiseCounts?: Record<string, number>;
+  fansWithMerch?: number;
   brandAppearanceTypes?: Record<string, number>;
   /** Names read from the pictures, counted once per photo. */
   brands: NamedCount[];

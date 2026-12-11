@@ -243,8 +243,8 @@ export default function AiEventReportView() {
       {(summary.uploadCountryMarks?.length ?? 0) > 0 && <MentionTable title="Country names visible in uploaded photos" mentions={summary.uploadCountryMarks} />}
       {(summary.uploadSportsCandidates?.length ?? 0) > 0 && <MentionTable title="Unverified club, federation and team labels in uploaded photos" mentions={summary.uploadSportsCandidates} />}
       {(summary.uploadFashionCandidates?.length ?? 0) > 0 && <MentionTable title="Unverified fashion model labels in uploaded photos" mentions={summary.uploadFashionCandidates} />}
-      <MentionTable title="Brands" mentions={summary.brandMentions} />
-      <MentionTable title="Clubs and federations" mentions={summary.clubMentions} />
+      <MentionTable title="Brand guesses (not confirmed, not on reports)" mentions={summary.brandMentions} />
+      <MentionTable title="Club and federation guesses (not confirmed, not on reports)" mentions={summary.clubMentions} />
       <CountsTable title="Fashion item detections" counts={summary.brandAppearanceTypes} />
       <CountsTable title="Merchandise" counts={summary.merchandiseCounts} />
       <CountsTable title="Gender detections" counts={summary.genderProjection} />

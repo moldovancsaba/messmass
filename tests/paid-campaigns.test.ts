@@ -27,7 +27,7 @@ function campaign(spend: number): PaidCampaign {
 
 describe('computeUnifiedMeasurement', () => {
   it('reports real organic evidence alongside the campaign, not attributed to it', () => {
-    const result = computeUnifiedMeasurement(campaign(1000), { stadium: 500, merched: 80 } as Partial<ProjectStats>, 200);
+    const result = computeUnifiedMeasurement(campaign(1000), { female: 200, male: 300, merched: 80 } as Partial<ProjectStats>, 200);
     expect(result.campaign.spend).toBe(1000);
     expect(result.organicEvidence.totalFans).toBe(500);
     expect(result.organicEvidence.totalMerched).toBe(80);

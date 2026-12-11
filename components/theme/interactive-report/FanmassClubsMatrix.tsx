@@ -169,8 +169,10 @@ export default function FanmassClubsMatrix({
 
   const merchAdoptionRate =
     totalPhotosProcessed > 0
-      ? `${((totalSightings / totalPhotosProcessed) * 100).toFixed(1)}%`
+      ? ((totalSightings / totalPhotosProcessed) * 100).toFixed(1)
       : 'n/a';
+
+  if (validClubs.length === 0) return null;
 
   return (
     <div className={styles.reportCard}>
@@ -178,14 +180,16 @@ export default function FanmassClubsMatrix({
         <div>
           <div className={styles.cardHeaderBadgeRow}>
             <span className={styles.cardSourceTag}>
-              🏟️ Fan Allegiance • Jersey &amp; Merchandise Recognition
+              🏟️ Fan Allegiance • Club Names Seen in Photos
             </span>
             <span className={styles.cardCountPill}>
-              {validClubs.length} Franchises &amp; Clubs Identified • {totalSightings.toLocaleString()} Jerseys
+              {validClubs.length} Franchises &amp; Clubs Identified • {totalSightings.toLocaleString()} Club Sightings
             </span>
-            <span className={styles.cardCountPill} style={{ background: '#f0fdf4', color: '#166534' }}>
-              👕 {merchAdoptionRate} Merchandise Presence
-            </span>
+            {merchAdoptionRate !== 'n/a' && (
+              <span className={styles.cardCountPill} style={{ background: '#f0fdf4', color: '#166534' }}>
+                👕 {merchAdoptionRate} club sightings per 100 photos
+              </span>
+            )}
             <a
               href="/admin/club-logos"
               target="_blank"
@@ -338,7 +342,7 @@ export default function FanmassClubsMatrix({
                     </span>
                   </div>
                   <span style={{ fontSize: '11px', color: '#64748b' }}>
-                    {shareOfJerseys} of merch
+                    {shareOfJerseys} of club sightings
                   </span>
                 </div>
 
@@ -416,7 +420,7 @@ export default function FanmassClubsMatrix({
                 </div>
 
                 <div className={styles.clubMetricsRow}>
-                  <span className={styles.clubSightingsLabel}>Jerseys &amp; Scarves</span>
+                  <span className={styles.clubSightingsLabel}>Club sightings</span>
                   <span className={styles.clubSightingsVal}>{item.count.toLocaleString()}</span>
                 </div>
 

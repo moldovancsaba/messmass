@@ -7,10 +7,11 @@ import FanmassBrandsMatrix from './FanmassBrandsMatrix';
 import FanmassSportsDemographics from './FanmassSportsDemographics';
 import FanmassClubsMatrix from './FanmassClubsMatrix';
 import FanmassSentimentAtmosphere from './FanmassSentimentAtmosphere';
-import TerritoryMapCanvas from './TerritoryMapCanvas';
+import TerritoryMapCanvas, { mappedVenues } from './TerritoryMapCanvas';
 import { MatchItem } from './types';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 /** A vision run counts as live only while its document was updated within this window. */
 const LIVE_WINDOW_MS = 15 * 60 * 1000;
@@ -128,12 +129,12 @@ export default function FanmassVisionSection({
 
   const displayEmotions = isAll ? aggregates.topEmotions : activeSportData?.topEmotions ?? [];
 
-  // Share of non-neutral emotions among all detected emotions
+  // Share of happy and surprised among all read emotions
   const celebrationValence = (() => {
     const totalEmotionsCount = displayEmotions.reduce((acc, e) => acc + e.count, 0);
     if (totalEmotionsCount <= 0) return 'n/a';
     const positiveCount = displayEmotions
-      .filter((e) => e.emotion.toLowerCase() !== 'neutral' && e.emotion.toLowerCase() !== 'focused')
+      .filter((e) => ['happy', 'surprised'].includes(e.emotion.toLowerCase()))
       .reduce((acc, e) => acc + e.count, 0);
     return `${((positiveCount / totalEmotionsCount) * 100).toFixed(1)}%`;
   })();
@@ -162,7 +163,7 @@ export default function FanmassVisionSection({
             Computer Vision & Fan Intelligence
           </h2>
           <p className={styles.visionSubtitle}>
-            Sponsor emblems, apparel brands, age demographics, and fan celebration valence detected in{' '}
+            Brand names, merchandise, age groups and facial expressions found in{' '}
             {vision.totalImages <= 0
               ? 'the fan photos'
               : vision.processedCount >= vision.totalImages
@@ -199,7 +200,7 @@ export default function FanmassVisionSection({
       </div>
 
       {/* 1. Sport Drilldown Filter */}
-      <div className={styles.sportFilterBar}>
+      {comparableSports(sportKeys) && <div className={styles.sportFilterBar}>
         <span className={styles.sportFilterLabel}>
           🏆 Sport Drilldown:
         </span>
@@ -228,7 +229,7 @@ export default function FanmassVisionSection({
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {/* 4 Pillars Executive KPI Highlights */}
       <div className={styles.visionGrid}>
@@ -250,17 +251,20 @@ export default function FanmassVisionSection({
             {displayGender && (
               <div className={styles.gdsCaption}>
                 {displayGender.male.toLocaleString()} male · {displayGender.female.toLocaleString()} female
-                {displayPeople >= displayGender.male + displayGender.female && ` · ${(displayPeople - displayGender.male - displayGender.female).toLocaleString()} unknown gender`}
+                {displayPeople > displayGender.male + displayGender.female && ` · ${(displayPeople - displayGender.male - displayGender.female).toLocaleString()} unknown gender`}
               </div>
             )}
             {displayAge && (
               <div className={styles.tagChipsWrap}>
-                <span className={styles.agePill}>Adults: {displayAge.adults.toLocaleString()}</span>
-                <span className={styles.agePill}>Teens: {displayAge.teens.toLocaleString()}</span>
-                <span className={styles.agePill}>Children: {displayAge.children.toLocaleString()}</span>
-                <span className={styles.agePill}>Seniors: {displayAge.seniors.toLocaleString()}</span>
-                {displayPeople >= displayAge.children + displayAge.teens + displayAge.adults + displayAge.seniors &&
-                  <span className={styles.agePill}>Unknown age: {(displayPeople - displayAge.children - displayAge.teens - displayAge.adults - displayAge.seniors).toLocaleString()}</span>}
+                {([
+                  ['Adults', displayAge.adults],
+                  ['Teens', displayAge.teens],
+                  ['Children', displayAge.children],
+                  ['Seniors', displayAge.seniors],
+                  ['Unknown age', displayPeople - displayAge.children - displayAge.teens - displayAge.adults - displayAge.seniors],
+                ] as const).filter(([, n]) => n > 0).map(([label, n]) => (
+                  <span key={label} className={styles.agePill}>{label}: {n.toLocaleString()}</span>
+                ))}
               </div>
             )}
           </div>
@@ -283,7 +287,7 @@ export default function FanmassVisionSection({
               {displayBrandCount} Brands
             </div>
             <div className={styles.gdsCaption}>
-              {isAll ? 'Sponsor emblems, kits & arena signage' : `Sponsor emblems & kit wear in ${selectedSport}`}
+              {isAll ? 'Brand names on kits, clothing and signs' : `Brand names on kits and clothing in ${selectedSport}`}
             </div>
             <div className={styles.tagChipsWrap}>
               {displayBrands.slice(0, 5).map((b) => (
@@ -326,7 +330,7 @@ export default function FanmassVisionSection({
         )}
 
         {/* KPI 4: Sports covered */}
-        {(isAll ? sportKeys.length > 0 : Boolean(activeSportData && activeSportData.images > 0)) && (
+        {comparableSports(sportKeys) && (isAll || Boolean(activeSportData && activeSportData.images > 0)) && (
         <article className={styles.bentoPanel}>
           <header className={styles.bentoPanelHeader}>
             <div className={styles.bentoPanelTitle}>
@@ -418,7 +422,8 @@ export default function FanmassVisionSection({
           />
 
           {/* 5. Geographic Activation & Territory Distribution Map */}
-          {matches && matches.length > 0 && (
+          {/* a territory is a spread over several events, and only exists where a venue is on the map */}
+          {matches && matches.length > 1 && mappedVenues(matches, vision).length > 0 && (
             <div style={{ position: 'relative' }}>
               {reportSlug && (
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>

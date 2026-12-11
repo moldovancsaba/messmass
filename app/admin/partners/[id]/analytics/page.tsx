@@ -300,9 +300,9 @@ function OverviewTab({ data }: { data: PartnerAnalyticsData }) {
         </div>
 
         <div className="stat-card-admin">
-          <div className="stat-label-admin">Avg Engagement Rate</div>
-          <div className="stat-value-admin">{(data.summary.avgEngagementRate * 100).toFixed(1)}%</div>
-          <div className="stat-subtitle">Images per attendee</div>
+          <div className="stat-label-admin">Fans per 100 Attendees</div>
+          <div className="stat-value-admin">{data.summary.avgEngagementRate.toFixed(1)}</div>
+          <div className="stat-subtitle">Average of events with fans counted</div>
         </div>
       </div>
 
@@ -324,7 +324,7 @@ function OverviewTab({ data }: { data: PartnerAnalyticsData }) {
                     {bestEvent.opponentName && ` vs ${bestEvent.opponentName}`}
                   </p>
                   <p className={styles.bestEventSubtitle}>
-                    {bestEvent.fans.toLocaleString()} fans • €{Math.round(bestEvent.adValue).toLocaleString()} ad value
+                    {bestEvent.fans.toLocaleString()} fans • €{Math.round(bestEvent.adValue).toLocaleString()} ad value (est.)
                   </p>
                 </div>
                 <Link
@@ -387,7 +387,7 @@ function EventsTab({ data }: { data: PartnerAnalyticsData }) {
                 <th>Fans</th>
                 <th>Merched</th>
                 <th>Ad Value (Est.)</th>
-                <th>Engagement</th>
+                <th>Fans / 100 Attendees</th>
               </tr>
             </thead>
             <tbody>
@@ -401,7 +401,7 @@ function EventsTab({ data }: { data: PartnerAnalyticsData }) {
                     <td className={styles.tableCellBold}>{event.fans.toLocaleString()}</td>
                     <td>{event.merched.toLocaleString()}</td>
                     <td>€{Math.round(event.adValue).toLocaleString()}</td>
-                    <td>{(event.engagementRate * 100).toFixed(1)}%</td>
+                    <td>{event.engagementRate.toFixed(1)}</td>
                   </tr>
                 ))}
             </tbody>
@@ -568,10 +568,10 @@ function ComparisonsTab({ partnerId }: { partnerId: string }) {
                   format="number"
                 />
                 <ComparisonMetric
-                  label="Avg Engagement Rate"
+                  label="Fans per 100 Attendees"
                   value1={seasonComparison.season1.avgEngagement}
                   value2={seasonComparison.season2.avgEngagement}
-                  format="percent"
+                  format="rate"
                 />
               </div>
             </div>
@@ -606,7 +606,7 @@ function ComparisonsTab({ partnerId }: { partnerId: string }) {
                 <StatRow label="Avg Fans" value={Math.round(homeAwayStats.homeGames.avgFans).toLocaleString()} />
                 <StatRow label="Avg Merched" value={Math.round(homeAwayStats.homeGames.avgMerched).toLocaleString()} />
                 <StatRow label="Avg Ad Value (Est.)" value={`€${Math.round(homeAwayStats.homeGames.avgAdValue).toLocaleString()}`} />
-                <StatRow label="Avg Engagement" value={`${(homeAwayStats.homeGames.avgEngagement * 100).toFixed(1)}%`} />
+                <StatRow label="Fans per 100 Attendees" value={homeAwayStats.homeGames.avgEngagement.toFixed(1)} />
               </div>
             </div>
 
@@ -619,7 +619,7 @@ function ComparisonsTab({ partnerId }: { partnerId: string }) {
                 <StatRow label="Avg Fans" value={Math.round(homeAwayStats.awayGames.avgFans).toLocaleString()} />
                 <StatRow label="Avg Merched" value={Math.round(homeAwayStats.awayGames.avgMerched).toLocaleString()} />
                 <StatRow label="Avg Ad Value (Est.)" value={`€${Math.round(homeAwayStats.awayGames.avgAdValue).toLocaleString()}`} />
-                <StatRow label="Avg Engagement" value={`${(homeAwayStats.awayGames.avgEngagement * 100).toFixed(1)}%`} />
+                <StatRow label="Fans per 100 Attendees" value={homeAwayStats.awayGames.avgEngagement.toFixed(1)} />
               </div>
             </div>
           </div>
@@ -673,7 +673,7 @@ function ComparisonMetric({
   label: string;
   value1: number;
   value2: number;
-  format: 'number' | 'percent';
+  format: 'number' | 'rate';
 }) {
   const delta = value1 - value2;
   const deltaPercent = value2 !== 0 ? ((delta / value2) * 100) : 0;
@@ -681,8 +681,8 @@ function ComparisonMetric({
   const isNeutral = Math.abs(deltaPercent) < 1;
 
   const formatValue = (val: number) => {
-    if (format === 'percent') {
-      return `${(val * 100).toFixed(1)}%`;
+    if (format === 'rate') {
+      return val.toFixed(1);
     }
     return Math.round(val).toLocaleString();
   };

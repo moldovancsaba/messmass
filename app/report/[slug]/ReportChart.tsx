@@ -30,7 +30,7 @@ import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } fro
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
-import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice } from '@/lib/reportChartRules';
+import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice, isEuroChart } from '@/lib/reportChartRules';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -939,7 +939,8 @@ function BarChart({ result, className }: { result: ChartResult; className?: stri
             const protectedLabel = preventPhraseBreaks(element.label);
             const effectiveFormatting = element.formatting || result.formatting;
             const formattedVal = formatValue(element.value, effectiveFormatting);
-            const showShare = totalValue > 0 && effectiveFormatting?.suffix !== '%';
+            // money bars are alternative valuations, not parts of one sum: a share between them means nothing
+            const showShare = totalValue > 0 && effectiveFormatting?.suffix !== '%' && !isEuroChart({ formatting: effectiveFormatting });
 
             return (
               <div key={idx} className={styles.barStackRow}>

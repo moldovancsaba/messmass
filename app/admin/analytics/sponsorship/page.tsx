@@ -594,7 +594,7 @@ export default function SponsorshipHubPage() {
                 hubData.trend,
                 [
                   { key: 'fans', label: 'Fans', color: CHART_COLOR.blueDark, format: 'number' },
-                  { key: 'adValue', label: 'Media Value', color: CHART_COLOR.greenDark, format: 'currency' },
+                  { key: 'adValue', label: 'Media Value (Est.)', color: CHART_COLOR.greenDark, format: 'currency' },
                   { key: 'bitlyClicks', label: 'Bitly Clicks', color: CHART_COLOR.orangeDark, format: 'number' },
                 ]
               )}
@@ -607,7 +607,7 @@ export default function SponsorshipHubPage() {
                         <th>Date</th>
                         <th>Partner</th>
                         <th>Fans</th>
-                        <th>Media Value</th>
+                        <th>Media Value (Est.)</th>
                         <th>Bitly Clicks</th>
                       </tr>
                     </thead>
@@ -703,7 +703,7 @@ export default function SponsorshipHubPage() {
                         <th>Partner</th>
                         <th>Events in Scope</th>
                         <th>Fans</th>
-                        <th>Media Value</th>
+                        <th>Media Value (Est.)</th>
                         <th>Bitly Clicks</th>
                         <th>Avg Engagement</th>
                       </tr>
@@ -767,7 +767,7 @@ export default function SponsorshipHubPage() {
                           selectedPartner.trend,
                           [
                             { key: 'fans', label: 'Fans', color: CHART_COLOR.blueDark, format: 'number' },
-                            { key: 'adValue', label: 'Media Value', color: CHART_COLOR.greenDark, format: 'currency' },
+                            { key: 'adValue', label: 'Media Value (Est.)', color: CHART_COLOR.greenDark, format: 'currency' },
                             { key: 'bitlyClicks', label: 'Bitly Clicks', color: CHART_COLOR.orangeDark, format: 'number' },
                           ]
                         )}
@@ -779,7 +779,7 @@ export default function SponsorshipHubPage() {
                                 <th>Attributed Project</th>
                                 <th>Date</th>
                                 <th>Fans</th>
-                                <th>Media Value</th>
+                                <th>Media Value (Est.)</th>
                                 <th>Bitly Clicks</th>
                                 <th>Report</th>
                               </tr>
@@ -826,7 +826,7 @@ export default function SponsorshipHubPage() {
                         <th>Project</th>
                         <th>Date</th>
                         <th>Fan Evidence</th>
-                        <th>Media Value</th>
+                        <th>Media Value (Est.)</th>
                         <th>Bitly</th>
                         <th>Report</th>
                       </tr>

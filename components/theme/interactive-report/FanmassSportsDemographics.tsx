@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface SportBreakdownItem {
   images: number;
@@ -93,6 +94,8 @@ export default function FanmassSportsDemographics({
     return rows.reduce((a, b) => (b.youthPct > a.youthPct ? b : a));
   }, [sportsList, sportsBreakdown]);
 
+  if (!comparableSports(sportsList)) return null;
+
   return (
     <div className={styles.reportCard}>
       <div className={styles.cardHeader}>
@@ -162,9 +165,6 @@ export default function FanmassSportsDemographics({
             </div>
 
             <div className={styles.compRowsStack}>
-              {sportsList.length === 0 && (
-                <div style={{ padding: '16px', color: '#64748b', fontSize: '13px' }}>n/a</div>
-              )}
               {sportsList.map((sport) => {
                 const data = sportsBreakdown[sport];
                 const g = genderStats(data);
@@ -261,23 +261,20 @@ export default function FanmassSportsDemographics({
                 </span>
                 <span className={styles.compLegendItem}>
                   <span className={styles.compLegendDot} style={{ background: '#0284c7' }} />
-                  Teens (14-18)
+                  Teens (13-19)
                 </span>
                 <span className={styles.compLegendItem}>
                   <span className={styles.compLegendDot} style={{ background: '#059669' }} />
-                  Adults (19-55)
+                  Adults (20-64)
                 </span>
                 <span className={styles.compLegendItem}>
                   <span className={styles.compLegendDot} style={{ background: '#8b5cf6' }} />
-                  Seniors (55+)
+                  Seniors (65+)
                 </span>
               </div>
             </div>
 
             <div className={styles.compRowsStack}>
-              {sportsList.length === 0 && (
-                <div style={{ padding: '16px', color: '#64748b', fontSize: '13px' }}>n/a</div>
-              )}
               {sportsList.map((sport) => {
                 const data = sportsBreakdown[sport];
                 const a = ageStats(data);
@@ -361,9 +358,6 @@ export default function FanmassSportsDemographics({
       ) : (
         /* Detailed Grid of Sports Cards */
         <div className={styles.sportsDemoGrid}>
-        {sportsList.length === 0 && (
-          <div style={{ padding: '16px', color: '#64748b', fontSize: '13px' }}>n/a</div>
-        )}
         {sportsList.map((sport) => {
           const data = sportsBreakdown[sport];
           const g = genderStats(data);
@@ -372,13 +366,13 @@ export default function FanmassSportsDemographics({
           const ageRows: Array<{ label: string; count: number; pct: number; fillClass: string }> = a
             ? [
                 {
-                  label: 'Adults (19-55)',
+                  label: 'Adults (20-64)',
                   count: a.ag.adults,
                   pct: Math.round((a.ag.adults / a.total) * 100),
                   fillClass: styles.ageBarFillAdults,
                 },
                 {
-                  label: 'Teens (14-18)',
+                  label: 'Teens (13-19)',
                   count: a.ag.teens,
                   pct: Math.round((a.ag.teens / a.total) * 100),
                   fillClass: styles.ageBarFillTeens,
@@ -390,7 +384,7 @@ export default function FanmassSportsDemographics({
                   fillClass: styles.ageBarFillChildren,
                 },
                 {
-                  label: 'Seniors (55+)',
+                  label: 'Seniors (65+)',
                   count: a.ag.seniors,
                   pct: Math.round((a.ag.seniors / a.total) * 100),
                   fillClass: styles.ageBarFillSeniors,

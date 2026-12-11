@@ -28,6 +28,7 @@ function eventRow(event: HashtagReport['measured']['events'][number], baseMatch?
     venue: baseMatch?.venue ?? '',
     venueCapacity: baseMatch?.venueCapacity,
     attendance: baseMatch?.attendance,
+    peopleDetected: event.people ?? 0,
     homeScore: baseMatch?.homeScore,
     visitorScore: baseMatch?.visitorScore,
     outcome: baseMatch?.outcome,
@@ -132,13 +133,14 @@ export function visionFromReport(report: HashtagReport): VisionProgressData | nu
     currentFile: '',
     lastUpdated: report.generatedAt,
     optInImages,
-    ...(marketingOptInImages !== undefined ? { marketingOptInImages } : {}),
+    ...(marketingOptInImages !== undefined ? { marketingOptInImages, marketingOptInBase: photos.withOptIn ?? 0 } : {}),
     ...(ctaClickImages !== undefined ? { ctaClickImages } : {}),
     aggregates: {
       totalPeople: drive.people + photos.people.measured,
       referenceMarks: drive.referenceMarks,
       countryMarks: drive.countryMarks,
       detectedMerchandise: add(drive.merchandiseCounts ?? {}, photos.merchandise),
+      fansWithMerch: (drive.fansWithMerch ?? 0) + (photos.fansWithMerch ?? 0),
       genders: { male, female, malePct: pct(male), femalePct: pct(female) },
       ageGroups: { children: ages.children ?? 0, teens: ages.teens ?? 0, adults: ages.adults ?? 0, seniors: ages.seniors ?? 0 },
       topBrands: mergeNames(drive.brands.map((row) => ({ brand: row.name, count: row.count })), photos.brands, (row) => row.brand, (row) => ({ brand: row.name, count: row.count })),
@@ -164,7 +166,8 @@ export function fanmassDashboardData(base: InteractiveReportData | null, report:
   const vision = base?.vision
     ? (isSzrtCampaignBase ? withCameraVision(base.vision, report) : base.vision)
     : fromReport && (base?.summary?.totalPhotos ?? 0) > fromReport.totalImages
-      ? { ...fromReport, totalImages: Math.max(fromReport.totalImages, base!.summary.totalPhotos) }
+      // the share has to follow the widened total, or it reads "100% processed" beside "12 of 88"
+      ? { ...fromReport, totalImages: base!.summary.totalPhotos, percent: Math.round((fromReport.processedCount / base!.summary.totalPhotos) * 100) }
       : fromReport;
   const events = report.measured.events.filter((event) => event.drivePhotos > 0 || event.hasPhotoResults);
   const baseMatches = base?.matches || [];
@@ -205,6 +208,8 @@ export function fanmassDashboardData(base: InteractiveReportData | null, report:
           ...base.summary,
           vettingApprovalRate: null,
           totalMatches: report.coverage.events,
+          // all of the scope's events, so the report can say how many of them have photo data
+          eventsInScope: baseMatches.length,
         }
       : {
           ...EMPTY_SUMMARY,

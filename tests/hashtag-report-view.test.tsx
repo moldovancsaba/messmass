@@ -96,7 +96,7 @@ describe('the hashtag report page', () => {
     // No Camera data for this hashtag: no row of "Not measured" Camera figures
     expect(html).not.toContain('Photos taken');
     expect(html).not.toContain('Not measured');
-    expect(html).toContain('2 of 2 drive photos');
+    expect(html).toContain('2 of 2 library photos');
     expect(html).toContain('Veolia');
     expect(html).toContain('DVTK');
   });
@@ -128,7 +128,7 @@ describe('the hashtag report page', () => {
     expect(html).toContain('By month');
     expect(html).toContain('November 2025');
     expect(html).toContain('February 2026');
-    expect(html).toContain('Sponsor Brands');
+    expect(html).toContain('Brands Seen');
     expect(html).toContain('Veolia');
   });
 });

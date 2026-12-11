@@ -1,10 +1,12 @@
 'use client';
 
+import { RATE_CARD_EUR } from '@/lib/rateCard';
 import React, { useEffect, useMemo, useRef } from 'react';
 import Chart, { type ChartConfiguration } from 'chart.js/auto';
 import { InteractiveReportData } from './types';
 import { REPORT_CHART_PALETTE } from '@/lib/theme/interactiveReportPalette';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface MessmassAlgorithmsSuiteProps {
   data: InteractiveReportData;
@@ -53,9 +55,7 @@ export default function MessmassAlgorithmsSuite({
     ? Math.min(100, Math.round((fanaticCount / merchItemsSum) * 1000) / 10)
     : null;
 
-  const fanEngagementPct = totalGate > 0 && fanAppearances !== null && fanAppearances > 0
-    ? Math.round((fanAppearances / totalGate) * 1000) / 10
-    : null;
+  const sightings = data.matchdayAnalytics?.sightingsPer100 ?? null;
 
   const coreFanTeamProjection = frontRunnersPct !== null && totalGate > 0
     ? Math.round((frontRunnersPct / 100) * totalGate)
@@ -63,9 +63,9 @@ export default function MessmassAlgorithmsSuite({
 
   const age = vision?.aggregates?.ageGroups;
   const ageTotal = age ? age.children + age.teens + age.adults + age.seniors : 0;
-  // children + teens + adults (adults = millennials and Gen X): everyone younger than about 60, not 40.
-  const under40Count = age ? age.children + age.teens + age.adults : 0;
-  const under40Pct = ageTotal > 0 ? Math.round((under40Count / ageTotal) * 1000) / 10 : null;
+  // children + teens + adults: everyone under 65.
+  const under65Count = age ? age.children + age.teens + age.adults : 0;
+  const under65Pct = ageTotal > 0 ? Math.round((under65Count / ageTotal) * 1000) / 10 : null;
 
   // Per-sport Fan Engagement (Capture Rate %) when matches have attendance & submitted
   const sportEngagement = useMemo(() => {
@@ -82,16 +82,17 @@ export default function MessmassAlgorithmsSuite({
         sport: r.sport,
         photosPer1k: r.gate > 0 ? Math.round((r.photos / r.gate) * 10000) / 10 : 0,
       }))
+      .filter((r) => r.photosPer1k > 0)
       .sort((a, b) => b.photosPer1k - a.photosPer1k);
   }, [matches]);
 
   // Group B: Modelled Commercial EUR Valuation (Default Messmass rates). Every figure is an estimate and shows its method (owner answer 555-1).
   // WHAT: Leads are real marketing opt-ins only; photos are never counted as leads (owner answer 555-2).
-  const edmValue = resolvedOptIns * 5;
-  const adsValue = (fanAppearances ?? 0) * 3;
-  const u40Value = under40Count * 4;
-  const potentialMerchValue = hasMerchData ? Math.max(0, totalFansBase - merchedFans) * 10 : 0;
-  const totalModelledEur = edmValue + adsValue + u40Value + potentialMerchValue;
+  const edmValue = resolvedOptIns * RATE_CARD_EUR.marketingOptIn;
+  // Each sighting is priced once: the former age line priced most of the same sightings a second time.
+  const adsValue = (fanAppearances ?? 0) * RATE_CARD_EUR.sighting;
+  const potentialMerchValue = hasMerchData ? Math.max(0, totalFansBase - merchedFans) * RATE_CARD_EUR.merchandiseSale : 0;
+  const totalModelledEur = edmValue + adsValue;
 
   // Group C: Clicker / Bitly / Touchpoint Metrics (shown when stored)
   const { qr, url, social } = summary.touchpoints;
@@ -100,35 +101,23 @@ export default function MessmassAlgorithmsSuite({
   const fanInteractionPct = summary.totalPhotos > 0 && (social + resolvedCtaClicks) > 0
     ? Math.round(((social + resolvedCtaClicks) / summary.totalPhotos) * 1000) / 10
     : null;
-  const cpmValue = resolvedCtaClicks > 0 ? resolvedCtaClicks * 15 : null;
+  const cpmValue = resolvedCtaClicks > 0 ? resolvedCtaClicks * RATE_CARD_EUR.linkClick : null;
   const brandingValue = totalTouchpoints > 0 || summary.totalRegistered > 0
-    ? (summary.totalRegistered > 0 ? summary.totalRegistered : totalTouchpoints) * 1
+    ? (summary.totalRegistered > 0 ? summary.totalRegistered : totalTouchpoints) * RATE_CARD_EUR.brandingTouchpoint
     : null;
   const hasGroupC = totalTouchpoints > 0 || fanInteractionPct !== null || cpmValue !== null;
 
-  const valChartConfig = useMemo<ChartConfiguration>(
-    () => ({
+  const valChartConfig = useMemo<ChartConfiguration>(() => {
+    // a bar with no value is not drawn, label and all
+    const bars = [
+      { label: `Marketing opt-ins (€${RATE_CARD_EUR.marketingOptIn} each)`, value: edmValue, color: primaryColor },
+      { label: `Sightings in photos (€${RATE_CARD_EUR.sighting} each)`, value: adsValue, color: REPORT_CHART_PALETTE.teal },
+    ].filter((bar) => bar.value > 0);
+    return {
       type: 'bar',
       data: {
-        labels: [
-          'eDM Lead Value (€5/lead)',
-          'Ad Exposure (€3/fan)',
-          'Under-60 Reach (€4/fan)',
-          'Potential Merch (€10/fan)',
-        ],
-        datasets: [
-          {
-            label: 'Modelled Value (€)',
-            data: [edmValue, adsValue, u40Value, potentialMerchValue],
-            backgroundColor: [
-              primaryColor,
-              REPORT_CHART_PALETTE.teal,
-              REPORT_CHART_PALETTE.violet,
-              REPORT_CHART_PALETTE.amber,
-            ],
-            borderRadius: 4,
-          },
-        ],
+        labels: bars.map((bar) => bar.label),
+        datasets: [{ label: 'Modelled Value (€)', data: bars.map((bar) => bar.value), backgroundColor: bars.map((bar) => bar.color), borderRadius: 4 }],
       },
       options: {
         indexAxis: 'y',
@@ -137,9 +126,8 @@ export default function MessmassAlgorithmsSuite({
         plugins: { legend: { display: false } },
         scales: { x: { beginAtZero: true } },
       },
-    }),
-    [edmValue, adsValue, u40Value, potentialMerchValue, primaryColor]
-  );
+    };
+  }, [edmValue, adsValue, primaryColor]);
 
   useEffect(() => {
     const canvas = valCanvasRef.current;
@@ -151,12 +139,12 @@ export default function MessmassAlgorithmsSuite({
   }, [valChartConfig, totalModelledEur]);
 
   const hasGroupA =
-    fanEngagementPct !== null ||
+    sightings !== null ||
     frontRunnersPct !== null ||
     coreFanTeamProjection !== null ||
     fanaticalsPct !== null ||
-    under40Pct !== null ||
-    sportEngagement.length > 1;
+    under65Pct !== null ||
+    comparableSports(sportEngagement.map((row) => row.sport));
 
   if (!hasGroupA && totalModelledEur <= 0 && !hasGroupC) return null;
 
@@ -168,23 +156,24 @@ export default function MessmassAlgorithmsSuite({
         <header className={styles.bentoPanelHeader}>
           <div className={styles.bentoPanelTitle}>
             <span className={styles.bentoPanelIcon} aria-hidden="true">🧮</span>
-            <h2 className={styles.gdsCardTitle}>How loyal &amp; engaged are your fans?</h2>
+            <h2 className={styles.gdsCardTitle}>{frontRunnersPct !== null || coreFanTeamProjection !== null ? 'How loyal & engaged are your fans?' : 'Reach in the crowd'}</h2>
           </div>
-          <span className={styles.bentoPanelStatus}>Fan loyalty</span>
         </header>
         <div className={`${styles.bentoPanelBody} ${styles.gdsStack}`}>
           <p className={styles.bentoBenefit}>
-            Separates merch-wearing supporters from casual visitors so you know how big your loyal core fanbase is.
+            {frontRunnersPct !== null || coreFanTeamProjection !== null
+              ? 'Separates merch-wearing supporters from casual visitors so you know how big your loyal core fanbase is.'
+              : 'Sightings for the size of the crowd, and the age mix of the people seen.'}
           </p>
           <div className={styles.bentoFourCol}>
-            {fanEngagementPct !== null && (
+            {sightings && (
             <div className={styles.bentoSummaryStat}>
-              <span className={styles.gdsEyebrow}>Photo Participation Rate</span>
+              <span className={styles.gdsEyebrow}>Sightings per 100 Attendees</span>
               <strong className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>
-                {`${fanEngagementPct}%`}
+                {sightings.per100}
               </strong>
               <span className={styles.gdsCaption}>
-                {`${fanAppearances?.toLocaleString()} fans / ${totalGate.toLocaleString()} attendance`}
+                {`${sightings.people.toLocaleString()} sightings / ${sightings.attendance.toLocaleString()} attendance${sightings.events > 1 ? `, ${sightings.events.toLocaleString()} events with both` : ''}`}
               </span>
             </div>
             )}
@@ -213,24 +202,24 @@ export default function MessmassAlgorithmsSuite({
             </div>
             )}
 
-            {(fanaticalsPct !== null || under40Pct !== null) && (
+            {(fanaticalsPct !== null || under65Pct !== null) && (
             <div className={styles.bentoSummaryStat}>
               <span className={styles.gdsEyebrow}>
-                {fanaticalsPct !== null ? 'Die-Hard Supporters' : 'Under-60 Audience Share'}
+                {fanaticalsPct !== null ? 'Die-Hard Supporters' : 'Under-65 Audience Share'}
               </span>
               <strong className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>
-                {fanaticalsPct !== null ? `${fanaticalsPct}%` : `${under40Pct}%`}
+                {fanaticalsPct !== null ? `${fanaticalsPct}%` : `${under65Pct}%`}
               </strong>
               <span className={styles.gdsCaption}>
                 {fanaticalsPct !== null
                   ? `${fanaticCount.toLocaleString()} flags & scarves of ${merchItemsSum.toLocaleString()} items`
-                  : `${under40Count.toLocaleString()} of ${ageTotal.toLocaleString()} age samples`}
+                  : `${under65Count.toLocaleString()} of ${ageTotal.toLocaleString()} age samples`}
               </span>
             </div>
             )}
           </div>
 
-          {sportEngagement.length > 1 && (
+          {comparableSports(sportEngagement.map((row) => row.sport)) && (
             <div className={styles.bentoBarList}>
               {sportEngagement.map((row) => (
                 <div key={row.sport} className={styles.bentoVenueRow}>
@@ -275,14 +264,16 @@ export default function MessmassAlgorithmsSuite({
             </header>
             <div className={styles.bentoPanelBody}>
               <p className={styles.bentoBenefit}>
-                Turns fan photos, opt-ins, and un-merched fans into euro estimates so you can price sponsorships and spot missed merch sales.
+                A euro estimate from the counts below. It is a model, not a price anyone paid.
               </p>
               <div className={styles.chartCanvasBox}>
                 <canvas ref={valCanvasRef} />
               </div>
               <div className={styles.bentoFootnote}>
-                Estimate, not realized revenue. eDM leads: marketing opt-ins × €5 · Ad exposure: fans in photos × €3 ·
-                Under-60 reach: fans under about 60 × €4 · Potential merch: fans without merchandise × €10.
+                Estimate, not revenue.{edmValue > 0 && ` Marketing opt-ins × €${RATE_CARD_EUR.marketingOptIn}.`}
+                {adsValue > 0 && ` People seen in photos × €${RATE_CARD_EUR.sighting}, counted once per photo, so one person can count several times.`}
+                {' '}The rates are assumptions with no recorded source.
+                {potentialMerchValue > 0 && ` Not included: ${potentialMerchValue.toLocaleString()} euros of possible merchandise sales (€${RATE_CARD_EUR.merchandiseSale} per person without merchandise).`}
               </div>
             </div>
           </article>
@@ -324,7 +315,7 @@ export default function MessmassAlgorithmsSuite({
                   </span>
                 </div>
               </div>
-              {totalTouchpoints > 0 && (
+              {qrUrlWeight > 0 && social > 0 && (
                 <div className={styles.bentoVenueRow}>
                   <div className={styles.bentoVenueHead}>
                     <span className={styles.gdsBody}><strong>QR + Short URL vs. Social</strong></span>

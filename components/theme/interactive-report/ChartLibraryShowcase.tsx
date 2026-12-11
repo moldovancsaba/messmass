@@ -7,6 +7,7 @@ import * as d3 from 'd3';
 import { MatchItem, VisionProgressData } from './types';
 import { REPORT_CHART_PALETTE, buildPartnerChartSeries } from '@/lib/theme/interactiveReportPalette';
 import styles from './interactive-report.module.css';
+import { comparableSports } from '@/lib/reportChartRules';
 
 interface ChartLibraryShowcaseProps {
   matches: MatchItem[];
@@ -216,7 +217,7 @@ function D3LollipopPanel({
           <span className={styles.bentoPanelIcon} aria-hidden="true">🎯</span>
           <h3 className={styles.gdsCardTitle}>Best matches for photo engagement</h3>
         </div>
-        <span className={styles.bentoPanelStatus}>Top 12 matches</span>
+        <span className={styles.bentoPanelStatus}>{items.length} matches</span>
       </header>
       <div className={styles.bentoPanelBody}>
         <p className={styles.bentoBenefit}>
@@ -594,14 +595,24 @@ export default function ChartLibraryShowcase({
 
   // 10. Chart.js: Age Polar Area
   const ageGroups = vision?.aggregates?.ageGroups;
+  const ageParts = useMemo(
+    () =>
+      ([
+        ['Children', ageGroups?.children ?? 0],
+        ['Teenagers', ageGroups?.teens ?? 0],
+        ['Adults', ageGroups?.adults ?? 0],
+        ['Seniors', ageGroups?.seniors ?? 0],
+      ] as Array<[string, number]>).filter(([, count]) => count > 0),
+    [ageGroups]
+  );
   const agePolarConfig = useMemo<ChartConfiguration>(
     () => ({
       type: 'polarArea',
       data: {
-        labels: ['Children', 'Teenagers', 'Adults', 'Seniors'],
+        labels: ageParts.map(([label]) => label),
         datasets: [
           {
-            data: ageGroups ? [ageGroups.children, ageGroups.teens, ageGroups.adults, ageGroups.seniors] : [0, 0, 0, 0],
+            data: ageParts.map(([, count]) => count),
             backgroundColor: [
               REPORT_CHART_PALETTE.cyan,
               REPORT_CHART_PALETTE.teal,
@@ -613,11 +624,11 @@ export default function ChartLibraryShowcase({
       },
       options: { responsive: true, maintainAspectRatio: false },
     }),
-    [ageGroups, partnerPalette]
+    [ageParts, partnerPalette]
   );
 
   // 11. Chart.js: Emotion Doughnut
-  const emotions = useMemo(() => vision?.aggregates?.topEmotions ?? [], [vision?.aggregates?.topEmotions]);
+  const emotions = useMemo(() => (vision?.aggregates?.topEmotions ?? []).filter((e) => e.count > 0), [vision?.aggregates?.topEmotions]);
   const emotionDoughnutConfig = useMemo<ChartConfiguration>(
     () => ({
       type: 'doughnut',
@@ -810,6 +821,11 @@ export default function ChartLibraryShowcase({
   }, [eventsWithPhotos, partnerPalette]);
 
   // 18. ECharts: Environment -> Sport -> Outcome Attendance Sankey
+  // Only matches that record all three: an unrecorded venue type or result is not a place for fans to flow to
+  const sankeyRows = useMemo(
+    () => matches.filter((m) => (m.attendance ?? 0) > 0 && typeof m.weather?.isIndoor === 'boolean' && ['home_win', 'away_win', 'draw'].includes(String(m.outcome))),
+    [matches]
+  );
   const attendanceSankeyOption = useMemo<echarts.EChartsOption>(() => {
     const linkMap = new Map<string, number>();
     const nodeSet = new Set<string>();
@@ -820,19 +836,11 @@ export default function ChartLibraryShowcase({
       const k = `${source}|${target}`;
       linkMap.set(k, (linkMap.get(k) ?? 0) + val);
     };
-    for (const m of matches) {
+    for (const m of sankeyRows) {
       const att = m.attendance || 0;
-      if (att <= 0) continue;
       const env = m.weather?.isIndoor ? 'Indoor Arena' : 'Outdoor Stadium';
       const sport = m.sport || 'Other';
-      const outcomeLabel =
-        m.outcome === 'home_win'
-          ? 'Home Win'
-          : m.outcome === 'away_win'
-            ? 'Away Win'
-            : m.outcome === 'draw'
-              ? 'Draw'
-              : 'Unrecorded';
+      const outcomeLabel = m.outcome === 'home_win' ? 'Home Win' : m.outcome === 'away_win' ? 'Away Win' : 'Draw';
       addLink(env, sport, att);
       addLink(sport, outcomeLabel, att);
     }
@@ -854,7 +862,7 @@ export default function ChartLibraryShowcase({
         },
       ],
     };
-  }, [matches, partnerPalette]);
+  }, [sankeyRows, partnerPalette]);
 
   // 19. ECharts: Multi-Dimensional Fixture Parallel Coordinates
   const parallelOption = useMemo<echarts.EChartsOption>(() => {
@@ -887,10 +895,10 @@ export default function ChartLibraryShowcase({
   if (matches.length === 0 && brands.length === 0) return null;
 
   const hasBrandsSection =
-    brands.length > 0 ||
-    clubs.length > 0 ||
-    Boolean(ageGroups && ageGroups.children + ageGroups.teens + ageGroups.adults + ageGroups.seniors > 0) ||
-    emotions.length > 0;
+    brands.length > 1 ||
+    clubs.length > 1 ||
+    ageParts.length > 1 ||
+    emotions.length > 1;
   const hasEventsSection = eventsWithPhotos.length >= 2;
   const hasVenueSeatData = matches.some(
     (m) => Boolean(m.venue?.trim()) && (m.venueCapacity ?? 0) > 0 && (m.attendance ?? 0) > 0,
@@ -959,16 +967,16 @@ export default function ChartLibraryShowcase({
       {showBrands && (
         <>
           <div className={styles.bentoTwoCol}>
-            {brands.length > 0 && (
+            {brands.length > 1 && (
               <EChartsPanel
-                title="Share of sponsor brand visibility"
+                title="Share of brand visibility"
                 icon="🏷️"
                 status={`Top ${Math.min(18, brands.length)} brands`}
                 description="Shows each commercial brand's share of total logo detections—useful for sponsor tiering and pitch decks."
                 option={treemapOption}
               />
             )}
-            {clubs.length > 0 && (
+            {clubs.length > 1 && (
               <EChartsPanel
                 title="Team merch &amp; jersey share"
                 icon="🌹"
@@ -979,7 +987,7 @@ export default function ChartLibraryShowcase({
             )}
           </div>
           <div className={styles.bentoTwoCol}>
-            {ageGroups && (ageGroups.children + ageGroups.teens + ageGroups.adults + ageGroups.seniors) > 0 && (
+            {ageParts.length > 1 && (
               <ChartJsPanel
                 title="Age groups in the crowd"
                 icon="🧭"
@@ -987,7 +995,7 @@ export default function ChartLibraryShowcase({
                 config={agePolarConfig}
               />
             )}
-            {emotions.length > 0 && (
+            {emotions.length > 1 && (
               <ChartJsPanel
                 title="How fans feel in photos"
                 icon="😊"
@@ -1012,17 +1020,19 @@ export default function ChartLibraryShowcase({
           />
           <div className={styles.bentoTwoCol}>
             <EChartsPanel
-              title="Top 15 matches driving total photo volume"
+              title="Matches driving total photo volume"
               icon="📊"
               description="Shows whether a few marquee games generate most of your photos or if volume is spread evenly."
               option={eventsParetoOption}
             />
+            {comparableSports(eventsWithPhotos.map((m) => m.sport)) && (
             <EChartsPanel
               title="Photo breakdown by sport &amp; match"
               icon="☀️"
               description="Groups fan photos by sport and match so you can see which competitions contribute the most."
               option={sportSunburstOption}
             />
+            )}
           </div>
           {lollipopItems.length >= 2 && <D3LollipopPanel items={lollipopItems} primaryColor={primaryColor} />}
         </>
@@ -1031,7 +1041,7 @@ export default function ChartLibraryShowcase({
       {/* Tier 3: Attendance & Venues */}
       {showAttendance && (
         <>
-          {matches.some((m) => (m.attendance ?? 0) > 0) && (
+          {sankeyRows.length > 1 && (
             <EChartsPanel
               title="How attendance flows across venues &amp; results"
               icon="🔀"

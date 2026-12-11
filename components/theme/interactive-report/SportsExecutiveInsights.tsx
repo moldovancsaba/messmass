@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable react/forbid-dom-props */
 
+import { per100Attendees } from '@/lib/attendanceRate';
 import React, { useMemo } from 'react';
 import { MatchItem } from './types';
 import styles from './interactive-report.module.css';
@@ -23,6 +24,12 @@ function clubMatchesSide(side: string, partnerName: string): boolean {
   const words = partnerName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter((w) => w.length >= 3 && !['fc', 'sc', 'kc', 'hc', 'budapest', 'sport'].includes(w));
   return words.some((w) => s.includes(w));
 }
+
+/** Results as "2W - 0D - 1L", or nothing when no result is recorded. */
+const record = (w: number, d: number, l: number) => (w + d + l > 0 ? `${w}W - ${d}D - ${l}L` : null);
+/** Occupancy and results, each only when it is known. */
+const fillAndRecord = (fillPct: number, results: string | null) =>
+  [fillPct > 0 ? `${fillPct}% avg seat occupancy` : null, results].filter(Boolean).join(' • ');
 
 export default function SportsExecutiveInsights({
   matches,
@@ -105,9 +112,7 @@ export default function SportsExecutiveInsights({
     const totalAtt = homeAttSum + awayAttSum;
     const allAttMatches = homeAttMatches + awayAttMatches;
     const allCapSum = homeCapSum + awayCapSum;
-    const visualReachPct = totalAtt > 0 && totalPeopleDetected > 0
-      ? Math.round((totalPeopleDetected / totalAtt) * 1000) / 10
-      : 0;
+    const sightings = per100Attendees(matches, (m) => m.peopleDetected ?? 0);
 
     return {
       homeCount,
@@ -123,13 +128,13 @@ export default function SportsExecutiveInsights({
       allFillPct: allCapSum > 0 ? Math.round((totalAtt / allCapSum) * 1000) / 10 : 0,
       awayAvgAtt: awayAttMatches > 0 ? Math.round(awayAttSum / awayAttMatches) : 0,
       awayFillPct: awayCapSum > 0 ? Math.round((awayAttSum / awayCapSum) * 1000) / 10 : 0,
-      homeRecord: `${homeW}W - ${homeD}D - ${homeL}L`,
-      allRecord: `${homeW + awayW}W - ${homeD + awayD}D - ${homeL + awayL}L`,
-      awayRecord: `${awayW}W - ${awayD}D - ${awayL}L`,
+      homeRecord: record(homeW, homeD, homeL),
+      allRecord: record(homeW + awayW, homeD + awayD, homeL + awayL),
+      awayRecord: record(awayW, awayD, awayL),
       avgPhotosPerMatch,
       avgPeoplePerMatch,
       fansPerPhoto,
-      visualReachPct,
+      sightings,
     };
   }, [matches, isPartnerScope, partnerName, totalPhotosProcessed, totalPeopleDetected]);
 
@@ -140,7 +145,7 @@ export default function SportsExecutiveInsights({
       <header className={styles.bentoPanelHeader}>
         <div className={styles.bentoPanelTitle}>
           <span className={styles.bentoPanelIcon} aria-hidden="true">🎯</span>
-          <h2 className={styles.gdsCardTitle}>Home games vs. full season</h2>
+          <h2 className={styles.gdsCardTitle}>{isPartnerScope && insights.awayCount > 0 ? 'Home games vs. full season' : 'Matches at a glance'}</h2>
         </div>
         <span className={styles.bentoPanelStatus}>
           {matches.length} {matches.length === 1 ? 'match' : 'matches'}
@@ -151,7 +156,7 @@ export default function SportsExecutiveInsights({
         <p className={styles.bentoBenefit}>
           {isPartnerScope && insights.awayCount > 0
             ? 'Shows your own home matches first, compared against all matches (including away games as Team 2).'
-            : 'Summarizes how many fans in the stands were captured in photos and how full your home matches were.'}
+            : 'Photos and people seen per match.'}
         </p>
         {isPartnerScope && insights.awayCount > 0 ? (
           <>
@@ -172,7 +177,7 @@ export default function SportsExecutiveInsights({
                   {insights.homeAvgAtt.toLocaleString()} <span className={styles.gdsCaption}>avg attendance</span>
                 </div>
                 <div className={styles.gdsCaption}>
-                  {insights.homeFillPct}% avg seat occupancy • <strong>{insights.homeRecord}</strong>
+                  {fillAndRecord(insights.homeFillPct, insights.homeRecord)}
                 </div>
               </div>
 
@@ -192,20 +197,22 @@ export default function SportsExecutiveInsights({
                   {insights.allAvgAtt.toLocaleString()} <span className={styles.gdsCaption}>avg attendance</span>
                 </div>
                 <div className={styles.gdsCaption}>
-                  {insights.allFillPct}% avg seat occupancy • <strong>{insights.allRecord}</strong>
+                  {fillAndRecord(insights.allFillPct, insights.allRecord)}
                 </div>
               </div>
             </div>
           </>
         ) : (
           <div className={styles.bentoFourCol}>
+            {insights.sightings && (
             <div className={styles.bentoSummaryStat}>
-              <div className={styles.gdsEyebrow}>Photo Participation Rate</div>
-              <div className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>{insights.visualReachPct}%</div>
+              <div className={styles.gdsEyebrow}>Sightings per 100 Attendees</div>
+              <div className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>{insights.sightings.per100}</div>
               <div className={styles.gdsCaption}>
-                {totalPeopleDetected.toLocaleString()} people in photos • {insights.fansPerPhoto} people/photo
+                {insights.sightings.events.toLocaleString()} events with both numbers • {insights.fansPerPhoto} people/photo
               </div>
             </div>
+            )}
 
             <div className={styles.bentoSummaryStat}>
               <div className={styles.gdsEyebrow}>Average Match Output</div>
@@ -217,14 +224,14 @@ export default function SportsExecutiveInsights({
               </div>
             </div>
 
-            {insights.homeCount > 0 && (
+            {isPartnerScope && insights.homeCount > 0 && insights.homeAvgAtt > 0 && (
               <div className={styles.bentoSummaryStat}>
-                <div className={styles.gdsEyebrow}>Home Matches ({insights.homeCount})</div>
+                <div className={styles.gdsEyebrow}>{insights.homeCount === matches.length ? 'Average Attendance' : `Home Matches (${insights.homeCount})`}</div>
                 <div className={`${styles.gdsSectionKpi} ${styles.gdsNum}`}>
                   {insights.homeAvgAtt.toLocaleString()} <span className={styles.gdsCaption}>avg attendance</span>
                 </div>
                 <div className={styles.gdsCaption}>
-                  {insights.homeFillPct}% avg seat occupancy • <strong>{insights.homeRecord}</strong>
+                  {fillAndRecord(insights.homeFillPct, insights.homeRecord)}
                 </div>
               </div>
             )}
