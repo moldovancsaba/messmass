@@ -52,6 +52,20 @@ describe('buildSheetEventUpdate', () => {
     expect(u.$set.googleSheetModifiedAt).toBe(NOW);
   });
 
+  it('writes a cell only when it changed since the last sync, so newer clicker counts survive', () => {
+    const stored = { stats: { remoteImages: 120, selfies: 4 }, googleSheetValues: { remoteImages: 50, selfies: 4 } };
+    const u = buildSheetEventUpdate({ stats: { remoteImages: 50, selfies: 9 } }, NOW, stored);
+    expect(u.$set).not.toHaveProperty('stats.remoteImages');
+    expect(u.$set['stats.selfies']).toBe(9);
+  });
+
+  it('fills a stat the event does not have yet, and leaves one it has when the row was never synced', () => {
+    const u = buildSheetEventUpdate({ stats: { remoteImages: 50, selfies: 9, female: 3 } }, NOW, { stats: { remoteImages: 120, selfies: 0 } });
+    expect(u.$set).not.toHaveProperty('stats.remoteImages');
+    expect(u.$set['stats.selfies']).toBe(9);
+    expect(u.$set['stats.female']).toBe(3);
+  });
+
   it('is idempotent apart from its time stamps', () => {
     const row = { eventName: 'A', stats: { remoteImages: 5 } };
     expect(buildSheetEventUpdate(row, NOW)).toEqual(buildSheetEventUpdate(row, NOW));
@@ -97,7 +111,10 @@ describe('pullEventsFromSheet (field-level, partner-scoped)', () => {
     const set = updates[0].update.$set;
     expect(updates[0].id).toBe('65b000000000000000000001');
     expect(set).not.toHaveProperty('stats');
-    expect(set['stats.remoteImages']).toBe(7);
+    // the event already has a number and nothing says the cell is newer, so it stays; the row is remembered
+    expect(set).not.toHaveProperty('stats.remoteImages');
+    expect(set['googleSheetValues.remoteImages']).toBe(7);
+    expect(summary.notes).toEqual([{ row: 2, note: expect.stringContaining('remoteImages') }]);
     expect(Object.keys(set).some((k) => k.startsWith('stats.camera_') || k.startsWith('stats.fanmass'))).toBe(false);
     expect(updates[0].update).not.toHaveProperty('$unset');
     expect(created).toHaveLength(0);

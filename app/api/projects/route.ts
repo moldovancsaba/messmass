@@ -24,6 +24,7 @@ import {
   isWritableEventStatIncrement,
   eventHashtagsProblem,
   eventCategorizedHashtagsProblem,
+  countableNumber,
 } from '@/lib/eventSaveRules';
 import { parseEditorSequence, editorSequenceGuard } from '@/lib/statsFieldChanges';
 import { EventCreateError, insertEvent } from '@/lib/createEvent';
@@ -126,14 +127,6 @@ function parseEventStatsChanges(body: Record<string, unknown>): Parsed<EventStat
     increments[key] = value;
   }
   return { ok: true, value: { set, removed: Array.from(removed), increments } };
-}
-
-// WHAT: A stored stat as a number to count on from: a number as it is, a
-//     numeric text as its number (older events), anything else as 0.
-function countableNumber(value: unknown): number {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
-  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
-  return 0;
 }
 
 // WHAT: The update paths for a field-level stats save.

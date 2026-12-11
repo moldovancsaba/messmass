@@ -124,6 +124,8 @@ interface ReportTemplate {
   styleId?: string | null;
   associatedProjects?: Array<{ _id: string; eventName: string; eventDate?: string }>;
   associatedPartners?: Array<{ _id: string; name: string; emoji?: string }>;
+  /** Saved report variants, organizations and mirror records that use it. */
+  otherUses?: number;
 }
 
 export default function VisualizationPage() {
@@ -1462,7 +1464,7 @@ export default function VisualizationPage() {
 
     const selectedTemplate = templates.find(t => t._id === selectedTemplateId);
     if (!selectedTemplate) return;
-    const assignmentCount = (selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0);
+    const assignmentCount = (selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0);
     if (assignmentCount > 0) {
       showMessage('error', 'Remove project and partner assignments before deleting this template.');
       return;
@@ -1491,7 +1493,7 @@ export default function VisualizationPage() {
       }
     } catch (error) {
       console.error('Failed to delete template:', error);
-      showMessage('error', 'Failed to delete template');
+      showMessage('error', error instanceof Error ? error.message : 'Failed to delete template');
     }
   };
 
@@ -1859,20 +1861,20 @@ export default function VisualizationPage() {
               <p className={vizStyles.templateHint}>
                 {selectedTemplate.isDefault 
                   ? '⚠️ Cannot delete default template. Mark another template as default first.'
-                  : ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0)) > 0
-                    ? '⚠️ This template is still assigned. Remove project and partner assignments before deleting it.'
+                  : ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0)) > 0
+                    ? '⚠️ This template is still in use. Remove its assignments before deleting it.'
                     : 'Permanently delete this template. This action cannot be undone.'}
               </p>
-              {((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0)) > 0 && (
+              {((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0)) > 0 && (
                 <p className={vizStyles.templateGuardrail}>
-                  Deletion is blocked while the template is still assigned to live projects or partners. Reassign those entities first to keep report resolution predictable.
+                  Deletion is blocked while events, partners, saved reports or organizations use this template. Give them another template first.
                 </p>
               )}
               <button
                 type="button"
                 className="btn btn-danger"
                 onClick={handleDeleteTemplate}
-                disabled={selectedTemplate.isDefault || ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0)) > 0}
+                disabled={selectedTemplate.isDefault || ((selectedTemplate.associatedProjects?.length || 0) + (selectedTemplate.associatedPartners?.length || 0) + (selectedTemplate.otherUses || 0)) > 0}
               >
                 <MaterialIcon name="delete" variant="outlined" style={{ fontSize: '1rem', marginRight: '0.5rem' }} />
                 Delete Template

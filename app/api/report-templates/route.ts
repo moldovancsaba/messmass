@@ -6,9 +6,7 @@ import {
   createTemplateDefaults,
 } from '@/lib/reportTemplateTypes';
 import { withOrgContext } from '@/lib/middleware/v3/orgContext';
-import V3Entity from '@/lib/models/v3/Entity';
-import V3Activity from '@/lib/models/v3/Activity';
-import connectV3 from '@/lib/mongoose-v3';
+import { otherUses, templateUsers, userCount } from '@/lib/reportTemplateUsage';
 
 // WHAT: Report Templates CRUD API (v11.0.0)
 // WHY: Manage report template configurations for partners and events with V3 Org scoping
@@ -56,47 +54,18 @@ async function getTemplates(request: Request) {
       });
     }
 
-    // Fetch associated V3 Entities/Activities
-    await connectV3();
-    const templatesWithAssociations = await Promise.all(
-      templates.map(async (template) => {
-        const baseTemplate = {
-          ...template,
-          _id: template._id.toString(),
-          styleId: template.styleId ? template.styleId.toString() : null
-        };
-
-        const associatedProjects = await V3Activity.find({ 
-          organizationId: orgId,
-          $or: [
-            { "metadata.reportTemplateId": template._id.toString() },
-            { "metadata.originalData.reportTemplateId": template._id.toString() }
-          ]
-        }, { name: 1, startDate: 1 }).lean();
-
-        const associatedPartners = await V3Entity.find({ 
-          organizationId: orgId,
-          $or: [
-            { "metadata.reportTemplateId": template._id.toString() },
-            { "metadata.originalData.reportTemplateId": template._id.toString() }
-          ]
-        }, { name: 1, metadata: 1 }).lean();
-
-        return {
-          ...baseTemplate,
-          associatedProjects: associatedProjects.map((p: any) => ({
-            _id: p._id.toString(),
-            eventName: p.name,
-            eventDate: p.startDate
-          })),
-          associatedPartners: associatedPartners.map((p: any) => ({
-            _id: p._id.toString(),
-            name: p.name,
-            emoji: p.metadata?.emoji || '🎯'
-          }))
-        };
-      })
-    );
+    const users = await templateUsers(db, templates.map((t) => t._id.toString()));
+    const templatesWithAssociations = templates.map((template) => {
+      const used = users.get(template._id.toString())!;
+      return {
+        ...template,
+        _id: template._id.toString(),
+        styleId: template.styleId ? template.styleId.toString() : null,
+        associatedProjects: used.events,
+        associatedPartners: used.partners,
+        otherUses: otherUses(used),
+      };
+    });
 
     return NextResponse.json({
       success: true,
@@ -223,34 +192,22 @@ async function deleteTemplate(request: Request) {
     if (!template) return NextResponse.json({ success: false, error: 'Template not found' }, { status: 404 });
     if (template.isDefault) return NextResponse.json({ success: false, error: 'Cannot delete default template' }, { status: 400 });
 
-    await connectV3();
-    const [assignedProjects, assignedPartners] = await Promise.all([
-      V3Activity.countDocuments({
-        organizationId: orgId,
-        $or: [
-          { "metadata.reportTemplateId": templateId },
-          { "metadata.originalData.reportTemplateId": new ObjectId(templateId) }
-        ]
-      }),
-      V3Entity.countDocuments({
-        organizationId: orgId,
-        $or: [
-          { "metadata.reportTemplateId": templateId },
-          { "metadata.originalData.reportTemplateId": new ObjectId(templateId) }
-        ]
-      })
-    ]);
-
-    if (assignedProjects > 0 || assignedPartners > 0) {
+    const used = (await templateUsers(db, [templateId])).get(templateId)!;
+    if (userCount(used) > 0) {
       return NextResponse.json(
         {
           success: false,
-          error: `Template is still assigned to ${assignedProjects} project(s) and ${assignedPartners} partner(s)`,
+          code: 'template_in_use',
+          error: `Template is still used by ${used.events.length} event(s), ${used.partners.length} partner(s), ${used.variants} saved report(s), ${used.organizations} organization(s) and ${used.mirror} V3 record(s)`,
         },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
+    // WHAT: The template is copied before it is removed; if the copy fails, nothing is deleted.
+    // WHY: A mistaken delete turns reports back into the default layout, and the copy is the only way back.
+    const user = await getAdminUser();
+    await db.collection('report_templates_deleted').insertOne({ template, deletedAt: new Date(), deletedBy: user?.email ?? null });
     await templatesCollection.deleteOne({ _id: new ObjectId(templateId) });
     return NextResponse.json({ success: true, deletedId: templateId });
 

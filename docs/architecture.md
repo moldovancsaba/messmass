@@ -4,7 +4,7 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.9.8
+Version: 12.9.9
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 146 | `components/` |
-| **Utility Modules** | 287 | `lib/` |
+| **Utility Modules** | 288 | `lib/` |
 | **Hooks** | 13 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -166,8 +166,8 @@ largest, and the ones to read first:
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 260 |
-| `lib/mongoose-v3.ts` | 21 | 66 |
 | `lib/report-calculator.ts` | 20 | 1021 |
+| `lib/mongoose-v3.ts` | 20 | 66 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -679,6 +679,7 @@ interface ReportTemplate {
 - `GET /api/report-templates` - List all templates with optional associations
 - `POST /api/report-templates` - Create new template
 - `PUT /api/report-templates?templateId=X` - Update template configuration
+- `DELETE /api/report-templates?templateId=X` - Refused (409) while an event, partner, saved report variant or organization uses the template (`lib/reportTemplateUsage.ts`); otherwise copied to `report_templates_deleted`, then deleted
 
 **Template Resolution**
 - `GET /api/report-config/{identifier}?type=partner` - Resolve template for partner reports
@@ -3617,7 +3618,7 @@ migration plan for removing a workaround from a file that had already been delet
 3. **Machine/API tokens** — Non-browser callers authenticate with a bearer credential instead of a cookie, and both mechanisms are exempt from CSRF (which only defends cookie-borne authority): the fleet's `/api/integrations/fanmass/**` routes accept a single shared integration token (`requireFanmassIntegrationAuth`, `lib/fanmassIntegration.ts`) compared against one configured secret; the public API (`/api/public/**`) instead accepts a per-user Bearer token (`requireAPIAuth`, `lib/apiAuth.ts`) gated by that user's own `apiKeyEnabled`/`apiWriteEnabled` flags, with usage tracked per user. Public API keys are stored only as a bcrypt `apiKeyHash`, issued through the admin rotate action (`POST /api/admin/local-users/[id]/api-access`, admin/superadmin only; the plaintext is returned once). Login passwords are not accepted as keys (e7b82f5c, #397).
 4. **Stakeholder session** (messmass#231, 0a0e9f49) — an external sponsor/agency/media/operator signs in through the same SSO client via `/api/auth/sso/stakeholder-login`; `/api/auth/sso/stakeholder-callback` looks the verified email up in the local `stakeholder_grants` collection (grants created by admins via `POST /api/stakeholder/invite`) instead of the SSO per-app permission store, and sets a separate HS256 `stakeholder-session` cookie (`lib/auth/stakeholderSession.ts`, 30 days). The `requireStakeholderRole` guard (`lib/apiGuards.ts`) exists, but no route consumes it yet, and the callback's `stakeholder-callback` redirect_uri must be registered on SSO before the flow is reachable.
 
-**Camera integration**: camera (a sibling app in the same fleet) has its own separate shared secret (`config.cameraProvisionToken`, checked by `assertCameraSecret()` in `lib/cameraClient.ts`) for its `/api/integrations/camera/**` routes. One of those, `POST /api/integrations/camera/sso-session`, lets a user who already authenticated in camera via the same DoneIsBetter SSO get a real messmass `admin-session` cookie without a second OAuth round-trip — it independently re-validates the forwarded SSO access token against `SSO_BASE_URL` (it does not trust a role or user id asserted by the caller). Another, `POST /api/integrations/camera/events/[messmassEventId]/link-stats` (camera#320), receives the scan and click totals camera counts on its tracked short links (the QR codes on the giant screen, posters and emails) and sets the event stats `visitQrCode`, `visitShortUrl`, `qrscanAndroid` and `qrscanIphone` to the value each held at camera's first report plus camera's total (`lib/cameraLinkStats.ts`; the baseline is kept on the event as `cameraLinkStats`, so numbers typed in or imported are never overwritten, and a repeated or late report changes nothing). The update ran correctly against a scratch collection of the real database (baseline kept once, idempotent, two first reports at once).
+**Camera integration**: camera (a sibling app in the same fleet) has its own separate shared secret (`config.cameraProvisionToken`, checked by `assertCameraSecret()` in `lib/cameraClient.ts`) for its `/api/integrations/camera/**` routes. One of those, `POST /api/integrations/camera/sso-session`, lets a user who already authenticated in camera via the same DoneIsBetter SSO get a real messmass `admin-session` cookie without a second OAuth round-trip — it independently re-validates the forwarded SSO access token against `SSO_BASE_URL` (it does not trust a role or user id asserted by the caller). Another, `POST /api/integrations/camera/events/[messmassEventId]/link-stats` (camera#320), receives the scan and click totals camera counts on its tracked short links (the QR codes on the giant screen, posters and emails) and adds to the event stats `visitQrCode`, `visitShortUrl`, `qrscanAndroid` and `qrscanIphone` only what camera counted since its previous report (`lib/cameraLinkStats.ts`; the previous totals are kept on the event as `cameraLinkStats`, so numbers typed in or imported are never overwritten, and a repeated report changes nothing). The update ran correctly against a scratch collection of the real database (typed numbers kept, idempotent, two first reports at once).
 
 ### Development Tools
 
@@ -4178,5 +4179,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.9.8*
+*Version: 12.9.9*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

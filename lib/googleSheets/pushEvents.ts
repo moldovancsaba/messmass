@@ -5,7 +5,7 @@
 
 import { Db, ObjectId } from 'mongodb';
 import { writeSheetRows, findRowByUuid, appendSheetRows, readSheetRows } from './client';
-import { eventsToRows, updateRowFormulas } from './rowMapper';
+import { eventsToRows, statsInRow, updateRowFormulas } from './rowMapper';
 import { generateDynamicColumnMap } from './dynamicMapping';
 import type { IndexBasedColumnMap } from './dynamicMapping';
 import type { GoogleSheetConfig, PushSummary, PushDbAccess, PushOptions, PushSummaryWithPreview } from './types';
@@ -110,6 +110,7 @@ export async function pushEventsToSheet(
                 rowNumber,
                 [updatedRow]
               );
+              await db.rememberSheetValues(event._id.toString(), statsInRow(updatedRow, columnMap));
             }
             
             summary.rowsUpdated++;
@@ -134,6 +135,7 @@ export async function pushEventsToSheet(
                 sheetName,
                 [row]
               );
+              await db.rememberSheetValues(event._id.toString(), statsInRow(row, columnMap));
             }
             
             summary.rowsCreated++;
@@ -157,6 +159,7 @@ export async function pushEventsToSheet(
               sheetName,
               [row]
             );
+            await db.rememberSheetValues(event._id.toString(), statsInRow(row, columnMap));
           }
           
           // WHAT: Update event in database with generated UUID

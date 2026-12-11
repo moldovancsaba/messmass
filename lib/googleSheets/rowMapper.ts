@@ -91,6 +91,15 @@ export function rowToEvent(
     // WHY: Convert strings to appropriate types (numbers, dates, etc.)
     const parsed = parseValue(value, colDef.type);
     
+    // WHAT: A cell that is not a number is left out and reported.
+    // WHY: Writing 0 for "n/a" or "1.234,5" destroyed the count the event already had.
+    if (parsed === undefined && colDef.type === 'number') {
+      if (!isEmptyValue(value)) {
+        (event.unreadable ??= []).push(colDef.field.replace('stats.', ''));
+      }
+      return;
+    }
+
     // WHAT: Assign to stats sub-object or top-level
     // WHY: Match {messmass} schema (variables in stats, metadata at top level)
     if (colDef.field.startsWith('stats.')) {
@@ -238,13 +247,12 @@ export function eventToRow(
  */
 function parseValue(value: unknown, type: string): any {
   if (isEmptyValue(value)) {
-    return type === 'number' ? 0 : undefined;
+    return undefined;
   }
   
   switch (type) {
     case 'number':
-      const num = Number(value);
-      return isNaN(num) ? 0 : num;
+      return toNumber(value);
     
     case 'date':
       // Expect YYYY-MM-DD format
@@ -265,6 +273,25 @@ function parseValue(value: unknown, type: string): any {
     default:
       return String(value).trim();
   }
+}
+
+/** A number cell, also typed as text with thousands separators ("1,234", "12 500"). Anything else is undefined. */
+function toNumber(value: unknown): number | undefined {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  const text = String(value).trim();
+  const plain = /^-?\d{1,3}([ ,\u00a0\u202f]\d{3})+(\.\d+)?$/.test(text) ? text.replace(/[ ,\u00a0\u202f]/g, '') : text;
+  return /^-?\d+(\.\d+)?$/.test(plain) ? Number(plain) : undefined;
+}
+
+/** The stats a row holds, read the way a pull reads them. Used by the push to remember what it put into the sheet. */
+export function statsInRow(row: unknown[], columnMap: IndexBasedColumnMap): Record<string, unknown> {
+  const stats: Record<string, unknown> = {};
+  for (const [index, colDef] of Object.entries(columnMap)) {
+    if (colDef.computed || !colDef.field.startsWith('stats.')) continue;
+    const parsed = parseValue(row[Number(index)], colDef.type);
+    if (parsed !== undefined) stats[colDef.field.replace('stats.', '')] = parsed;
+  }
+  return stats;
 }
 
 /**
@@ -331,13 +358,17 @@ export function updateRowFormulas(row: unknown[], rowNumber: number): unknown[] 
 export function rowsToEvents(
   rows: unknown[][],
   columnMap: IndexBasedColumnMap
-): { events: any[]; errors: Array<{ row: number; error: string }> } {
+): { events: any[]; errors: Array<{ row: number; error: string }>; warnings: Array<{ row: number; note: string }> } {
   const events: any[] = [];
   const errors: Array<{ row: number; error: string }> = [];
+  const warnings: Array<{ row: number; note: string }> = [];
   
   rows.forEach((row, index) => {
     try {
       const event = rowToEvent(row, columnMap);
+      if (event.unreadable) {
+        warnings.push({ row: index + 2, note: `Not a number, left unchanged: ${event.unreadable.join(', ')}` });
+      }
       events.push(event);
     } catch (error) {
       errors.push({
@@ -347,7 +378,7 @@ export function rowsToEvents(
     }
   });
   
-  return { events, errors };
+  return { events, errors, warnings };
 }
 
 /**

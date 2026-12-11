@@ -1146,20 +1146,23 @@ describe('EditorDashboard mounted', () => {
       expect(api.saves[0].statsChanges).toEqual({});
     });
 
-    it('a tap on a stat with no stored number is saved as the value shown; later taps count on', async () => {
-      const neverCounted = serverProject({});
+    it('counts every tap, also the first on a counter the event does not have yet or holds as text', async () => {
+      // sent as a value, the first tap overwrote what another device had counted
+      const neverCounted = serverProject({ male: '7' });
       delete (neverCounted.stats as Record<string, unknown>).female;
       const editor = await mountEditor(neverCounted, { canSave: true });
-      const { container } = editor;
-      const femaleCard = byClass(container, 'stat-card')[0];
+      const [femaleCard, maleCard] = byClass(editor.container, 'stat-card');
 
       await editor.click(femaleCard);
+      await editor.click(maleCard);
       await sendWaiting();
       await editor.click(femaleCard);
       await sendWaiting();
 
+      expect(femaleOnCard(editor.container)).toBe('2');
+      expect(maleCard.textContent).toContain('8');
       expect(api.saves.map((s) => [s.statsChanges, s.statsIncrements])).toEqual([
-        [{ female: 1 }, undefined],
+        [{}, { female: 1, male: 1 }],
         [{}, { female: 1 }],
       ]);
     });

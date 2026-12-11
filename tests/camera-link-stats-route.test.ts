@@ -55,5 +55,5 @@ test('with the secret and good totals the event is updated and the totals come b
   const res = await call(String(known), { totals }, { authorization: 'Bearer test-secret' });
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ success: true, totals });
-  expect(writes).toHaveLength(2);
+  expect(writes).toHaveLength(1);
 });

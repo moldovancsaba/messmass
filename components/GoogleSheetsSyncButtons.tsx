@@ -89,6 +89,8 @@ export default function GoogleSheetsSyncButtons({
         setStatusMessage(
           `⚠️ ${totalCount} processed, ${summary.errors.length} errors`
         );
+      } else if (summary.notes?.length > 0) {
+        setStatusMessage(`⚠️ ${totalCount} processed. Not applied: ${summary.notes.map((n: { row: number; note: string }) => `row ${n.row}: ${n.note}`).join('; ')}`);
       }
 
     } catch (error) {

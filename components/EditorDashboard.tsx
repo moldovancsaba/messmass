@@ -54,6 +54,7 @@ import {
   isWritableEventStatIncrement,
   isWritableEventStatKey,
   isWritableEventStatValue,
+  countableNumber,
 } from '@/lib/eventSaveRules';
 import Image from 'next/image';
 import styles from '@/app/styles/editor-states.module.css';
@@ -201,9 +202,9 @@ export interface ReloadedProject {
 //     tab shows. Two devices counting the same stat at two gates both count:
 //     sent as values, each save overwrote the other device's taps with this
 //     tab's own running total, and a device that came back online put its
-//     older total back over everything counted meanwhile. A tap on a stat
-//     with no stored number yet (the remote-fans fallback formula, a stat
-//     never counted) is sent as a value. Counts not confirmed yet are kept
+//     older total back over everything counted meanwhile. A stat never counted
+//     yet is a count too; only where the number shown is not the stored one
+//     (the remote-fans fallback formula) is the tap sent as a value. Counts not confirmed yet are kept
 //     as counts in the draft too, and restored as counts after a reload
 //     (see draftCountsOfQueue and COUNTS in lib/editorSaveQueue.ts).
 // RESEND: A request restored from a draft that went out once without an
@@ -443,7 +444,7 @@ export function mergeEditorSavePayloads(older: EditorSavePayload, newer: EditorS
   for (const [key, delta] of Object.entries(newer.statsIncrements ?? {})) {
     if (Object.prototype.hasOwnProperty.call(statsChanges, key)) {
       const value = statsChanges[key];
-      statsChanges[key] = (typeof value === 'number' ? value : 0) + delta;
+      statsChanges[key] = countableNumber(value) + delta;
     } else {
       increments[key] = (increments[key] ?? 0) + delta;
     }
@@ -507,7 +508,7 @@ function payloadFields(payload: EditorChange, base: DraftFields): DraftFields {
   const fields = payloadValueFields(payload);
   for (const [stat, delta] of Object.entries(payload.statsIncrements ?? {})) {
     const before = base[STAT_FIELD + stat];
-    fields[STAT_FIELD + stat] = (typeof before === 'number' ? before : 0) + delta;
+    fields[STAT_FIELD + stat] = countableNumber(before) + delta;
   }
   return fields;
 }
@@ -1608,7 +1609,7 @@ export default function EditorDashboard({
         for (const [stat, delta] of Object.entries(queued?.statsIncrements ?? {})) {
           if (maybeStored.has(STAT_FIELD + stat)) continue;
           const serverValue = serverFields[STAT_FIELD + stat];
-          merged[STAT_FIELD + stat] = (typeof serverValue === 'number' ? serverValue : 0) + delta;
+          merged[STAT_FIELD + stat] = countableNumber(serverValue) + delta;
         }
         // Those stats keep their base too. The answer moves the base on by the
         // request's count (onSaved); moved on from a copy that already held
@@ -2256,20 +2257,23 @@ export default function EditorDashboard({
   //     on from the newest stats (latestRef), so fast taps all count.
   //     `currentOf` gives the value shown where it is not simply the stored
   //     number (remote fans falls back to a formula); a tap where the stored
-  //     value is not that number is saved as the value shown.
+  //     number is not the one shown is saved as the value shown.
   const commitCount = useCallback(
     (key: string, delta: 1 | -1, currentOf?: (stats: ProjectStats) => number) => {
       if (!isWritableEventStatKey(key)) return;
       const current = latestRef.current;
       const prev = current.project.stats;
       const stored = (prev as Record<string, unknown>)[key];
-      const from = currentOf ? currentOf(prev) : typeof stored === 'number' ? stored : 0;
+      // the stat's own number, read as the server reads it: nothing yet is 0, a number kept as text (older events) is that number
+      const own = countableNumber(stored);
+      const from = currentOf ? currentOf(prev) : own;
       const to = Math.max(0, from + delta);
       if (to === from) return;
       const nextStats = { ...prev, [key]: to } as ProjectStats;
       latestRef.current = { ...current, project: { ...current.project, stats: nextStats } };
       setProject((p) => ({ ...p, stats: nextStats }));
-      const counted = typeof stored === 'number' && Number.isFinite(stored) && stored === from;
+      // WHY: also the first tap of a stat that does not exist yet is a count; sent as a value it overwrote what another device had counted.
+      const counted = own === from;
       recordLocalChange(counted ? { statsChanges: {}, statsIncrements: { [key]: to - from } } : { statsChanges: { [key]: to } });
     },
     [recordLocalChange]
@@ -2341,8 +2345,7 @@ export default function EditorDashboard({
   
   const getStat = (key: string): number => {
     const normalized = normalizeKey(key);
-    const raw = (project.stats as any)[normalized];
-    return typeof raw === 'number' ? raw : 0;
+    return countableNumber((project.stats as any)[normalized]);
   };
   
   const setStat = (key: string, value: number) => {

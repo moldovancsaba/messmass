@@ -10,6 +10,9 @@
 //     overwrote that partner's event. Now a pull writes `stats.<key>` only for
 //     mapped, non-empty columns, never `stats` as a whole and never removes a stat,
 //     and touches only events that belong to the partner whose sheet is pulled.
+//     A pull also kept pushing the sheet's old numbers back over newer clicker counts.
+//     So the event remembers what its row last said (`googleSheetValues`): a stat is
+//     written only when the cell changed since then, or the event has no number yet.
 
 import { ObjectId, type Collection, type Document } from 'mongodb';
 import { isWritableEventStatKey, isWritableEventStatValue } from '../eventSaveRules';
@@ -28,11 +31,16 @@ function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
+/** What the stored event holds, as far as a pull looks at it. */
+export type StoredSheetEvent = { stats?: unknown; googleSheetValues?: unknown } | null | undefined;
+
 // WHAT: The field-scoped `$set` for one existing event, built from one row.
 // WHY: Only what the row actually carries is written. An empty cell, a removed
 //     column or a key that is not a plain stat name leaves the stored value as
 //     it is; nothing is removed.
-export function buildSheetEventUpdate(row: SheetEventRow, now: string): SheetEventUpdate {
+export function buildSheetEventUpdate(row: SheetEventRow, now: string, stored?: StoredSheetEvent): SheetEventUpdate {
+  const stats = (stored?.stats ?? {}) as Record<string, unknown>;
+  const remembered = (stored?.googleSheetValues ?? {}) as Record<string, unknown>;
   const set: Record<string, unknown> = {
     googleSheetModifiedAt: nonEmptyString(row.googleSheetModifiedAt) ? row.googleSheetModifiedAt : now,
     googleSheetSource: 'sheet',
@@ -45,7 +53,11 @@ export function buildSheetEventUpdate(row: SheetEventRow, now: string): SheetEve
     if (!isWritableEventStatKey(key)) continue;
     if (value === undefined || value === null || value === '') continue;
     if (!isWritableEventStatValue(value)) continue;
-    set[`stats.${key}`] = value;
+    set[`googleSheetValues.${key}`] = value;
+    const current = stats[key];
+    const empty = current === undefined || current === null || current === '' || current === 0;
+    // without a memory of the row there is no telling which side is newer, so a number the event already has stays
+    if (Object.prototype.hasOwnProperty.call(remembered, key) ? remembered[key] !== value : empty) set[`stats.${key}`] = value;
   }
   return { $set: set as SheetEventUpdate['$set'] };
 }

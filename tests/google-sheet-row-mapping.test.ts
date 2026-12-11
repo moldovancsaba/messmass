@@ -19,7 +19,7 @@
 
 import { getSheetHeaderRow, SHEET_HEADER_LABELS, columnLetterToIndex } from '@/lib/googleSheets/columnMap';
 import { generateDynamicColumnMap } from '@/lib/googleSheets/dynamicMapping';
-import { eventToRow } from '@/lib/googleSheets/rowMapper';
+import { eventToRow, rowsToEvents } from '@/lib/googleSheets/rowMapper';
 
 /** The header row partner sheet provisioning writes. */
 const sheetHeaders = getSheetHeaderRow;
@@ -71,5 +71,23 @@ describe('google sheet row mapping', () => {
     const asIfLetters = Math.max(...Object.keys(SHEET_HEADER_LABELS).map((k) => columnLetterToIndex(k)));
     expect(asIfLetters).toBeGreaterThan(2 ** 32);
     expect(sheetHeaders().length).toBeLessThan(1000);
+  });
+});
+
+describe('number cells', () => {
+  const map = {
+    5: { field: 'eventDate', type: 'date', required: true },
+    6: { field: 'stats.remoteImages', type: 'number' },
+    7: { field: 'stats.selfies', type: 'number' },
+    8: { field: 'stats.female', type: 'number' },
+    9: { field: 'stats.male', type: 'number' },
+    10: { field: 'stats.merched', type: 'number' },
+  } as never;
+
+  it('reads grouped numbers and never turns other text into 0', () => {
+    const row = ['id', 'A', 'B', '', '', '2026-11-01', '1,234', 'n/a', '12 500', 0, ''];
+    const { events, warnings } = rowsToEvents([row], map);
+    expect(events[0].stats).toEqual({ remoteImages: 1234, female: 12500, male: 0 });
+    expect(warnings).toEqual([{ row: 2, note: 'Not a number, left unchanged: selfies' }]);
   });
 });

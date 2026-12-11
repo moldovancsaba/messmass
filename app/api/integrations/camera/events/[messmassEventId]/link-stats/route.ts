@@ -1,6 +1,6 @@
 // app/api/integrations/camera/events/[messmassEventId]/link-stats/route.ts
 // WHAT: POST the scan and click totals camera measured on the tracked short links of one event (camera#320). They land on the stats visitQrCode,
-//     visitShortUrl, qrscanAndroid and qrscanIphone as the value the stat held at the first report plus camera's total (lib/cameraLinkStats.ts).
+//     visitShortUrl, qrscanAndroid and qrscanIphone: only what is new since the previous report is added (lib/cameraLinkStats.ts).
 // WHY: The analytics of an event must include the people who came in through the QR codes on the giant screen, the posters and the emails, which only
 //     camera can count.
 // AUTH: the same shared secret as the other camera routes (CAMERA_MESSMASS_INTERNAL_SECRET), via assertCameraSecret.

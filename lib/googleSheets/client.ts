@@ -241,9 +241,13 @@ export async function readSheetRows(
     
     logDebug('readSheetRows range', { context: 'google-sheets-read', sheetId, sheetName, range, startRow });
     
+    // WHAT: Numbers as numbers, dates as the text the sheet shows.
+    // WHY: Formatted numbers ("1,234") depend on the sheet's locale and were read as 0.
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: sheetId,
-      range
+      range,
+      valueRenderOption: 'UNFORMATTED_VALUE',
+      dateTimeRenderOption: 'FORMATTED_STRING'
     });
 
     return (response.data.values as unknown[][]) || [];

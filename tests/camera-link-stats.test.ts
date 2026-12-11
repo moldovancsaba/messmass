@@ -1,7 +1,7 @@
 // tests/camera-link-stats.test.ts
-// WHAT: parseLinkStatTotals accepts exactly four whole, non-negative totals; applyLinkStats keeps the baseline once and sets stat = baseline + total
-//     with two pipeline updates (the database does the arithmetic, so the shape of the update is what is checked here; the arithmetic itself was run
-//     on a scratch collection, see docs/architecture.md "Camera integration").
+// WHAT: parseLinkStatTotals accepts exactly four whole, non-negative totals; applyLinkStats adds to each stat only what is new since Camera's
+//     previous report, in one pipeline update (the database does the arithmetic, so the shape of the update is what is checked here; the arithmetic
+//     itself was run on a scratch collection, see docs/architecture.md "Camera integration").
 
 import { ObjectId } from 'mongodb';
 import { applyLinkStats, LINK_STAT_KEYS, parseLinkStatTotals } from '@/lib/cameraLinkStats';
@@ -25,7 +25,7 @@ test('anything else is refused with the name of the first bad total', () => {
   }
 });
 
-test('the baseline is taken once inside the database and the stats are baseline plus the total', async () => {
+test('one update adds what is new since the previous report to the stat as it is now', async () => {
   const calls: Array<{ filter: Record<string, unknown>; update: Array<{ $set: Record<string, unknown> }> }> = [];
   const projects = {
     updateOne: async (filter: Record<string, unknown>, update: Array<{ $set: Record<string, unknown> }>) => {
@@ -34,21 +34,17 @@ test('the baseline is taken once inside the database and the stats are baseline 
     },
   };
   const id = new ObjectId();
-  const found = await applyLinkStats(projects as never, id, good, '2026-10-07T12:00:00.000Z');
-  expect(found).toBe(true);
-  expect(calls).toHaveLength(2);
-
-  const [first, second] = calls;
-  expect(first.filter).toEqual({ _id: id, cameraLinkStats: { $exists: false } });
-  const kept = first.update[0].$set.cameraLinkStats as { baseline: Record<string, unknown>; totals: Record<string, number> };
-  expect(kept.baseline.visitQrCode).toEqual({ $ifNull: ['$stats.visitQrCode', 0] });
-  expect(Object.values(kept.totals)).toEqual([0, 0, 0, 0]);
-
-  expect(second.filter).toEqual({ _id: id });
-  const set = second.update[0].$set;
+  expect(await applyLinkStats(projects as never, id, good, '2026-10-07T12:00:00.000Z')).toBe(true);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].filter).toEqual({ _id: id });
+  const set = calls[0].update[0].$set;
   expect(set['cameraLinkStats.totals']).toEqual(good);
   expect(set['cameraLinkStats.updatedAt']).toBe('2026-10-07T12:00:00.000Z');
-  for (const key of LINK_STAT_KEYS) expect(set[`stats.${key}`]).toEqual({ $add: [`$cameraLinkStats.baseline.${key}`, good[key]] });
+  for (const key of LINK_STAT_KEYS) {
+    expect(set[`stats.${key}`]).toEqual({
+      $max: [0, { $add: [{ $ifNull: [`$stats.${key}`, 0] }, { $subtract: [good[key], { $ifNull: [`$cameraLinkStats.totals.${key}`, 0] }] }] }],
+    });
+  }
 });
 
 test('an event that does not exist is reported as not found', async () => {

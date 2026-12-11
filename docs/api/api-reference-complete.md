@@ -4,7 +4,7 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.9.8
+**Version:** 12.9.9
 _messmass#350 — each entry derived by reading its handler. Auth and route coverage refreshed against the inventory and photo-result analytics refactor on 2026-10-20._
 
 Coverage-measured, per-endpoint reference for every route under `app/api/`. Each entry gives the auth layer, request/response shape, and side effects (DB writes + external calls). For the curated quick reference see [api-reference.md](api-reference.md).
@@ -562,8 +562,8 @@ Coverage-measured, per-endpoint reference for every route under `app/api/`. Each
 |--------|------|------|---------|---------|----------|--------------|
 | DELETE | `/api/report-templates/assign` | admin-session | Bulk-remove report template assignments from projects and/or partners. | query projectIds (comma-separated), partnerIds (comma-separated) | success, projectsUpdated, partnersUpdated, message | writes projects and partners (unsets reportTemplateId) |
 | POST | `/api/report-templates/assign` | admin-session | Bulk-assign a report template to multiple projects and/or partners. | body { templateId (required), projectIds[]?, partnerIds[]? } | success, projectsUpdated, partnersUpdated, message | writes projects and partners (sets reportTemplateId) |
-| DELETE | `/api/report-templates` | admin-session | Delete a non-default report template by id within the org, only if no projects/partners are still assigned. | query templateId | success, deletedId (or 400/404) | deletes from report_templates (reads V3 Activity/Entity to check assignments) |
-| GET | `/api/report-templates` | admin-session | List report templates for the org, optionally with associated V3 projects/partners. | query type (event\|partner\|global), includeDefault (default true), includeAssociations (default true) | success, templates[] (optionally with associatedProjects/associatedPartners), count | read-only (reads report_templates + V3 Activity/Entity via mongoose) |
+| DELETE | `/api/report-templates` | admin-session | Delete a non-default report template by id within the org, only while no event, partner, saved report variant, organization or V3 mirror record uses it. | query templateId | success, deletedId (or 400/404; 409 `template_in_use`) | copies the template to report_templates_deleted, then deletes it from report_templates |
+| GET | `/api/report-templates` | admin-session | List report templates for the org, optionally with associated V3 projects/partners. | query type (event\|partner\|global), includeDefault (default true), includeAssociations (default true) | success, templates[] (optionally with associatedProjects/associatedPartners/otherUses), count | read-only (reads report_templates and every collection that references a template) |
 | POST | `/api/report-templates` | admin-session | Create a report template for the org; if isDefault, clears the previous org default. | body name (required), dataBlocks[] (required array), isDefault, plus template config fields | success, template (201) | writes report_templates (insert + updateMany to unset prior default) |
 | PUT | `/api/report-templates` | admin-session | Update a report template by id within the org; handles default reassignment. | query templateId; body template fields (isDefault, etc.) | success, template (or 404) | writes report_templates (updateOne + updateMany to unset prior default) |
 

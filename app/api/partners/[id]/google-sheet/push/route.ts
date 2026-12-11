@@ -176,6 +176,10 @@ export async function POST(
         return { success: result.matchedCount > 0 };
       },
       
+      rememberSheetValues: async (eventId: string, values: Record<string, unknown>) => {
+        await projectsCollection.updateOne({ _id: new ObjectId(eventId) }, { $set: { googleSheetValues: values } });
+      },
+
       // Update partner sync statistics and status
       updatePartnerSyncStats: async (syncStats: any) => {
         if (dryRun) {

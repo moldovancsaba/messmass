@@ -197,7 +197,7 @@ export interface SyncConflict {
 //     (built only by buildSheetEventUpdate, lib/googleSheets/sheetEventUpdate.ts).
 // WHY: messmass#581: `stats` as a whole object never appears in a pull's $set.
 export type SheetEventUpdate = {
-  $set: Record<`stats.${string}`, number | string> & {
+  $set: Record<`stats.${string}` | `googleSheetValues.${string}`, number | string> & {
     eventName?: string;
     eventDate?: string;
     googleSheetModifiedAt: string;
@@ -252,6 +252,8 @@ export interface PullSummary {
   eventsCreated: number;
   eventsUpdated: number;
   errors: Array<{ row: number; error: string }>;
+  /** Cells that were not applied: not a number, or the event holds a newer value. */
+  notes?: Array<{ row: number; note: string }>;
   results?: Array<{ id: string; data: any; action: 'created' | 'updated' }>; // Added results detail
   /** Rows not written because their UUID belongs to another partner's event (messmass#581). */
   skippedForeignUuid?: Array<{ row: number; uuid: string }>;
@@ -272,6 +274,8 @@ export interface PushSummary {
 export interface PushDbAccess {
   getEvents(): Promise<Array<{ id: string; data: any }>>;
   updateEventWithUuid(eventId: string, uuid: string, rowNumber: number): Promise<{ success: boolean }>;
+  /** Keeps what a push put into the event's row, so the next pull writes only cells edited after it. */
+  rememberSheetValues(eventId: string, values: Record<string, unknown>): Promise<void>;
   updatePartnerSyncStats(syncStats: any): Promise<{ success: boolean }>;
   updatePartnerError(error: string): Promise<{ success: boolean }>;
 }

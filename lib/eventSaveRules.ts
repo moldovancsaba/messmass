@@ -129,3 +129,11 @@ export function eventCategorizedHashtagsProblem(value: unknown): string | null {
   }
   return null;
 }
+
+// WHAT: A stored stat as a number to count on from: a number as it is, a
+//     numeric text as its number (older events), anything else as 0.
+export function countableNumber(value: unknown): number {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+  return 0;
+}

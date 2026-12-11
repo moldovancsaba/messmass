@@ -1435,7 +1435,7 @@ export default function PartnersAdminPageUnified() {
                   // WHAT: Use apiPost() for automatic CSRF token handling
                   // WHY: Production middleware requires X-CSRF-Token header for POST requests
                   const data = await apiPost(`/api/partners/${(editingPartner as any)?._id}/google-sheet/pull`, { dryRun: false });
-                  if (!data.success) alert(data.error || 'Pull failed'); else alert(`Sheet → Mess: created ${data.summary.eventsCreated}, updated ${data.summary.eventsUpdated}`);
+                  if (!data.success) alert(data.error || 'Pull failed'); else alert([`Sheet → Mess: created ${data.summary.eventsCreated}, updated ${data.summary.eventsUpdated}`, ...(data.summary.notes ?? []).slice(0, 10).map((n: { row: number; note: string }) => `Row ${n.row}: ${n.note}`)].join('\n'));
                 }}
               >📥 Import from Sheet</button>
               <button

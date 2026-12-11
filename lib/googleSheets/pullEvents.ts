@@ -105,8 +105,9 @@ export async function pullEventsFromSheet(
     // WHY: Transform sheet format to database format
     // Use dynamically generated column map
     console.log(`\n🔄 Converting ${rows.length} sheet rows to event objects...`);
-    const { events, errors } = rowsToEvents(rows, columnMap);
+    const { events, errors, warnings } = rowsToEvents(rows, columnMap);
     summary.errors = errors;
+    summary.notes = warnings;
     
     console.log(`✅ Conversion complete:`);
     console.log(`   Valid events: ${events.length}`);
@@ -209,8 +210,14 @@ export async function pullEventsFromSheet(
         // WHAT: Field-scoped update per matched document, by _id.
         // WHY: Only mapped, non-empty columns are written as stats.<key>;
         //     every other stat (camera_*, Fanmass figures, report content) stays.
-        const update = buildSheetEventUpdate(event, now);
         for (const e of existing) {
+          const update = buildSheetEventUpdate(event, now, e.data);
+          const kept = Object.entries(event.stats ?? {})
+            .filter(([key, value]) => !(`stats.${key}` in update.$set) && e.data?.stats?.[key] !== value)
+            .map(([key]) => key);
+          if (kept.length > 0) {
+            summary.notes.push({ row: event.rowIndex, note: `Event value kept, the cell did not change since the last sync: ${kept.join(', ')}` });
+          }
           toUpdate.push({ id: e.id, uuid: event.googleSheetUuid, update, statsIsObject: isStatsObject(e.data?.stats) });
         }
         summary.eventsUpdated++;
@@ -222,6 +229,7 @@ export async function pullEventsFromSheet(
           eventName: event.eventName,
           eventDate: event.eventDate,
           stats: event.stats,
+          googleSheetValues: event.stats,
           googleSheetUuid: event.googleSheetUuid,
           isSyncedFromSheet: true,
           googleSheetModifiedAt: event.googleSheetModifiedAt,
@@ -366,7 +374,7 @@ export async function pullSingleEvent(
     if (!isStatsObject(event.stats)) {
       await projectsCollection.updateOne({ _id, stats: { $not: { $type: 'object' } } }, { $set: { stats: {} } });
     }
-    await projectsCollection.updateOne({ _id }, buildSheetEventUpdate(updated, new Date().toISOString()));
+    await projectsCollection.updateOne({ _id }, buildSheetEventUpdate(updated, new Date().toISOString(), { stats: event.stats, googleSheetValues: event.googleSheetValues }));
     
     console.log(`✅ Pulled single event: ${updated.eventName}`);
     return true;
