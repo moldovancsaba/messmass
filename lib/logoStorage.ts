@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import sharp from 'sharp';
+import type { Db } from 'mongodb';
 
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 const TIMEOUT_MS = 20_000;
@@ -146,4 +147,33 @@ export async function rehostLogo(url: string | null | undefined, fetcher: Fetche
   const stored = bytes ? await storeLogo(bytes, fetcher, config) : null;
   if (!stored) console.warn(`Logo not moved to the logo bucket, link kept as it is: ${url.slice(0, 60)}`);
   return stored?.url ?? url;
+}
+
+/**
+ * Run by the daily job: a partner logo that is still outside the bucket (a link elsewhere, or the file itself written into the record as
+ * `data:image/...;base64,`) is copied in. So a logo can be set from a script that holds no storage key, and a copy that failed is tried again.
+ */
+export async function storeOutsideLogos(db: Db, config: LogoStorageConfig | null = logoStorageConfig(), fetcher: Fetcher = fetch): Promise<{ moved: { partnerId: string; logoUrl: string }[]; failed: number }> {
+  const moved: { partnerId: string; logoUrl: string }[] = [];
+  let failed = 0;
+  if (!config) return { moved, failed };
+  const partners = await db.collection('partners').find({ logoUrl: { $regex: '^(https?:|data:image/)' } }, { projection: { logoUrl: 1 } }).toArray();
+  // ponytail: 25 a day, and 25 dead links would hold the queue; every logo is inside the bucket today, so only new ones show up here.
+  for (const partner of partners.filter((p) => !isStoredLogoUrl(p.logoUrl, config)).slice(0, 25)) {
+    const from = String(partner.logoUrl);
+    const inline = /^data:image\/[a-z+.-]+;base64,/i.exec(from);
+    const bytes = inline ? Buffer.from(from.slice(inline[0].length), 'base64') : await downloadLogo(from, fetcher);
+    const stored = bytes ? await storeLogo(bytes, fetcher, config) : null;
+    if (!stored) {
+      failed += 1;
+      continue;
+    }
+    const updatedAt = new Date().toISOString();
+    // Only where the logo is still the one that was copied: a save made in between wins.
+    await db.collection('partners').updateOne({ _id: partner._id, logoUrl: from }, { $set: { logoUrl: stored.url, updatedAt } });
+    await db.collection('club_assets').updateMany({ logoUrl: from }, { $set: { logoUrl: stored.url, updatedAt } });
+    await db.collection('v3_entities').updateOne({ _id: partner._id, 'metadata.logoUrl': from }, { $set: { 'metadata.logoUrl': stored.url, updatedAt } });
+    moved.push({ partnerId: String(partner._id), logoUrl: stored.url });
+  }
+  return { moved, failed };
 }

@@ -254,23 +254,10 @@ export default function SharePopup({ isOpen, onClose, pageId, pageType, customTi
                 >
                   {copiedField === 'url' ? '✅ Copied!' : copyFailedField === 'url' ? '⚠️ Press Ctrl/Cmd+C' : '📋 Copy'}
                 </button>
-                {/* WHAT: Quick access to the shared page.
-                    WHY: Users asked for a direct Visit button alongside Copy to open in a new tab. */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    try {
-                      window.open(shareableData.url, '_blank', 'noopener,noreferrer');
-                    } catch (e) {
-                      // Fallback: set location if popup blocked
-                      window.location.href = shareableData.url;
-                    }
-                  }}
-                  className={styles.visitBtn}
-                  title="Open the shared page in a new tab"
-                >
+                {/* WHAT: Quick access to the shared page, in the same window (Cmd/Ctrl-click for a new tab). */}
+                <a href={shareableData.url} className={styles.visitBtn} title="Open the shared page">
                   🔎 Visit
-                </button>
+                </a>
               </div>
               {copiedField === 'url' && (
                 <span className="sr-only" role="status" aria-live="polite">Shareable URL copied to clipboard</span>

@@ -231,12 +231,12 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
             { label: 'Overview', href: `/admin/organizations/${id}`, icon: 'business' },
             { label: 'Setup & Members', href: `/admin/organizations/${id}/edit`, icon: 'settings' },
             { label: 'Reports & Variants', href: `/admin/organizations/${id}/reports`, icon: 'view_list' },
-            { label: 'Classic Report', href: config.reportHref(publicSlug), icon: 'bar_chart', external: true },
+            { label: 'Classic Report', href: config.reportHref(publicSlug), icon: 'bar_chart' },
             ...(baseAiHref
-              ? [{ label: 'AI Dashboard', href: baseAiHref, icon: 'insights', external: true }]
+              ? [{ label: 'AI Dashboard', href: baseAiHref, icon: 'insights' }]
               : []),
             ...(config.editorHref
-              ? [{ label: 'Organization Editor', href: config.editorHref(publicSlug), icon: 'edit', external: true }]
+              ? [{ label: 'Organization Editor', href: config.editorHref(publicSlug), icon: 'edit' }]
               : []),
           ]}
         />
@@ -251,11 +251,11 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
         </div>
         <div className={styles.headerActions}>
           {baseAiHref && (
-            <Link href={baseAiHref} className={styles.secondaryButton} target="_blank" title="Open automated Fanmass AI photo & brand exposure dashboard">
+            <Link href={baseAiHref} className={styles.secondaryButton} title="Open automated Fanmass AI photo & brand exposure dashboard">
               📸 AI Photo Dashboard
             </Link>
           )}
-          <Link href={config.reportHref(publicSlug)} className={styles.secondaryButton} target="_blank" title="Open customizable LayoutV2 block report">
+          <Link href={config.reportHref(publicSlug)} className={styles.secondaryButton} title="Open customizable LayoutV2 block report">
             📊 Classic Report (Default)
           </Link>
           <button type="button" className={styles.primaryButton} onClick={() => setCreateOpen(true)}>
@@ -324,7 +324,6 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                       <Link
                         href={variantAiHref}
                         className={styles.secondaryButton}
-                        target="_blank"
                         title="Open automated Fanmass AI photo & brand exposure dashboard"
                       >
                         📸 AI Dashboard
@@ -333,13 +332,12 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                     <Link
                       href={reportHref}
                       className={styles.secondaryButton}
-                      target="_blank"
                       title="Open customizable Classic block report"
                     >
                       📊 Classic Report
                     </Link>
                     {editorHref && (
-                      <Link href={editorHref} className={styles.secondaryButton} target="_blank">
+                      <Link href={editorHref} className={styles.secondaryButton}>
                         Edit Report
                       </Link>
                     )}

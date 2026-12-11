@@ -192,8 +192,6 @@ export default function FanmassClubsMatrix({
             )}
             <a
               href="/admin/club-logos"
-              target="_blank"
-              rel="noopener noreferrer"
               className={styles.brandSettingsLink}
             >
               🛡️ Manage Official Club &amp; Nation Logos ➔
@@ -375,12 +373,10 @@ export default function FanmassClubsMatrix({
                         {item.partnerSlug ? (
                           <a
                             href={`/partner-report/${item.partnerSlug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className={styles.partnerVerifiedBadge}
                             title="Linked partner record. Click to view the partner report."
                           >
-                            🛡️ Partner Connected ↗
+                            🛡️ Partner Connected
                           </a>
                         ) : (
                           <span

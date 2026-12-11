@@ -10,7 +10,6 @@ export interface EntityWorkspaceTab {
   label: string;
   href: string;
   icon?: string;
-  external?: boolean;
 }
 
 interface EntityWorkspaceTabsProps {
@@ -38,13 +37,11 @@ export default function EntityWorkspaceTabs({
           </Link>
         )}
         {tabs.map((tab) => {
-          const isActive = !tab.external && pathname === tab.href;
+          const isActive = pathname === tab.href;
           return (
             <Link
               key={tab.href}
               href={tab.href}
-              target={tab.external ? '_blank' : undefined}
-              rel={tab.external ? 'noopener noreferrer' : undefined}
               aria-current={isActive ? 'page' : undefined}
               className={`${styles.tab} ${isActive ? styles.tabActive : ''}`}
             >
@@ -52,7 +49,6 @@ export default function EntityWorkspaceTabs({
                 <MaterialIcon name={tab.icon} variant="outlined" className={styles.icon} />
               )}
               <span>{tab.label}</span>
-              {tab.external && <span className={styles.externalGlyph} aria-hidden="true">↗</span>}
             </Link>
           );
         })}

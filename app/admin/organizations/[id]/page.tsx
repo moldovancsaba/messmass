@@ -115,8 +115,8 @@ export default function OrganizationDetailPage() {
           { label: 'Overview', href: `/admin/organizations/${organization._id}`, icon: 'business' },
           { label: 'Setup & Members', href: `/admin/organizations/${organization._id}/edit`, icon: 'settings' },
           { label: 'Reports & Variants', href: `/admin/organizations/${organization._id}/reports`, icon: 'view_list' },
-          { label: 'Classic Report', href: `/organization-report/${organization._id}`, icon: 'bar_chart', external: true },
-          { label: 'AI Dashboard', href: `/interactive-report/organization/${organization.slug}`, icon: 'insights', external: true },
+          { label: 'Classic Report', href: `/organization-report/${organization._id}`, icon: 'bar_chart' },
+          { label: 'AI Dashboard', href: `/interactive-report/organization/${organization.slug}`, icon: 'insights' },
         ]}
       />
 
@@ -131,8 +131,6 @@ export default function OrganizationDetailPage() {
           <>
             <a
               href={`/interactive-report/organization/${organization.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className={formStyles.actionLinkSecondary}
             >
               <MaterialIcon name="insights" />
@@ -274,19 +272,15 @@ export default function OrganizationDetailPage() {
                       <div className={formStyles.inlineActions}>
                         <a
                           href={`/report/${match.viewSlug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className={formStyles.rowLink}
                         >
-                          Report ↗
+                          Report
                         </a>
                         <a
                           href={`/edit/${match.editSlug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className={formStyles.rowLink}
                         >
-                          Recorder ↗
+                          Recorder
                         </a>
                       </div>
                     </td>

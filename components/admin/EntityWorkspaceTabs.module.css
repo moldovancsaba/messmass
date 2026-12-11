@@ -68,11 +68,6 @@
   font-size: 1rem;
 }
 
-.externalGlyph {
-  font-size: var(--mm-font-size-xs);
-  opacity: 0.75;
-}
-
 @media (max-width: 768px) {
   .bar {
     overflow-x: auto;

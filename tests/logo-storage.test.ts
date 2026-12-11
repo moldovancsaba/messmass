@@ -4,7 +4,7 @@
 
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { downloadLogo, isFetchableLogoUrl, isStoredLogoUrl, logoExtension, logoStorageConfig, rehostLogo, storeLogo } from '@/lib/logoStorage';
+import { downloadLogo, isFetchableLogoUrl, isStoredLogoUrl, logoExtension, logoStorageConfig, rehostLogo, storeLogo, storeOutsideLogos } from '@/lib/logoStorage';
 
 const ENV = {
   MESSMASS_R2_ACCOUNT_ID: 'a'.repeat(32),
@@ -120,5 +120,31 @@ describe('rehostLogo', () => {
     expect(await rehostLogo('https://127.0.0.1/x.png', never)).toBe('https://127.0.0.1/x.png');
     expect(isStoredLogoUrl('https://logos.test.example/logos/abc.png')).toBe(true);
     expect(isStoredLogoUrl('https://i.ibb.co/x.png')).toBe(false);
+  });
+});
+
+describe('storeOutsideLogos (daily job)', () => {
+  it('copies a logo written into the record into the bucket and leaves stored ones alone', async () => {
+    const config = logoStorageConfig(ENV as any)!;
+    const bytes = await png();
+    const key = `logos/${createHash('sha256').update(bytes).digest('hex')}.png`;
+    const inline = `data:image/png;base64,${bytes.toString('base64')}`;
+    const writes: { collection: string; filter: any; set: any }[] = [];
+    const db = {
+      collection: (name: string) => ({
+        find: () => ({ toArray: async () => [{ _id: 'new', logoUrl: inline }, { _id: 'old', logoUrl: `${config.publicBaseUrl}/logos/x.png` }] }),
+        updateOne: async (filter: any, update: any) => writes.push({ collection: name, filter, set: update.$set }),
+        updateMany: async (filter: any, update: any) => writes.push({ collection: name, filter, set: update.$set }),
+      }),
+    };
+    const fetcher = jest.fn(async () => ({ ok: true, json: async () => ({ success: true, result: { size: bytes.length, key } }) }));
+
+    const outcome = await storeOutsideLogos(db as any, config, fetcher as any);
+
+    expect(outcome).toEqual({ moved: [{ partnerId: 'new', logoUrl: `${config.publicBaseUrl}/${key}` }], failed: 0 });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(writes.map((w) => w.collection)).toEqual(['partners', 'club_assets', 'v3_entities']);
+    expect(writes[0].filter).toEqual({ _id: 'new', logoUrl: inline });
+    expect(writes[0].set.logoUrl).toBe(`${config.publicBaseUrl}/${key}`);
   });
 });

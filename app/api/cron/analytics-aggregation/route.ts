@@ -25,6 +25,8 @@ import { NextRequest, NextResponse } from 'next/server';
 //     silently and upward (audit F-023). Scheduling this route as it was would have
 //     corrupted the analytics rather than refreshed them.
 import { runEventAggregation } from '@/lib/eventAggregation';
+import { storeOutsideLogos } from '@/lib/logoStorage';
+import { notifyCameraPartnerChanged } from '@/lib/cameraThemeNotify';
 import clientPromise from '@/lib/mongodb';
 import { Db, Collection } from 'mongodb';
 import { AggregationJobMetadata } from '@/lib/analytics-aggregates.types';
@@ -213,8 +215,19 @@ export async function GET(request: NextRequest) {
     const authHeader = request.headers.get('authorization');
     const cronSecret = process.env.CRON_SECRET;
     if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+      // Club logos still outside the logo storage are copied in first; a problem there never stops the aggregation.
+      let logos = { moved: 0, failed: 0 };
+      try {
+        const db = (await clientPromise).db(config.dbName);
+        const outcome = await storeOutsideLogos(db);
+        for (const m of outcome.moved) await notifyCameraPartnerChanged(db, m.partnerId, { logoUrl: m.logoUrl });
+        logos = { moved: outcome.moved.length, failed: outcome.failed };
+        if (logos.moved || logos.failed) console.log(`[Logo storage] moved ${logos.moved}, failed ${logos.failed}`);
+      } catch (error) {
+        console.error('[Logo storage] daily copy failed:', error);
+      }
       const result = await runEventAggregation({});
-      return NextResponse.json({ success: true, triggeredBy: 'cron', ...result });
+      return NextResponse.json({ success: true, triggeredBy: 'cron', ...result, logos });
     }
 
     // Check for admin session

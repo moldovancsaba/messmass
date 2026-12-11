@@ -528,11 +528,9 @@ export default function TerritoryMapCanvas({
             {reportSlug && embedded && (
               <a
                 href={`/interactive-report/${reportSlug}/map`}
-                target="_blank"
-                rel="noopener noreferrer"
                 className={`${styles.backBtn} ${styles.backBtnPrimary}`}
               >
-                🗺️ Fullscreen Dedicated Map ↗
+                🗺️ Fullscreen Dedicated Map
               </a>
             )}
             {reportSlug && !embedded && (

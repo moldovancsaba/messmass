@@ -476,7 +476,7 @@ function HashtagFilterPageContent() {
                             styleId: selectedStyleId || null
                           });
                           if (data.success) {
-                            window.open(`/interactive-report/filter/${encodeURIComponent(data.slug)}`, '_blank');
+                            router.push(`/interactive-report/filter/${encodeURIComponent(data.slug)}`);
                           } else {
                             alert('Failed to open interactive dashboard: ' + data.error);
                           }
@@ -499,7 +499,7 @@ function HashtagFilterPageContent() {
                             styleId: selectedStyleId || null
                           });
                           if (data.success) {
-                            window.open(`/filter/${encodeURIComponent(data.slug)}`, '_blank');
+                            router.push(`/filter/${encodeURIComponent(data.slug)}`);
                           } else {
                             alert('Failed to open the clicker report: ' + data.error);
                           }
@@ -816,8 +816,6 @@ function HashtagFilterPageContent() {
                         <a 
           href={`/report/${projectItem.viewSlug}`}
                           className="project-link"
-                          target="_blank"
-                          rel="noopener noreferrer"
                           title={`View statistics for ${projectItem.eventName}`}
                         >
                           {projectItem.eventName}

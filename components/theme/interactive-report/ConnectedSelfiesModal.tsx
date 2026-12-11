@@ -138,11 +138,9 @@ export default function ConnectedSelfiesModal({ club, onClose, cameraProof }: Co
             {club.partnerSlug && (
               <a
                 href={`/partner-report/${club.partnerSlug}`}
-                target="_blank"
-                rel="noreferrer"
                 className={styles.modalActionBtn}
               >
-                Open Partner Report ↗
+                Open Partner Report
               </a>
             )}
             <button

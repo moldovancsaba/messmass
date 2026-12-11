@@ -1,7 +1,7 @@
 # Logo storage (Cloudflare R2)
 
 Status: Active
-Last Updated: 2026-11-06
+Last Updated: 2026-12-11
 Canonical: Yes
 Owner: Operations
 
@@ -22,6 +22,13 @@ never fails because of the logo.
 - The key is the SHA-256 of the file: the same file is stored once, a link never changes content, and the object is served with
   `Cache-Control: public, max-age=31536000, immutable`.
 - The write uses Cloudflare's R2 REST API (`api.cloudflare.com`, bearer token), not the S3-compatible API, the same way image.direct does.
+
+## The daily job
+
+The scheduled run of `/api/cron/analytics-aggregation` (03:30 UTC) first copies into the bucket every partner logo that is still outside it
+(`storeOutsideLogos`): a link elsewhere (a copy that failed when it was saved is tried again) or the file itself written into the record as
+`data:image/...;base64,...`. The partner, its club asset and its V3 entity get the stored link, and camera is told. This is how a logo can be
+set by a script on a machine without the storage key: write the file into `partners.logoUrl` and the live app stores it. At most 25 a day.
 
 ## Settings
 

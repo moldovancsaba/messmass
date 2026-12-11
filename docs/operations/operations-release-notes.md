@@ -22,6 +22,11 @@ Owner: Operations
 - **League and competition partners** (a partner named like its organisation) report every event filed under that organisation, not only those naming them as a team. The photo-analysis view says how many of the events have photo data.
 - **Fixed:** the marketing opt-in share of Camera photos was divided by every opted-in photo; partner event cards count fans like the page total.
 
+### Windows and logos (same version)
+
+- **Same window:** Messmass pages (reports, editors, metrics tables, catalogs, the shared-link **Visit** button) open in the current window. Back returns to the admin list with its search. A link still opens in a new tab with Cmd/Ctrl-click; list row buttons are buttons, not links. Other sites (Camera, Bitly, Google, club websites) open a new tab as before. Before, a separate window could stay hidden behind the page.
+- **Logos:** the daily job copies any partner logo that is still outside the logo storage into it.
+
 ### Data loss (same version)
 
 

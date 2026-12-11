@@ -532,7 +532,7 @@ export default function ExecutiveDemographicsQuadrant({
               href={`/interactive-report/${reportSlug}/map`}
               className={styles.territoryCtaBtn}
             >
-              Open Dedicated Map View ↗
+              Open Dedicated Map View
             </Link>
           )}
           <button

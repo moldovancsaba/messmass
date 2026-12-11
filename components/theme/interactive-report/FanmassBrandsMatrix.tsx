@@ -127,8 +127,6 @@ export default function FanmassBrandsMatrix({
             </span>
             <a
               href="/admin/brand-assets"
-              target="_blank"
-              rel="noopener noreferrer"
               className={styles.brandSettingsLink}
             >
               ⚙️ Manage Original Brand Logos in Settings ➔

@@ -444,7 +444,7 @@ export default function FanmassVisionSection({
                       boxShadow: '0 4px 10px rgba(15, 44, 74, 0.2)',
                     }}
                   >
-                    🗺️ Launch Fullscreen Dedicated Territory Analytics Page ↗
+                    🗺️ Launch Fullscreen Dedicated Territory Analytics Page
                   </a>
                 </div>
               )}

@@ -348,19 +348,15 @@ export default function PartnerDetailPage({
                       <div className={formStyles.inlineActions}>
                         <a
                           href={`/report/${ev.viewSlug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className={formStyles.rowLink}
                         >
-                          Report ↗
+                          Report
                         </a>
                         <a
                           href={`/edit/${ev.editSlug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className={formStyles.rowLink}
                         >
-                          Recorder ↗
+                          Recorder
                         </a>
                       </div>
                     </td>

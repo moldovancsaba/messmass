@@ -110,7 +110,6 @@ export const organizationsEntityConfig: AdminEntityConfig<OrganizationDTO> = {
       execution: {
         kind: 'route',
         getHref: (org) => `/organization-report/${org._id}`,
-        target: '_blank',
       },
     },
     {

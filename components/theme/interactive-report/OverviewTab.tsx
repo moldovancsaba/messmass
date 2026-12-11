@@ -681,12 +681,10 @@ export default function OverviewTab({
             {activePeriod.slug && (
               <a
                 href={`/report/${activePeriod.slug}`}
-                target="_blank"
-                rel="noreferrer"
                 className={styles.resetBtn}
                 style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
               >
-                Open Period Report ↗
+                Open Period Report
               </a>
             )}
             <button

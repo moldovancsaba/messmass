@@ -522,7 +522,7 @@ export default function SponsorshipActivationWorkspacePage() {
                               Share with Sponsor
                             </button>
                             {partner.actions.reportUrl && (
-                              <Link href={partner.actions.reportUrl} target="_blank" className={styles.actionLink}>Open Partner Report</Link>
+                              <Link href={partner.actions.reportUrl} className={styles.actionLink}>Open Partner Report</Link>
                             )}
                             <button
                               type="button"

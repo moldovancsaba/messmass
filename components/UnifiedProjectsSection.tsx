@@ -49,8 +49,6 @@ export default function UnifiedProjectsSection({
                 <a
           href={`/report/${project.viewSlug}`}
                   className={styles.projectLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   title={`View statistics for ${project.eventName}`}
                 >
                   {project.eventName}

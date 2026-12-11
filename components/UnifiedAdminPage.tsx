@@ -5,7 +5,7 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { AdminResourceState as GdsAdminResourceState } from '@sovereignsquad/gds-admin';
 import { AdminPageAdapter, clientSideSearch, clientSideSort } from '@/lib/adminDataAdapters';
 import { useViewModeWithUrlSync } from '@/lib/adminViewState';
@@ -120,6 +120,19 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
   const [internalSearchTerm, setInternalSearchTerm] = useState('');
   const searchTerm = isServerSideSearch ? externalSearchValue : internalSearchTerm;
   const setSearchTerm = isServerSideSearch ? onExternalSearchChange : setInternalSearchTerm;
+  // WHAT: The search is kept in the address (?q=).
+  // WHY: Reports and editors open in this window, so Back has to bring back the same list.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) setSearchTerm(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (searchTerm) url.searchParams.set('q', searchTerm);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }, [searchTerm]);
   // WHAT: Always call useDebouncedValue (React Hooks rules)
   // WHY: Hooks must be called unconditionally, then decide whether to use result
   const clientDebouncedSearch = useDebouncedValue(searchTerm, 300);

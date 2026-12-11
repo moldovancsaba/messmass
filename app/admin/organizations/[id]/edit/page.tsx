@@ -145,7 +145,7 @@ export default function OrganizationEditPage() {
             { label: 'Overview', href: `/admin/organizations/${id}`, icon: 'business' },
             { label: 'Setup & Members', href: `/admin/organizations/${id}/edit`, icon: 'settings' },
             { label: 'Reports & Variants', href: `/admin/organizations/${id}/reports`, icon: 'view_list' },
-            { label: 'Classic Report', href: `/organization-report/${id}`, icon: 'bar_chart', external: true },
+            { label: 'Classic Report', href: `/organization-report/${id}`, icon: 'bar_chart' },
           ]}
         />
       }

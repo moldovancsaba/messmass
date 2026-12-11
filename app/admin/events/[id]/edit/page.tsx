@@ -243,8 +243,8 @@ export default function EventEditPage() {
             { label: 'Setup & Edit', href: `/admin/events/${id}/edit`, icon: 'settings' },
             { label: 'Metrics Table', href: `/admin/events/${id}/kyc-data`, icon: 'table_chart' },
             { label: 'AI Photo Proof', href: `/admin/analytics/ai/${id}`, icon: 'smart_toy' },
-            { label: 'Stats Recorder', href: `/edit/${editSlug || id}`, icon: 'edit', external: true },
-            { label: 'Classic Report', href: `/report/${viewSlug || id}`, icon: 'bar_chart', external: true },
+            { label: 'Stats Recorder', href: `/edit/${editSlug || id}`, icon: 'edit' },
+            { label: 'Classic Report', href: `/report/${viewSlug || id}`, icon: 'bar_chart' },
           ]}
         />
       }

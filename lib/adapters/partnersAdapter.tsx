@@ -108,7 +108,6 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       execution: {
         kind: 'route',
         getHref: (partner) => `/admin/partners/${partner._id}/kyc-data`,
-        target: '_blank',
       },
     },
     {
@@ -122,7 +121,6 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       execution: {
         kind: 'route',
         getHref: (partner) => `/admin/partners/${partner._id}/analytics`,
-        target: '_blank',
       },
     },
     {

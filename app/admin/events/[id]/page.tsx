@@ -155,9 +155,9 @@ export default function EventDetailPage() {
           { label: 'Setup & Edit', href: `/admin/events/${project._id}/edit`, icon: 'settings' },
           { label: 'Metrics Table', href: `/admin/events/${project._id}/kyc-data`, icon: 'table_chart' },
           { label: 'AI Photo Proof', href: `/admin/analytics/ai/${project._id}`, icon: 'smart_toy' },
-          { label: 'Stats Recorder', href: `/edit/${project.editSlug || project._id}`, icon: 'edit', external: true },
-          { label: 'Classic Report', href: `/report/${project.viewSlug || project._id}`, icon: 'bar_chart', external: true },
-          { label: 'AI Dashboard', href: `/interactive-report/event/${project.viewSlug || project._id}`, icon: 'insights', external: true },
+          { label: 'Stats Recorder', href: `/edit/${project.editSlug || project._id}`, icon: 'edit' },
+          { label: 'Classic Report', href: `/report/${project.viewSlug || project._id}`, icon: 'bar_chart' },
+          { label: 'AI Dashboard', href: `/interactive-report/event/${project.viewSlug || project._id}`, icon: 'insights' },
         ]}
       />
 
@@ -172,8 +172,6 @@ export default function EventDetailPage() {
           <>
             <a
               href={`/edit/${project.editSlug || project._id}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className={styles.actionBtnSecondary}
             >
               <MaterialIcon name="bar_chart" />
@@ -181,8 +179,6 @@ export default function EventDetailPage() {
             </a>
             <a
               href={`/report/${project.viewSlug || project._id}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className={styles.actionBtnSecondary}
             >
               <MaterialIcon name="visibility" />
@@ -322,10 +318,9 @@ export default function EventDetailPage() {
                 {project.organization.slug && (
                   <Link
                     href={`/interactive-report/organization/${project.organization.slug}`}
-                    target="_blank"
                     className={styles.orgLink}
                   >
-                    AI Report ↗
+                    AI Report
                   </Link>
                 )}
               </div>

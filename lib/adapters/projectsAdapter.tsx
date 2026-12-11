@@ -37,7 +37,6 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       execution: {
         kind: 'route',
         getHref: (project) => `/report/${project.viewSlug || project._id}`,
-        target: '_blank',
       },
     },
     {
@@ -82,7 +81,6 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       execution: {
         kind: 'route',
         getHref: (project) => `/interactive-report/event/${project.viewSlug || project._id}`,
-        target: '_blank',
       },
     },
     {
@@ -97,7 +95,6 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       execution: {
         kind: 'route',
         getHref: (project) => `/edit/${project.editSlug || project._id}`,
-        target: '_blank',
       },
     },
     {
@@ -169,7 +166,6 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       execution: {
         kind: 'route',
         getHref: (project) => `/admin/events/${project._id}/kyc-data`,
-        target: '_blank',
       },
     },
     {
