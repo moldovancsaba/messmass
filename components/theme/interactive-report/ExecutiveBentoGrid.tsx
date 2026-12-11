@@ -468,7 +468,7 @@ export default function ExecutiveBentoGrid({
                   )}
                 </div>
                 <div className={styles.gdsCaption}>
-                  {resolvedRegistered > 0
+                  {consentShare !== null
                     ? `${resolvedOptIns.toLocaleString()} of ${resolvedRegistered.toLocaleString()} records`
                     : `${resolvedOptIns.toLocaleString()} opted in`}
                 </div>

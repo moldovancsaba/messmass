@@ -63,3 +63,11 @@ describe('fans with merchandise', () => {
     expect(renderToStaticMarkup(<ExecutiveBentoGrid {...bare} detectedMerchandise={{ logo: 71 }} />)).not.toContain('merchandise');
   });
 });
+
+describe('opt-ins against registrations', () => {
+  it('never says more opted in than the records it names', () => {
+    const html = renderToStaticMarkup(<ExecutiveBentoGrid {...bare} resolvedOptIns={7060} resolvedRegistered={5429} />);
+    expect(html).not.toContain('of 5,429');
+    expect(renderToStaticMarkup(<ExecutiveBentoGrid {...bare} resolvedOptIns={87} resolvedRegistered={100} />)).toContain('87 of 100 records');
+  });
+});

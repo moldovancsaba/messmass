@@ -837,7 +837,7 @@ export default function OverviewTab({
             </li>}
             {resolvedOptIns > 0 && <li>
               <strong>Consent &amp; marketing opt-in denominators:</strong>{' '}
-              {resolvedRegistered > 0
+              {resolvedRegistered > 0 && resolvedOptIns <= resolvedRegistered
                 ? `${resolvedOptIns.toLocaleString()} opt-ins out of ${resolvedRegistered.toLocaleString()} registered records.`
                 : `${resolvedOptIns.toLocaleString()} opt-ins recorded.`}
             </li>}
