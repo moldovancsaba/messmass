@@ -402,8 +402,8 @@ export default function PartnersAdminPageUnified() {
     setError('');
     setSuccessMessage('');
     
-    if (!newPartnerData.name.trim() || !newPartnerData.emoji.trim()) {
-      setError('Name and emoji are required');
+    if (!newPartnerData.name.trim()) {
+      setError('Name is required');
       return;
     }
     
@@ -454,8 +454,8 @@ export default function PartnersAdminPageUnified() {
   const handleAddPartnerSubmit = useCallback(async () => {
     setError('');
     if (createPartnerStep === 1) {
-      if (!newPartnerData.name.trim() || !newPartnerData.emoji.trim()) {
-        setError('Name and emoji are required');
+      if (!newPartnerData.name.trim()) {
+        setError('Name is required');
         return;
       }
       setCreatePartnerStep(2);
@@ -463,7 +463,7 @@ export default function PartnersAdminPageUnified() {
     }
 
     await handleAddPartner();
-  }, [createPartnerStep, handleAddPartner, newPartnerData.emoji, newPartnerData.name]);
+  }, [createPartnerStep, handleAddPartner, newPartnerData.name]);
   
   // WHAT: Handle updating an existing partner
   // WHY: Allows editing partner details
@@ -471,8 +471,8 @@ export default function PartnersAdminPageUnified() {
     setError('');
     setSuccessMessage('');
     
-    if (!editingPartner || !editPartnerData.name.trim() || !editPartnerData.emoji.trim()) {
-      setError('Name and emoji are required');
+    if (!editingPartner || !editPartnerData.name.trim()) {
+      setError('Name is required');
       return;
     }
     
@@ -501,8 +501,8 @@ export default function PartnersAdminPageUnified() {
   const handleUpdatePartnerSubmit = useCallback(async () => {
     setError('');
     if (editPartnerStep === 1) {
-      if (!editingPartner || !editPartnerData.name.trim() || !editPartnerData.emoji.trim()) {
-        setError('Name and emoji are required');
+      if (!editingPartner || !editPartnerData.name.trim()) {
+        setError('Name is required');
         return;
       }
       setEditPartnerStep(2);
@@ -510,7 +510,7 @@ export default function PartnersAdminPageUnified() {
     }
 
     await handleUpdatePartner();
-  }, [editPartnerData.emoji, editPartnerData.name, editPartnerStep, editingPartner, handleUpdatePartner]);
+  }, [editPartnerData.name, editPartnerStep, editingPartner, handleUpdatePartner]);
   
   // WHAT: Handle deleting a partner
   // WHY: Remove organizations from system
@@ -688,7 +688,7 @@ export default function PartnersAdminPageUnified() {
     setEditingPartner(partner);
     setEditPartnerData({
       name: partner.name,
-      emoji: partner.emoji,
+      emoji: partner.emoji ?? '',
       showEmoji: partner.showEmoji ?? true, // WHAT: Default to true if not set
       hashtags: partner.hashtags || [],
       categorizedHashtags: partner.categorizedHashtags || {},
@@ -976,7 +976,7 @@ export default function PartnersAdminPageUnified() {
             </div>
             
             <div className="form-group mb-4">
-              <label className="form-label-block">Partner Emoji *</label>
+              <label className="form-label-block">Partner Emoji (optional)</label>
               <EmojiSelector
                 value={newPartnerData.emoji}
                 onChange={(emoji) => setNewPartnerData(prev => ({ ...prev, emoji }))}
@@ -1171,7 +1171,7 @@ export default function PartnersAdminPageUnified() {
         </div>
         
         <div className="form-group mb-4">
-          <label className="form-label-block">Partner Emoji *</label>
+          <label className="form-label-block">Partner Emoji (optional)</label>
           <EmojiSelector
             value={editPartnerData.emoji}
             onChange={(emoji) => setEditPartnerData(prev => ({ ...prev, emoji }))}

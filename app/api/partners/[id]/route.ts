@@ -112,7 +112,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       partner: {
         _id: partnerIdStr,
         name: partner.name,
-        emoji: partner.emoji || '🏟️',
+        emoji: partner.emoji || '',
         showEmoji: partner.showEmoji ?? true,
         viewSlug: partner.viewSlug || '',
         logoUrl: resolvedLogo,
@@ -196,7 +196,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       setFields.name = body.name.trim();
     }
     if (typeof body.emoji === 'string') {
-      setFields.emoji = body.emoji.trim() || '🏟️';
+      setFields.emoji = body.emoji.trim() || '';
     }
     if (typeof body.showEmoji === 'boolean') {
       setFields.showEmoji = body.showEmoji;

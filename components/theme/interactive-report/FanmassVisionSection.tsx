@@ -10,6 +10,7 @@ import FanmassSentimentAtmosphere from './FanmassSentimentAtmosphere';
 import TerritoryMapCanvas, { mappedVenues } from './TerritoryMapCanvas';
 import { MatchItem } from './types';
 import { resolveSportIcon } from '@/lib/sportIcons';
+import SportIcon from '@/components/SportIcon';
 import styles from './interactive-report.module.css';
 import { comparableSports } from '@/lib/reportChartRules';
 
@@ -222,7 +223,7 @@ export default function FanmassVisionSection({
                 selectedSport === sp ? styles.sportFilterBtnActive : ''
               }`}
             >
-              {resolveSportIcon(sp)} {sp}{' '}
+              <SportIcon sport={sp} size={16} /> {sp}{' '}
               {spData && (
                 <span className={styles.sportFilterBadge}>{spData.images}</span>
               )}
@@ -355,7 +356,7 @@ export default function FanmassVisionSection({
                   key={sp}
                   className={`${styles.clubChip} ${selectedSport === sp ? styles.brandTagSponsor : ''}`}
                 >
-                  {resolveSportIcon(sp)} {sp}
+                  <SportIcon sport={sp} size={16} /> {sp}
                 </span>
               ))}
             </div>

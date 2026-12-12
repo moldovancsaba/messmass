@@ -4,18 +4,22 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fallbackLogoSrc } from '@/lib/logoFallback';
+import { fallbackLogoSrc, type LogoKind } from '@/lib/logoFallback';
 
 type LogoImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & {
   src?: string | null;
   /** Name the initial is taken from; also the default alt text. */
   name?: string | null;
+  /** What the stand-in looks like: partner = circle (default), club = shield, brand = rounded square. */
+  kind?: LogoKind;
+  /** A club's sport, so the stand-in takes the sport's colour. */
+  sport?: string | null;
 };
 
-export default function LogoImage({ src, name, alt, onError, ...rest }: LogoImageProps) {
+export default function LogoImage({ src, name, kind, sport, alt, onError, ...rest }: LogoImageProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
-  const shown = !src || !src.trim() || failed ? fallbackLogoSrc(name) : src;
+  const shown = !src || !src.trim() || failed ? fallbackLogoSrc(name, { kind, sport }) : src;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

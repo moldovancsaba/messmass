@@ -113,7 +113,7 @@ export default function BrandDetailModal({
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderLead}>
             <div className={styles.modalHeaderThumb}>
-              <LogoImage src={brand.logoUrl} name={brand.brand} className={styles.modalEntityThumbImg} />
+              <LogoImage src={brand.logoUrl} name={brand.brand} kind="brand" className={styles.modalEntityThumbImg} />
             </div>
             <div>
               <div className={styles.modalTitleRow}>

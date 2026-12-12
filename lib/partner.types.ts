@@ -11,7 +11,7 @@ import { ObjectId } from 'mongodb';
 export interface Partner {
   _id: ObjectId;
   name: string; // Partner name (e.g., "FC Barcelona", "UEFA", "Camp Nou")
-  emoji: string; // Partner emoji for visual identification (e.g., "⚽", "🏟️")
+  emoji?: string; // OPTIONAL (owner 2026-12-12): a sport icon or the generated mark identifies a partner; an emoji is only shown when one was entered
   showEmoji?: boolean; // WHAT: Optional flag to control emoji visibility (default: true)
   
   // WHAT: Optional organization membership (non-V3)
@@ -188,7 +188,7 @@ export interface Partner {
  */
 export interface CreatePartnerInput {
   name: string;
-  emoji: string;
+  emoji?: string;
   showEmoji?: boolean; // WHAT: Optional flag to control emoji visibility (default: true)
   hashtags?: string[];
   categorizedHashtags?: { [categoryName: string]: string[] };

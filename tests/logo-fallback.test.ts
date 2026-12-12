@@ -1,4 +1,4 @@
-// WHAT: The standard failover logo: a solid circle with the first letter of the name.
+// WHAT: The standard failover logo: a solid shape (circle, shield, rounded square) with the first letter of the name.
 import { fallbackLogoSrc, fallbackLogoSvg, logoInitial, logoOrFallback } from '@/lib/logoFallback';
 
 describe('logo failover', () => {
@@ -26,4 +26,18 @@ describe('logo failover', () => {
     expect(logoOrFallback('', 'Team Travel')).toBe(fallbackLogoSrc('Team Travel'));
     expect(logoOrFallback(undefined, 'Team Travel')).toBe(fallbackLogoSrc('Team Travel'));
   });
+
+  it('shows what it is by its shape: partner circle, club shield, brand rounded square', () => {
+    expect(fallbackLogoSvg('FTC')).toContain('<circle');
+    expect(fallbackLogoSvg('FTC', { kind: 'club' })).toMatch(/<path d="M12 3a12 12/);
+    expect(fallbackLogoSvg('FTC', { kind: 'brand' })).toMatch(/<path d="M12 3c7\.2/);
+  });
+
+  it('gives a club the colour of its sport, and everything else a colour from its name', () => {
+    const hand = fallbackLogoSvg('Győr', { kind: 'club', sport: 'handball' });
+    const hand2 = fallbackLogoSvg('Veszprém', { kind: 'club', sport: 'Kézilabda' });
+    expect(hand.match(/fill="(#[0-9a-f]+)"/i)?.[1]).toBe(hand2.match(/fill="(#[0-9a-f]+)"/i)?.[1]);
+    expect(fallbackLogoSvg('Győr', { kind: 'club', sport: 'handball' })).not.toBe(fallbackLogoSvg('Győr', { kind: 'club' }));
+  });
 });
+

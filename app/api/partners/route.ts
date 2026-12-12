@@ -337,7 +337,7 @@ const db = client.db(config.dbName);
                 partnerId: updatedPartner._id,
                 sport: updatedPartner.sportsDb?.strSport || null,
                 country: updatedPartner.sportsDb?.strCountry || null,
-                emoji: updatedPartner.emoji || '🏟️',
+                emoji: updatedPartner.emoji || '',
                 updatedAt: nowIso,
               },
               $addToSet: { aliases: updatedPartner.name.toLowerCase().trim() },
@@ -382,9 +382,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { name, emoji, hashtags, categorizedHashtags, bitlyLinkIds, styleId, reportTemplateId, sportsDb, logoUrl, googleSheetsUrl, clickerSetId } = body;
 
-    if (!name || !emoji) {
+    if (!name) {
       return NextResponse.json(
-        { success: false, error: 'Name and emoji are required' },
+        { success: false, error: 'Name is required' },
         { status: 400 }
       );
     }
@@ -402,7 +402,7 @@ const db = client.db(config.dbName);
 
     const partnerData: any = {
       name,
-      emoji,
+      emoji: typeof emoji === 'string' ? emoji.trim() : '',
       hashtags: hashtags || [],
       categorizedHashtags: categorizedHashtags || {},
       bitlyLinkIds: (Array.isArray(bitlyLinkIds) ? bitlyLinkIds : [])
@@ -434,7 +434,7 @@ const db = client.db(config.dbName);
             partnerId: result.insertedId,
             sport: sportsDb?.strSport || null,
             country: sportsDb?.strCountry || null,
-            emoji: emoji || '🏟️',
+            emoji: emoji || '',
             updatedAt: nowIso,
           },
           $addToSet: { aliases: name.toLowerCase().trim() },

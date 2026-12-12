@@ -151,7 +151,7 @@ export async function GET(
           type: 'partner',
           status: 'active',
           metadata: {
-            emoji: partner.emoji || '🤝',
+            emoji: partner.emoji || '',
             logoUrl:
               clubRegistry.resolveLogo({
                 partnerId: partner._id,

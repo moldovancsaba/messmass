@@ -12,6 +12,15 @@ import type { AdminEntityConfig } from '@/lib/adminEntitySystem';
 import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
 import LogoImage from '@/components/LogoImage';
+import SportIcon from '@/components/SportIcon';
+import { findSportIdentity } from '@/lib/sportIdentity';
+import { resolveCompetitionFromProject } from '@/lib/sportCompetitions';
+
+// WHAT: The sport of an event: the stored one, else read from its name and hashtags (the same rule the reports use). null when none is known.
+const eventSport = (project: ProjectDTO): string | null => {
+  const sport = resolveCompetitionFromProject(project as unknown as Record<string, unknown>).sport;
+  return findSportIdentity(sport) ? sport : null;
+};
 
 export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
   entityKey: 'project',
@@ -230,14 +239,11 @@ export const projectsAdapter: AdminPageAdapter<ProjectDTO> = {
           return (
             <div>
               <div className="flex items-center gap-2">
-                {project.partner1 && project.partner1.showEmoji !== false && project.partner1.emoji && (
-                  <span aria-hidden="true">
-                    {project.partner1.emoji}
-                  </span>
-                )}
-                
+                {/* WHY: the sport icon says what sport it is; it replaces the home partner's emoji (owner 2026-12-12). No known sport = no mark, never a made-up one. */}
+                {eventSport(project) && <SportIcon sport={eventSport(project)} size={22} />}
+
                 {project.partner1 ? (
-                  <LogoImage src={project.partner1.logoUrl} name={project.partner1.name} width={32} height={32} title={project.partner1.name} />
+                  <LogoImage src={project.partner1.logoUrl} name={project.partner1.name} kind="club" sport={eventSport(project)} width={32} height={32} title={project.partner1.name} />
                 ) : null}
                 
                 <Link href={`/admin/events/${project._id}`} className="adapter-primary-field">
@@ -245,7 +251,7 @@ export const projectsAdapter: AdminPageAdapter<ProjectDTO> = {
                 </Link>
                 
                 {project.partner2 ? (
-                  <LogoImage src={project.partner2.logoUrl} name={project.partner2.name} width={32} height={32} title={project.partner2.name} />
+                  <LogoImage src={project.partner2.logoUrl} name={project.partner2.name} kind="club" sport={eventSport(project)} width={32} height={32} title={project.partner2.name} />
                 ) : null}
               </div>
 

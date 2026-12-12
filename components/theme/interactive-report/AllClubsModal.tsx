@@ -181,7 +181,7 @@ export default function AllClubsModal({
                 title={`Click to inspect connected selfies for ${c.partnerName || c.club}`}
               >
                 <div className={styles.modalEntityThumb}>
-                  <LogoImage src={c.logoUrl} name={c.partnerName || c.club} className={styles.modalEntityThumbImg} />
+                  <LogoImage src={c.logoUrl} name={c.partnerName || c.club} kind="club" className={styles.modalEntityThumbImg} />
                 </div>
 
                 <div className={styles.modalEntityBody}>

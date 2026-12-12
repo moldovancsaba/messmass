@@ -257,7 +257,7 @@ export default function OrganizationEditorDashboard({ organization: initialOrg, 
         <div className="admin-header-content">
           <div className="admin-branding">
             <h1 className="admin-title">
-              {org.metadata?.showEmoji === false ? '' : org.metadata?.emoji || '🏢'} {org.name}
+              {org.metadata?.showEmoji === false ? '' : org.metadata?.emoji || ''} {org.name}
             </h1>
             <p className="admin-subtitle">
               {variantSlug && variantSlug !== 'default'
@@ -444,7 +444,7 @@ export default function OrganizationEditorDashboard({ organization: initialOrg, 
           <h2 className="section-title">🏢 Details</h2>
           <div className="editor-detailStack">
             <div className="editor-detailRow">
-              <span className="text-2xl">{org.metadata?.emoji || '🏢'}</span>
+              <span className="text-2xl">{org.metadata?.emoji || ''}</span>
               <div>
                 <h3 className="editor-detailHeading">{org.name}</h3>
                 <p className="editor-detailText">Slug: {org.slug}</p>

@@ -36,7 +36,7 @@ export default function PartnerEditPage() {
 
   const [name, setName] = useState('');
   const [viewSlug, setViewSlug] = useState('');
-  const [emoji, setEmoji] = useState('🏟️');
+  const [emoji, setEmoji] = useState('');
   const [showEmoji, setShowEmoji] = useState(true);
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
   const [logoUrl, setLogoUrl] = useState('');
@@ -81,7 +81,7 @@ export default function PartnerEditPage() {
       const p = partnerData.partner;
       setName(p.name || '');
       setViewSlug(p.viewSlug || '');
-      setEmoji(p.emoji || '🏟️');
+      setEmoji(p.emoji || '');
       setShowEmoji(p.showEmoji ?? true);
       setStatus(p.status === 'inactive' ? 'inactive' : 'active');
       setLogoUrl(p.logoUrl || '');
@@ -131,7 +131,7 @@ export default function PartnerEditPage() {
       const res = await apiPut(`/api/partners/${id}`, {
         name: name.trim(),
         viewSlug: viewSlug.trim() || undefined,
-        emoji: emoji.trim() || '🏟️',
+        emoji: emoji.trim() || '',
         showEmoji,
         status,
         logoUrl: logoUrl.trim(),

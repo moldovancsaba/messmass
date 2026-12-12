@@ -27,6 +27,7 @@ import MessmassAlgorithmsSuite from './MessmassAlgorithmsSuite';
 import SportsExecutiveInsights from './SportsExecutiveInsights';
 import { REPORT_CHART_PALETTE } from '@/lib/theme/interactiveReportPalette';
 import { resolveSportIcon } from '@/lib/sportIcons';
+import SportIcon from '@/components/SportIcon';
 import styles from './interactive-report.module.css';
 import { comparableSports } from '@/lib/reportChartRules';
 import { mappedVenues } from './TerritoryMapCanvas';
@@ -727,7 +728,7 @@ export default function OverviewTab({
                   style={{ background: SPORT_COLORS[s.sport] || REPORT_CHART_PALETTE.slate }}
                 />
                 <div className={styles.sportHeader}>
-                  <span className={styles.sportIcon}>{resolveSportIcon(s.sport)}</span>
+                  <span className={styles.sportIcon}><SportIcon sport={s.sport} size={26} /></span>
                   <span className={styles.matchesBadge}>
                     {s.matchesCount} {s.matchesCount === 1 ? 'Match' : 'Matches'}
                   </span>

@@ -330,7 +330,7 @@ export async function GET(request: NextRequest) {
           associatedPartners: associatedPartners.map(p => ({
             _id: p._id.toString(),
             name: p.name,
-            emoji: p.emoji || '🤝'
+            emoji: p.emoji || ''
           }))
         };
       })

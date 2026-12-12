@@ -88,7 +88,7 @@ export default function BrandLogo({
       }}
       title={`${brand} (Official logo pending upload in Settings)`}
     >
-      <LogoImage name={brand} alt="" width={22} height={22} style={{ width: '22px', height: '22px', flexShrink: 0 }} />
+      <LogoImage name={brand} kind="brand" alt="" width={22} height={22} style={{ width: '22px', height: '22px', flexShrink: 0 }} />
       <span
         style={{
           fontSize: '11px',

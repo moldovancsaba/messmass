@@ -107,7 +107,7 @@ export default function ConnectedSelfiesModal({ club, onClose, cameraProof }: Co
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderLead}>
             <div className={styles.modalHeaderThumb}>
-              <LogoImage src={club.logoUrl} name={club.club} className={styles.modalEntityThumbImg} />
+              <LogoImage src={club.logoUrl} name={club.club} kind="club" className={styles.modalEntityThumbImg} />
             </div>
             <div>
               <div className={styles.modalTitleRow}>

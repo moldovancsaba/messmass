@@ -102,7 +102,7 @@ export async function GET() {
       partners: partners.map((p) => ({
         _id: String(p._id),
         name: p.name,
-        emoji: p.emoji || '🏟️',
+        emoji: p.emoji || '',
         viewSlug: p.viewSlug,
         sport: p.sportsDb?.strSport || null,
       })),

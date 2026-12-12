@@ -216,7 +216,7 @@ export default function AiAnalyticsView() {
                 className={styles.partnerChip}
                 title={`Open ${partner.name} Partner Interactive Report`}
               >
-                {partner.emoji || '🤝'} {partner.name} ({partner.eventCount ?? 0})
+                {partner.emoji || ''} {partner.name} ({partner.eventCount ?? 0})
               </Link>
             ))}
           </div>
@@ -337,7 +337,7 @@ export default function AiAnalyticsView() {
                         href={`/interactive-report/partner/${encodeURIComponent(partner.viewSlug || partner.id)}`}
                         className={styles.partnerChip}
                       >
-                        {partner.emoji || '🤝'} {partner.name}
+                        {partner.emoji || ''} {partner.name}
                       </Link>
                     ))}
                   </div>

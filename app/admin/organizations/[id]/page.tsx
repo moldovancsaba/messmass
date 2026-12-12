@@ -191,7 +191,7 @@ export default function OrganizationDetailPage() {
                   <tr key={club._id}>
                     <td className={formStyles.td}>
                       <div className={formStyles.clubCell}>
-                        <LogoImage src={club.logoUrl} name={club.name} width={28} height={28} className={formStyles.clubLogo} />
+                        <LogoImage src={club.logoUrl} name={club.name} kind="club" width={28} height={28} className={formStyles.clubLogo} />
                         <Link href={`/admin/partners/${club._id}`} className={formStyles.rowLink}>
                           {club.name}
                         </Link>

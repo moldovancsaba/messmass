@@ -30,7 +30,7 @@ export async function GET() {
       partners: partners.map(p => ({
         _id: p._id.toString(),
         name: p.name,
-        emoji: p.emoji || '🏟️',
+        emoji: p.emoji || '',
         showEmoji: p.showEmoji ?? true,
         logoUrl: clubRegistry.resolveLogo({
           partnerId: p._id,

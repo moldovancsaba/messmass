@@ -80,7 +80,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const memberClubs = memberDocs.map((club) => ({
       _id: club._id.toString(),
       name: club.name,
-      emoji: club.emoji || '🏟️',
+      emoji: club.emoji || '',
       showEmoji: club.showEmoji ?? true,
       viewSlug: club.viewSlug || '',
       logoUrl:

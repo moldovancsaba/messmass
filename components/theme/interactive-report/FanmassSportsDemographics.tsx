@@ -3,6 +3,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { resolveSportIcon } from '@/lib/sportIcons';
+import SportIcon from '@/components/SportIcon';
 import styles from './interactive-report.module.css';
 import { comparableSports } from '@/lib/reportChartRules';
 
@@ -172,7 +173,7 @@ export default function FanmassSportsDemographics({
                 return (
                   <div key={sport} className={styles.compRowItem}>
                     <div className={styles.compSportLabelWrap}>
-                      <span className={styles.compSportIcon}>{resolveSportIcon(sport)}</span>
+                      <span className={styles.compSportIcon}><SportIcon sport={sport} size={24} /></span>
                       <div>
                         <div className={styles.compSportName}>{sport}</div>
                         <div className={styles.compSportPhotos}>{data.people.toLocaleString()} fans</div>
@@ -282,7 +283,7 @@ export default function FanmassSportsDemographics({
                 return (
                   <div key={sport} className={styles.compRowItem}>
                     <div className={styles.compSportLabelWrap}>
-                      <span className={styles.compSportIcon}>{resolveSportIcon(sport)}</span>
+                      <span className={styles.compSportIcon}><SportIcon sport={sport} size={24} /></span>
                       <div>
                         <div className={styles.compSportName}>{sport}</div>
                         <div className={styles.compSportPhotos}>
@@ -397,7 +398,7 @@ export default function FanmassSportsDemographics({
               {/* Card Header */}
               <div className={styles.sportCardHeader}>
                 <div className={styles.sportCardTitleWrap}>
-                  <span className={styles.sportCardIcon}>{resolveSportIcon(sport)}</span>
+                  <span className={styles.sportCardIcon}><SportIcon sport={sport} size={28} /></span>
                   <div>
                     <h4 className={styles.sportCardName}>{sport}</h4>
                   </div>

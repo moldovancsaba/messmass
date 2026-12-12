@@ -102,7 +102,7 @@ export async function GET() {
         entityKind: (a.entityKind as ClubEntityKind) || 'club',
         sport: a.sport || null,
         country: a.country || null,
-        emoji: a.emoji || '🏟️',
+        emoji: a.emoji || '',
         partnerId: a.partnerId ? String(a.partnerId) : null,
         organizationId: a.organizationId ? String(a.organizationId) : null,
         sightings: sightingsBySlug.get(cSlug) || 0,
@@ -259,7 +259,7 @@ export async function POST(request: NextRequest) {
               $setOnInsert: {
                  ...(inheritedLogo ? {} : { logoUrl: '' }),
                 entityKind: 'club',
-                emoji: '🏟️',
+                emoji: '',
                 createdAt: now,
               },
             },
@@ -343,7 +343,7 @@ export async function POST(request: NextRequest) {
     let entityKind: ClubEntityKind = 'club';
     let sport = '';
     let country = '';
-    let emoji = '🏟️';
+    let emoji = '';
     let partnerIdRaw = '';
     let organizationIdRaw = '';
     let aliases: string[] = [];
@@ -357,7 +357,7 @@ export async function POST(request: NextRequest) {
       entityKind = (String(form.get('entityKind') || 'club').trim() as ClubEntityKind) || 'club';
       sport = String(form.get('sport') || '').trim();
       country = String(form.get('country') || '').trim();
-      emoji = String(form.get('emoji') || '🏟️').trim() || '🏟️';
+      emoji = String(form.get('emoji') || '').trim() || '';
       partnerIdRaw = String(form.get('partnerId') || '').trim();
       organizationIdRaw = String(form.get('organizationId') || '').trim();
       const aliasesStr = String(form.get('aliases') || '').trim();
@@ -392,7 +392,7 @@ export async function POST(request: NextRequest) {
       entityKind = (body.entityKind as ClubEntityKind) || 'club';
       sport = String(body.sport || '').trim();
       country = String(body.country || '').trim();
-      emoji = String(body.emoji || '🏟️').trim() || '🏟️';
+      emoji = String(body.emoji || '').trim() || '';
       partnerIdRaw = String(body.partnerId || '').trim();
       organizationIdRaw = String(body.organizationId || '').trim();
       if (Array.isArray(body.aliases)) {
@@ -446,7 +446,7 @@ export async function POST(request: NextRequest) {
       entityKind,
       sport: sport || existing?.sport || null,
       country: country || existing?.country || null,
-      emoji: emoji || existing?.emoji || '🏟️',
+      emoji: emoji || existing?.emoji || '',
       partnerId: partnerObjId,
       organizationId: orgObjId,
       updatedAt: now,

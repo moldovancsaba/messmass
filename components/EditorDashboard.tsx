@@ -1403,8 +1403,8 @@ export default function EditorDashboard({
           competitionType: relCompType || null,
           partner1Id: relPartner1Id || null,
           partner2Id: relPartner2Id || null,
-          partner1: p1 ? { _id: p1._id, name: p1.name, emoji: (p1 as any).emoji || '🏒' } : prev.partner1,
-          partner2: p2 ? { _id: p2._id, name: p2.name, emoji: (p2 as any).emoji || '🏒' } : (relPartner2Id ? prev.partner2 : undefined),
+          partner1: p1 ? { _id: p1._id, name: p1.name, emoji: (p1 as any).emoji || '' } : prev.partner1,
+          partner2: p2 ? { _id: p2._id, name: p2.name, emoji: (p2 as any).emoji || '' } : (relPartner2Id ? prev.partner2 : undefined),
         }));
 
         const orgName = selectedOrg ? selectedOrg.name : 'Standalone Partner Game';
@@ -2558,12 +2558,12 @@ export default function EditorDashboard({
               )}
               {project.partner1 && (
                 <span className={relStyles.p1Badge}>
-                  {project.partner1.emoji || '🏒'} Home: {project.partner1.name}
+                  {project.partner1.emoji || ''} Home: {project.partner1.name}
                 </span>
               )}
               {project.partner2 && (
                 <span className={relStyles.p2Badge}>
-                  {project.partner2.emoji || '🏒'} Away: {project.partner2.name}
+                  {project.partner2.emoji || ''} Away: {project.partner2.name}
                 </span>
               )}
               {hasAdminSession && (

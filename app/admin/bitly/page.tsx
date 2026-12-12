@@ -618,7 +618,7 @@ export default function BitlyAdminPage() {
             associatedPartners: [...(link.associatedPartners || []), {
               _id: partnerId,
               name: partner?.name || '',
-              emoji: partner?.emoji || '🤝'
+              emoji: partner?.emoji || ''
             }]
           };
         }

@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MatchItem, ScopeHeader, VisionProgressData } from './types';
 import ConnectedSelfiesModal, { ClubStat } from './ConnectedSelfiesModal';
 import { resolveSportIcon } from '@/lib/sportIcons';
+import SportIcon from '@/components/SportIcon';
 import styles from './territory-map.module.css';
 
 interface TerritoryMapCanvasProps {
@@ -560,7 +561,7 @@ export default function TerritoryMapCanvas({
               onClick={() => setActiveSport(sport)}
               className={`${styles.chipBtn} ${activeSport === sport ? styles.chipBtnActive : ''}`}
             >
-              {resolveSportIcon(sport)} {sport}
+              <SportIcon sport={sport} size={16} /> {sport}
             </button>
           ))}
 

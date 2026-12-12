@@ -16,6 +16,11 @@ jest.mock('@/lib/mongodb', () => ({
   default: Promise.resolve({ db: () => ({ collection: () => ({}) }) }),
 }))
 
+// WHAT: Mantine (pulled in by the design system's theme package, which lib/gdsAccent.ts reads colours from) loads
+//     react-textarea-autosize, which reads document.documentElement at import time and fails in this node environment.
+// WHY: No test renders a Mantine textarea; the stub keeps every suite that imports a logo or sport component loadable.
+jest.mock('react-textarea-autosize', () => ({ __esModule: true, default: () => null }))
+
 if (!(global.document && global.document.body)) {
   global.document = {
     createElement: () => ({}),

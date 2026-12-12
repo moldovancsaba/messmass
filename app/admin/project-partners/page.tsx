@@ -249,7 +249,7 @@ export default function ProjectPartnersPage() {
                   <div className={styles.projectHeaderRow}>
                     <div className={styles.projectTitleRow}>
                       {partner1Obj && (
-                        <LogoImage src={partner1Obj.logoUrl} name={partner1Obj.name} alt={partner1Obj.name} width={28} height={28} className={styles.matchupLogo} />
+                        <LogoImage src={partner1Obj.logoUrl} name={partner1Obj.name} kind="club" alt={partner1Obj.name} width={28} height={28} className={styles.matchupLogo} />
                       )}
                       <h3 className={styles.projectName}>
                         <Link href={`/admin/events/${project._id}`} className={styles.cardLink}>
@@ -257,7 +257,7 @@ export default function ProjectPartnersPage() {
                         </Link>
                       </h3>
                       {partner2Obj && (
-                        <LogoImage src={partner2Obj.logoUrl} name={partner2Obj.name} alt={partner2Obj.name} width={28} height={28} className={styles.matchupLogo} />
+                        <LogoImage src={partner2Obj.logoUrl} name={partner2Obj.name} kind="club" alt={partner2Obj.name} width={28} height={28} className={styles.matchupLogo} />
                       )}
                     </div>
 

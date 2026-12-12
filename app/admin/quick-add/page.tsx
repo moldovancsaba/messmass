@@ -642,7 +642,7 @@ export default function QuickAddPage() {
                     </span>
                     
                     {/* Partner 1 (Home Team) logo */}
-                    <LogoImage src={matchPreview.partner1.logoUrl} name={matchPreview.partner1.name} className={styles.previewLogo} width={40} height={40} title={matchPreview.partner1.name} />
+                    <LogoImage src={matchPreview.partner1.logoUrl} name={matchPreview.partner1.name} kind="club" className={styles.previewLogo} width={40} height={40} title={matchPreview.partner1.name} />
                     
                     {/* Event name */}
                     <span className={styles.previewEventName}>
@@ -650,7 +650,7 @@ export default function QuickAddPage() {
                     </span>
                     
                     {/* Partner 2 (Away Team) logo */}
-                    <LogoImage src={matchPreview.partner2.logoUrl} name={matchPreview.partner2.name} className={styles.previewLogo} width={40} height={40} title={matchPreview.partner2.name} />
+                    <LogoImage src={matchPreview.partner2.logoUrl} name={matchPreview.partner2.name} kind="club" className={styles.previewLogo} width={40} height={40} title={matchPreview.partner2.name} />
                   </div>
                 </div>
                 

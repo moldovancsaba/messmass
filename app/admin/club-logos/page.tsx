@@ -158,7 +158,7 @@ export default function ClubLogosAdminPage() {
       entityKind: club.entityKind || 'club',
       sport: club.sport || '',
       country: club.country || '',
-      emoji: club.emoji || '🏟️',
+      emoji: club.emoji || '',
       partnerId: club.partnerId || null,
       organizationId: club.organizationId || null,
     });

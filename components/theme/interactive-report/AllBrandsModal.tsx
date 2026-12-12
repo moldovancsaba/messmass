@@ -163,7 +163,7 @@ export default function AllBrandsModal({
                 title={`Click to inspect ${b.brand}`}
               >
                 <div className={styles.modalEntityThumb}>
-                  <LogoImage src={b.logoUrl} name={b.brand} className={styles.modalEntityThumbImg} />
+                  <LogoImage src={b.logoUrl} name={b.brand} kind="brand" className={styles.modalEntityThumbImg} />
                 </div>
 
                 <div className={styles.modalEntityBody}>

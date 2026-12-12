@@ -166,7 +166,7 @@ export default function EventDetailPage() {
         title={project.eventName}
         subtitle={`Event ID: ${project._id}${project.location ? ` • ${project.location}` : ''}`}
         logoUrl={project.partner1?.logoUrl || project.organization?.logoUrl || null}
-        emoji={project.partner1?.emoji || '🏟️'}
+        emoji={project.partner1?.emoji || ''}
         status="active"
         secondaryActions={
           <>
@@ -231,7 +231,7 @@ export default function EventDetailPage() {
           <div className={styles.partnerStack}>
             {project.partner1 && (
               <div className={styles.partnerBox}>
-                <span className={styles.partnerEmoji}>{project.partner1.emoji || '⚽'}</span>
+                <span className={styles.partnerEmoji}>{project.partner1.emoji || ''}</span>
                 <div className={styles.partnerInfo}>
                   {project.partner1._id || project.partner1Id ? (
                     <Link
@@ -250,7 +250,7 @@ export default function EventDetailPage() {
 
             {project.partner2 && (
               <div className={styles.partnerBox}>
-                <span className={styles.partnerEmoji}>{project.partner2.emoji || '⚽'}</span>
+                <span className={styles.partnerEmoji}>{project.partner2.emoji || ''}</span>
                 <div className={styles.partnerInfo}>
                   {project.partner2._id || project.partner2Id ? (
                     <Link
