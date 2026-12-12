@@ -106,17 +106,46 @@ export default function AdminActionRail<T>({
     const variant = resolveValue(action.variant, item) || 'secondary';
     const ariaLabel = resolveValue(action.ariaLabel, item) || title || label;
     const priority = getPriority(action);
+    const href = disabled ? undefined : resolveValue(action.href, item);
+    const className = `
+          ${styles.actionButton}
+          ${styles[`variant-${variant}`]}
+          ${styles[`priority-${priority}`]}
+          ${action.className || ''}
+        `;
+    const content = (
+      <>
+        {renderIcon(icon)}
+        <span className={styles.label}>{mobileLabel || label}</span>
+      </>
+    );
+
+    if (href) {
+      return (
+        <a
+          key={`${location}-${label}`}
+          href={href}
+          className={className}
+          title={title || label}
+          aria-label={ariaLabel}
+          onClick={(event) => {
+            event.stopPropagation();
+            // A modified or non-primary click is the browser's own (new tab, new window, download).
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            action.handler(item);
+          }}
+        >
+          {content}
+        </a>
+      );
+    }
 
     return (
       <button
         key={`${location}-${label}`}
         type="button"
-        className={`
-          ${styles.actionButton}
-          ${styles[`variant-${variant}`]}
-          ${styles[`priority-${priority}`]}
-          ${action.className || ''}
-        `}
+        className={className}
         title={title || label}
         aria-label={ariaLabel}
         disabled={disabled}
@@ -127,8 +156,7 @@ export default function AdminActionRail<T>({
           }
         }}
       >
-        {renderIcon(icon)}
-        <span className={styles.label}>{mobileLabel || label}</span>
+        {content}
       </button>
     );
   };

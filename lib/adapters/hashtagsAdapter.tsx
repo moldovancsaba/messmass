@@ -67,6 +67,7 @@ export const hashtagsAdapter: AdminPageAdapter<HashtagDTO> = {
         label: 'View Projects',
         icon: '🔍',
         variant: 'primary',
+        href: (hashtag) => `/admin/filter?hashtag=${encodeURIComponent(hashtag.hashtag)}`,
         handler: (hashtag) => {
           window.location.href = `/admin/filter?hashtag=${encodeURIComponent(hashtag.hashtag)}`;
         },
@@ -103,6 +104,7 @@ export const hashtagsAdapter: AdminPageAdapter<HashtagDTO> = {
         label: 'View Projects',
         icon: '🔍',
         variant: 'primary',
+        href: (hashtag) => `/admin/filter?hashtag=${encodeURIComponent(hashtag.hashtag)}`,
         handler: (hashtag) => {
           window.location.href = `/admin/filter?hashtag=${encodeURIComponent(hashtag.hashtag)}`;
         },
@@ -114,6 +116,7 @@ export const hashtagsAdapter: AdminPageAdapter<HashtagDTO> = {
         label: 'Reports',
         icon: '📄',
         variant: 'secondary',
+        href: (hashtag) => `/admin/hashtags/${encodeURIComponent(hashtag.hashtag)}/reports`,
         handler: (hashtag) => {
           window.location.href = `/admin/hashtags/${encodeURIComponent(hashtag.hashtag)}/reports`;
         },

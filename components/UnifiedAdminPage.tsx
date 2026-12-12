@@ -10,6 +10,7 @@ import type { AdminResourceState as GdsAdminResourceState } from '@sovereignsqua
 import { AdminPageAdapter, clientSideSearch, clientSideSort } from '@/lib/adminDataAdapters';
 import { useViewModeWithUrlSync } from '@/lib/adminViewState';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useRestoreListScroll } from '@/hooks/useRestoreListScroll';
 import UnifiedAdminHeroWithSearch from './UnifiedAdminHeroWithSearch';
 import UnifiedListView from './UnifiedListView';
 import UnifiedCardView from './UnifiedCardView';
@@ -137,6 +138,8 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
   // WHY: Hooks must be called unconditionally, then decide whether to use result
   const clientDebouncedSearch = useDebouncedValue(searchTerm, 300);
   const debouncedSearchTerm = isServerSideSearch ? searchTerm : clientDebouncedSearch;
+  // Wait for the rows of the restored search, or the page is too short to scroll to the saved place.
+  useRestoreListScroll(!isLoading && items.length > 0 && debouncedSearchTerm === searchTerm);
 
   // WHAT: Sort state (internal or external)
   // WHY: Support both client-side and server-side sorting

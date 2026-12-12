@@ -18,6 +18,9 @@ export interface AdminSurfaceAction<T> {
   variant?: 'primary' | 'secondary' | 'danger' | ((item: T) => 'primary' | 'secondary' | 'danger');
   priority?: 'primary' | 'secondary' | 'overflow' | 'danger';
   handler: (item: T) => void;
+  // WHAT: Where the action goes, when it only opens a page in this window.
+  // WHY: Drawn as a real link, so Cmd/Ctrl-click and "open in new tab" work; a plain click still runs handler.
+  href?: string | ((item: T) => string);
   title?: string | ((item: T) => string);
   ariaLabel?: string | ((item: T) => string);
   disabled?: boolean | ((item: T) => boolean);

@@ -208,6 +208,10 @@ export function getAdminEntitySurfaceActions<T>(
       title: action.title,
       ariaLabel: action.ariaLabel,
       disabled: action.disabled,
+      // A route that stays in this window is a real link (new tab on Cmd/Ctrl-click).
+      href: action.execution.kind === 'route' && action.execution.target !== '_blank'
+        ? (item: T) => (action.execution as EntityRouteAction<T>).getHref(item)
+        : undefined,
       handler: (item: T) => executeAdminEntityAction(action, item, runtime),
     }));
 }

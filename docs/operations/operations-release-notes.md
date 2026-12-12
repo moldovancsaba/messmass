@@ -24,7 +24,7 @@ Owner: Operations
 
 ### Windows and logos (same version)
 
-- **Same window:** Messmass pages (reports, editors, metrics tables, catalogs, the shared-link **Visit** button) open in the current window. Back returns to the admin list with its search. A link still opens in a new tab with Cmd/Ctrl-click; list row buttons are buttons, not links. Other sites (Camera, Bitly, Google, club websites) open a new tab as before. Before, a separate window could stay hidden behind the page.
+- **Same window:** Messmass pages (reports, editors, metrics tables, catalogs, the shared-link **Visit** button) open in the current window. Back returns to the admin list with its search and at the same scroll place. Cmd/Ctrl-click (or middle-click) on a page link, including the buttons in list rows that only open a page, opens it in a new tab; a plain click stays in this window. Other sites (Camera, Bitly, Google, club websites) open a new tab as before. Before, a separate window could stay hidden behind the page.
 - **Logos:** the daily job copies any partner logo that is still outside the logo storage into it.
 
 ### Data loss (same version)

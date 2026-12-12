@@ -142,7 +142,7 @@ it drifts. Do not edit between the markers.
 |----------|-------|----------|
 | **UI Components** | 146 | `components/` |
 | **Utility Modules** | 295 | `lib/` |
-| **Hooks** | 13 | `hooks/` |
+| **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 94 | `app/**/page.tsx` |

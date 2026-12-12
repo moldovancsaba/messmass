@@ -119,3 +119,29 @@ describe('admin entity mobile action contract', () => {
     );
   });
 });
+
+// Cmd/Ctrl-click needs a real link: an action with an href is an <a>, a disabled one stays a button.
+describe('AdminActionRail actions that open a page', () => {
+  const render = (action: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      React.createElement(AdminActionRail as any, {
+        mode: 'list-row',
+        item: { id: 'p1' },
+        actions: [{ label: 'Open', handler: () => {}, ...action }],
+      })
+    );
+
+  it('draws an action with an href as a link', () => {
+    const html = render({ href: (i: { id: string }) => `/admin/partners/${i.id}` });
+    expect(html).toContain('<a ');
+    expect(html).toContain('href="/admin/partners/p1"');
+    expect(html).not.toContain('<button');
+  });
+
+  it('keeps a disabled action a disabled button', () => {
+    const html = render({ href: '/x', disabled: true });
+    expect(html).toContain('<button');
+    expect(html).toContain('disabled');
+    expect(html).not.toContain('href="/x"');
+  });
+});
