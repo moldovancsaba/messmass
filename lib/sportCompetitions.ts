@@ -101,6 +101,10 @@ export function resolveCompetitionFromProject(project: Record<string, any>): Pro
   }
 
   // Tier
+  // WHAT: The Hungarian league names are the default only for an event that shows a Hungarian signal.
+  // WHY: Every basketball, football and handball event used to get "NB I. A" / "NB I", so EuroLeague Women,
+  //      FIBA 3x3 and EHF matches were counted in the Hungarian league reports.
+  const hungarian = /hungar|magyar|\bnb ?(i|1)\b|tippmix|mkosz|mlsz|mksz/.test(`${combined} ${sponsorsArr.join(' ')}`);
   let tierLevel: number | null = 1;
   let tierLabel: string | null = null;
   if (format === 'cup') {
@@ -112,16 +116,13 @@ export function resolveCompetitionFromProject(project: Record<string, any>): Pro
   } else if (leaguesArr.some((l) => l.includes('division_ii') || l.includes('nb2') || l.includes('merkantil'))) {
     tierLevel = 2;
     tierLabel = 'NB II';
-  } else if (sport === 'basketball') {
-    tierLevel = 1;
-    tierLabel = 'NB I. A';
   } else if (sport === 'football' && leaguesArr.some((l) => l.includes('serie_a'))) {
     tierLevel = 1;
     tierLabel = 'Serie A';
-  } else if (sport === 'football') {
+  } else if (hungarian && sport === 'basketball') {
     tierLevel = 1;
-    tierLabel = 'NB I';
-  } else if (sport === 'handball') {
+    tierLabel = 'NB I. A';
+  } else if (hungarian && (sport === 'football' || sport === 'handball')) {
     tierLevel = 1;
     tierLabel = 'NB I';
   } else if (sport === 'ice_hockey') {

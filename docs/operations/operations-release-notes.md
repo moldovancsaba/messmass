@@ -26,6 +26,9 @@ Owner: Operations
 
 - **Same window:** Messmass pages (reports, editors, metrics tables, catalogs, the shared-link **Visit** button) open in the current window. Back returns to the admin list with its search and at the same scroll place. Cmd/Ctrl-click (or middle-click) on a page link, including the buttons in list rows that only open a page, opens it in a new tab; a plain click stays in this window. Other sites (Camera, Bitly, Google, club websites) open a new tab as before. Before, a separate window could stay hidden behind the page.
 - **Logos:** the daily job copies any partner logo that is still outside the logo storage into it.
+- **Fixed:** a basketball, football or handball event without stored competition details no longer gets the Hungarian league name ("NB I. A", "NB I") unless it shows a Hungarian signal (a hashtag or name with Hungary, Tippmix, MKOSZ, MLSZ, MKSZ, NB I). Before, EuroLeague Women, FIBA 3x3 and EHF matches were counted in the Hungarian league reports. The 21 stored events that carried the wrong name now say "EuroLeague Women" (13) or "FIBA 3x3" (8).
+- **Fixed:** a national-team volleyball match showed another sport's team crest; it now has a record of its own with the federation's crest. One event name typo corrected.
+- **Logos:** host records of one tournament reuse the tournament's logo, and one sponsor record has its own wordmark. Four records are still without a logo because no official logo could be fetched or identified; a person assigns those.
 
 ### Data loss (same version)
 
