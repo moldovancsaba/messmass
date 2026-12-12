@@ -10,6 +10,7 @@ import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
+import LogoImage from '@/components/LogoImage';
 
 interface MemberClubItem {
   _id: string;
@@ -190,18 +191,7 @@ export default function OrganizationDetailPage() {
                   <tr key={club._id}>
                     <td className={formStyles.td}>
                       <div className={formStyles.clubCell}>
-                        {club.logoUrl ? (
-                          <Image
-                            src={club.logoUrl}
-                            alt={`${club.name} logo`}
-                            width={28}
-                            height={28}
-                            className={formStyles.clubLogo}
-                            unoptimized
-                          />
-                        ) : (
-                          <span>{club.showEmoji !== false ? club.emoji || '🏟️' : '🏟️'}</span>
-                        )}
+                        <LogoImage src={club.logoUrl} name={club.name} width={28} height={28} className={formStyles.clubLogo} />
                         <Link href={`/admin/partners/${club._id}`} className={formStyles.rowLink}>
                           {club.name}
                         </Link>

@@ -7,6 +7,7 @@ import { getBrandCluster } from '@/lib/brandEntityClustering';
 import BrandEvidenceGallery from './BrandEvidenceGallery';
 import { findCameraProof, type CameraProofEntry } from '@/lib/hashtagReport/cameraProof';
 import styles from './interactive-report.module.css';
+import LogoImage from '@/components/LogoImage';
 
 export interface BrandDetailStat {
   brand: string;
@@ -112,15 +113,7 @@ export default function BrandDetailModal({
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderLead}>
             <div className={styles.modalHeaderThumb}>
-              {brand.logoUrl ? (
-                <img
-                  src={brand.logoUrl}
-                  alt={brand.brand}
-                  className={styles.modalEntityThumbImg}
-                />
-              ) : (
-                <span className={styles.gdsSectionTitle}>🏷️</span>
-              )}
+              <LogoImage src={brand.logoUrl} name={brand.brand} className={styles.modalEntityThumbImg} />
             </div>
             <div>
               <div className={styles.modalTitleRow}>

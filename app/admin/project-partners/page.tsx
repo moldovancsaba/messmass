@@ -7,6 +7,7 @@ import styles from './page.module.css';
 import { apiGet, apiPost, apiPut } from '@/lib/apiClient';
 import PartnerSelector from '@/components/PartnerSelector';
 import BaseModal from '@/components/modals/BaseModal';
+import LogoImage from '@/components/LogoImage';
 
 interface Partner {
   _id: string;
@@ -247,30 +248,16 @@ export default function ProjectPartnersPage() {
                 <div className={styles.projectHeader}>
                   <div className={styles.projectHeaderRow}>
                     <div className={styles.projectTitleRow}>
-                      {partner1Obj?.logoUrl && (
-                        <Image
-                          src={partner1Obj.logoUrl}
-                          alt={partner1Obj.name}
-                          width={28}
-                          height={28}
-                          className={styles.matchupLogo}
-                          unoptimized
-                        />
+                      {partner1Obj && (
+                        <LogoImage src={partner1Obj.logoUrl} name={partner1Obj.name} alt={partner1Obj.name} width={28} height={28} className={styles.matchupLogo} />
                       )}
                       <h3 className={styles.projectName}>
                         <Link href={`/admin/events/${project._id}`} className={styles.cardLink}>
                           {project.eventName}
                         </Link>
                       </h3>
-                      {partner2Obj?.logoUrl && (
-                        <Image
-                          src={partner2Obj.logoUrl}
-                          alt={partner2Obj.name}
-                          width={28}
-                          height={28}
-                          className={styles.matchupLogo}
-                          unoptimized
-                        />
+                      {partner2Obj && (
+                        <LogoImage src={partner2Obj.logoUrl} name={partner2Obj.name} alt={partner2Obj.name} width={28} height={28} className={styles.matchupLogo} />
                       )}
                     </div>
 

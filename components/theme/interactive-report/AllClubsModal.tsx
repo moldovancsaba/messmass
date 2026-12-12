@@ -5,6 +5,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import styles from './interactive-report.module.css';
 import { ClubPodiumStat } from './ExecutivePodiumGrid';
+import LogoImage from '@/components/LogoImage';
 
 interface AllClubsModalProps {
   isOpen: boolean;
@@ -180,15 +181,7 @@ export default function AllClubsModal({
                 title={`Click to inspect connected selfies for ${c.partnerName || c.club}`}
               >
                 <div className={styles.modalEntityThumb}>
-                  {c.logoUrl ? (
-                    <img
-                      src={c.logoUrl}
-                      alt={c.partnerName || c.club}
-                      className={styles.modalEntityThumbImg}
-                    />
-                  ) : (
-                    <span className={styles.gdsBody}>🛡️</span>
-                  )}
+                  <LogoImage src={c.logoUrl} name={c.partnerName || c.club} className={styles.modalEntityThumbImg} />
                 </div>
 
                 <div className={styles.modalEntityBody}>

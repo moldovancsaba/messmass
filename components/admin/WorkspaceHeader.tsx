@@ -1,14 +1,15 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import styles from './WorkspaceHeader.module.css';
+import LogoImage from '@/components/LogoImage';
 
 export interface WorkspaceHeaderProps {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   logoUrl?: string | null;
+  /** Kept so callers still compile; a missing logo is shown as the standard circle with the initial, not an emoji. */
   emoji?: string;
   status?: string;
   primaryAction?: React.ReactNode;
@@ -20,7 +21,6 @@ export default function WorkspaceHeader({
   title,
   subtitle,
   logoUrl,
-  emoji,
   status,
   primaryAction,
   secondaryActions,
@@ -31,24 +31,9 @@ export default function WorkspaceHeader({
   return (
     <header className={styles.header}>
       <div className={styles.identityGroup}>
-        {(logoUrl || emoji) && (
-          <div className={styles.mediaSlot}>
-            {logoUrl ? (
-              <Image
-                src={logoUrl}
-                alt={`${title} logo`}
-                width={44}
-                height={44}
-                className={styles.logoImg}
-                unoptimized
-              />
-            ) : (
-              <span className={styles.emojiGlyph} aria-hidden="true">
-                {emoji}
-              </span>
-            )}
-          </div>
-        )}
+        <div className={styles.mediaSlot}>
+          <LogoImage src={logoUrl} name={title} width={44} height={44} className={styles.logoImg} />
+        </div>
 
         <div className={styles.titleStack}>
           {(eyebrow || status) && (

@@ -11,6 +11,7 @@ import ConnectedSelfiesModal from './ConnectedSelfiesModal';
 import type { CameraProofEntry } from '@/lib/hashtagReport/cameraProof';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
+import LogoImage from '@/components/LogoImage';
 
 interface ClubStat {
   club: string;
@@ -347,19 +348,7 @@ export default function FanmassClubsMatrix({
                 {/* Club Header with Official Partner Crest */}
                 <div className={styles.clubHeaderFlex}>
                   <div className={styles.clubLogoBox}>
-                    {item.logoUrl ? (
-                      <img
-                        src={item.logoUrl}
-                        alt={item.partnerName || item.club}
-                        className={styles.clubLogoImg}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <span style={{ fontSize: '22px' }}>{sportIcon}</span>
-                    )}
+                    <LogoImage src={item.logoUrl} name={item.partnerName || item.club} className={styles.clubLogoImg} loading="lazy" />
                   </div>
 
                   <div className={styles.clubInfo} style={{ flex: 1 }}>

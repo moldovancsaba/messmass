@@ -6,6 +6,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import BrandEvidenceGallery from './BrandEvidenceGallery';
 import { findCameraProof, type CameraProofEntry } from '@/lib/hashtagReport/cameraProof';
 import styles from './interactive-report.module.css';
+import LogoImage from '@/components/LogoImage';
 
 export interface ClubStat {
   club: string;
@@ -106,15 +107,7 @@ export default function ConnectedSelfiesModal({ club, onClose, cameraProof }: Co
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderLead}>
             <div className={styles.modalHeaderThumb}>
-              {club.logoUrl ? (
-                <img
-                  src={club.logoUrl}
-                  alt={club.club}
-                  className={styles.modalEntityThumbImg}
-                />
-              ) : (
-                <span className={styles.gdsSectionTitle}>🛡️</span>
-              )}
+              <LogoImage src={club.logoUrl} name={club.club} className={styles.modalEntityThumbImg} />
             </div>
             <div>
               <div className={styles.modalTitleRow}>

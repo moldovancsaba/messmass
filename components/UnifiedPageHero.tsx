@@ -6,6 +6,7 @@ import { PageStyleEnhanced, generateGradientCSS } from '@/lib/pageStyleTypesEnha
 import { HeroBlockSettings } from '@/lib/chartConfigTypes';
 import styles from './UnifiedPageHero.module.css';
 import Image from 'next/image';
+import LogoImage from '@/components/LogoImage';
 
 interface Partner {
   _id: string;
@@ -94,23 +95,7 @@ export default function UnifiedPageHero({
             /* WHAT: Dual partners mode - full partner display on left */
             partner1 && (
               <div className={styles.partnerContainer}>
-                {partner1.logoUrl ? (
-                  <Image 
-                    src={partner1.logoUrl} 
-                    alt={partner1.name}
-                    className={styles.partnerLogo}
-                    width={128}
-                    height={128}
-                    title={partner1.name}
-                    unoptimized
-                  />
-                ) : (
-                  (heroSettings?.showEmoji !== false) && (partner1?.showEmoji !== false) && (
-                    <div className={styles.partnerEmoji} title={partner1.name}>
-                      {partner1.emoji}
-                    </div>
-                  )
-                )}
+                <LogoImage src={partner1.logoUrl} name={partner1.name} alt={partner1.name} className={styles.partnerLogo} width={128} height={128} title={partner1.name} />
                 <div className={styles.partnerName}>{partner1.name}</div>
               </div>
             )
@@ -201,38 +186,16 @@ export default function UnifiedPageHero({
                WHY: single-partner-spotlight shows partner1 logo; dual-partners shows partner2 */}
           {layoutMode === 'single-partner-spotlight' ? (
             /* WHAT: Single partner spotlight mode - logo on right */
-            partner1?.logoUrl ? (
+            partner1 ? (
               <div className={styles.partnerLogoOnly}>
-                <Image 
-                  src={partner1.logoUrl} 
-                  alt={partner1.name}
-                  className={styles.partnerLogoLarge}
-                  width={192}
-                  height={192}
-                  title={partner1.name}
-                  unoptimized
-                />
+                <LogoImage src={partner1.logoUrl} name={partner1.name} alt={partner1.name} className={styles.partnerLogoLarge} width={192} height={192} title={partner1.name} />
               </div>
             ) : null
           ) : (
             /* WHAT: Dual partners mode - partner2 on right */
             partner2 && (
               <div className={styles.partnerContainer}>
-                {partner2.logoUrl ? (
-                  <Image 
-                    src={partner2.logoUrl} 
-                    alt={partner2.name}
-                    className={styles.partnerLogo}
-                    width={128}
-                    height={128}
-                    title={partner2.name}
-                    unoptimized
-                  />
-                ) : (
-                  <div className={styles.partnerEmoji} title={partner2.name}>
-                    {partner2.showEmoji !== false ? partner2.emoji : ''}
-                  </div>
-                )}
+                <LogoImage src={partner2.logoUrl} name={partner2.name} alt={partner2.name} className={styles.partnerLogo} width={128} height={128} title={partner2.name} />
                 <div className={styles.partnerName}>{partner2.name}</div>
               </div>
             )

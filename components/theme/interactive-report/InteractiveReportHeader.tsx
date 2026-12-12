@@ -10,6 +10,7 @@ import { isSportFranchise, isVenue, mergeBrandVariants } from '@/lib/brandEntity
 import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
 import { mappedVenues } from './TerritoryMapCanvas';
+import LogoImage from '@/components/LogoImage';
 
 interface InteractiveReportHeaderProps {
   data: InteractiveReportData;
@@ -130,16 +131,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
         <div className={styles.brandTop}>
           <div>
             <div className={styles.brandTitleGroup}>
-              {partner.logoUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={partner.logoUrl}
-                  alt={titleText}
-                  className={styles.heroPartnerLogo}
-                />
-              ) : (
-                emoji && <span className={styles.partnerEmoji}>{emoji}</span>
-              )}
+              <LogoImage src={partner.logoUrl} name={titleText} alt={titleText} className={styles.heroPartnerLogo} />
               <span className={styles.badgePill}>
                 {badgeText}
               </span>

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './OrganizationEntityList.module.css';
+import LogoImage from '@/components/LogoImage';
 
 interface Entity {
   _id: string;
@@ -56,18 +57,7 @@ function EntityCard({ entity, showDetails }: { entity: Entity; showDetails: bool
   return (
     <Link href={reportHref} className={styles.entityCard}>
       <div className={styles.entityHeader}>
-        {entity.metadata?.logoUrl ? (
-          <Image 
-            src={entity.metadata.logoUrl} 
-            alt={entity.name} 
-            width={40} 
-            height={40} 
-            className={styles.entityLogo}
-            unoptimized
-          />
-        ) : (
-          <span className={styles.entityIcon}>{entity.metadata?.emoji || '🏢'}</span>
-        )}
+        <LogoImage src={entity.metadata?.logoUrl} name={entity.name} alt={entity.name} width={40} height={40} className={styles.entityLogo} />
               <div>
                 <h3 className={styles.entityName}>{entity.name}</h3>
           {showDetails && <span className={styles.entityType}>Member</span>}

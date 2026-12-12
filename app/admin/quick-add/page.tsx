@@ -10,6 +10,7 @@ import PartnerSelector from '@/components/PartnerSelector';
 import type { PartnerResponse } from '@/lib/partner.types';
 import styles from '@/app/admin/events/PartnerLogos.module.css';
 import { apiPost } from '@/lib/apiClient';
+import LogoImage from '@/components/LogoImage';
 
 /* What: Quick Add from Sheet page for bulk event import
    Why: Streamline creating projects from Google Sheets data */
@@ -641,19 +642,7 @@ export default function QuickAddPage() {
                     </span>
                     
                     {/* Partner 1 (Home Team) logo */}
-                    {matchPreview.partner1.logoUrl ? (
-                      <Image
-                        src={matchPreview.partner1.logoUrl}
-                        alt={`${matchPreview.partner1.name} logo`}
-                        className={styles.previewLogo}
-                        width={40}
-                        height={40}
-                        title={matchPreview.partner1.name}
-                        unoptimized
-                      />
-                    ) : (
-                      <div className={styles.previewLogoPlaceholder} />
-                    )}
+                    <LogoImage src={matchPreview.partner1.logoUrl} name={matchPreview.partner1.name} className={styles.previewLogo} width={40} height={40} title={matchPreview.partner1.name} />
                     
                     {/* Event name */}
                     <span className={styles.previewEventName}>
@@ -661,19 +650,7 @@ export default function QuickAddPage() {
                     </span>
                     
                     {/* Partner 2 (Away Team) logo */}
-                    {matchPreview.partner2.logoUrl ? (
-                      <Image
-                        src={matchPreview.partner2.logoUrl}
-                        alt={`${matchPreview.partner2.name} logo`}
-                        className={styles.previewLogo}
-                        width={40}
-                        height={40}
-                        title={matchPreview.partner2.name}
-                        unoptimized
-                      />
-                    ) : (
-                      <div className={styles.previewLogoPlaceholder} />
-                    )}
+                    <LogoImage src={matchPreview.partner2.logoUrl} name={matchPreview.partner2.name} className={styles.previewLogo} width={40} height={40} title={matchPreview.partner2.name} />
                   </div>
                 </div>
                 
@@ -855,19 +832,7 @@ export default function QuickAddPage() {
                     </span>
                     
                     {/* Partner logo */}
-                    {partnerEventPreview.partner.logoUrl ? (
-                      <Image
-                        src={partnerEventPreview.partner.logoUrl}
-                        alt={`${partnerEventPreview.partner.name} logo`}
-                        className={styles.previewLogo}
-                        width={40}
-                        height={40}
-                        title={partnerEventPreview.partner.name}
-                        unoptimized
-                      />
-                    ) : (
-                      <div className={styles.previewLogoPlaceholder} />
-                    )}
+                    <LogoImage src={partnerEventPreview.partner.logoUrl} name={partnerEventPreview.partner.name} className={styles.previewLogo} width={40} height={40} title={partnerEventPreview.partner.name} />
                     
                     {/* Event name */}
                     <span className={styles.previewEventName}>

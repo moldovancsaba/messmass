@@ -140,8 +140,8 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 146 | `components/` |
-| **Utility Modules** | 295 | `lib/` |
+| **UI Components** | 147 | `components/` |
+| **Utility Modules** | 297 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -166,8 +166,8 @@ largest, and the ones to read first:
 | `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
 | `hooks/useAdminAuth.ts` | 23 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 271 |
+| `components/LogoImage.tsx` | 20 | 32 |
 | `lib/report-calculator.ts` | 20 | 1023 |
-| `lib/mongoose-v3.ts` | 20 | 66 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing

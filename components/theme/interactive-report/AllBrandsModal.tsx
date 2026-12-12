@@ -6,6 +6,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { getBrandCluster, BrandClusterId } from '@/lib/brandEntityClustering';
 import { CommercialBrandStat } from './ExecutivePodiumGrid';
 import styles from './interactive-report.module.css';
+import LogoImage from '@/components/LogoImage';
 
 interface AllBrandsModalProps {
   isOpen: boolean;
@@ -162,15 +163,7 @@ export default function AllBrandsModal({
                 title={`Click to inspect ${b.brand}`}
               >
                 <div className={styles.modalEntityThumb}>
-                  {b.logoUrl ? (
-                    <img
-                      src={b.logoUrl}
-                      alt={b.brand}
-                      className={styles.modalEntityThumbImg}
-                    />
-                  ) : (
-                    <span className={styles.gdsBody}>🏷️</span>
-                  )}
+                  <LogoImage src={b.logoUrl} name={b.brand} className={styles.modalEntityThumbImg} />
                 </div>
 
                 <div className={styles.modalEntityBody}>

@@ -9,6 +9,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import styles from './PartnerSelector.module.css';
+import LogoImage from '@/components/LogoImage';
 
 // WHAT: Type definitions for partner data
 // WHY: Type safety for partner selection and display (with centralized club logos)
@@ -151,20 +152,7 @@ export default function PartnerSelector({
     return (
       <div className={styles.chipContainer}>
         <div className={`${styles.partnerChip} ${disabled ? styles.disabled : ''}`}>
-          {selectedPartner.logoUrl ? (
-            <Image
-              src={selectedPartner.logoUrl}
-              alt=""
-              width={20}
-              height={20}
-              className={styles.chipLogo}
-              unoptimized
-            />
-          ) : (
-            <span className={styles.chipEmoji}>
-              {selectedPartner.showEmoji !== false ? selectedPartner.emoji : ''}
-            </span>
-          )}
+          <LogoImage src={selectedPartner.logoUrl} name={selectedPartner.name} alt="" width={20} height={20} className={styles.chipLogo} />
           <span className={styles.chipLabel} title={selectedPartner.name}>
             {selectedPartner.name}
           </span>
@@ -216,20 +204,7 @@ export default function PartnerSelector({
               onClick={(e) => handleSelectPartner(e, partner._id)}
               onMouseEnter={() => setFocusedIndex(index)}
             >
-              {partner.logoUrl ? (
-                <Image
-                  src={partner.logoUrl}
-                  alt=""
-                  width={24}
-                  height={24}
-                  className={styles.partnerLogo}
-                  unoptimized
-                />
-              ) : (
-                <span className={styles.partnerEmoji}>
-                  {partner.showEmoji !== false ? partner.emoji : ''}
-                </span>
-              )}
+              <LogoImage src={partner.logoUrl} name={partner.name} alt="" width={24} height={24} className={styles.partnerLogo} />
               <span className={styles.partnerName}>{partner.name}</span>
             </div>
           ))}

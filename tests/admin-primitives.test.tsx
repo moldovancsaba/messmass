@@ -33,7 +33,10 @@ describe('WorkspaceHeader', () => {
     expect(html).toContain('Ferencváros');
     expect(html).toContain('Partners');
     expect(html).toContain('12 matches');
-    expect(html).toContain('⚽');
+    // no logo: the standard circle with the initial, not the emoji
+    expect(html).toContain('data:image/svg+xml');
+    expect(html).toContain('%3EF%3C');
+    expect(html).not.toContain('⚽');
     expect(html).toContain('>Edit</button>');
     expect(html).toContain('>Add</button>');
   });
@@ -53,10 +56,10 @@ describe('WorkspaceHeader', () => {
     expect(html).not.toContain('⚽');
   });
 
-  it('renders no action group and no media slot when nothing is given', () => {
+  it('renders no action group, and the standard circle where the logo would be, when nothing is given', () => {
     const html = renderToStaticMarkup(<WorkspaceHeader title="Bare" />);
     expect(html).not.toContain('<button');
-    expect(html).not.toContain('<img');
+    expect(html).toContain('data:image/svg+xml');
   });
 });
 

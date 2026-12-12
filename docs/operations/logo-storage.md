@@ -58,3 +58,7 @@ verified through its public address. The dead imgbb link of OTP Bank - PICK Szeg
 and the full R2 media migration: [r2-image-storage.md](r2-image-storage.md), camera `docs/LOGO_STORAGE.md`, camera#305 and camera#306.
 
 See also camera `docs/LOGO_STORAGE.md`.
+
+## When there is no logo
+
+A missing logo, or one that cannot be loaded, is shown as a solid circle with the first letter of the name. The mark is generated in `lib/logoFallback.ts` (`fallbackLogoSvg`, `fallbackLogoSrc`, `logoOrFallback`) and drawn by `components/LogoImage.tsx`; use that component for any new place that shows a logo. The circle is never written to a partner, club or brand record, so the record stays without a logo until a real one is collected. Pages that manage logos (Club Logos, Brand Assets) keep their "missing" notice on purpose.

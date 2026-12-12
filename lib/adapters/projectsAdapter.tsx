@@ -11,6 +11,7 @@ import { ProjectDTO } from '../types/api';
 import type { AdminEntityConfig } from '@/lib/adminEntitySystem';
 import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
+import LogoImage from '@/components/LogoImage';
 
 export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
   entityKey: 'project',
@@ -235,47 +236,23 @@ export const projectsAdapter: AdminPageAdapter<ProjectDTO> = {
                   </span>
                 )}
                 
-                {project.partner1?.logoUrl ? (
-                  <Image
-                    src={project.partner1.logoUrl}
-                    alt={`${project.partner1.name} logo`}
-                    width={32}
-                    height={32}
-                    title={project.partner1.name}
-                    unoptimized
-                  />
+                {project.partner1 ? (
+                  <LogoImage src={project.partner1.logoUrl} name={project.partner1.name} width={32} height={32} title={project.partner1.name} />
                 ) : null}
                 
                 <Link href={`/admin/events/${project._id}`} className="adapter-primary-field">
                   {project.eventName}
                 </Link>
                 
-                {project.partner2?.logoUrl ? (
-                  <Image
-                    src={project.partner2.logoUrl}
-                    alt={`${project.partner2.name} logo`}
-                    width={32}
-                    height={32}
-                    title={project.partner2.name}
-                    unoptimized
-                  />
+                {project.partner2 ? (
+                  <LogoImage src={project.partner2.logoUrl} name={project.partner2.name} width={32} height={32} title={project.partner2.name} />
                 ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 {project.organization ? (
                   <span className="badge badge-primary flex items-center gap-1">
-                    {project.organization.logoUrl ? (
-                      <Image
-                        src={project.organization.logoUrl}
-                        alt={`${project.organization.name} logo`}
-                        width={14}
-                        height={14}
-                        unoptimized
-                      />
-                    ) : (
-                      <span aria-hidden="true">🏆</span>
-                    )}
+                    <LogoImage src={project.organization.logoUrl} name={project.organization.name} width={14} height={14} />
                     {project.organization.name}
                   </span>
                 ) : (

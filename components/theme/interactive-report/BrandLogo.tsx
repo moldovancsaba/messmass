@@ -2,6 +2,7 @@
 /* eslint-disable react/forbid-dom-props */
 
 import React, { useState } from 'react';
+import LogoImage from '@/components/LogoImage';
 
 interface BrandLogoProps {
   brand: string;
@@ -24,7 +25,6 @@ export default function BrandLogo({
   darkLogoUrl,
   className,
   size = 38,
-  accentColor,
 }: BrandLogoProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -69,8 +69,6 @@ export default function BrandLogo({
   }
 
   // 2. Fallback: Clean, dignified typographic brand wordmark
-  const initial = brand.trim().charAt(0).toUpperCase();
-  const badgeColor = accentColor || '#1e293b';
 
   return (
     <div
@@ -90,24 +88,7 @@ export default function BrandLogo({
       }}
       title={`${brand} (Official logo pending upload in Settings)`}
     >
-      <span
-        style={{
-          width: '22px',
-          height: '22px',
-          borderRadius: '4px',
-          background: badgeColor,
-          color: '#ffffff',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '11px',
-          fontWeight: 800,
-          fontFamily: 'sans-serif',
-          flexShrink: 0,
-        }}
-      >
-        {initial}
-      </span>
+      <LogoImage name={brand} alt="" width={22} height={22} style={{ width: '22px', height: '22px', flexShrink: 0 }} />
       <span
         style={{
           fontSize: '11px',

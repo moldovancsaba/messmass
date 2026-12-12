@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { AdminPageAdapter } from '../adminDataAdapters';
 import type { AdminEntityConfig } from '@/lib/adminEntitySystem';
+import LogoImage from '@/components/LogoImage';
 
 export interface OrganizationDTO {
   _id: string;
@@ -171,18 +172,7 @@ export const organizationsAdapter: AdminPageAdapter<OrganizationDTO> = {
           const logo = org.logoUrl || (typeof org.metadata?.logoUrl === 'string' ? org.metadata.logoUrl : '');
           return (
             <div className="flex items-center gap-2">
-              {logo ? (
-                <Image
-                  src={logo}
-                  alt={`${org.name} logo`}
-                  width={32}
-                  height={32}
-                  className="adapter-logo"
-                  unoptimized
-                />
-              ) : (
-                <span>{org.metadata?.emoji || '🏢'}</span>
-              )}
+              <LogoImage src={logo} name={org.name} width={32} height={32} className="adapter-logo" />
               <Link href={`/admin/organizations/${org._id}`} className="adapter-primary-field">
                 {org.name}
               </Link>
@@ -214,18 +204,7 @@ export const organizationsAdapter: AdminPageAdapter<OrganizationDTO> = {
       const logo = org.logoUrl || (typeof org.metadata?.logoUrl === 'string' ? org.metadata.logoUrl : '');
       return (
         <div className="flex items-center gap-2">
-          {logo ? (
-            <Image
-              src={logo}
-              alt={`${org.name} logo`}
-              width={28}
-              height={28}
-              className="adapter-logo"
-              unoptimized
-            />
-          ) : (
-            <span>{org.metadata?.emoji || '🏢'}</span>
-          )}
+          <LogoImage src={logo} name={org.name} width={28} height={28} className="adapter-logo" />
           <Link href={`/admin/organizations/${org._id}`} className="adapter-primary-field">
             {org.name}
           </Link>

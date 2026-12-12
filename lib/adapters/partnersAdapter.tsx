@@ -10,6 +10,7 @@ import { AdminPageAdapter } from '../adminDataAdapters';
 import { PartnerResponse } from '../partner.types';
 import type { AdminEntityConfig } from '@/lib/adminEntitySystem';
 import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
+import LogoImage from '@/components/LogoImage';
 
 export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
   entityKey: 'partner',
@@ -190,18 +191,7 @@ export const partnersAdapter: AdminPageAdapter<PartnerResponse> = {
         width: '80px',
         mobile: { behavior: 'hidden' },
         render: (partner) =>
-          partner.logoUrl ? (
-            <Image
-              src={partner.logoUrl}
-              alt={`${partner.name} logo`}
-              width={60}
-              height={60}
-              className="adapter-logo"
-              unoptimized
-            />
-          ) : (
-            <span className="adapter-empty-value">—</span>
-          ),
+          <LogoImage src={partner.logoUrl} name={partner.name} width={60} height={60} className="adapter-logo" />,
       },
       {
         key: 'name',

@@ -4,6 +4,7 @@
 
 import React, { useMemo } from 'react';
 import styles from './executive-view.module.css';
+import LogoImage from '@/components/LogoImage';
 
 export interface CommercialBrandStat {
   brand: string;
@@ -133,11 +134,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #2: ${brand2.brand} (${brand2.count} appearances) - Click for details`}
               >
                 <div className={styles.pedestalLogoCircle}>
-                  {brand2.logoUrl ? (
-                    <img src={brand2.logoUrl} alt={brand2.brand} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>🥈</span>
-                  )}
+                  <LogoImage src={brand2.logoUrl} name={brand2.brand} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.pedestalName}>{brand2.brand}</span>
                 <span className={styles.pedestalCount}>{brand2.count.toLocaleString()}</span>
@@ -158,11 +155,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #1: ${brand1.brand} (${brand1.count} appearances) - Click for details`}
               >
                 <div className={`${styles.pedestalLogoCircle} ${styles.pedestalLogoGold}`}>
-                  {brand1.logoUrl ? (
-                    <img src={brand1.logoUrl} alt={brand1.brand} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>👑</span>
-                  )}
+                  <LogoImage src={brand1.logoUrl} name={brand1.brand} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={`${styles.pedestalName} ${styles.pedestalNameGold}`}>
                   {brand1.brand}
@@ -187,11 +180,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #3: ${brand3.brand} (${brand3.count} appearances) - Click for details`}
               >
                 <div className={styles.pedestalLogoCircle}>
-                  {brand3.logoUrl ? (
-                    <img src={brand3.logoUrl} alt={brand3.brand} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>🥉</span>
-                  )}
+                  <LogoImage src={brand3.logoUrl} name={brand3.brand} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.pedestalName}>{brand3.brand}</span>
                 <span className={styles.pedestalCount}>{brand3.count.toLocaleString()}</span>
@@ -247,11 +236,7 @@ export default function ExecutivePodiumGrid({
               >
                 <span className={styles.rankNumber}>{hasBrandPodium ? idx + 4 : idx + 1}</span>
                 <div className={styles.rowLogoWrap}>
-                  {b.logoUrl ? (
-                    <img src={b.logoUrl} alt={b.brand} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.rowEmoji}>🏷️</span>
-                  )}
+                  <LogoImage src={b.logoUrl} name={b.brand} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.rowName}>{b.brand}</span>
                 <div className={styles.rowBarContainer}>
@@ -314,11 +299,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #2: ${club2.partnerName || club2.club} (Click to inspect selfies)`}
               >
                 <div className={styles.pedestalLogoCircle}>
-                  {club2.logoUrl ? (
-                    <img src={club2.logoUrl} alt={club2.club} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>🥈</span>
-                  )}
+                  <LogoImage src={club2.logoUrl} name={club2.club} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.pedestalName}>{club2.partnerName || club2.club}</span>
                 <span className={styles.pedestalCount}>{club2.count.toLocaleString()}</span>
@@ -339,11 +320,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #1: ${club1.partnerName || club1.club} (Click to inspect selfies)`}
               >
                 <div className={`${styles.pedestalLogoCircle} ${styles.pedestalLogoGold}`}>
-                  {club1.logoUrl ? (
-                    <img src={club1.logoUrl} alt={club1.club} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>👑</span>
-                  )}
+                  <LogoImage src={club1.logoUrl} name={club1.club} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={`${styles.pedestalName} ${styles.pedestalNameGold}`}>
                   {club1.partnerName || club1.club}
@@ -368,11 +345,7 @@ export default function ExecutivePodiumGrid({
                 title={`Rank #3: ${club3.partnerName || club3.club} (Click to inspect selfies)`}
               >
                 <div className={styles.pedestalLogoCircle}>
-                  {club3.logoUrl ? (
-                    <img src={club3.logoUrl} alt={club3.club} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.pedestalEmoji}>🥉</span>
-                  )}
+                  <LogoImage src={club3.logoUrl} name={club3.club} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.pedestalName}>{club3.partnerName || club3.club}</span>
                 <span className={styles.pedestalCount}>{club3.count.toLocaleString()}</span>
@@ -428,11 +401,7 @@ export default function ExecutivePodiumGrid({
               >
                 <span className={styles.rankNumber}>{hasClubPodium ? idx + 4 : idx + 1}</span>
                 <div className={styles.rowLogoWrap}>
-                  {c.logoUrl ? (
-                    <img src={c.logoUrl} alt={c.club} className={styles.pedestalLogoImg} />
-                  ) : (
-                    <span className={styles.rowEmoji}>🛡️</span>
-                  )}
+                  <LogoImage src={c.logoUrl} name={c.club} className={styles.pedestalLogoImg} />
                 </div>
                 <span className={styles.rowName}>{c.partnerName || c.club}</span>
                 <div className={styles.rowBarContainer}>
