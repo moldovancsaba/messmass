@@ -11,7 +11,9 @@ describe('resolveSportIcon', () => {
     expect(resolveSportIcon('Ice Hockey')).toBe('🏒');
     expect(resolveSportIcon('Handball')).toBe('🤾');
     expect(resolveSportIcon('darts')).toBe('🎯');
-    expect(resolveSportIcon('motor')).toBe('🏍️');
+    expect(resolveSportIcon('motogp')).toBe('🏍️');
+    // a bare "motor" now reads as motorsport, as in the shared design system's table (it was the motorbike before)
+    expect(resolveSportIcon('motor')).toBe('🏎️');
     expect(resolveSportIcon('motorsport')).toBe('🏎️');
     expect(resolveSportIcon('volleyball')).toBe('🏐');
     expect(resolveSportIcon('euro_qualification_volleyball_men')).toBe('🏐');
@@ -22,7 +24,8 @@ describe('resolveSportIcon', () => {
     expect(resolveSportIcon('artistic_swimming')).toBe('🏊‍♀️');
     expect(resolveSportIcon('karate')).toBe('🥋');
     expect(resolveSportIcon('Pickleball')).toBe('🎾');
-    expect(resolveSportIcon('music')).toBe('🎸');
+    // music uses the shared table's emoji, the same one ClassScout shows (it was a guitar before)
+    expect(resolveSportIcon('music')).toBe('🎵');
     expect(resolveSportIcon('Multi-Sport')).toBe('🏅');
   });
 
