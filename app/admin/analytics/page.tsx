@@ -61,11 +61,11 @@ export default function AnalyticsHomePage() {
         <AnalyticsSectionCard
           accentColor="var(--mm-chart-teal)"
           title="Analytics now has one home"
-          subtitle="Legacy routes remain reachable, but they now resolve back into this analytics workspace structure."
+          subtitle="Older analytics links still open, and lead back to this workspace."
         >
           <div className={styles.summaryCard}>
             <p className={styles.summaryMeta}>Visible destinations are filtered by your current role.</p>
-            <p className={styles.summaryMeta}>Shared KPI, card, filter, and state patterns are now the target grammar for the analytics workspace.</p>
+            <p className={styles.summaryMeta}>The analytics pages share one set of KPI, card, filter, and state patterns.</p>
           </div>
         </AnalyticsSectionCard>
       </div>

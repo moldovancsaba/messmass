@@ -198,10 +198,7 @@ async function enrichCluster(clusterName: string, uri: string, apply = false) {
       ? Math.min(100, Math.round((attendance / venue.capacity) * 1000) / 10)
       : null;
 
-    const totalFans = Number(p.stats?.totalFans || p.stats?.allImages || 0);
-    const visualCaptureRate = attendance > 0 && totalFans > 0
-      ? Math.min(100, Math.round((totalFans / attendance) * 1000) / 10)
-      : null;
+    // The photo reach is worked out when a report is read (fans per 100 attendees, lib/attendanceRate.ts); no capped rate is stored (audit MS-036).
 
     // Fields to update
     const updateDoc: Record<string, any> = {
@@ -215,7 +212,6 @@ async function enrichCluster(clusterName: string, uri: string, apply = false) {
         'stats.venueCity': venue.city,
         'stats.venueIsIndoor': venue.isIndoor,
         'stats.capacityUtilizationRate': capacityUtilizationRate,
-        'stats.visualCaptureRate': visualCaptureRate,
         venue: {
           id: venue.id,
           name: venue.name,
@@ -230,7 +226,7 @@ async function enrichCluster(clusterName: string, uri: string, apply = false) {
           outcome,
           attendance,
           sport: override.sport || venue.primarySport,
-          kickoffTime: override.kickoffTime || '17:00',
+          kickoffTime: override.kickoffTime ?? null, // never a made-up 17:00 (audit MS-013)
         },
       },
     };

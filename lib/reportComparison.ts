@@ -134,5 +134,6 @@ export function headlineSummary(
   const above = comparisons.filter((c) => c.direction === 'up').length;
   if (above === 0) return null;
   const who = references.partnerName ? `${references.partnerName}'s` : 'the partner\u2019s';
-  return `${above} key ${above === 1 ? 'figure' : 'figures'} above ${who} average of earlier events`;
+  const n = comparisons.length;
+  return `${above} of ${n} compared key ${n === 1 ? 'figure' : 'figures'} above ${who} average of earlier events`;
 }

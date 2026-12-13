@@ -302,14 +302,13 @@ function generateOpportunityInsights(aggregate: AnalyticsAggregate): Insight[] {
       category: 'opportunity',
       priority: 'medium',
       title: `Merchandise penetration at ${merchPenetration.toFixed(0)}% — growth potential`,
-      message: `Only ${merchPenetration.toFixed(0)}% of ${aggregate.fanMetrics.totalFans} fans purchased merchandise. Industry average is 50-60%.`,
+      message: `${merchPenetration.toFixed(0)}% of the ${aggregate.fanMetrics.totalFans} fans counted were recorded with merchandise.`,
       metrics: ['merchandisePenetration', 'totalFans'],
       confidence: 0.7,
       impact: 'neutral',
-      recommendation: `Improve merchandise visibility and variety. Potential revenue uplift: €${((aggregate.fanMetrics.totalFans * 0.2 * 30)).toFixed(0)} (20% increase at €30/fan)`,
+      recommendation: 'Improve merchandise visibility and variety.',
       context: {
         current: merchPenetration,
-        baseline: 50, // Industry average
       },
     });
   }

@@ -18,6 +18,17 @@ import type { AnalyticsAggregate } from './analytics.types';
 
 const LAST_RUN_KEY = 'analytics_aggregation_last_run';
 const MAX_PROJECTS_PER_RUN = 200;
+
+/**
+ * Where the next run starts. A run takes at most MAX_PROJECTS_PER_RUN changed events, oldest change first; when it took that many,
+ * more may be waiting, so the marker moves only to the last change handled (audit MS-033). Moving it to "now" skipped every change
+ * above the cap for good. If that does not move it forward (a whole batch changed in one instant), it moves to now as before.
+ */
+export function nextWatermark(handled: ReadonlyArray<object>, since: Date, runAt: Date): Date {
+  if (handled.length < MAX_PROJECTS_PER_RUN) return runAt;
+  const last = new Date(String((handled[handled.length - 1] as { updatedAt?: unknown } | undefined)?.updatedAt));
+  return Number.isFinite(last.getTime()) && last > since && last < runAt ? last : runAt;
+}
 const BATCH_SIZE = 50;
 
 export interface EventAggregationResult {
@@ -67,6 +78,7 @@ export async function runEventAggregation(
     .sort({ updatedAt: 1 })
     .limit(MAX_PROJECTS_PER_RUN)
     .toArray();
+  const watermark = nextWatermark(projects, since, runAt);
 
   // WHAT: Stored events calculated with an older formula are recalculated too, changed or not (at most one per event, so no cap).
   const outdated = await db
@@ -80,7 +92,7 @@ export async function runEventAggregation(
   }
 
   if (projects.length === 0) {
-    await setLastRunTime(db, runAt);
+    await setLastRunTime(db, watermark);
     return {
       projectsFound: 0, projectsProcessed: 0, projectsSkipped: 0,
       aggregatesWritten: 0, aggregatesUnchanged: 0,
@@ -142,7 +154,7 @@ export async function runEventAggregation(
     unchanged += Math.max(0, (result.matchedCount ?? 0) - (result.modifiedCount ?? 0));
   }
 
-  await setLastRunTime(db, runAt);
+  await setLastRunTime(db, watermark);
 
   return {
     projectsFound: projects.length,

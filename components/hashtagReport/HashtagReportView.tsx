@@ -162,9 +162,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
           </section>
 
           <div className={styles.columns}>
-            <Bars title="Gender" counts={withUnknown(photos.genders, photos.people.measured)} note={sentence(calculated.maleShare, 'are men')} />
-            <Bars title="Age groups" counts={withUnknown(photos.ageGroups, photos.people.measured)} />
-            <Bars title="Emotions" counts={withUnknown(photos.emotions, photos.people.measured)} note={sentence(calculated.smilingShare, 'are smiling')} />
+            <Bars title="Gender (Camera photos)" counts={withUnknown(photos.genders, photos.people.measured)} note={sentence(calculated.maleShare, 'are men')} />
+            <Bars title="Age groups (Camera photos)" counts={withUnknown(photos.ageGroups, photos.people.measured)} />
+            <Bars title="Emotions (Camera photos)" counts={withUnknown(photos.emotions, photos.people.measured)} note={sentence(calculated.smilingShare, 'are smiling')} />
           </div>
           <div className={styles.columns}>
             <Names title="Brands Seen" list={photos.brands} note="Fan photos where the brand name was read" />
@@ -186,9 +186,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
                 </div>
               </section>
               <div className={styles.columns}>
-                <Bars icon="👥" title="Gender" counts={withUnknown(drive.genders, drive.people)} note={drive.analysed > 0 ? `${fmt(drive.people)} people in ${fmt(drive.analysed)} analysed photos` : undefined} />
-                <Bars icon="🎂" title="Age groups" counts={withUnknown(drive.ageGroups, drive.people)} />
-                <Bars icon="😊" title="Emotions" counts={withUnknown(drive.emotions, drive.people)} />
+                <Bars icon="👥" title="Gender (photo library)" counts={withUnknown(drive.genders, drive.people)} note={drive.analysed > 0 ? `${fmt(drive.people)} people in ${fmt(drive.analysed)} analysed photos` : undefined} />
+                <Bars icon="🎂" title="Age groups (photo library)" counts={withUnknown(drive.ageGroups, drive.people)} />
+                <Bars icon="😊" title="Emotions (photo library)" counts={withUnknown(drive.emotions, drive.people)} />
               </div>
               <div className={styles.columns}>
                 <Names icon="🏷️" title="Brands Seen" list={drive.brands} note="Photos where the brand name was read" />

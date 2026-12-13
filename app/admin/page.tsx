@@ -84,7 +84,7 @@ export default function AdminPage() {
     <>
       <UnifiedAdminHeroWithSearch
         title="Admin Workspace"
-        subtitle={`Welcome back, ${user.name}. Use the canonical operations, entities, reports, data, analytics, and system areas below.`}
+        subtitle={`Welcome back, ${user.name}. Use the operations, entities, reports, data, analytics, and system areas below.`}
         showSearch
         searchValue={term}
         onSearchChange={setTerm}

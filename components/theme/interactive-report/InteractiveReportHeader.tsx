@@ -258,7 +258,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
             </span>
             {summary.hostessPhotos > 0 && summary.selfies > 0 && (
               <span className={styles.kpiSubtext}>
-                {summary.hostessShare}% Hostess • {summary.selfieShare}% Fan Selfies
+                {summary.hostessShare}% Hostess • {summary.selfieShare}% other (selfies, remote or no recorded source)
               </span>
             )}
           </div>

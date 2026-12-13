@@ -60,10 +60,8 @@ export default function MatchOutcomesChart({ matches, scopeType, partnerName, an
         } else if (isAway) {
           if (outcome === 'away_win') cw++;
           else cl++;
-        } else {
-          if (outcome === 'home_win') cw++;
-          else cl++;
         }
+        // The partner is on neither side of the name: who won for the partner is not known, so the match is not counted (audit MS-029)
       }
       const total = cw + dr + cl || 1;
       return {

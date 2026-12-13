@@ -69,7 +69,7 @@ describe('KPI reference values only from real stored figures (register 664)', ()
     const same = { text: 'Same as partner avg', direction: 'same' as const, detail: '' };
     expect(headlineSummary([], { partnerName: 'Alba', events: 4 })).toBeNull();
     expect(headlineSummary([same], { partnerName: 'Alba', events: 4 })).toBeNull();
-    expect(headlineSummary([up], { partnerName: 'Alba', events: 4 })).toBe("1 key figure above Alba's average of earlier events");
-    expect(headlineSummary([up, same, up], { partnerName: 'Alba', events: 4 })).toBe("2 key figures above Alba's average of earlier events");
+    expect(headlineSummary([up], { partnerName: 'Alba', events: 4 })).toBe("1 of 1 compared key figure above Alba's average of earlier events");
+    expect(headlineSummary([up, same, up], { partnerName: 'Alba', events: 4 })).toBe("2 of 3 compared key figures above Alba's average of earlier events");
   });
 });

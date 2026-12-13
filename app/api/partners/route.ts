@@ -1,6 +1,7 @@
 // WHAT: API endpoint for partners - GET (list partners) and PUT (update partner data)
 // WHY: Handle both listing partners for admin and saving partner-level content changes
 
+import { partnerEventCount } from '@/lib/partnerUsage';
 import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
@@ -488,6 +489,15 @@ export async function DELETE(request: NextRequest) {
 
     const client = await clientPromise;
     const db = client.db(config.dbName);
+
+    // Refused while events use the partner: nothing is deleted, the events are listed by their count (owner answer 785)
+    const usedBy = await partnerEventCount(db, partnerId);
+    if (usedBy > 0) {
+      return NextResponse.json(
+        { success: false, error: `This partner is used by ${usedBy} ${usedBy === 1 ? 'event' : 'events'}. Move those events to another partner first; nothing was deleted.`, usedBy },
+        { status: 409 }
+      );
+    }
 
     const result = await db.collection('partners').deleteOne({
       _id: new ObjectId(partnerId)

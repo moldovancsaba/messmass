@@ -345,7 +345,7 @@ export const adminNavSections: AdminNavSection[] = [
   {
     key: 'system',
     title: 'System',
-    description: 'Manage access, public front-door publishing, and runtime cache.',
+    description: 'Manage access, public pages, and the cache.',
     items: [
       {
         navKey: 'users',
