@@ -17,6 +17,7 @@ import { getAdminUser } from './auth';
 import { currentPageGrants, hasAnyEditGrant } from './pageAccess';
 import { getStakeholderSession, type StakeholderSessionData } from './auth/stakeholderSession';
 import type { StakeholderRole } from './stakeholderGrants';
+import { extractOrganiserIdsFromRoles } from './sportStructure';
 
 function unauthorized(message: string): NextResponse {
   return NextResponse.json(
@@ -353,9 +354,14 @@ export async function hasProjectWriteGrant(editSlug: string, projectId: string):
 //     than EVENT_EDITOR_WRITABLE_FIELDS; the route applies that when `isAdmin`
 //     is false. `projectId` must be the 24-hex form (see hasProjectWriteGrant).
 // WHAT: Collect all organization ids associated with a project as organiser/federation.
-// WHY: Owner decision 808 — saving an event's figures is limited to admins and
+// WHY: Owner decisions 804 & 808 — saving an event's figures is limited to admins and
 //     its organisers (plus holders of the project's edit link/password grant).
+//     When explicit `roles` are present (e.g. FIBA owner + MKOSZ co_organiser),
+//     only organiser roles qualify; sponsors stay on the separate sponsorship layer.
 function projectOrganiserOrgIds(project: Record<string, unknown>): string[] {
+  const fromRoles = extractOrganiserIdsFromRoles(project.roles);
+  if (fromRoles.length > 0) return fromRoles;
+
   const ids = new Set<string>();
   if (project.organizationId) ids.add(String(project.organizationId));
   if (project.federationOrganizationId) ids.add(String(project.federationOrganizationId));
@@ -394,7 +400,7 @@ export async function requireProjectWriteAccess(
 
   const project = await db.collection('projects').findOne(
     { _id: new ObjectId(projectId) },
-    { projection: { editSlug: 1, organizationId: 1, federationOrganizationId: 1, organizationIds: 1 } }
+    { projection: { editSlug: 1, organizationId: 1, federationOrganizationId: 1, organizationIds: 1, roles: 1 } }
   );
 
   if (user && project && Array.isArray(user.organizationIds) && user.organizationIds.length > 0) {

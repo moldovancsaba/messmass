@@ -259,27 +259,8 @@ export default function QuickAddPage() {
         eventName: preview.eventName,
         eventDate: preview.eventDate,
         hashtags: preview.hashtags,
-        stats: {
-          // Initialize with zeros
-          remoteImages: 0,
-          hostessImages: 0,
-          selfies: 0,
-          female: 0,
-          male: 0,
-          genAlpha: 0,
-          genYZ: 0,
-          genX: 0,
-          boomer: 0,
-          indoor: 0,
-          outdoor: 0,
-          stadium: 0,
-          merched: 0,
-          jersey: 0,
-          scarf: 0,
-          flags: 0,
-          baseballCap: 0,
-          other: 0,
-        },
+        // Step 3 (PLAN.md): new events start empty instead of seeding synthetic 0s.
+        stats: {},
       });
 
       if (!data.success) {
@@ -461,27 +442,8 @@ export default function QuickAddPage() {
         hashtags: partnerEventPreview.hashtags,
         categorizedHashtags: partnerEventPreview.categorizedHashtags,
         partner1Id: partnerEventPreview.partner._id,  // WHAT: Organizer reference
-        stats: {
-          // Initialize with zeros
-          remoteImages: 0,
-          hostessImages: 0,
-          selfies: 0,
-          female: 0,
-          male: 0,
-          genAlpha: 0,
-          genYZ: 0,
-          genX: 0,
-          boomer: 0,
-          indoor: 0,
-          outdoor: 0,
-          stadium: 0,
-          merched: 0,
-          jersey: 0,
-          scarf: 0,
-          flags: 0,
-          baseballCap: 0,
-          other: 0,
-        },
+        // Step 3 (PLAN.md): new events start empty instead of seeding synthetic 0s.
+        stats: {},
       });
 
       if (!data.success) {

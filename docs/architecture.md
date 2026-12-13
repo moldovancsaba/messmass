@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 148 | `components/` |
-| **Utility Modules** | 302 | `lib/` |
+| **Utility Modules** | 305 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -156,7 +156,7 @@ largest, and the ones to read first:
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 114 | 112 |
 | `lib/logger.ts` | 108 | 392 |
-| `lib/apiGuards.ts` | 99 | 427 |
+| `lib/apiGuards.ts` | 99 | 433 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/fanmassIntegration.ts` | 53 | 331 |
 | `lib/db.ts` | 53 | 17 |

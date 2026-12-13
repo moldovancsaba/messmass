@@ -381,15 +381,8 @@ export default function ProjectsPageUnified() {
     setIsCreatingProject(true);
     
     try {
-      const defaultStats = {
-        remoteImages: 0, hostessImages: 0, selfies: 0, indoor: 0, outdoor: 0, stadium: 0,
-        female: 0, male: 0, genAlpha: 0, genYZ: 0, genX: 0, boomer: 0, merched: 0,
-        jersey: 0, scarf: 0, flags: 0, baseballCap: 0, other: 0, approvedImages: 0,
-        rejectedImages: 0, visitQrCode: 0, visitShortUrl: 0, visitWeb: 0, visitFacebook: 0,
-        visitInstagram: 0, visitYoutube: 0, visitTiktok: 0, visitX: 0, visitTrustpilot: 0,
-        eventAttendees: 0, eventTicketPurchases: 0, eventResultHome: 0, eventResultVisitor: 0,
-        eventValuePropositionVisited: 0, eventValuePropositionPurchases: 0
-      };
+      // Step 3 (PLAN.md): new events start with empty stats so an unrecorded figure is never stored as 0.
+      const defaultStats: Record<string, number> = {};
       
       const payload = {
         eventName: newProjectData.eventName.trim(),
