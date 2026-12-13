@@ -51,6 +51,10 @@ Owner: Operations
 - **Changed (wording that claimed more than the data):** the merchandise insight no longer quotes an "industry average of 50-60%" or a euro uplift at 30 euro per fan (neither had a source); the comparison headline reads "N of M compared key figures above ... average"; the selfie split reads "other (selfies, remote or no recorded source)"; the hashtag report names the source in its Gender, Age and Emotions headings (Camera photos or photo library); four admin lines no longer use developer words (MS-019, MS-032, MS-035, MS-037, VF-050).
 - **Fixed (script, MS-013 and MS-036):** `scripts/enrich-matchday-analytics.ts` no longer stores a made-up 17:00 kick-off or a capped photo-reach rate; the figure is worked out when a report is read. The 39 stored defaults are not changed (that needs your consent).
 
+- **Fixed (audit CS-024):** two rebuilds of one event's photo summary can no longer write over each other: while one holds the lease the other answers 503 `SUMMARY_REBUILD_BUSY` and Fanmass resends; the admin summary page reads what is stored instead of failing.
+- **Fixed (audit RE-014):** a data block that a report template lists cannot be deleted: the app answers 409 with the template names and deletes nothing.
+- **Fixed (audit MS-034, MS-030):** an attendance above the capacity plus 10 % is left out of the matchday totals, no longer set to the capacity (which made a full house); the marketing card shows no opt-in or click-through rate where the part exceeds the whole, instead of 100 %.
+
 ### Data loss (same version)
 
 

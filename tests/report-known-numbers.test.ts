@@ -123,6 +123,17 @@ describe('matchday figures (hand-worked numbers)', () => {
     expect([a.homeWinRate, a.drawRate, a.awayWinRate]).toEqual([33.3, 33.3, 33.3]);
   });
 
+  it('leaves out a gate over the capacity plus 10 % instead of setting it to the capacity (audit MS-034)', () => {
+    // 11,000 at 10,000 seats is within the 10 % allowance and counts as it is; 20,000 at 10,000 seats cannot be right, so it is not counted at all
+    const over = computeMatchdayAnalytics([
+      match({ venueCapacity: 10000, attendance: 11000, outcome: 'home_win' }),
+      match({ venueCapacity: 10000, attendance: 20000, outcome: 'draw' }),
+    ]);
+    expect(over.totalGateAttendance).toBe(11000);
+    expect(over.attendanceWithCapacity).toBe(11000);
+    expect(over.totalVenueCapacity).toBe(10000);
+  });
+
   it('no share in the matchday figures is impossible', () => {
     expect(impossibleRates(a)).toEqual([]);
     expect(impossibleRates(computeMatchdayAnalytics([]))).toEqual([]);

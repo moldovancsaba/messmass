@@ -51,3 +51,11 @@ export async function templateUsers(db: Db, templateIds: string[]): Promise<Map<
   ]);
   return byId;
 }
+
+/** The report templates that list a data block. A block still in a template is not deleted (audit RE-014, owner rule: never delete without consent). */
+export async function templatesUsingBlock(db: Db, blockId: string): Promise<Array<{ _id: string; name: string }>> {
+  const wanted: Array<string | ObjectId> = [blockId];
+  if (ObjectId.isValid(blockId)) wanted.push(new ObjectId(blockId));
+  const rows = await db.collection('report_templates').find({ 'dataBlocks.blockId': { $in: wanted } }, { projection: { name: 1 } }).toArray();
+  return rows.map((row) => ({ _id: String(row._id), name: String(row.name ?? '') }));
+}

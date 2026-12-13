@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { templatesUsingBlock } from '@/lib/reportTemplateUsage';
 import { requireAdmin } from '@/lib/apiGuards';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
@@ -220,6 +221,19 @@ export async function DELETE(request: NextRequest) {
     const client = await clientPromise;
     const db = client.db(MONGODB_DB);
     const collection = db.collection('data_blocks');
+
+    // A block that a report template still lists is not deleted: the template would lose a part of its reports (audit RE-014)
+    const usedBy = await templatesUsingBlock(db, blockId);
+    if (usedBy.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `This block is used by ${usedBy.length} report ${usedBy.length === 1 ? 'template' : 'templates'} (${usedBy.slice(0, 5).map((t) => t.name).join(', ')}). Remove it from them first; nothing was deleted.`,
+          usedBy,
+        },
+        { status: 409 }
+      );
+    }
 
     const result = await collection.deleteOne({ _id: new ObjectId(blockId) });
 

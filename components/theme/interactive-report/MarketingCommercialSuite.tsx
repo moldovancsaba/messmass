@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable react/forbid-dom-props */
 
+import { consistentRate } from '@/lib/consistentRate';
 import React from 'react';
 import styles from './interactive-report.module.css';
 
@@ -69,16 +70,15 @@ export default function MarketingCommercialSuite({
   const effectiveOptIns = totalOptIns > 0 ? totalOptIns : 0;
   // WHAT: Registrations and marketing opt-ins are separate records; one never stands in for the other (owner answer 555-2).
   const effectiveRegistered = totalRegistered > 0 ? totalRegistered : 0;
-  const optInPct = effectiveRegistered > 0 && effectiveOptIns > 0
-    ? Math.min(Math.round((effectiveOptIns / effectiveRegistered) * 10000) / 100, 100)
-    : null;
+  // More opt-ins than registrations is not a share: no percentage is shown, never one capped at 100 (audit MS-030)
+  const optInShare = effectiveOptIns > 0 ? consistentRate(effectiveOptIns, effectiveRegistered) : null;
+  const optInPct = optInShare === null ? null : Math.round(optInShare * 100) / 100;
 
   // 2. Pop-up Performance (Empirical Digital Activation — never invent impressions)
   const bannerClicks = totalCtaClicks > 0 ? totalCtaClicks : 0;
   const bannerImpressions = effectiveRegistered > 0 ? effectiveRegistered : 0;
-  const popUpCtr = bannerImpressions > 0 && bannerClicks > 0
-    ? Math.min(Math.round((bannerClicks / bannerImpressions) * 1000) / 10, 100)
-    : null;
+  const popUpShare = bannerClicks > 0 ? consistentRate(bannerClicks, bannerImpressions) : null;
+  const popUpCtr = popUpShare === null ? null : Math.round(popUpShare * 10) / 10;
 
   // 3. Real Gender Breakdown (from measured face classifications)
   const male = genders?.male ?? 0;

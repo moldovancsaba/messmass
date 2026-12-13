@@ -543,7 +543,7 @@ export async function rebuildFanmassPhotoEventSummary(
 
   if (typeof (summariesCollection as any).findOneAndUpdate === 'function') {
     try {
-      await (summariesCollection as any).findOneAndUpdate(
+      const leased = await (summariesCollection as any).findOneAndUpdate(
         {
           eventId,
           $or: [
@@ -563,8 +563,18 @@ export async function rebuildFanmassPhotoEventSummary(
         },
         { upsert: false },
       );
-    } catch {
-      // Best-effort leasing on initial acquisition
+      // No document came back: either there is no summary yet (go on and create it) or another rebuild holds an unexpired lease.
+      // Writing anyway would put this scan, possibly older, over the other one (audit CS-024); answer "retry" and Fanmass's outbox resends.
+      if (!leased && typeof (summariesCollection as any).findOne === 'function') {
+        const holder = await (summariesCollection as any).findOne(
+          { eventId, calculationStatus: 'in_progress', leaseExpiresAt: { $gt: new Date() } },
+          { projection: { _id: 1 } },
+        );
+        if (holder) invalid(503, 'SUMMARY_REBUILD_BUSY', 'Another rebuild of this event\'s photo summary is running. Retry.');
+      }
+    } catch (error) {
+      // Best-effort leasing on initial acquisition, but a busy answer must reach the caller
+      if (record(error)?.code === 'SUMMARY_REBUILD_BUSY') throw error;
     }
   }
 

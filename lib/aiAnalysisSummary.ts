@@ -46,7 +46,12 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
       status: 'completed',
     });
     if (rawCount > 0) {
-      await rebuildFanmassPhotoEventSummary(eventId, { allowMissingProject: true });
+      try {
+        await rebuildFanmassPhotoEventSummary(eventId, { allowMissingProject: true });
+      } catch (error) {
+        // Another rebuild is running: read what it leaves, never fail the page (audit CS-024)
+        if ((error as { code?: string })?.code !== 'SUMMARY_REBUILD_BUSY') throw error;
+      }
       doc = await db.collection('ai_analysis_summaries').findOne(
         {
           eventId,

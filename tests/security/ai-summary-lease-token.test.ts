@@ -62,3 +62,36 @@ describe('ai_analysis_summaries distributed leasing (INV-003)', () => {
     expect(commitUpdate.$inc.version).toBe(1);
   });
 });
+
+describe('ai_analysis_summaries lease is honoured (audit CS-024)', () => {
+  async function rebuildWith(leaseResult: unknown, holder: unknown) {
+    jest.resetModules();
+    const eventId = new ObjectId().toHexString();
+    const updateOne = jest.fn(async () => ({ matchedCount: 1, modifiedCount: 1 }));
+    const summaries = { findOneAndUpdate: jest.fn(async () => leaseResult), findOne: jest.fn(async () => holder), updateOne };
+    const fakeDb = {
+      collection: (name: string) => {
+        if (name === 'ai_analysis_summaries') return summaries;
+        if (name === 'fanmass_camera_photo_analyses') return { aggregate: () => ({ toArray: async () => [] }), find: () => ({ toArray: async () => [] }) };
+        if (name === 'projects') return { findOne: async () => ({ _id: new ObjectId(eventId), stats: {} }) };
+        return { find: () => ({ toArray: async () => [] }), insertMany: jest.fn(), bulkWrite: jest.fn(async () => ({})) };
+      },
+    };
+    jest.doMock('@/lib/fanmassIntegration', () => ({ __esModule: true, getDb: jest.fn(async () => fakeDb), nowIso: () => new Date().toISOString() }));
+    jest.doMock('@/lib/fanmassMapping', () => ({ __esModule: true, pushEventStats: jest.fn(async () => {}) }));
+    const { rebuildFanmassPhotoEventSummary } = await import('@/lib/fanmassPhotoAnalyses');
+    return { eventId, updateOne, run: () => rebuildFanmassPhotoEventSummary(eventId) };
+  }
+
+  it('answers 503 and writes nothing while another rebuild holds the lease', async () => {
+    const { run, updateOne } = await rebuildWith(null, { _id: 'x' });
+    await expect(run()).rejects.toMatchObject({ status: 503, code: 'SUMMARY_REBUILD_BUSY' });
+    expect(updateOne).not.toHaveBeenCalled();
+  });
+
+  it('goes on and creates the summary when there is none yet (no document, no holder)', async () => {
+    const { run, updateOne, eventId } = await rebuildWith(null, null);
+    expect((await run()).eventId).toBe(eventId);
+    expect(updateOne).toHaveBeenCalledTimes(1);
+  });
+});

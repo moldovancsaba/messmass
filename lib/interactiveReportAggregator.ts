@@ -279,9 +279,10 @@ export function computeMatchdayAnalytics(matches: MatchItem[]): MatchdayAnalytic
   for (const m of matches) {
     const cap = m.venueCapacity && m.venueCapacity > 0 ? m.venueCapacity : 0;
     let att = m.attendance && m.attendance > 0 ? m.attendance : 0;
-    // Physical boundary invariant: attendance cannot exceed nominal venue capacity (+10% standing allowance)
+    // Attendance over the capacity plus a 10% standing allowance cannot be right. It is left out, as in the match list below; setting it to
+    // the capacity would invent a full house (audit MS-034).
     if (cap > 0 && att > cap * 1.1) {
-      att = cap;
+      att = 0;
     }
     if (att > 0) totalGateAttendance += att;
     if (cap > 0 && att > 0) {
