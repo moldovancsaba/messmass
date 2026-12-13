@@ -33,6 +33,11 @@ Owner: Operations
 - **Fixed:** a national-team volleyball match showed another sport's team crest; it now has a record of its own with the federation's crest. One event name typo corrected.
 - **Logos:** host records of one tournament reuse the tournament's logo, and one sponsor record has its own wordmark. Four records are still without a logo because no official logo could be fetched or identified; a person assigns those.
 
+### Figures held by tests (same version)
+
+- **Added:** `docs/features/features-metric-dictionary.md` says what every report figure means, and `tests/report-known-numbers.test.ts` holds hand-worked numbers for shares, per-100 counts, occupancy, approval and totals, with a check that no share can be above 100 % or below 0. No figure on a screen changes with this.
+- **Changed (no visible effect):** the photos-submitted rule is one function, `submittedPhotos` in `lib/eventTotals.ts`.
+
 ### Data loss (same version)
 
 

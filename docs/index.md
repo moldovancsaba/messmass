@@ -72,6 +72,7 @@ Task-oriented, end-user tutorials for creating and managing the core objects and
 - [features-hashtag-system.md](features/features-hashtag-system.md) — Hashtag system behavior and APIs.
 - [features-camera-photo-counters.md](features/features-camera-photo-counters.md) — The `camera_` counters camera sends per event (photos, people marked, journey): how they arrive, the catalog entries, the mapping to the existing variables, and what to know when building reports.
 - [features/features-reporting-builder.md](features/features-reporting-builder.md) — Reporting & Builder mode (clicker): variable inputs per chart on `/edit/[slug]`.
+- [features/features-metric-dictionary.md](features/features-metric-dictionary.md) — What every report figure means (unit, source, parts), and how to add one with a hand-worked test.
 
 ## Admin & Templates
 - [admin-end-user-guide.md](admin/admin-end-user-guide.md) — Canonical operator guide for Admin workflows and UI paths.

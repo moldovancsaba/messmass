@@ -1,6 +1,7 @@
 import clientPromise from '@/lib/mongodb';
 import { leagueEventsFilter } from './partnerEvents';
 import { per100Attendees } from '@/lib/attendanceRate';
+import { submittedPhotos } from '@/lib/eventTotals';
 import { escapeRegex } from './regex';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
@@ -504,12 +505,7 @@ export async function getScopedInteractiveReportData(
   for (const p of campaignProjects) {
     if (campaignNames.includes(p.eventName)) continue;
     const s = p.stats || {};
-    // The largest of the three stored views of the same photos: a total of 0 next to recorded approvals and refusals used to show 100% approved
-    const submitted = Math.max(
-      toCount(s.allImages),
-      toCount(s.approvedImages) + toCount(s.rejectedImages),
-      toCount(s.remoteImages) + toCount(s.hostessImages) + toCount(s.selfies),
-    );
+    const submitted = submittedPhotos(s);
     const isDirectScope = scopeType === 'partner' || scopeType === 'event' || scopeType === 'organization';
     if ((!submitted || submitted <= 0) && !isDirectScope) continue;
 

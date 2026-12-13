@@ -24,3 +24,21 @@ export function countedOnce<T extends object>(events: T[]): T[] {
     return !week || !names.has(MONTH_ROWS[week[1]]);
   });
 }
+
+/** A stored count: anything that is not a finite positive number counts as 0. */
+function count(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
+ * Photos submitted for an event: the largest of the three stored views of the same photos (all, approved + rejected,
+ * remote + hostess + selfie). A stored total of 0 next to recorded approvals and refusals used to show 100% approved.
+ */
+export function submittedPhotos(stats: Record<string, unknown>): number {
+  return Math.max(
+    count(stats.allImages),
+    count(stats.approvedImages) + count(stats.rejectedImages),
+    count(stats.remoteImages) + count(stats.hostessImages) + count(stats.selfies),
+  );
+}

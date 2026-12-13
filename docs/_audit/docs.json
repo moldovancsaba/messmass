@@ -144,6 +144,7 @@
   {"file": "docs/features/features-google-sheets-integration.md", "title": "Google Sheets Integration - Feature Guide (v12.0.0)"},
   {"file": "docs/features/features-hashtag-system.md", "title": "{messmass} Unified Hashtag System Documentation"},
   {"file": "docs/features/features-landing-main-page.md", "title": "Landing / Main Page (messmass.com)"},
+  {"file": "docs/features/features-metric-dictionary.md", "title": "Metric dictionary: what every report figure means"},
   {"file": "docs/features/features-multi-user-notifications.md", "title": "Multi-User Notifications"},
   {"file": "docs/features/features-overview.md", "title": "Features Overview"},
   {"file": "docs/features/features-partners-system-guide.md", "title": "\ud83e\udd1d Partners System Technical Guide"},
