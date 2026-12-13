@@ -25,6 +25,7 @@ describe('ai_analysis_summaries distributed leasing (INV-003)', () => {
         if (name === 'projects') return projectsCollection;
         if (name === 'variables_metadata') return { find: () => ({ toArray: async () => [] }), insertMany: jest.fn(), bulkWrite: jest.fn(async () => ({})) };
         if (name === 'analytics_variables') return { find: () => ({ toArray: async () => [] }), insertMany: jest.fn() };
+        if (name === 'fanmass_evidence') return { find: () => ({ toArray: async () => [] }) };
         throw new Error(`Unexpected collection: ${name}`);
       },
     };

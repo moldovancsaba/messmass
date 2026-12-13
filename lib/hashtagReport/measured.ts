@@ -10,7 +10,8 @@ import { ObjectId } from 'mongodb';
 
 import { parseHashtagQuery } from '../hashtagCategoryUtils';
 import { compactHashtag, hashtagSpellings } from '../photoHashtags';
-import { cameraProofPipeline, readCameraProof } from './cameraProof';
+import { readCameraProof } from './cameraProof';
+import { readCameraProofRows } from './cameraProofRead';
 import { mergePhotoSummaries } from './mergeSummaries';
 import type { HashtagEvent, MeasuredCounters, MeasuredDrivePhotos, MeasuredLayer, MeasuredMonth, NamedCount } from './types';
 
@@ -178,7 +179,7 @@ export async function loadMeasuredLayer(db: ReportDb, hashtags: string[] | null,
     ? await Promise.all([
         db.collection('fanmass_camera_photo_analyses').countDocuments({ ...cameraResults, 'optIn.received': true }),
         // The brands and clubs Fanmass read from these Camera photos, each with the text that proves it (lib/hashtagReport/cameraProof.ts)
-        db.collection('fanmass_camera_photo_analyses').aggregate(cameraProofPipeline(cameraResults)).toArray(),
+        readCameraProofRows(db, cameraResults, eventIds),
       ])
     : [0, []];
 
@@ -312,7 +313,7 @@ export async function loadMeasuredLayerForProjects(
             },
           },
         ]).toArray(),
-        db.collection('fanmass_camera_photo_analyses').aggregate(cameraProofPipeline(cameraOnlyFilter)).toArray(),
+        readCameraProofRows(db, cameraOnlyFilter, eventIds),
       ])
     : [[], []];
   const optInRow = (optInAgg[0] ?? {}) as Record<string, unknown>;

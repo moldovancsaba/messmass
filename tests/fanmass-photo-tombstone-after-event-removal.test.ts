@@ -30,6 +30,7 @@ function fakeDb(options: { project?: Record<string, unknown> | null; photo?: Rec
       if (name === 'projects') return { findOne: jest.fn(async () => options.project ?? null) };
       if (name === 'fanmass_camera_photo_analyses') return photoCollection;
       if (name === 'ai_analysis_summaries') return { updateOne: jest.fn(async () => ({ matchedCount: 0, upsertedCount: 1 })) };
+      if (name === 'fanmass_evidence') return { find: () => ({ toArray: async () => [] }) };
       throw new Error(`Unexpected collection ${name}`);
     },
   };

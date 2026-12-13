@@ -13,7 +13,9 @@ import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
 import { info as logInfo } from './logger';
 import { ageGroupsFromAges } from './peopleBreakdown';
-import { cameraProofPipeline, readCameraProof } from './hashtagReport/cameraProof';
+import { eraseCameraEvidence } from './fanmassEvidence';
+import { readCameraProof } from './hashtagReport/cameraProof';
+import { readCameraProofRows } from './hashtagReport/cameraProofRead';
 
 export const PHOTO_ANALYSIS_CONTRACT = 'fanmass.messmass.photo-analysis.v2';
 export const PHOTO_ANALYSIS_COLLECTION = 'fanmass_camera_photo_analyses';
@@ -515,6 +517,25 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
   };
 }
 
+/** A decision on a Camera review sample changes the event's stored figures right away (owner 782). The reports read the
+ * decisions themselves, so a rebuild that fails here is only late: the next delivery repairs the stored figures. */
+export async function refreshCameraEventFigures(originOrSampleId: string): Promise<void> {
+  const eventId = /^camera-([a-f0-9]{24})(\||$)/.exec(originOrSampleId)?.[1];
+  if (!eventId) return;
+  try {
+    await rebuildFanmassPhotoEventSummary(eventId, { allowMissingProject: true });
+  } catch (error) {
+    console.error('Camera figures were not rebuilt after a review', error instanceof Error ? error.message : error);
+  }
+}
+
+/** The Camera photos of one event that were erased, among the ones asked about. */
+export async function erasedCameraPhotos(db: Awaited<ReturnType<typeof getDb>>, eventId: string, cameraPhotoIds: string[]): Promise<Set<string>> {
+  const rows = await db.collection(PHOTO_ANALYSIS_COLLECTION)
+    .find({ eventId, cameraPhotoId: { $in: cameraPhotoIds }, tombstone: true }, { projection: { cameraPhotoId: 1 } }).toArray();
+  return new Set(rows.map((row) => String(row.cameraPhotoId)));
+}
+
 export async function rebuildFanmassPhotoEventSummary(
   rawEventId: string,
   options: { allowMissingProject?: boolean } = {},
@@ -605,9 +626,7 @@ export async function rebuildFanmassPhotoEventSummary(
   }
 
   // Only names read from the picture reach the report figures; the summary's own names are model guesses (owner answer 773).
-  const proof = readCameraProof(await db.collection('fanmass_camera_photo_analyses')
-    .aggregate(cameraProofPipeline(withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' })))
-    .toArray(), () => '');
+  const proof = readCameraProof(await readCameraProofRows(db, withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' }), [eventId]), () => '');
   const named = (kind: 'brand' | 'club') => proof.filter((entry) => entry.kind === kind).map((entry) => ({ name: entry.name, count: entry.appearances ?? entry.photos }));
   const stats: Record<string, unknown> = { ...deriveCompleteFanmassReportStats({ ...summary, brandMentions: named('brand'), clubMentions: named('club') }) };
   stats.fanmassPhotoResultsReceived = photos.length;
@@ -817,6 +836,8 @@ export async function tombstoneFanmassPhotoAnalysis(
     const existing = await collection.findOne({ _id: id }, { projection: { tombstone: 1 } });
     if (existing?.tombstone !== true) invalid(409, 'PHOTO_TOMBSTONE_CONFLICT', 'The photo tombstone could not be safely stored.');
   }
+
+  await eraseCameraEvidence(db, eventId, cameraPhotoId);
 
   const aggregate = await rebuildFanmassPhotoEventSummary(eventId, { allowMissingProject: true });
   return {

@@ -12,7 +12,8 @@
 // sample is never overwritten by a later delivery, a rejected or needs_investigation one is never shown, and a person's own sample is proof.
 
 import { createHash } from 'node:crypto';
-import { storeMedia } from './mediaStorage';
+import type { Db } from 'mongodb';
+import { deleteMedia, storeMedia } from './mediaStorage';
 
 export const FANMASS_EVIDENCE_COLLECTION = 'fanmass_evidence';
 export const EVIDENCE_SAMPLE_LIMIT = 12;
@@ -288,6 +289,28 @@ export function parseEvidenceBatch(body: unknown): { parsed: ParsedEvidenceSampl
 }
 
 const defaultUploader: MediaUploader = async (bytes, folder) => (await storeMedia(bytes, { folder }))?.url ?? null;
+// A crop of a Camera photo must be able to go away (the person can erase the photo), so it is never cached for long
+const cameraUploader: MediaUploader = async (bytes) =>
+  (await storeMedia(bytes, { folder: `${EVIDENCE_MEDIA_FOLDER}-camera`, cacheControl: 'public, max-age=300' }))?.url ?? null;
+
+/**
+ * An erased Camera photo takes its review samples and their stored crops with it (owner 782). A crop another sample still
+ * shows is kept. When a stored crop cannot be removed the sample stays and this throws, so the delete is sent again.
+ */
+export async function eraseCameraEvidence(db: Db, eventId: string, cameraPhotoId: string, remove: (url: string) => Promise<boolean> = deleteMedia): Promise<number> {
+  const collection = db.collection<BrandEvidenceDoc>(FANMASS_EVIDENCE_COLLECTION);
+  const own = { origin: `camera-${eventId}`, fileKey: `Camera/${cameraPhotoId}` };
+  const docs = await collection.find(own, { projection: { cropUrl: 1, photoUrl: 1 } }).toArray();
+  for (const doc of docs) {
+    for (const url of [doc.cropUrl, doc.photoUrl]) {
+      if (!url) continue;
+      const elsewhere = await collection.countDocuments({ $or: [{ cropUrl: url }, { photoUrl: url }], $nor: [own] });
+      if (elsewhere === 0 && !(await remove(url))) invalid(503, 'EVIDENCE_ERASE_FAILED', 'A stored review crop could not be removed. Send the delete again.');
+    }
+    await collection.deleteOne({ _id: doc._id });
+  }
+  return docs.length;
+}
 
 let indexed = false;
 
@@ -302,7 +325,7 @@ export async function storeEvidenceBatch(
   samples: ParsedEvidenceSample[],
   options: { upload?: MediaUploader; now?: () => string; replaceFiles?: string[]; origin?: string } = {},
 ): Promise<{ stored: number; skipped: EvidenceSkip[]; replaced: number }> {
-  const upload = options.upload ?? defaultUploader;
+  const upload = options.upload ?? (options.origin?.startsWith('camera-') ? cameraUploader : defaultUploader);
   const now = options.now ?? (() => new Date().toISOString());
   const collection = db.collection(FANMASS_EVIDENCE_COLLECTION);
   if (!indexed && collection.createIndex) {

@@ -133,9 +133,9 @@ export async function mediaExtension(bytes: Buffer): Promise<string | null> {
 
 export async function storeMedia(
   bytes: Buffer,
-  options: { folder?: string; fetcher?: Fetcher; config?: MediaStorageConfig | null } = {}
+  options: { folder?: string; fetcher?: Fetcher; config?: MediaStorageConfig | null; cacheControl?: string } = {}
 ): Promise<{ url: string; key: string; sha256: string; extension: string } | null> {
-  const { folder = 'reports', fetcher = fetch } = options;
+  const { folder = 'reports', fetcher = fetch, cacheControl = 'public, max-age=31536000, immutable' } = options;
   const config = options.config !== undefined ? options.config : mediaStorageConfig();
   if (!config || bytes.length === 0 || bytes.length > MAX_MEDIA_BYTES) return null;
 
@@ -150,7 +150,7 @@ export async function storeMedia(
       headers: {
         Authorization: `Bearer ${config.apiToken}`,
         'Content-Type': MIME[extension] || 'application/octet-stream',
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': cacheControl,
       },
       body: new Uint8Array(bytes),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -166,6 +166,27 @@ export async function storeMedia(
     return null;
   }
   return { url: `${config.publicBaseUrl}/${key}`, key, sha256, extension };
+}
+
+/** Remove one stored object by its public link (a person's erasure). True when it is gone, also when it already was. */
+export async function deleteMedia(
+  url: string,
+  options: { fetcher?: Fetcher; config?: MediaStorageConfig | null } = {}
+): Promise<boolean> {
+  const config = options.config !== undefined ? options.config : mediaStorageConfig();
+  if (!config || !url.startsWith(`${config.publicBaseUrl}/`)) return false;
+  const key = url.slice(config.publicBaseUrl.length + 1);
+  try {
+    const res = await (options.fetcher ?? fetch)(`https://api.cloudflare.com/client/v4/accounts/${config.accountId}/r2/buckets/${encodeURIComponent(config.bucket)}/objects/${key}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${config.apiToken}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok && res.status !== 404) console.error(`R2 refused a delete: HTTP ${res.status}`);
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
+  }
 }
 
 export async function rehostMedia(

@@ -49,7 +49,7 @@ export function proofNameKey(name: string): string {
 export function cameraProofPipeline(match: Record<string, unknown>): Array<Record<string, unknown>> {
   return [
     { $match: match },
-    { $project: { eventId: 1, regions: { $ifNull: ['$humanReview.correction.analysis.detection.brandRegions', '$analysis.detection.brandRegions'] } } },
+    { $project: { eventId: 1, cameraPhotoId: 1, regions: { $ifNull: ['$humanReview.correction.analysis.detection.brandRegions', '$analysis.detection.brandRegions'] } } },
     { $unwind: '$regions' },
     { $match: {
       'regions.evidence.tier': 'text_read',
@@ -59,6 +59,8 @@ export function cameraProofPipeline(match: Record<string, unknown>): Array<Recor
     { $project: {
       photo: '$_id',
       eventId: 1,
+      cameraPhotoId: 1,
+      box: '$regions.bbox',
       name: '$regions.shortName',
       kind: '$regions.evidence.entityKind',
       readText: { $ifNull: ['$regions.evidence.ocrText', '$regions.visibleText'] },
@@ -69,7 +71,54 @@ export function cameraProofPipeline(match: Record<string, unknown>): Array<Recor
   ];
 }
 
-type ProofRow = { photo?: unknown; eventId?: unknown; name?: unknown; kind?: unknown; readText?: unknown; ocrConfidence?: unknown; match?: unknown };
+export type ProofRow = {
+  photo?: unknown; eventId?: unknown; cameraPhotoId?: unknown; box?: unknown;
+  name?: unknown; kind?: unknown; readText?: unknown; ocrConfidence?: unknown; match?: unknown;
+};
+
+/** What a person decided on one Camera sample of the evidence library (owner 782). */
+export interface CameraDecision {
+  eventId: string;
+  cameraPhotoId: string;
+  /** Where on the picture; a sample a person added has none. */
+  box?: unknown;
+  status: 'confirmed' | 'rejected' | 'corrected' | 'needs_investigation';
+  name: string;
+  kind: 'brand' | 'club';
+  readText: string;
+}
+
+/** The same place on a picture: every side within 1 % of the picture (the library keeps the box the reader found). */
+function samePlace(a: unknown, b: unknown): boolean {
+  const left = a as Record<string, unknown> | null | undefined;
+  const right = b as Record<string, unknown> | null | undefined;
+  return !!left && !!right && ['x', 'y', 'w', 'h'].every((side) => Math.abs(Number(left[side]) - Number(right[side])) <= 0.01);
+}
+
+/** The proof rows with every person's decision on top: a decided place counts only as the person said (confirmed or
+ * corrected under that name, rejected or "look again" not at all), and a name a person gave or added counts too. */
+export function applyCameraDecisions(rows: ProofRow[], decisions: CameraDecision[]): ProofRow[] {
+  if (decisions.length === 0) return rows;
+  const byPhoto = new Map<string, CameraDecision[]>();
+  for (const d of decisions) {
+    const key = `${d.eventId}|${d.cameraPhotoId}`;
+    byPhoto.set(key, [...(byPhoto.get(key) ?? []), d]);
+  }
+  const photoRow = new Map<string, unknown>();
+  const kept = rows.filter((row) => {
+    const key = `${String(row.eventId)}|${String(row.cameraPhotoId)}`;
+    photoRow.set(key, row.photo);
+    return !(byPhoto.get(key) ?? []).some((d) => samePlace(d.box, row.box));
+  });
+  for (const [key, list] of byPhoto) {
+    for (const d of list) {
+      if (d.status !== 'confirmed' && d.status !== 'corrected') continue;
+      // A person is the proof here, so the reading counts as certain
+      kept.push({ photo: photoRow.get(key) ?? key, eventId: d.eventId, name: d.name, kind: d.kind, readText: d.readText || d.name, ocrConfidence: 1, match: 'person' });
+    }
+  }
+  return kept;
+}
 
 /** The proof rows as one entry per name: photos counted once each, multi-brand weighting computed per photo, strongest reading kept. */
 export function readCameraProof(rows: ProofRow[], eventName: (eventId: string) => string): CameraProofEntry[] {

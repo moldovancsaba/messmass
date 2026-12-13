@@ -38,6 +38,11 @@ Owner: Operations
 - **Added:** `docs/features/features-metric-dictionary.md` says what every report figure means, and `tests/report-known-numbers.test.ts` holds hand-worked numbers for shares, per-100 counts, occupancy, approval and totals, with a check that no share can be above 100 % or below 0. No figure on a screen changes with this.
 - **Changed (no visible effect):** the photos-submitted rule is one function, `submittedPhotos` in `lib/eventTotals.ts`.
 
+### Camera brand names on the review screen (same version)
+
+- **Added (owner answer 782):** Fanmass sends the brand and club finds of opted-in Camera photos to `/admin/fanmass-evidence` (origin `camera-<eventId>`, file key `Camera/<photoId>`), with face-blurred crops, as it does for uploaded photos. A decision there counts for the Camera figures: rejected or "investigate" stops counting, corrected counts under the new name, a name given to an unread word counts for its photo.
+- **Erasure:** deleting a Camera photo also removes its review samples and their stored crops; a crop that cannot be removed answers 503 so the delete is sent again; a sample arriving for an erased photo is refused (`photo_erased`). Camera crops are stored under `fanmass-evidence-camera/` with a 5-minute cache.
+
 ### Same totals on both partner tabs, chart fixes (same version)
 
 - **Fixed (audit MS-006):** the figures tab of a partner or organization page now counts the same photos as the overview: those of its events and those placed at its place (no event). One rule, `placeScopeFor` in `lib/hashtagReport/measured.ts`, feeds the overview and both figures tabs. On 56 pages the figures tab shows more photos and people than before (30 of them showed 0 photos); the list is in the audit folder. A link that picks a variant (a chosen set of events) still counts only those events.

@@ -214,6 +214,7 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
           bulkWrite: jest.fn(async () => ({ upsertedCount: 0 })),
         };
       }
+      if (name === 'fanmass_evidence') return { find: () => ({ toArray: async () => [] }) };
       throw new Error(`Unexpected collection name: ${name}`);
     };
 
