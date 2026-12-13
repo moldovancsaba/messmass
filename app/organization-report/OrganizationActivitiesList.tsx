@@ -52,10 +52,10 @@ export default function OrganizationActivitiesList({
 
 function ActivityCard({ activity, showDetails }: { activity: Activity; showDetails: boolean }) {
   const formattedDate = activity.startDate ? formatDate(activity.startDate) : 'TBD';
-  const viewSlug = activity.metadata?.viewSlug;
+  const reportIdentifier = activity.metadata?.viewSlug || activity._id;
 
-  // WHAT: Link to report if viewSlug exists, otherwise just a static card
-  // WHY: Consistency with partner event list
+  // WHAT: Every listed event links to its report (using viewSlug when present, falling back to _id).
+  // WHY: Owner decision 806 — every event listed on a sponsor/organization report page must have a working report link.
   const CardContent = (
     <>
       <div className={styles.activityHeader}>
@@ -64,7 +64,7 @@ function ActivityCard({ activity, showDetails }: { activity: Activity; showDetai
         {showDetails && <span className={styles.activityType}>Event</span>}
       </div>
       
-      {showDetails && viewSlug && (
+      {showDetails && reportIdentifier && (
         <div className={styles.activityAction}>
           <span className={styles.actionText}>View Report</span>
           <span className={styles.actionArrow}>→</span>
@@ -73,9 +73,9 @@ function ActivityCard({ activity, showDetails }: { activity: Activity; showDetai
     </>
   );
 
-  if (viewSlug) {
+  if (reportIdentifier) {
     return (
-      <Link href={`/report/${viewSlug}`} className={styles.activityCard}>
+      <Link href={`/report/${reportIdentifier}`} className={styles.activityCard}>
         {CardContent}
       </Link>
     );

@@ -1,3 +1,7 @@
+/**
+ * @deprecated Legacy V3 Mongoose connection kept per owner decision 803.
+ * Do not add new V3 collections or routes; new work uses the native MongoDB driver via lib/db.ts.
+ */
 import mongoose from 'mongoose';
 import config from './config';
 

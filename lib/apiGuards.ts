@@ -352,30 +352,67 @@ export async function hasProjectWriteGrant(editSlug: string, projectId: string):
 //     nothing else (F-009). Only an admin or superadmin session may write more
 //     than EVENT_EDITOR_WRITABLE_FIELDS; the route applies that when `isAdmin`
 //     is false. `projectId` must be the 24-hex form (see hasProjectWriteGrant).
+// WHAT: Collect all organization ids associated with a project as organiser/federation.
+// WHY: Owner decision 808 — saving an event's figures is limited to admins and
+//     its organisers (plus holders of the project's edit link/password grant).
+function projectOrganiserOrgIds(project: Record<string, unknown>): string[] {
+  const ids = new Set<string>();
+  if (project.organizationId) ids.add(String(project.organizationId));
+  if (project.federationOrganizationId) ids.add(String(project.federationOrganizationId));
+  if (Array.isArray(project.organizationIds)) {
+    for (const orgId of project.organizationIds) {
+      if (orgId) ids.add(String(orgId));
+    }
+  }
+  return Array.from(ids);
+}
+
 export async function requireProjectWriteAccess(
   db: GuardDb,
   projectId: string
 ): Promise<ProjectWriteAccess> {
   const user = await getAdminUser();
-  if (user) return { allowed: true, via: 'session', isAdmin: isAdminRole(user.role) };
+  if (user && isAdminRole(user.role)) {
+    return { allowed: true, via: 'session', isAdmin: true };
+  }
 
   const deny = (): ProjectWriteAccess => ({
     allowed: false,
     response: editAccessRequired(EVENT_EDIT_ACCESS_MESSAGE),
   });
-  if (typeof projectId !== 'string' || !OBJECT_ID_HEX.test(projectId)) return deny();
+  const forbid = (): ProjectWriteAccess => ({
+    allowed: false,
+    response: NextResponse.json(
+      { success: false, error: 'Only administrators and this event\'s organisers can save figures.', code: 'FORBIDDEN' },
+      { status: 403 }
+    ),
+  });
+
+  if (typeof projectId !== 'string' || !OBJECT_ID_HEX.test(projectId)) {
+    return user ? forbid() : deny();
+  }
 
   const project = await db.collection('projects').findOne(
     { _id: new ObjectId(projectId) },
-    { projection: { editSlug: 1 } }
+    { projection: { editSlug: 1, organizationId: 1, federationOrganizationId: 1, organizationIds: 1 } }
   );
-  // A missing project yields the same 401 on purpose: telling an
-  // unauthenticated caller which project ids exist is itself a disclosure.
-  const editSlug = project && typeof project.editSlug === 'string' ? project.editSlug : null;
-  if (!editSlug) return deny();
 
-  if (await hasProjectWriteGrant(editSlug, projectId)) return { allowed: true, via: 'page-grant', isAdmin: false };
-  return deny();
+  if (user && project && Array.isArray(user.organizationIds) && user.organizationIds.length > 0) {
+    const userOrgSet = new Set(user.organizationIds.map(String));
+    const eventOrgs = projectOrganiserOrgIds(project);
+    if (eventOrgs.some((orgId) => userOrgSet.has(orgId))) {
+      return { allowed: true, via: 'session', isAdmin: false };
+    }
+  }
+
+  // A missing project yields the same 401/403 on purpose: telling a caller
+  // which project ids exist is itself a disclosure.
+  const editSlug = project && typeof project.editSlug === 'string' ? project.editSlug : null;
+  if (editSlug && (await hasProjectWriteGrant(editSlug, projectId))) {
+    return { allowed: true, via: 'page-grant', isAdmin: false };
+  }
+
+  return user ? forbid() : deny();
 }
 
 // WHAT: requireProjectWriteAccess as null-or-response, for callers that do not

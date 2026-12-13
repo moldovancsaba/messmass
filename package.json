@@ -99,6 +99,7 @@
     "chart:check-icons": "npx tsx -r dotenv/config scripts/checkChartIcons.ts dotenv_config_path=.env.local",
     "chart:fix-icons": "npx tsx -r dotenv/config scripts/fixInvalidIcons.ts dotenv_config_path=.env.local",
     "chart:audit-variables": "npx tsx -r dotenv/config scripts/audit-chart-variables.ts dotenv_config_path=.env.local",
+    "check:formula-variables": "tsx -r dotenv/config scripts/check-formula-variables.ts dotenv_config_path=.env.local",
     "bitly:enrich-projects": "DOTENV_CONFIG_PATH=.env.local npx tsx scripts/enrich-project-bitly-metrics.ts",
     "content:setup-indexes": "npx tsx -r dotenv/config scripts/setup-content-assets-indexes.ts dotenv_config_path=.env.local",
     "content:seed-legacy": "npx tsx -r dotenv/config scripts/seed-legacy-report-variables.ts dotenv_config_path=.env.local",

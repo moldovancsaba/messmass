@@ -141,7 +141,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 148 | `components/` |
-| **Utility Modules** | 300 | `lib/` |
+| **Utility Modules** | 302 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -153,10 +153,10 @@ largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 133 | 185 |
-| `lib/mongodb.ts` | 115 | 112 |
-| `lib/logger.ts` | 109 | 392 |
-| `lib/apiGuards.ts` | 99 | 390 |
+| `lib/config.ts` | 132 | 185 |
+| `lib/mongodb.ts` | 114 | 112 |
+| `lib/logger.ts` | 108 | 392 |
+| `lib/apiGuards.ts` | 99 | 427 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/fanmassIntegration.ts` | 53 | 331 |
 | `lib/db.ts` | 53 | 17 |
@@ -1602,7 +1602,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/projects` | GET, POST, PUT, DELETE | `requireAdmin, requireProjectWrite` |
 | `/api/projects/[id]` | GET, PUT, DELETE | `requireAdmin` |
 | `/api/projects/edit/[slug]` | GET | `getAdminUser, requirePageAccess, requireProjectWrite` |
-| `/api/projects/stats/[slug]` | GET | `requirePageAccess` |
+| `/api/projects/stats/[slug]` | GET | `gateScope` |
 
 #### `/api/public`
 

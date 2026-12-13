@@ -22,6 +22,7 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/db';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
+import { buildSponsorProjectMatchConditions } from '@/lib/sponsorshipScope';
 
 export type SponsorshipHubScopeType = 'portfolio' | 'partner' | 'organization' | 'project';
 export type SponsorshipHubRangePreset = 'all' | '30d' | '90d' | '365d';
@@ -675,43 +676,66 @@ export async function getSponsorshipHubData({
     scopeName = organization.name;
     scopeDescription = 'Unified sponsorship performance for all partner members assigned to this organization.';
 
-    const partners = await partnersCollection
-      .find({ organizationId })
-      .project({ _id: 1 })
-      .toArray();
-    const partnerIds = partners.map((partner) => partner._id);
+    const orgType = (organization as { metadata?: { orgType?: string } }).metadata?.orgType;
+    if (orgType === 'sponsor') {
+      const sponsorConditions = await buildSponsorProjectMatchConditions(db, organization as any);
+      projects = await projectsCollection
+        .find({ $or: sponsorConditions })
+        .project({
+          _id: 1,
+          eventName: 1,
+          eventDate: 1,
+          viewSlug: 1,
+          editSlug: 1,
+          partner1: 1,
+          partner2: 1,
+          partner1Id: 1,
+          partner2Id: 1,
+          partner1Name: 1,
+          partner2Name: 1,
+          stats: 1,
+        })
+        .sort({ eventDate: -1 })
+        .toArray() as ProjectRecord[];
+    } else {
+      const partners = await partnersCollection
+        .find({ organizationId })
+        .project({ _id: 1 })
+        .toArray();
+      const partnerIds = partners.map((partner) => partner._id);
 
-    if (partnerIds.length === 0) {
-      return emptyHub(scopeType, scopeId || null, scopeName, scopeDescription, rangePreset, startDate, endDate);
+      if (partnerIds.length === 0) {
+        return emptyHub(scopeType, scopeId || null, scopeName, scopeDescription, rangePreset, startDate, endDate);
+      }
+
+      projects = await projectsCollection
+        .find({
+          $or: [
+            { partner1: { $in: partnerIds } },
+            { partner2: { $in: partnerIds } },
+            { partner1Id: { $in: partnerIds } },
+            { partner2Id: { $in: partnerIds } },
+            { partner1Id: { $in: partnerIds.map((id) => id.toString()) } },
+            { partner2Id: { $in: partnerIds.map((id) => id.toString()) } },
+          ],
+        })
+        .project({
+          _id: 1,
+          eventName: 1,
+          eventDate: 1,
+          viewSlug: 1,
+          editSlug: 1,
+          partner1: 1,
+          partner2: 1,
+          partner1Id: 1,
+          partner2Id: 1,
+          partner1Name: 1,
+          partner2Name: 1,
+          stats: 1,
+        })
+        .sort({ eventDate: -1 })
+        .toArray() as ProjectRecord[];
     }
-
-    projects = await projectsCollection
-      .find({
-        $or: [
-          { partner1: { $in: partnerIds } },
-          { partner2: { $in: partnerIds } },
-          { partner1Id: { $in: partnerIds } },
-          { partner2Id: { $in: partnerIds } },
-          { partner1Id: { $in: partnerIds.map((id) => id.toString()) } },
-          { partner2Id: { $in: partnerIds.map((id) => id.toString()) } },
-        ],
-      })
-      .project({
-        _id: 1,
-        eventName: 1,
-        eventDate: 1,
-        viewSlug: 1,
-        editSlug: 1,
-        partner1: 1,
-        partner2: 1,
-        partner1Id: 1,
-        partner2Id: 1,
-        partner1Name: 1,
-        partner2Name: 1,
-        stats: 1,
-      })
-      .sort({ eventDate: -1 })
-      .toArray() as ProjectRecord[];
   }
 
   if (scopeType === 'project') {

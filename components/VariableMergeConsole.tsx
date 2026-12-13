@@ -147,13 +147,15 @@ export default function VariableMergeConsole() {
 
   return (
     <ColoredCard accentColor="var(--mm-chart-purple)" hoverable={false}>
-      <h2 className={styles.heading}>🔀 Variable Merges</h2>
+      <h2 className={styles.heading}>🔀 Variable Merges (Disabled)</h2>
+      <div role="status" className={styles.conflictNote}>
+        The variable merge tool is disabled because applying merges removes historical figures and
+        replaces whole stored records. Read-time alias resolution handles legacy names safely without
+        mutating event data.
+      </div>
       <p className={styles.intro}>
-        {candidates.length} candidate group(s) — {safeCount} safe (no value conflicts). Applying a
-        merge moves the event values <em>and</em> updates every reference — chart/report formulas, the
-        clicker &amp; manual groups, and the variable registry — so existing and new reports keep
-        working. Preview shows the exact impact first; every applied change is backed up to{' '}
-        <code>variable_migration_backup</code>.
+        {candidates.length} candidate group(s) detected ({safeCount} without value conflicts) — shown
+        for read-only inspection only.
       </p>
 
       {error && (
@@ -199,10 +201,10 @@ export default function VariableMergeConsole() {
             ? '⚠️ core clicker variable — use it as the target, not the source'
             : customTarget.trim() && (targetExists ? 'merge into existing' : 'rename → new name')}
         </span>
-        <button className="btn btn-small btn-secondary" type="button" disabled={busy || !customValid} onClick={() => run(true, customMerge())}>
+        <button className="btn btn-small btn-secondary" type="button" disabled title="Variable merge tool is disabled">
           Preview
         </button>
-        <button className="btn btn-small btn-primary" type="button" disabled={busy || !customValid} onClick={() => run(false, customMerge())}>
+        <button className="btn btn-small btn-primary" type="button" disabled title="Variable merge tool is disabled">
           Apply
         </button>
       </div>
@@ -222,16 +224,16 @@ export default function VariableMergeConsole() {
         <span className={styles.spacer} />
         <button
           className="btn btn-small btn-secondary"
-          onClick={() => run(true)}
-          disabled={busy || selectedMerges.length === 0}
+          disabled
+          title="Variable merge tool is disabled"
           type="button"
         >
           Preview{selectedMerges.length ? ` (${selectedMerges.length})` : ''}
         </button>
         <button
           className="btn btn-small btn-primary"
-          onClick={() => run(false)}
-          disabled={busy || selectedMerges.length === 0}
+          disabled
+          title="Variable merge tool is disabled"
           type="button"
         >
           Apply selected

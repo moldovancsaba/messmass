@@ -11,6 +11,7 @@ import { normalizeReportPeriodInput, normalizeReportPeriodUpdate } from '@/lib/r
 import { resolveRuntimeReportById, type RuntimeReportResolution } from '@/lib/reportRuntime';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
 import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCompetitions';
+import { buildSponsorProjectMatchConditions } from '@/lib/sponsorshipScope';
 import {
   applyStatsFieldChanges,
   editorSequenceGuard,
@@ -589,10 +590,13 @@ export async function resolveOrganizationReportScope(
     .toArray();
 
   const partnerIds = assignedPartners.map((p) => p._id);
-  const matchConditions: any[] = [
-    { organizationId: { $in: relatedOrgIds } },
-    { federationOrganizationId: orgId },
-  ];
+  const matchConditions: any[] =
+    orgType === 'sponsor'
+      ? await buildSponsorProjectMatchConditions(db, organization)
+      : [
+          { organizationId: { $in: relatedOrgIds } },
+          { federationOrganizationId: orgId },
+        ];
 
   if (typeof metadata.federationTag === 'string' && metadata.federationTag) {
     matchConditions.push({ 'categorizedHashtags.federation': metadata.federationTag });
@@ -600,7 +604,7 @@ export async function resolveOrganizationReportScope(
   if (typeof metadata.leagueTag === 'string' && metadata.leagueTag) {
     matchConditions.push({ 'categorizedHashtags.league': metadata.leagueTag });
   }
-  if (typeof metadata.sponsorTag === 'string' && metadata.sponsorTag) {
+  if (orgType !== 'sponsor' && typeof metadata.sponsorTag === 'string' && metadata.sponsorTag) {
     matchConditions.push(
       { 'categorizedHashtags.sponsor': metadata.sponsorTag },
       { hashtags: metadata.sponsorTag }

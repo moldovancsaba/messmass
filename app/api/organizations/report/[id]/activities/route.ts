@@ -9,6 +9,8 @@ import mongoose from 'mongoose';
 import { resolveReportVariant, resolveOrganizationReportScope } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { reportApiDenied } from '@/lib/reportAccessIds';
+import { withPageAccessGrant } from '@/lib/pageAccess';
+import { findPasswordProtectedEventPageIds } from '@/lib/sponsorshipScope';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -49,7 +51,7 @@ export async function GET(
         isEventDateInPeriod(project.eventDate, resolvedVariant.period)
       );
 
-      return NextResponse.json({
+      const response = NextResponse.json({
         success: true,
         activities: filteredProjects.map((project) => ({
           _id: project._id.toString(),
@@ -61,8 +63,25 @@ export async function GET(
           },
           createdAt: project.createdAt,
           updatedAt: project.updatedAt,
-      })),
+        })),
       });
+
+      // WHAT: Sponsor-page pass-through for listed password-protected event reports.
+      // WHY: Owner decision 820 — every event report listed on a sponsor's report
+      //     page opens from there without asking for a password, while keeping its
+      //     password on its direct link. Zero passwords are changed or removed.
+      if (organization.metadata?.orgType === 'sponsor' && filteredProjects.length > 0) {
+        try {
+          const protectedPageIds = await findPasswordProtectedEventPageIds(db, filteredProjects);
+          if (protectedPageIds.length > 0) {
+            await withPageAccessGrant(response, 'event-report', protectedPageIds);
+          }
+        } catch {
+          // Never fail the sponsor report listing if cookie minting is unavailable (e.g. non-request contexts).
+        }
+      }
+
+      return response;
     }
 
     await connectV3();

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requirePageAccess } from '@/lib/pageAccess';
+import { gateScope } from '@/lib/pageAccess';
+import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import { findProjectByViewSlug } from '@/lib/slugUtils';
 import { getAllHashtagRepresentations } from '@/lib/hashtagCategoryUtils';
 import { getDb } from '@/lib/db';
@@ -13,12 +14,13 @@ export async function GET(
   try {
     const { slug } = await context.params;
 
-    // WHAT: Enforce the event report's page password server-side.
-    // WHY: F-001 — this route backs /report/[slug], which has 99 configured
-    //     passwords and enforced none of them anywhere. No-op when the report
-    //     has no password set, so public reports are unaffected.
-    const denied = await requirePageAccess('event-report', slug);
-    if (denied) return denied;
+    // WHAT: Enforce the event report's page password server-side across all aliases
+    //     (viewSlug, _id, and URL slug) using the same gateScope as app/report/[slug]/layout.tsx.
+    // WHY: F-001 + owner decision 820 — ensures both direct-link password gating and
+    //     sponsor-page pass-through grants match identically on page and API.
+    const { ids } = await eventReportAccessIds(await getDb(), decodeURIComponent(slug));
+    const gate = await gateScope({ targets: [{ pageType: 'event-report', baseIds: ids }] });
+    if (!gate.allowed) return gate.response;
 
     if (!slug) {
       return NextResponse.json(

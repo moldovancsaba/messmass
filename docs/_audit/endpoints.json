@@ -227,7 +227,7 @@
   {"path": "/api/projects/[id]", "methods": ["GET", "PUT", "DELETE"], "file": "app/api/projects/[id]/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},
   {"path": "/api/projects/edit/[slug]", "methods": ["GET"], "file": "app/api/projects/edit/[slug]/route.ts", "auth_markers": ["getAdminUser", "requirePageAccess", "requireProjectWrite"], "no_auth_marker": false},
   {"path": "/api/projects", "methods": ["GET", "POST", "PUT", "DELETE"], "file": "app/api/projects/route.ts", "auth_markers": ["requireAdmin", "requireProjectWrite"], "no_auth_marker": false},
-  {"path": "/api/projects/stats/[slug]", "methods": ["GET"], "file": "app/api/projects/stats/[slug]/route.ts", "auth_markers": ["requirePageAccess"], "no_auth_marker": false},
+  {"path": "/api/projects/stats/[slug]", "methods": ["GET"], "file": "app/api/projects/stats/[slug]/route.ts", "auth_markers": ["gateScope"], "no_auth_marker": false},
   {"path": "/api/public/events/[id]", "methods": ["GET", "OPTIONS"], "file": "app/api/public/events/[id]/route.ts", "auth_markers": [], "no_auth_marker": true},
   {"path": "/api/public/partners/[id]/events", "methods": ["GET", "OPTIONS"], "file": "app/api/public/partners/[id]/events/route.ts", "auth_markers": [], "no_auth_marker": true},
   {"path": "/api/public/partners/[id]", "methods": ["GET", "OPTIONS"], "file": "app/api/public/partners/[id]/route.ts", "auth_markers": [], "no_auth_marker": true},

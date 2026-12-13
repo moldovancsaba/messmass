@@ -41,6 +41,8 @@ interface World {
   admin: boolean;
   // The signed-in account's role when `admin` is true (default 'admin').
   role: string;
+  // Organization ids assigned to the signed-in account (owner decision 808).
+  organizationIds?: string[];
   jar: Map<string, string>;
   // page_passwords rows by `${pageType}:${pageId}`, valued by createdAt
   // (undefined models a legacy row that has none).
@@ -179,10 +181,11 @@ function buildDb(world: World) {
   };
 }
 
-function setup(overrides: Partial<Pick<World, 'admin' | 'role' | 'projects' | 'partners' | 'variants'>> & { protectedPages?: string[] } = {}) {
+function setup(overrides: Partial<Pick<World, 'admin' | 'role' | 'organizationIds' | 'projects' | 'partners' | 'variants'>> & { protectedPages?: string[] } = {}) {
   const world: World = {
     admin: overrides.admin ?? false,
     role: overrides.role ?? 'admin',
+    organizationIds: overrides.organizationIds,
     jar: new Map(),
     passwords: new Map(
       (overrides.protectedPages ?? []).map((key) => [key, new Date(PASSWORD_SET_AT).toISOString()])
@@ -206,7 +209,9 @@ function setup(overrides: Partial<Pick<World, 'admin' | 'role' | 'projects' | 'p
   }));
   jest.doMock('@/lib/auth', () => ({
     __esModule: true,
-    getAdminUser: jest.fn(async () => (world.admin ? { id: 'u1', role: world.role } : null)),
+    getAdminUser: jest.fn(async () =>
+      world.admin ? { id: 'u1', role: world.role, ...(world.organizationIds ? { organizationIds: world.organizationIds } : {}) } : null
+    ),
   }));
   jest.doMock('@/lib/fanmassIntegration', () => ({
     __esModule: true,
@@ -1684,9 +1689,27 @@ describe('signed-in accounts below admin write the editor fields only', () => {
     return new NextRequest('http://localhost/api/partners', { method: 'PUT', body: JSON.stringify(body) });
   }
 
-  it.each(['guest', 'user', 'api'])('a %s session saves stats but not name, date, partners, template or style', async (role) => {
-    const p = project();
-    const { world, db } = setup({ admin: true, role, projects: [p] });
+  it.each(['guest', 'user', 'api'])('a %s session without organiser membership is refused (403) on PUT /api/projects (808)', async (role) => {
+    const orgId = new ObjectId();
+    const otherOrgId = new ObjectId();
+    const p: Doc = { ...project(), organizationId: orgId };
+    const { world, db } = setup({ admin: true, role, organizationIds: [String(otherOrgId)], projects: [p] });
+    const { requireProjectWriteAccess } = await import('@/lib/apiGuards');
+    const { PUT } = await import('@/app/api/projects/route');
+
+    const access = await requireProjectWriteAccess(db, String(p._id));
+    expect(access.allowed).toBe(false);
+    if (!access.allowed) expect(access.response.status).toBe(403);
+
+    const res = await PUT(putProject({ projectId: String(p._id), statsChanges: { female: 4 } }));
+    expect(res.status).toBe(403);
+    expect(world.projectUpdates).toHaveLength(0);
+  });
+
+  it.each(['guest', 'user', 'api'])('a %s session belonging to the event organiser saves stats but not name, date, partners, template or style (808)', async (role) => {
+    const orgId = new ObjectId();
+    const p: Doc = { ...project(), organizationId: orgId };
+    const { world, db } = setup({ admin: true, role, organizationIds: [String(orgId)], projects: [p] });
     const { requireProjectWriteAccess } = await import('@/lib/apiGuards');
     const { PUT } = await import('@/app/api/projects/route');
 

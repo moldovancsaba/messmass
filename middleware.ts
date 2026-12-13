@@ -146,6 +146,13 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  // WHAT: Mark legacy /api/v3/* endpoints as deprecated (RFC 8594) without removing them.
+  // WHY: Owner decision 803 — keep v3 as deprecated, do not remove yet.
+  if (pathname.startsWith('/api/v3')) {
+    response.headers.set('Deprecation', 'true');
+    response.headers.set('X-Messmass-Deprecated', 'v3');
+  }
   
   // NOTE: Cookie setting removed from middleware - Next.js middleware cannot reliably set cookies
   // CSRF tokens are now set via /api/csrf-token endpoint, which clients must call on first load
