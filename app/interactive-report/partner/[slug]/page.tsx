@@ -9,6 +9,7 @@ import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCo
 import ServerPageGate from '@/components/ServerPageGate';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
+import { placeScopeFor } from '@/lib/hashtagReport/measured';
 import type { ReportDb } from '@/lib/hashtagReport/measured';
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
@@ -71,6 +72,7 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
   // variant was gated by its own password but its event filter was never applied here).
   let targetProjects = scope.campaignProjects;
   let scopedBase = data;
+  let variantFiltered = false;
   if (resolvedSearchParams.variant && resolvedPartner?.partner?._id) {
     const variantDoc = await db.collection('report_variants').findOne({
       ownerType: 'partner',
@@ -79,6 +81,7 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
     });
     if (variantDoc?.eventFilter) {
       const evFilter = variantDoc.eventFilter as CompetitionFilter;
+      variantFiltered = true;
       targetProjects = scope.campaignProjects.filter((p) => matchesVariantEventFilter(p, evFilter));
       const allowedIds = new Set(targetProjects.map((p) => String(p._id)));
       const allowedNames = new Set(targetProjects.map((p) => String(p.eventName || '').toLowerCase().trim()));
@@ -88,7 +91,9 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
       };
     }
   }
-  const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, data.partner?.name || slug);
+  // The photos placed at the partner's place count here as in the overview, unless a variant picked a subset of events.
+  const placeScope = variantFiltered ? undefined : placeScopeFor('partner', { partnerId: scope.partner?._id }, 'all');
+  const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, data.partner?.name || slug, placeScope);
 
   return <FanmassDashboardPage report={report} base={scopedBase} />;
 }

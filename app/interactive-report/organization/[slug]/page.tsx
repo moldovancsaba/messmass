@@ -4,6 +4,7 @@ import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
+import { placeScopeFor } from '@/lib/hashtagReport/measured';
 import type { ReportDb } from '@/lib/hashtagReport/measured';
 import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCompetitions';
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
@@ -67,6 +68,7 @@ export default async function OrganizationInteractiveReportPage({ params, search
 
   let targetProjects = scope.campaignProjects;
   let scopedBase = data;
+  let variantFiltered = false;
   if (resolvedSearchParams.variant) {
     const variantDoc = await db.collection('report_variants').findOne({
       ownerType: 'organization',
@@ -75,6 +77,7 @@ export default async function OrganizationInteractiveReportPage({ params, search
     });
     if (variantDoc?.eventFilter) {
       const evFilter = variantDoc.eventFilter as CompetitionFilter;
+      variantFiltered = true;
       targetProjects = scope.campaignProjects.filter((p) => matchesVariantEventFilter(p, evFilter));
       const allowedIds = new Set(targetProjects.map((p) => String(p._id)));
       const allowedNames = new Set(targetProjects.map((p) => String(p.eventName || '').toLowerCase().trim()));
@@ -88,7 +91,9 @@ export default async function OrganizationInteractiveReportPage({ params, search
     }
   }
 
-  const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, scopedBase.scope?.name || decoded);
+  // The photos placed at the organization's place count here as in the overview, unless a variant picked a subset of events.
+  const placeScope = variantFiltered ? undefined : placeScopeFor('organization', { organizationId: scope.scopeHeader.id }, 'all');
+  const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, scopedBase.scope?.name || decoded, placeScope);
 
   return <FanmassDashboardPage report={report} base={scopedBase} />;
 }

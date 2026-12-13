@@ -1,6 +1,6 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-11T00:00:00.000Z
+Last Updated: 2026-12-13T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
 
@@ -37,6 +37,11 @@ Owner: Operations
 
 - **Added:** `docs/features/features-metric-dictionary.md` says what every report figure means, and `tests/report-known-numbers.test.ts` holds hand-worked numbers for shares, per-100 counts, occupancy, approval and totals, with a check that no share can be above 100 % or below 0. No figure on a screen changes with this.
 - **Changed (no visible effect):** the photos-submitted rule is one function, `submittedPhotos` in `lib/eventTotals.ts`.
+
+### Same totals on both partner tabs, chart fixes (same version)
+
+- **Fixed (audit MS-006):** the figures tab of a partner or organization page now counts the same photos as the overview: those of its events and those placed at its place (no event). One rule, `placeScopeFor` in `lib/hashtagReport/measured.ts`, feeds the overview and both figures tabs. On 56 pages the figures tab shows more photos and people than before (30 of them showed 0 photos); the list is in the audit folder. A link that picks a variant (a chosen set of events) still counts only those events.
+- **Fixed (stored charts, 13 in `chart_configurations`):** the photo total no longer adds hostess photos twice; the QR conversion chart is off; the country chart has no "%"; the BITLY bar reads "QR Code Clicks" without Countries and Social bars; Fans Location shows remote, stadium and "Location unknown"; the three engagement and conversion rate charts read "Fans per 100 Attendees"; subtitles corrected on fans per image and merchandise penetration; per-game charts say "÷ 12 games". Nothing was deleted; a backup of the collection was taken first.
 
 ### Data loss (same version)
 

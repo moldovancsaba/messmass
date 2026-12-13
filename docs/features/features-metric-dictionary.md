@@ -22,6 +22,7 @@ Reading the table: **Today** says where the rule is in code now. "Not yet" means
 | Figure | Meaning | Today |
 |---|---|---|
 | Photo | One image. **Submitted** photos of an event = the largest of: all images, approved + rejected, remote + hostess + selfie. | One function, `submittedPhotos` (`lib/eventTotals.ts`), used by the interactive report. The classic reports still read stored sums (not yet). |
+| Photos placed at a place | Library photos with no event whose place is a partner or organization. They count in that partner's or organization's report, in the overview and in the figures tab alike. A variant (a chosen set of events) counts its events only. | `placeScopeFor` (`lib/hashtagReport/measured.ts`), `tests/place-scope.test.ts`. |
 | Sighting | One person in one photo. Never called "fans". The same person in ten photos counts ten times. | AI reports. |
 | Fans (typed figures) | Female + male people counted. Stadium and remote only say where they were. | `lib/analyticsCalculator.ts`, partner cards. The formula engine's `[totalFans]` and `lib/totalFans.ts` still mean remote + stadium (not yet). |
 | Attendee | The gate count typed on the event. | Event stats. |

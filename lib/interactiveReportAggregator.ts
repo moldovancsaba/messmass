@@ -26,7 +26,7 @@ import {
 } from '@/lib/brandEntityClustering';
 import { INTERACTIVE_REPORT_THEME } from '@/lib/theme/interactiveReportPalette';
 import { calculate as calculateHashtagReport } from '@/lib/hashtagReport/calculated';
-import { loadMeasuredLayerForProjects, type ReportDb } from '@/lib/hashtagReport/measured';
+import { loadMeasuredLayerForProjects, placeScopeFor, type ReportDb } from '@/lib/hashtagReport/measured';
 import type { HashtagReport } from '@/lib/hashtagReport/types';
 import { enrichInteractiveReportLogos } from '@/lib/brandLogoResolver';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
@@ -900,12 +900,7 @@ export async function getScopedInteractiveReportData(
       }
     } else if ((campaignProjects.length > 0 || scopeType === 'partner' || scopeType === 'organization') && typeof (db as any).collection === 'function') {
       try {
-        const placeScope =
-          scopeType === 'partner' && partner?._id
-            ? { partnerId: String(partner._id), sportFilter }
-            : scopeType === 'organization' && (query.organizationId || rawId)
-              ? { organizationId: String(query.organizationId || rawId), sportFilter }
-              : undefined;
+        const placeScope = placeScopeFor(scopeType, { partnerId: partner?._id, organizationId: query.organizationId || scopeHeader.id }, sportFilter);
         const measured = await loadMeasuredLayerForProjects(db as unknown as ReportDb, campaignProjects, placeScope);
         const projectsReport: HashtagReport = {
           success: true,

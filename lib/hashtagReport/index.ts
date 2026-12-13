@@ -11,7 +11,7 @@
 import { ObjectId } from 'mongodb';
 
 import { calculate } from './calculated';
-import { loadMeasuredLayer, loadMeasuredLayerForProjects, type ReportDb } from './measured';
+import { loadMeasuredLayer, loadMeasuredLayerForProjects, type MeasuredPlaceScope, type ReportDb } from './measured';
 import type { HashtagReport } from './types';
 
 export type { HashtagReport } from './types';
@@ -33,8 +33,13 @@ export async function buildAllEventsReport(db: ReportDb): Promise<HashtagReport>
 }
 
 /** Build a measured HashtagReport for an explicit list of already-resolved project documents. */
-export async function buildProjectsReport(db: ReportDb, projects: Array<Record<string, any>>, id = 'projects'): Promise<HashtagReport> {
-  return build(await loadMeasuredLayerForProjects(db, projects), { type: 'filter', id, tags: [] });
+export async function buildProjectsReport(
+  db: ReportDb,
+  projects: Array<Record<string, any>>,
+  id = 'projects',
+  placeScope?: MeasuredPlaceScope,
+): Promise<HashtagReport> {
+  return build(await loadMeasuredLayerForProjects(db, projects, placeScope), { type: 'filter', id, tags: [] });
 }
 
 function build(measured: HashtagReport['measured'], scope: HashtagReport['scope']): HashtagReport {

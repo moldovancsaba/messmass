@@ -243,6 +243,21 @@ export interface MeasuredPlaceScope {
   sportFilter?: string;
 }
 
+/**
+ * The library photos placed at a partner's or organization's place (no event) that belong in its report.
+ * One rule for the overview and the figures tab: they used to differ, so the same partner showed two totals (audit MS-006).
+ * A report of events only (an event, a hashtag, or a variant that picks events) has no place scope.
+ */
+export function placeScopeFor(
+  scopeType: string,
+  ids: { partnerId?: unknown; organizationId?: unknown },
+  sportFilter?: string,
+): MeasuredPlaceScope | undefined {
+  if (scopeType === 'partner' && ids.partnerId) return { partnerId: String(ids.partnerId), sportFilter };
+  if (scopeType === 'organization' && ids.organizationId) return { organizationId: String(ids.organizationId), sportFilter };
+  return undefined;
+}
+
 /** Build the measured layer for an explicit list of already-resolved project documents (e.g. partner, event, organization scopes). */
 export async function loadMeasuredLayerForProjects(
   db: ReportDb,
