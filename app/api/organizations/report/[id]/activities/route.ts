@@ -11,6 +11,7 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { reportApiDenied } from '@/lib/reportAccessIds';
 import { withPageAccessGrant } from '@/lib/pageAccess';
 import { findPasswordProtectedEventPageIds } from '@/lib/sponsorshipScope';
+import { inferEventKind } from '@/lib/sportStructure';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -56,7 +57,7 @@ export async function GET(
         activities: filteredProjects.map((project) => ({
           _id: project._id.toString(),
           name: project.eventName,
-          type: 'event',
+          type: inferEventKind(project) === 'period_report' ? 'period_report' : 'event',
           startDate: project.eventDate,
           metadata: {
             viewSlug: project.viewSlug,

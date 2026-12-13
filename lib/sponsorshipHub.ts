@@ -23,6 +23,7 @@ import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/db';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
 import { buildSponsorProjectMatchConditions } from '@/lib/sponsorshipScope';
+import { inferEventKind } from '@/lib/sportStructure';
 
 export type SponsorshipHubScopeType = 'portfolio' | 'partner' | 'organization' | 'project';
 export type SponsorshipHubRangePreset = 'all' | '30d' | '90d' | '365d';
@@ -679,14 +680,17 @@ export async function getSponsorshipHubData({
     const orgType = (organization as { metadata?: { orgType?: string } }).metadata?.orgType;
     if (orgType === 'sponsor') {
       const sponsorConditions = await buildSponsorProjectMatchConditions(db, organization as any);
-      projects = await projectsCollection
-        .find({ $or: sponsorConditions })
+      const rawSponsorProjects = await projectsCollection
+        .find({ $or: sponsorConditions, status: { $ne: 'merged' } })
         .project({
           _id: 1,
           eventName: 1,
           eventDate: 1,
           viewSlug: 1,
           editSlug: 1,
+          eventKind: 1,
+          isSyntheticRollup: 1,
+          competitionType: 1,
           partner1: 1,
           partner2: 1,
           partner1Id: 1,
@@ -696,7 +700,10 @@ export async function getSponsorshipHubData({
           stats: 1,
         })
         .sort({ eventDate: -1 })
-        .toArray() as ProjectRecord[];
+        .toArray();
+      projects = rawSponsorProjects.filter(
+        (p) => inferEventKind(p as any) !== 'period_report'
+      ) as ProjectRecord[];
     } else {
       const partners = await partnersCollection
         .find({ organizationId })

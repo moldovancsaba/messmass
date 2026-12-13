@@ -33,26 +33,51 @@ export default function OrganizationActivitiesList({
     return null;
   }
 
+  // Owner decisions 802 & 807: separate period reports from real crowd events.
+  const events = activities.filter((a) => a.type !== 'period_report');
+  const periodReports = activities.filter((a) => a.type === 'period_report');
+
   return (
-    <div className={styles.activitiesSection}>
-      {showTitle && (
-        <h2 className={styles.title}>
-          {organizationName} Events ({activities.length})
-        </h2>
+    <>
+      {events.length > 0 && (
+        <div className={styles.activitiesSection}>
+          {showTitle && (
+            <h2 className={styles.title}>
+              {organizationName} Events ({events.length})
+            </h2>
+          )}
+          
+          <div className={styles.activitiesGrid}>
+            {events.map((activity) => (
+              <ActivityCard key={activity._id} activity={activity} showDetails={showDetails} />
+            ))}
+          </div>
+        </div>
       )}
-      
-      <div className={styles.activitiesGrid}>
-        {activities.map((activity) => (
-          <ActivityCard key={activity._id} activity={activity} showDetails={showDetails} />
-        ))}
-      </div>
-    </div>
+
+      {periodReports.length > 0 && (
+        <div className={styles.activitiesSection}>
+          {showTitle && (
+            <h2 className={styles.title}>
+              {organizationName} Period Reports ({periodReports.length})
+            </h2>
+          )}
+          
+          <div className={styles.activitiesGrid}>
+            {periodReports.map((activity) => (
+              <ActivityCard key={activity._id} activity={activity} showDetails={showDetails} />
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 function ActivityCard({ activity, showDetails }: { activity: Activity; showDetails: boolean }) {
   const formattedDate = activity.startDate ? formatDate(activity.startDate) : 'TBD';
   const reportIdentifier = activity.metadata?.viewSlug || activity._id;
+  const typeLabel = activity.type === 'period_report' ? 'Period Report' : 'Event';
 
   // WHAT: Every listed event links to its report (using viewSlug when present, falling back to _id).
   // WHY: Owner decision 806 — every event listed on a sponsor/organization report page must have a working report link.
@@ -61,7 +86,7 @@ function ActivityCard({ activity, showDetails }: { activity: Activity; showDetai
       <div className={styles.activityHeader}>
         <h3 className={styles.activityName}>{activity.name}</h3>
         {showDetails && <p className={styles.activityDate}>{formattedDate}</p>}
-        {showDetails && <span className={styles.activityType}>Event</span>}
+        {showDetails && <span className={styles.activityType}>{typeLabel}</span>}
       </div>
       
       {showDetails && reportIdentifier && (

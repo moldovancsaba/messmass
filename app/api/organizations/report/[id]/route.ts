@@ -10,6 +10,7 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
+import { inferEventKind } from '@/lib/sportStructure';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -130,7 +131,11 @@ export async function GET(
         ...((variant.statsOverrides || {}) as Record<string, number | string>),
       };
 
-      countedOnce(projects).forEach((project) => {
+      // Owner decisions 802 & 807: period reports (statistics rows and campaign
+      // summaries) stay accessible as period reports but are left out of event totals.
+      const realEvents = projects.filter((project) => inferEventKind(project) !== 'period_report');
+
+      countedOnce(realEvents).forEach((project) => {
         aggregateNumericStats(aggregatedStats, (project.stats || {}) as Record<string, unknown>);
       });
 
@@ -177,7 +182,7 @@ export async function GET(
         })),
         aggregatedStats,
         totalEntities: assignedPartners.length,
-        totalEvents: projects.length,
+        totalEvents: realEvents.length,
       });
     }
 

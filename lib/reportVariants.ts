@@ -642,6 +642,8 @@ export async function resolveOrganizationReportScope(
       eventName: 1,
       eventDate: 1,
       viewSlug: 1,
+      status: 1,
+      eventKind: 1,
       organizationId: 1,
       federationOrganizationId: 1,
       competitionType: 1,
@@ -658,7 +660,9 @@ export async function resolveOrganizationReportScope(
     })
     .toArray();
 
-  const filteredProjects = filterEventsByReportVariant(rawProjects, variant);
+  // Exclude non-destructively merged duplicate events (Step 6 List 3) from org/sponsor totals & lists.
+  const activeProjects = rawProjects.filter((p) => p.status !== 'merged');
+  const filteredProjects = filterEventsByReportVariant(activeProjects, variant);
 
   // Filter partners list when viewing national_games vs club_games variant on a federation
   if (variant.eventScope === 'national_games') {
