@@ -13,6 +13,8 @@
  * Created: 2025-01-21T17:00:00.000Z
  */
 
+import { fansCounted } from './totalFans';
+import { submittedPhotos } from './eventTotals';
 import { MongoClient, Db, Collection, ObjectId } from 'mongodb';
 import { 
   TimeAggregatedMetrics, 
@@ -216,12 +218,10 @@ export async function aggregateTimeBucket(
       const remoteImages = stats.remoteImages || 0;
       const hostessImages = stats.hostessImages || 0;
       const selfies = stats.selfies || 0;
-      totalImages += (remoteImages + hostessImages + selfies);
+      totalImages += submittedPhotos(stats as unknown as Record<string, unknown>);
       
-      // Fans
-      const remoteFans = stats.remoteFans || 0;
-      const stadiumFans = stats.stadium || 0;
-      totalFans += (remoteFans + stadiumFans);
+      // Fans: the people counted (female + male), as everywhere else
+      totalFans += fansCounted(stats);
       
       // Merchandise
       const merched = stats.merched || 0;
@@ -469,10 +469,10 @@ export async function aggregatePartnerAnalytics(partnerId: string): Promise<Aggr
       }
       
       // Images
-      totalImages += (stats.remoteImages || 0) + (stats.hostessImages || 0) + (stats.selfies || 0);
+      totalImages += submittedPhotos(stats as unknown as Record<string, unknown>);
       
-      // Fans
-      totalFans += (stats.remoteFans || 0) + (stats.stadium || 0);
+      // Fans: the people counted (female + male), as everywhere else
+      totalFans += fansCounted(stats);
       
       // Merchandise
       totalMerchedFans += (stats.merched || 0);

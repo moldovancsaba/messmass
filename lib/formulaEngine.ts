@@ -17,6 +17,8 @@ import {
   type ValidationResult as DataValidationResult
 } from './dataValidator';
 import { type ContentAsset } from './contentAssetTypes';
+import { fansCounted } from './totalFans';
+import { submittedPhotos } from './eventTotals';
 export type { ContentAsset };
 import { isContentSlot, resolveContentSlot } from './contentSlots';
 
@@ -608,10 +610,7 @@ function substituteVariables(
     
     // Handle special derived/computed fields
     if (normalizedName === 'totalFans') {
-      const remoteFans = (stats as any).remoteFans ?? 
-                        ((stats as any).indoor || 0) + ((stats as any).outdoor || 0);
-      const stadium = (stats as any).stadium || 0;
-      return String(remoteFans + stadium);
+      return String(fansCounted(stats as any));
     }
     
     if (normalizedName === 'remoteFans') {
@@ -621,10 +620,7 @@ function substituteVariables(
     }
     
     if (normalizedName === 'allImages' || normalizedName === 'totalImages') {
-      const remoteImages = (stats as any).remoteImages || 0;
-      const hostessImages = (stats as any).hostessImages || 0;
-      const selfies = (stats as any).selfies || 0;
-      return String(remoteImages + hostessImages + selfies);
+      return String(submittedPhotos(stats as any));
     }
     
     if (normalizedName === 'totalUnder40') {
@@ -670,10 +666,7 @@ function substituteVariables(
     
     // Handle special derived/computed fields
     if (fieldName === 'totalFans') {
-      const remoteFans = (stats as any).remoteFans ?? 
-                        ((stats as any).indoor || 0) + ((stats as any).outdoor || 0);
-      const stadium = (stats as any).stadium || 0;
-      return String(remoteFans + stadium);
+      return String(fansCounted(stats as any));
     }
     
     if (fieldName === 'remoteFans') {
@@ -683,10 +676,7 @@ function substituteVariables(
     }
     
     if (fieldName === 'allImages') {
-      const remoteImages = (stats as any).remoteImages || 0;
-      const hostessImages = (stats as any).hostessImages || 0;
-      const selfies = (stats as any).selfies || 0;
-      return String(remoteImages + hostessImages + selfies);
+      return String(submittedPhotos(stats as any));
     }
     
     if (fieldName === 'totalUnder40') {
@@ -1169,18 +1159,13 @@ export function evaluateFormula(
       const rawFieldName = singleVarMatch[1];
       const fieldName = rawFieldName.startsWith('stats.') ? rawFieldName.substring(6) : rawFieldName;
       if (fieldName === 'totalFans') {
-        const remoteFans = (stats as any).remoteFans ?? (((stats as any).indoor || 0) + ((stats as any).outdoor || 0));
-        return remoteFans + ((stats as any).stadium || 0);
+        return fansCounted(stats as any);
       }
       if (fieldName === 'remoteFans') {
         return (stats as any).remoteFans ?? (((stats as any).indoor || 0) + ((stats as any).outdoor || 0));
       }
       if (fieldName === 'allImages' || fieldName === 'totalImages') {
-        return (
-          (stats as any).allImages ??
-          (stats as any).totalImages ??
-          (((stats as any).remoteImages || 0) + ((stats as any).hostessImages || 0) + ((stats as any).selfies || 0))
-        );
+        return submittedPhotos(stats as any);
       }
       if (fieldName === 'totalUnder40') {
         return (stats as any).totalUnder40 ?? (((stats as any).genAlpha || 0) + ((stats as any).genYZ || 0));

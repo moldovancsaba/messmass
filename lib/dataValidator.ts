@@ -3,6 +3,9 @@
 // WHY: Prevent errors, crashes, and misleading results from incomplete or invalid data
 // HOW: Pre-flight checks, data completeness scoring, safe defaults, and graceful degradation
 
+import { fansCounted } from './totalFans';
+import { submittedPhotos } from './eventTotals';
+
 /**
  * Project statistics interface matching the application structure
  * Includes all base, optional, and derived metrics
@@ -234,10 +237,7 @@ export function ensureDerivedMetrics(stats: Partial<ProjectStats>): ProjectStats
   // WHAT: Compute allImages (Total Images) if missing
   // WHY: Many charts require this aggregated metric
   if (enriched.allImages === undefined || enriched.allImages === null) {
-    const remoteImages = enriched.remoteImages || 0;
-    const hostessImages = enriched.hostessImages || 0;
-    const selfies = enriched.selfies || 0;
-    enriched.allImages = remoteImages + hostessImages + selfies;
+    enriched.allImages = submittedPhotos(enriched);
   }
 
   // WHAT: Compute remoteFans (Indoor + Outdoor) if missing
@@ -248,12 +248,10 @@ export function ensureDerivedMetrics(stats: Partial<ProjectStats>): ProjectStats
     enriched.remoteFans = indoor + outdoor;
   }
 
-  // WHAT: Compute totalFans (Remote + Stadium) if missing
-  // WHY: Core metric for engagement, merchandise, and ROI calculations
+  // WHAT: Compute totalFans (the people counted, female + male) if missing
+  // WHY: Core metric for engagement, merchandise, and ROI calculations. Stadium and remote only say where they were (audit MS-027).
   if (enriched.totalFans === undefined || enriched.totalFans === null) {
-    const remoteFans = enriched.remoteFans || ((enriched.indoor || 0) + (enriched.outdoor || 0));
-    const stadium = enriched.stadium || 0;
-    enriched.totalFans = remoteFans + stadium;
+    enriched.totalFans = fansCounted(enriched);
   }
 
   return enriched as ProjectStats;
@@ -438,7 +436,7 @@ export function detectConsistencyWarnings(stats: Partial<ProjectStats>): DataCon
 
   // Rule 1: Merched fans cannot exceed total fans
   const merched = safeGetStat(enriched, 'merched', 0);
-  const totalFans = safeGetStat(enriched, 'totalFans', 0);
+  const totalFans = fansCounted(enriched);
   if (merched > totalFans && totalFans > 0) {
     warnings.push({
       field: 'merched',
@@ -451,45 +449,40 @@ export function detectConsistencyWarnings(stats: Partial<ProjectStats>): DataCon
 
   // Rule 2: All images should equal sum of image types
   const allImages = safeGetStat(enriched, 'allImages', 0);
-  const remoteImages = safeGetStat(enriched, 'remoteImages', 0);
-  const hostessImages = safeGetStat(enriched, 'hostessImages', 0);
-  const selfies = safeGetStat(enriched, 'selfies', 0);
-  const expectedAllImages = remoteImages + hostessImages + selfies;
+  const expectedAllImages = submittedPhotos(enriched);
   if (allImages !== expectedAllImages && allImages > 0) {
     warnings.push({
       field: 'allImages',
-      message: `Total images (${allImages}) doesn't match sum of types (${expectedAllImages}). Data may be out of sync.`,
+      message: `Total images (${allImages}) doesn't match the photos submitted (${expectedAllImages}: the largest of all images, approved + rejected, remote + hostess + selfies). Data may be out of sync.`,
       severity: 'warning',
       actualValue: allImages,
       expectedCondition: `= ${expectedAllImages}`
     });
   }
 
-  // Rule 3: Total fans should equal remoteFans + stadium
-  const remoteFans = safeGetStat(enriched, 'remoteFans', 0);
-  const stadium = safeGetStat(enriched, 'stadium', 0);
-  const expectedTotalFans = remoteFans + stadium;
-  if (totalFans !== expectedTotalFans && totalFans > 0) {
+  // Rule 3: The stored total fans should equal the people counted (female + male); the formula engine and reports ignore a different stored value
+  const storedTotalFans = safeGetStat(enriched, 'totalFans', 0);
+  if (storedTotalFans !== totalFans && storedTotalFans > 0) {
     warnings.push({
       field: 'totalFans',
-      message: `Total fans (${totalFans}) doesn't match remoteFans + stadium (${expectedTotalFans}). Recalculation needed.`,
+      message: `Stored total fans (${storedTotalFans}) doesn't match the people counted, female + male (${totalFans}). Reports use ${totalFans}.`,
       severity: 'warning',
-      actualValue: totalFans,
-      expectedCondition: `= ${expectedTotalFans}`
+      actualValue: storedTotalFans,
+      expectedCondition: `= ${totalFans}`
     });
   }
 
-  // Rule 4: Demographics should not exceed total fans
-  const female = safeGetStat(enriched, 'female', 0);
-  const male = safeGetStat(enriched, 'male', 0);
-  const totalGender = female + male;
-  if (totalGender > totalFans && totalFans > 0) {
+  // Rule 4: The people counted should not exceed the people with a recorded place (remote + stadium), where a place is recorded at all
+  const remoteFans = safeGetStat(enriched, 'remoteFans', 0);
+  const stadium = safeGetStat(enriched, 'stadium', 0);
+  const located = remoteFans + stadium;
+  if (totalFans > located && located > 0) {
     warnings.push({
       field: 'demographics',
-      message: `Total gender count (${totalGender}) exceeds total fans (${totalFans}). Check demographics data.`,
+      message: `People counted by gender (${totalFans}) exceed people with a recorded place (${located}). Check location data.`,
       severity: 'warning',
-      actualValue: totalGender,
-      expectedCondition: `≤ ${totalFans}`
+      actualValue: totalFans,
+      expectedCondition: `≤ ${located}`
     });
   }
 

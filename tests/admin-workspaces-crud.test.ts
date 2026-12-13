@@ -120,7 +120,7 @@ describe('Milestone 16 — Single-Entity Workspace Endpoints & Consolidated Side
             eventDate: '2026-10-10',
             partner1Id: partnerId,
             organizationId: orgId,
-            stats: { totalFans: 1500, images: 320 },
+            stats: { female: 600, male: 900, images: 320 },
           },
         ],
       },

@@ -10,6 +10,8 @@
  * - Partner historical benchmarking
  */
 
+import { fansCounted } from './totalFans';
+import { submittedPhotos } from './eventTotals';
 import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
 import config from './config';
@@ -17,6 +19,13 @@ import config from './config';
 // ============================================================================
 // TYPES
 // ============================================================================
+
+// The value of one metric of an event. Fans and total images are worked out from the counts (audit MS-027), every other metric is read as stored.
+function metricOf(stats: any, metric: string): any {
+  if (metric === 'totalFans') return fansCounted(stats);
+  if (metric === 'allImages') return submittedPhotos(stats || {});
+  return stats?.[metric];
+}
 
 export interface PercentileRanking {
   metric: string;
@@ -86,13 +95,11 @@ export async function calculatePercentiles(
   // For derived metrics (allImages, totalFans), we can compute them from components
   const query: any = {};
   if (metric === 'allImages') {
-    // Can compute from remoteImages + hostessImages + selfies
-    query['stats.remoteImages'] = { $exists: true };
-    query['stats.hostessImages'] = { $exists: true };
-    query['stats.selfies'] = { $exists: true };
+    // The photos submitted: the largest of all images, approved + rejected, remote + hostess + selfies (lib/eventTotals submittedPhotos)
+    query.$or = ['allImages', 'approvedImages', 'rejectedImages', 'remoteImages', 'hostessImages', 'selfies'].map((k) => ({ [`stats.${k}`]: { $exists: true } }));
   } else if (metric === 'totalFans') {
-    // Can compute from stadium + (remoteFans OR indoor+outdoor)
-    query['stats.stadium'] = { $exists: true };
+    // Fans are the people counted, female + male (lib/totalFans fansCounted), whatever stadium and remote say
+    query.$or = [{ 'stats.female': { $exists: true } }, { 'stats.male': { $exists: true } }];
   } else {
     // Base metrics must exist
     query[`stats.${metric}`] = { $exists: true, $ne: null };
@@ -118,17 +125,8 @@ export async function calculatePercentiles(
   }
 
   // Fallback: compute derived metrics if missing on legacy events
-  let value = (currentEvent.stats as any)[metric];
-  if (value === undefined || value === null) {
-    if (metric === 'allImages') {
-      const s: any = currentEvent.stats;
-      value = Number(s.remoteImages || 0) + Number(s.hostessImages || 0) + Number(s.selfies || 0);
-    } else if (metric === 'totalFans') {
-      const s: any = currentEvent.stats;
-      const remoteFans = s.remoteFans !== undefined ? Number(s.remoteFans || 0) : (Number(s.indoor || 0) + Number(s.outdoor || 0));
-      value = remoteFans + Number(s.stadium || 0);
-    }
-  }
+  // The two derived metrics are always worked out from the counts, never read from a stored total
+  let value = metricOf(currentEvent.stats as any, metric);
 
   if (value === undefined || value === null) {
     throw new Error(`Metric ${metric} not found for event ${eventId} - base metrics incomplete`);
@@ -138,17 +136,7 @@ export async function calculatePercentiles(
   // WHY: Ranking requires ordered list
   const sortedEvents = allEvents
     .map((e) => {
-      const s: any = e.stats || {};
-      let v = s[metric];
-      if (v === undefined) {
-        if (metric === 'allImages') {
-          v = Number(s.remoteImages || 0) + Number(s.hostessImages || 0) + Number(s.selfies || 0);
-        } else if (metric === 'totalFans') {
-          const remoteFans = s.remoteFans !== undefined ? Number(s.remoteFans || 0) : (Number(s.indoor || 0) + Number(s.outdoor || 0));
-          v = remoteFans + Number(s.stadium || 0);
-        }
-      }
-      return v;
+      return metricOf(e.stats as any, metric);
     })
     .filter((v) => v !== null && v !== undefined)
     .sort((a, b) => a - b);
@@ -267,16 +255,16 @@ export async function findSimilarEvents(
         similarity,
         attendees: event.stats?.eventAttendees || 0,
         engagement:
-          event.stats?.eventAttendees && event.stats?.allImages
-            ? event.stats.allImages / event.stats.eventAttendees
+          event.stats?.eventAttendees && submittedPhotos(event.stats)
+            ? submittedPhotos(event.stats) / event.stats.eventAttendees
             : 0,
         merchandise:
-          event.stats?.totalFans && event.stats?.merched
-            ? (event.stats.merched / event.stats.totalFans) * 100
+          fansCounted(event.stats) && event.stats?.merched
+            ? (event.stats.merched / fansCounted(event.stats)) * 100
             : 0,
         stats: {
-          allImages: event.stats?.allImages || 0,
-          totalFans: event.stats?.totalFans || 0,
+          allImages: submittedPhotos(event.stats || {}),
+          totalFans: fansCounted(event.stats),
           merched: event.stats?.merched || 0,
           eventAttendees: event.stats?.eventAttendees || 0,
         },
@@ -301,8 +289,8 @@ function extractFeatures(event: any): {
   // WHAT: Calculate core metrics
   // WHY: These define event characteristics
   const attendance = event.stats?.eventAttendees || 0;
-  const allImages = event.stats?.allImages || 0;
-  const totalFans = event.stats?.totalFans || 0;
+  const allImages = submittedPhotos(event.stats || {});
+  const totalFans = fansCounted(event.stats);
   const merched = event.stats?.merched || 0;
 
   const engagement = attendance > 0 ? allImages / attendance : 0;

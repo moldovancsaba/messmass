@@ -10,23 +10,15 @@
 
 import type { ProjectStats } from './analyticsCalculator';
 import { getStoredOrDerivedTotalFans } from './totalFans';
+import { submittedPhotos } from './eventTotals';
 
 /**
- * Add or recompute derived metrics on a stats object.
- * - allImages = remoteImages + hostessImages + selfies
- * - totalFans = remoteFans + stadium (or indoor + outdoor for legacy)
- *
- * Strategy: Prefer the stored `totalFans` value and only fall back to legacy
- * field derivation when the stored value is absent.
+ * Add or recompute derived metrics on a stats object (audit MS-027: one meaning everywhere).
+ * - allImages = the photos submitted: the largest of all images, approved + rejected, remote + hostess + selfies (`submittedPhotos`)
+ * - totalFans = the people counted, female + male (`fansCounted`); a stored remote + stadium total is replaced, not kept
  */
 export function addDerivedMetrics<T extends Partial<ProjectStats>>(stats: T): T & { allImages: number; totalFans: number } {
-  // Defensive defaults to handle partially filled legacy stats
-  const remoteImages = Number((stats as any).remoteImages || 0);
-  const hostessImages = Number((stats as any).hostessImages || 0);
-  const selfies = Number((stats as any).selfies || 0);
-
-  const allImages = remoteImages + hostessImages + selfies;
-
+  const allImages = submittedPhotos(stats as unknown as Record<string, unknown>);
   const totalFans = getStoredOrDerivedTotalFans(stats);
 
   // Return a new object preserving original fields plus derived metrics

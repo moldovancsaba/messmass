@@ -389,10 +389,10 @@ function toFields(content: EditorContent): DraftFields {
 //     save the server held remoteFans while the payload (the new base) did not,
 //     so the next remote-fans click turned into a false conflict.
 function toDraftFields(content: EditorContent): DraftFields {
-  return toFields({
-    ...content,
-    stats: ensureDerivedMetrics((content.stats || {}) as never) as unknown as ProjectStats,
-  });
+  // totalFans is the people counted (female + male), so it moves with every clicker tap. It is not a value of its own to compare between
+  // this device and the server (audit MS-027); the server writes it from the counts on every save.
+  const { totalFans: _derivedFans, ...stats } = ensureDerivedMetrics((content.stats || {}) as never) as unknown as ProjectStats & { totalFans?: unknown };
+  return toFields({ ...content, stats: stats as unknown as ProjectStats });
 }
 
 function fromFields(fields: DraftFields): EditorContent {

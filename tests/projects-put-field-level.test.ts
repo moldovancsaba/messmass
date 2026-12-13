@@ -361,7 +361,7 @@ describe('PUT /api/projects - statsChanges writes only the stats it names', () =
 
   it('writes a derived total only when it changes, and fills one a removal took away', async () => {
     // No totals stored yet: the save fills them in from the merged stats.
-    const fake = makeFakeDb({ projects: [eventDoc({ stats: { remoteImages: 2, hostessImages: 1, selfies: 0, stadium: 5, totalFans: 5 } })] });
+    const fake = makeFakeDb({ projects: [eventDoc({ stats: { remoteImages: 2, hostessImages: 1, selfies: 0, stadium: 5, female: 2, male: 3, totalFans: 5 } })] });
     mockRouteDependencies(fake, 'page-grant');
 
     const res = await callPut({ projectId: id, statsChanges: { selfies: 4, totalFans: null } });
@@ -537,7 +537,8 @@ describe('PUT /api/projects - a grant holder cannot change admin fields', () => 
     expect(String(stored.organizationId)).toBe(fields.organizationId);
     expect(stored.competitionType).toBe(fields.competitionType);
     // Legacy body: stats replaced whole, as before.
-    expect(stored.stats).toEqual({ female: 3, allImages: 0, remoteFans: 0, totalFans: 0 });
+    // Fans are the people counted (female + male): 3
+    expect(stored.stats).toEqual({ female: 3, allImages: 0, remoteFans: 0, totalFans: 3 });
     const bitly = await import('@/lib/bitly-recalculator');
     expect(bitly.recalculateProjectLinks).toHaveBeenCalledTimes(1);
   });

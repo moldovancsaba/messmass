@@ -1,5 +1,6 @@
 'use client';
 
+import { fansCounted } from '@/lib/totalFans';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -139,7 +140,7 @@ export default function EventDetailPage() {
   const cameraBase = (process.env.NEXT_PUBLIC_CAMERA_BASE_URL || 'https://camera.messmass.com').replace(/\/$/, '');
 
   const stats = project.stats || {};
-  const totalFans = stats.totalFans ?? stats.fans ?? 0;
+  const totalFans = fansCounted(stats);
   const totalPhotos = stats.images ?? stats.allImages ?? stats.photoResultsReceived ?? 0;
   const femalePct = stats.female ?? 0;
   const malePct = stats.male ?? 0;

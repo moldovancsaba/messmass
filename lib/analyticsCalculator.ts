@@ -20,6 +20,8 @@
 
 import { ObjectId } from 'mongodb';
 import { AD_MODEL_CONSTANTS } from '@/lib/adModel';
+import { fansCounted } from '@/lib/totalFans';
+import { submittedPhotos } from '@/lib/eventTotals';
 import type {
   AnalyticsAggregate,
   FanMetrics,
@@ -148,9 +150,10 @@ export function calculateFanMetrics(stats: ProjectStats): FanMetrics {
   const remoteFans = calculateRemoteFans(stats);
   const stadium = stats.stadium || 0;
   // WHAT: Fans are the people counted (female + male). Stadium and remote only say where they were, and many events do not fill them.
-  const totalFans = (stats.female || 0) + (stats.male || 0);
+  const totalFans = fansCounted(stats);
   
-  const allImages = stats.remoteImages + stats.hostessImages + stats.selfies;
+  // One rule with the formula engine and the reports: the largest of all images, approved + rejected, remote + hostess + selfies
+  const allImages = submittedPhotos(stats as unknown as Record<string, unknown>);
   // 0 stays 0: safeDivide then gives 0, where a stand-in of 1 gave rates in the thousands of percent
   const eventAttendees = stats.eventAttendees || 0;
   
@@ -207,7 +210,8 @@ export function calculateMerchMetrics(stats: ProjectStats, fanMetrics: FanMetric
  * WHY: Pre-compute ROI metrics using standardized CPM values
  */
 export function calculateAdMetrics(stats: ProjectStats, fanMetrics: FanMetrics): AdMetrics {
-  const allImages = stats.remoteImages + stats.hostessImages + stats.selfies;
+  // One rule with the formula engine and the reports: the largest of all images, approved + rejected, remote + hostess + selfies
+  const allImages = submittedPhotos(stats as unknown as Record<string, unknown>);
   const totalFans = fanMetrics.totalFans;
   const propositionVisits = stats.eventValuePropositionVisited || 0;
   const propositionPurchases = stats.eventValuePropositionPurchases || 0;

@@ -2,6 +2,8 @@
 // WHAT: Public API endpoint for listing events by partner
 // WHY: Third parties need to query events for specific partners/organizations
 
+import { fansCounted } from '@/lib/totalFans';
+import { submittedPhotos } from '@/lib/eventTotals';
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
@@ -128,11 +130,8 @@ export async function GET(
       // WHAT: Include high-level statistics only
       // WHY: Full stats available via /api/public/events/[id]
       summary: {
-        totalImages: (project.stats?.remoteImages || 0) + 
-                     (project.stats?.hostessImages || 0) + 
-                     (project.stats?.selfies || 0),
-        totalFans: (project.stats?.remoteFans || 0) + 
-                   (project.stats?.stadium || 0),
+        totalImages: submittedPhotos(project.stats || {}),
+        totalFans: fansCounted(project.stats),
         eventAttendees: project.stats?.eventAttendees || 0
       },
       createdAt: project.createdAt,

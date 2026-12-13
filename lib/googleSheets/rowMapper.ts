@@ -216,18 +216,18 @@ export function eventToRow(
           value = `=${r}${rowNum}+${h}${rowNum}+${s}${rowNum}`;
         }
       } else if (colDef.field === 'stats.totalFans') {
-        // Formula: remoteFans + stadium
-        const remoteFansIdx = Object.entries(columnMap).find(
-          ([_, def]) => def.field === 'stats.remoteFans'
+        // Formula: female + male (the people counted; audit MS-027)
+        const femaleIdx = Object.entries(columnMap).find(
+          ([_, def]) => def.field === 'stats.female'
         )?.[0];
-        const stadiumIdx = Object.entries(columnMap).find(
-          ([_, def]) => def.field === 'stats.stadium'
+        const maleIdx = Object.entries(columnMap).find(
+          ([_, def]) => def.field === 'stats.male'
         )?.[0];
-        
-        if (remoteFansIdx && stadiumIdx) {
-          const r = indexToColumnLetter(parseInt(remoteFansIdx, 10));
-          const s = indexToColumnLetter(parseInt(stadiumIdx, 10));
-          value = `=${r}${rowNum}+${s}${rowNum}`;
+
+        if (femaleIdx && maleIdx) {
+          const f = indexToColumnLetter(parseInt(femaleIdx, 10));
+          const m = indexToColumnLetter(parseInt(maleIdx, 10));
+          value = `=${f}${rowNum}+${m}${rowNum}`;
         }
       }
     }

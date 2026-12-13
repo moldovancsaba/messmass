@@ -527,39 +527,11 @@ export async function GET(request: NextRequest) {
               { $ifNull: ["$stats.selfies", 0] }
             ]
           },
+          // Fans = the people counted, female + male (the same number the lists show); stadium and remote do not decide it
           _fans: {
-            $ifNull: [
-              {
-                $convert: {
-                  input: "$stats.totalFans",
-                  to: "double",
-                  onError: null,
-                  onNull: null
-                }
-              },
-              {
-                $add: [
-                  {
-                    $ifNull: [
-                      {
-                        $convert: {
-                          input: "$stats.remoteFans",
-                          to: "double",
-                          onError: null,
-                          onNull: null
-                        }
-                      },
-                      {
-                        $add: [
-                          { $ifNull: ["$stats.indoor", 0] },
-                          { $ifNull: ["$stats.outdoor", 0] }
-                        ]
-                      }
-                    ]
-                  },
-                  { $ifNull: ["$stats.stadium", 0] }
-                ]
-              }
+            $add: [
+              { $convert: { input: "$stats.female", to: "double", onError: 0, onNull: 0 } },
+              { $convert: { input: "$stats.male", to: "double", onError: 0, onNull: 0 } }
             ]
           },
           _attendees: { $ifNull: ["$stats.eventAttendees", 0] }
