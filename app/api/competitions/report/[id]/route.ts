@@ -89,7 +89,11 @@ export async function GET(
         slug: v.slug,
         isDefault: v.isDefault,
       })),
-      aggregatedStats: scope.aggregatedStats,
+      aggregatedStats: {
+        ...scope.aggregatedStats,
+        ...(competition.stats && typeof competition.stats === 'object' ? competition.stats : {}),
+        ...(resolvedVariant.variant.statsOverrides || {}),
+      },
       totalEvents: periodEvents.length,
       activities: periodEvents.map((ev) => ({
         _id: String(ev._id),

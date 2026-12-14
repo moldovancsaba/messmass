@@ -281,7 +281,10 @@ export async function resolveReportVariantBaseSource(
       showEventsList: true,
       showEventsListTitle: true,
       showEventsListDetails: true,
-      statsOverrides: {},
+      statsOverrides:
+        competition.stats && typeof competition.stats === 'object'
+          ? (competition.stats as Record<string, string | number>)
+          : {},
     };
   }
 
