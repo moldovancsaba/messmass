@@ -8,6 +8,7 @@ import React, { useMemo, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import ReportHero from './ReportHero';
 import ReportContent from './ReportContent';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 import { useReportData } from '@/hooks/useReportData';
 import { useReportLayoutForProject } from '@/hooks/useReportLayout';
 import { useReportStyle } from '@/hooks/useReportStyle';
@@ -424,6 +425,11 @@ export default function ReportPage() {
   return (
     <div className={styles.page}>
       <div className={styles.container}>
+        <ReportModeSwitcher
+          activeMode="classic"
+          classicHref={`/report/${encodeURIComponent(slug)}`}
+          aiHref={`/interactive-report/event/${encodeURIComponent(slug)}`}
+        />
         {/* Hero Section */}
         <div id="report-hero">
           <ReportHero 

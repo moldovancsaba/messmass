@@ -91,8 +91,9 @@ describe('admin entity mobile action contract', () => {
 
     expect(adminActions).toHaveLength(0);
     expect(superAdminActions.map((action) => action.label)).toEqual([
-      'Reports',
-      'Open Default Report',
+      'Classic Report',
+      'AI Report',
+      'Reports & Variants',
       'Edit',
       'Manage Members',
       'Delete',

@@ -14,6 +14,7 @@ import { useReportStyle } from '@/hooks/useReportStyle';
 import { useReportExport } from '@/hooks/useReportExport';
 import { ReportCalculator } from '@/lib/report-calculator';
 import { PublicReportShell, PublicReportState } from '@/components/reports/PublicReportShell';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 import entityStyles from '@/app/organization-report/OrganizationEntityList.module.css';
 import styles from '@/app/styles/report-page.module.css';
 
@@ -100,33 +101,15 @@ export function PartnerReportView({ slug, variant }: PartnerReportViewProps) {
     eventDate: new Date().toISOString(),
     _id: partner._id,
   };
-  const isSzrt =
-    partner?.name?.toLowerCase().includes('szerencsejáték') ||
-    slug === 'ec9bb989-cb0f-4d5a-b22b-c3a1829cd3fd';
+  const variantQs = variant ? `?variant=${encodeURIComponent(variant)}` : '';
 
   return (
     <PublicReportShell>
-        {isSzrt && (
-          <div className={styles.interactiveReportBanner}>
-            <div className={styles.interactiveReportBannerContent}>
-              <span className={styles.interactiveReportIcon}>🍀</span>
-              <div>
-                <strong className={styles.interactiveReportBannerTitle}>
-                  Interactive Multi-View Analytics Dashboard Available
-                </strong>
-                <p className={styles.interactiveReportBannerText}>
-                  Explore the timeline scrubber, bubble explorer, and conversion funnel for this partner.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/interactive-report/szrt"
-              className={styles.interactiveReportBannerButton}
-            >
-              Open Interactive Report →
-            </Link>
-          </div>
-        )}
+        <ReportModeSwitcher
+          activeMode="classic"
+          classicHref={`/partner-report/${encodeURIComponent(slug)}${variantQs}`}
+          aiHref={`/interactive-report/partner/${encodeURIComponent(slug)}${variantQs}`}
+        />
         <div id="report-hero">
           <ReportHero
             project={partnerAsProject}

@@ -95,5 +95,13 @@ export default async function OrganizationInteractiveReportPage({ params, search
   const placeScope = variantFiltered ? undefined : placeScopeFor('organization', { organizationId: scope.scopeHeader.id }, 'all');
   const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, scopedBase.scope?.name || decoded, placeScope);
 
-  return <FanmassDashboardPage report={report} base={scopedBase} />;
+  const variantQs = resolvedSearchParams.variant ? `?variant=${encodeURIComponent(resolvedSearchParams.variant)}` : '';
+  return (
+    <FanmassDashboardPage
+      report={report}
+      base={scopedBase}
+      classicHref={`/organization-report/${encodeURIComponent(decoded)}${variantQs}`}
+      aiHref={`/interactive-report/organization/${encodeURIComponent(decoded)}${variantQs}`}
+    />
+  );
 }

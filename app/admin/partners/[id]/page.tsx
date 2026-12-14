@@ -159,7 +159,8 @@ export default function PartnerDetailPage({
           { label: 'Overview', href: `/admin/partners/${partner._id}`, icon: 'handshake' },
           { label: 'Setup & Edit', href: `/admin/partners/${partner._id}/edit`, icon: 'settings' },
           { label: 'Reports & Variants', href: `/admin/partners/${partner._id}/reports`, icon: 'view_list' },
-          { label: 'Analytics', href: `/admin/partners/${partner._id}/analytics`, icon: 'insert_chart' },
+          { label: 'Classic Report', href: `/partner-report/${partner.viewSlug || partner._id}`, icon: 'bar_chart' },
+          { label: 'AI Report', href: `/interactive-report/partner/${partner.viewSlug || partner._id}`, icon: 'insights' },
           { label: 'Metrics Table', href: `/admin/partners/${partner._id}/kyc-data`, icon: 'table_chart' },
           { label: 'Lifecycle', href: `/admin/partners/${partner._id}/lifecycle`, icon: 'history' },
         ]}

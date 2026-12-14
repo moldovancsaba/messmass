@@ -234,7 +234,13 @@ export default function AdminCompetitionsPage() {
                           href={`/competition-report/${encodeURIComponent(comp.slug)}`}
                           className={formStyles.rowLink}
                         >
-                          Public Report
+                          Classic Report
+                        </Link>
+                        <Link
+                          href={`/interactive-report/competition/${encodeURIComponent(comp.slug)}`}
+                          className={formStyles.rowLink}
+                        >
+                          AI Report
                         </Link>
                       </div>
                     </td>

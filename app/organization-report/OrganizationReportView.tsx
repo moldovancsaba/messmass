@@ -17,6 +17,7 @@ import { useReportStyle } from '@/hooks/useReportStyle';
 import { useReportExport } from '@/hooks/useReportExport';
 import { ReportCalculator } from '@/lib/report-calculator';
 import { PublicReportShell, PublicReportState } from '@/components/reports/PublicReportShell';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 
 export default function OrganizationReportView({ id, variant }: { id: string; variant?: string | null }) {
   const { data: orgData, activities, loading: dataLoading, error: dataError } = useOrganizationReportData(id, variant);
@@ -105,8 +106,16 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
     _id: organization._id,
   };
 
+  const orgSlug = organization.slug || id;
+  const variantQs = variant ? `?variant=${encodeURIComponent(variant)}` : '';
+
   return (
     <PublicReportShell>
+        <ReportModeSwitcher
+          activeMode="classic"
+          classicHref={`/organization-report/${encodeURIComponent(orgSlug)}${variantQs}`}
+          aiHref={`/interactive-report/organization/${encodeURIComponent(orgSlug)}${variantQs}`}
+        />
         <div id="report-hero">
           <ReportHero
             project={organizationAsProject}

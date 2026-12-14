@@ -10,6 +10,7 @@ import { useReportStyle } from '@/hooks/useReportStyle';
 import { useReportExport } from '@/hooks/useReportExport';
 import { ReportCalculator, type Chart } from '@/lib/report-calculator';
 import { PublicReportShell, PublicReportState } from '@/components/reports/PublicReportShell';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 
 interface CompetitionReportPayload {
   competition: {
@@ -159,8 +160,16 @@ export default function CompetitionReportView({
     ? `Edition ${data.activeEdition} · ${data.totalEvents} events`
     : `All Editions · ${data?.totalEvents || 0} events`;
 
+  const compSlug = competition.slug || id;
+  const editionQs = edition ? `?edition=${encodeURIComponent(edition)}` : '';
+
   return (
     <PublicReportShell>
+      <ReportModeSwitcher
+        activeMode="classic"
+        classicHref={`/competition-report/${encodeURIComponent(compSlug)}${editionQs}`}
+        aiHref={`/interactive-report/competition/${encodeURIComponent(compSlug)}${editionQs}`}
+      />
       <div id="report-hero">
         <ReportHero
           project={{

@@ -103,18 +103,34 @@ export default function CompetitionDetailPage() {
   const reportLinks: EntityReportLinkItem[] = [
     {
       key: 'comp-default',
-      label: 'Public Competition Report (All-Time)',
-      description: 'Aggregated competition report across every linked edition and event.',
+      label: 'Classic Competition Report (All-Time)',
+      description: 'Aggregated classic LayoutV2 report across every linked edition and event.',
       href: `/competition-report/${encodeURIComponent(publicSlug)}`,
       icon: 'bar_chart',
     },
-    ...availableEditions.map((edition) => ({
-      key: `edition-${edition}`,
-      label: `Edition Report — ${edition}`,
-      description: `Season-filtered public report for ${competition.name} (${edition}).`,
-      href: `/competition-report/${encodeURIComponent(publicSlug)}?edition=${encodeURIComponent(edition)}`,
-      icon: 'calendar_month',
-    })),
+    {
+      key: 'comp-ai',
+      label: 'AI Competition Report (All-Time)',
+      description: 'Fanmass AI photo, brand/club exposure, and interactive analytics dashboard.',
+      href: `/interactive-report/competition/${encodeURIComponent(publicSlug)}`,
+      icon: 'insights',
+    },
+    ...availableEditions.flatMap((edition) => [
+      {
+        key: `edition-${edition}`,
+        label: `Classic Edition Report — ${edition}`,
+        description: `Season-filtered Classic Report for ${competition.name} (${edition}).`,
+        href: `/competition-report/${encodeURIComponent(publicSlug)}?edition=${encodeURIComponent(edition)}`,
+        icon: 'calendar_month',
+      },
+      {
+        key: `edition-ai-${edition}`,
+        label: `AI Edition Report — ${edition}`,
+        description: `Season-filtered Fanmass AI Report for ${competition.name} (${edition}).`,
+        href: `/interactive-report/competition/${encodeURIComponent(publicSlug)}?edition=${encodeURIComponent(edition)}`,
+        icon: 'insights',
+      },
+    ]),
     {
       key: 'comp-variants',
       label: 'Reports & Variants Workspace',
@@ -135,7 +151,8 @@ export default function CompetitionDetailPage() {
           { label: 'Overview', href: `/admin/competitions/${competition._id}`, icon: 'emoji_events' },
           { label: 'Setup & Edit', href: `/admin/competitions/${competition._id}/edit`, icon: 'settings' },
           { label: 'Reports & Variants', href: `/admin/competitions/${competition._id}/reports`, icon: 'view_list' },
-          { label: 'Public Report', href: `/competition-report/${encodeURIComponent(publicSlug)}`, icon: 'bar_chart' },
+          { label: 'Classic Report', href: `/competition-report/${encodeURIComponent(publicSlug)}`, icon: 'bar_chart' },
+          { label: 'AI Report', href: `/interactive-report/competition/${encodeURIComponent(publicSlug)}`, icon: 'insights' },
         ]}
       />
 

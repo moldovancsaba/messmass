@@ -36,10 +36,10 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
   actions: [
     {
       id: 'project-open-report',
-      label: 'Open Report',
-      mobileLabel: 'Report',
-      title: 'Open Classic Custom Report (LayoutV2)',
-      icon: 'visibility',
+      label: 'Classic Report',
+      mobileLabel: 'Classic',
+      title: 'Open Public Classic Report (LayoutV2)',
+      icon: 'bar_chart',
       variant: 'primary',
       priority: 'primary',
       requiredCapabilities: ['report'],

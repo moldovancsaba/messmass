@@ -62,5 +62,12 @@ export default async function EventInteractiveReportPage({ params, searchParams 
   const scope = await resolveScopeProjectIds('event', id, undefined, db);
   const report = await buildProjectsReport(db as unknown as ReportDb, scope.campaignProjects, data.scope?.name || id);
 
-  return <FanmassDashboardPage report={report} base={data} />;
+  return (
+    <FanmassDashboardPage
+      report={report}
+      base={data}
+      classicHref={`/report/${encodeURIComponent(id)}`}
+      aiHref={`/interactive-report/event/${encodeURIComponent(id)}`}
+    />
+  );
 }

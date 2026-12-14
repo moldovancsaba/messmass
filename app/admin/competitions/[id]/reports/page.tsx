@@ -20,6 +20,10 @@ const COMPETITION_CONFIG: OwnerConfig = {
     slug && slug !== 'default'
       ? `/competition-report/${encodeURIComponent(publicSlug)}?variant=${encodeURIComponent(slug)}`
       : `/competition-report/${encodeURIComponent(publicSlug)}`,
+  interactiveReportHref: (publicSlug: string, slug?: string) =>
+    slug && slug !== 'default'
+      ? `/interactive-report/competition/${encodeURIComponent(publicSlug)}?variant=${encodeURIComponent(slug)}`
+      : `/interactive-report/competition/${encodeURIComponent(publicSlug)}`,
 };
 
 export default function CompetitionReportsWorkspacePage({

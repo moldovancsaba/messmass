@@ -95,5 +95,13 @@ export default async function PartnerInteractiveReportPage({ params, searchParam
   const placeScope = variantFiltered ? undefined : placeScopeFor('partner', { partnerId: scope.partner?._id }, 'all');
   const report = await buildProjectsReport(db as unknown as ReportDb, targetProjects, data.partner?.name || slug, placeScope);
 
-  return <FanmassDashboardPage report={report} base={scopedBase} />;
+  const variantQs = resolvedSearchParams.variant ? `?variant=${encodeURIComponent(resolvedSearchParams.variant)}` : '';
+  return (
+    <FanmassDashboardPage
+      report={report}
+      base={scopedBase}
+      classicHref={`/partner-report/${encodeURIComponent(slug)}${variantQs}`}
+      aiHref={`/interactive-report/partner/${encodeURIComponent(slug)}${variantQs}`}
+    />
+  );
 }
