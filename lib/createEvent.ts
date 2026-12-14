@@ -12,6 +12,7 @@ import { getAllHashtagRepresentations } from '@/lib/hashtagCategoryUtils';
 import { prepareStatsForAnalytics, type ProjectStats, type ValidationResult } from '@/lib/dataValidator';
 import { createLinkAssociation } from '@/lib/bitly-recalculator';
 import { eventHashtagsProblem, eventCategorizedHashtagsProblem } from '@/lib/eventSaveRules';
+import { stripRetiredZeroFields } from '@/lib/figureRegister';
 import type { EventKind, OrganizationRoleAssignment } from '@/lib/sportStructure';
 
 export class EventCreateError extends Error {
@@ -57,10 +58,12 @@ export async function insertEvent(
     throw new EventCreateError(400, hashtagProblem);
   }
 
-  // WHAT: Validate and enrich stats before saving (keep empty stats empty for new events, Step 3).
+  // WHAT: Validate and enrich stats before saving (keep empty stats empty for new events, Step 3,
+  //     and stop writing retired zero-initialized legacy fields, Step 8).
   // WHY: Ensure data quality while never injecting synthetic 0s into brand-new events.
-  const isEmptyStats = Object.keys(stats).length === 0;
-  const { stats: preparedStats, validation } = prepareStatsForAnalytics(stats);
+  const cleanedInputStats = stripRetiredZeroFields(stats as Record<string, unknown>);
+  const isEmptyStats = Object.keys(cleanedInputStats).length === 0;
+  const { stats: preparedStats, validation } = prepareStatsForAnalytics(cleanedInputStats as Partial<ProjectStats>);
   const enrichedStats = isEmptyStats ? {} : preparedStats;
   
   // WHAT: Warn if data quality is poor (but don't reject)

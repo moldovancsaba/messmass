@@ -51,6 +51,15 @@ export async function organizationReportAccessIds(db: Db, id: string): Promise<{
   return { organization, ids: uniq([organization?._id, organization?.slug, raw]) };
 }
 
+/** A competition/edition report: _id, slug and the identifier as given. */
+export async function competitionReportAccessIds(db: Db, id: string): Promise<{ competition: Document | null; ids: string[] }> {
+  const raw = (id || '').trim();
+  if (!raw) return { competition: null, ids: [] };
+  const filter = ObjectId.isValid(raw) ? { $or: [{ _id: new ObjectId(raw) }, { slug: raw }] } : { slug: raw };
+  const competition = await db.collection('competitions').findOne(filter, { projection: { _id: 1, slug: 1, name: 1 } });
+  return { competition, ids: uniq([competition?._id, competition?.slug, raw]) };
+}
+
 /** A saved filter (filter_slugs) by slug, then by _id. */
 async function findSavedFilter(db: Db, id: string): Promise<Document | null> {
   const bySlug = await db.collection('filter_slugs').findOne({ slug: id }, { projection: { _id: 1, slug: 1 } });
@@ -105,7 +114,7 @@ export async function filterAccess(db: Db, slug: string, variant?: string | null
 // WHY: /api/partners/report/[slug] and /api/organizations/report/[id] (+ /activities) served
 //     every linked event's stats while only their pages asked for the password.
 export async function reportApiDenied(
-  pageType: 'partner-report' | 'organization-report',
+  pageType: 'partner-report' | 'organization-report' | 'competition-report',
   ids: string[],
   variant: string | null
 ): Promise<import('next/server').NextResponse | null> {

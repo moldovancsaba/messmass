@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (262 endpoints, including the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (263 endpoints, including the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 262 of 262 routes documented, enforced by
+Coverage: 263 of 263 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -405,8 +405,8 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 |---|---:|
 | Fully guarded (every method) | **226** |
 | Open write method, public by design | **5** |
-| Open GET only, writes guarded or absent | **31** |
-| **Total** | **262** |
+| Open GET only, writes guarded or absent | **32** |
+| **Total** | **263** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first
@@ -428,7 +428,7 @@ whenever an `admin-session` cookie was merely *present*.
 | `/api/client-error` | POST | Records a crash report. A logged-out visitor can crash too. |
 | `/api/contact` | POST | Public contact form, rate-limited by middleware. |
 
-### Open GET only (29)
+### Open GET only (30)
 
 Each serves an anonymously-reachable surface, or is pre-auth. Where a route
 also exposes writes, those writes are guarded — the asymmetry is deliberate:
@@ -456,6 +456,7 @@ the page-password editors read these without a session.
 | `/api/hashtags/[hashtag]` | — (read-only route) |
 | `/api/interactive-report/brand-evidence` | — (read-only route) |
 | `/api/landing-static` | — (read-only route) |
+| `/api/competitions/report/[id]` | — (read-only route; page-password gated via `reportApiDenied`) |
 | `/api/organizations/report/[id]` | — (read-only route) |
 | `/api/organizations/report/[id]/activities` | — (read-only route) |
 | `/api/partners/report/[slug]` | — (read-only route) |

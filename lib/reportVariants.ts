@@ -20,7 +20,7 @@ import {
   type StatsFieldChanges,
 } from '@/lib/statsFieldChanges';
 
-export type ReportVariantOwnerType = 'organization' | 'partner' | 'hashtag' | 'filter' | 'global';
+export type ReportVariantOwnerType = 'organization' | 'partner' | 'competition' | 'hashtag' | 'filter' | 'global';
 export type ReportVariantStatus = 'draft' | 'published' | 'archived';
 export type ReportVariantEventScope = 'all' | 'national_games' | 'club_games';
 
@@ -255,6 +255,32 @@ export async function resolveReportVariantBaseSource(
         : `Filter: ${ownerId}`,
       timezone: DEFAULT_TIMEZONE,
       styleId: filterData?.styleId || undefined,
+      statsOverrides: {},
+    };
+  }
+
+  if (ownerType === 'competition') {
+    const competitions = db.collection('competitions');
+    const competition = ObjectId.isValid(ownerId)
+      ? (await competitions.findOne({ _id: new ObjectId(ownerId) })) ||
+        (await competitions.findOne({ slug: ownerId }))
+      : await competitions.findOne({ slug: ownerId });
+    if (!competition) {
+      throw new Error('Competition not found');
+    }
+    return {
+      ownerType,
+      ownerId: competition._id.toString(),
+      ownerName: String(competition.name || competition.slug || ownerId),
+      timezone: DEFAULT_TIMEZONE,
+      reportTemplateId: competition.reportTemplateId ? String(competition.reportTemplateId) : undefined,
+      styleId: competition.styleId ? String(competition.styleId) : undefined,
+      logoUrl: typeof competition.logoUrl === 'string' ? competition.logoUrl : undefined,
+      emoji: typeof competition.emoji === 'string' ? competition.emoji : undefined,
+      showEmoji: true,
+      showEventsList: true,
+      showEventsListTitle: true,
+      showEventsListDetails: true,
       statsOverrides: {},
     };
   }

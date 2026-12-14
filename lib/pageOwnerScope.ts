@@ -73,6 +73,17 @@ export async function resolveOwnerScope(pageId: string, pageType: PageType | str
       return { kind: 'organization', organizationId: organization._id.toString() };
     }
 
+    case 'competition-report': {
+      const competitions = db.collection('competitions');
+      const competition =
+        (ObjectId.isValid(basePageId)
+          ? await competitions.findOne({ _id: new ObjectId(basePageId) }, { projection: { _id: 1, governingOrgId: 1 } })
+          : null) ?? (await competitions.findOne({ slug: basePageId }, { projection: { _id: 1, governingOrgId: 1 } }));
+      if (!competition?.governingOrgId) return { kind: 'unresolved' };
+
+      return { kind: 'organization', organizationId: String(competition.governingOrgId) };
+    }
+
     case 'event-report':
     case 'edit': {
       const slugField = pageType === 'edit' ? 'editSlug' : 'viewSlug';

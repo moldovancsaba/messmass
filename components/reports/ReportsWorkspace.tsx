@@ -46,7 +46,7 @@ export type ReportVariantSummary = {
 
 export interface OwnerConfig {
   /** Matches ReportVariantOwnerType in lib/reportVariants.ts. */
-  ownerType: 'organization' | 'partner' | 'hashtag' | 'filter' | 'global';
+  ownerType: 'organization' | 'partner' | 'competition' | 'hashtag' | 'filter' | 'global';
   /** Shown above the title, e.g. "Partner Reports". */
   eyebrow: string;
   /** Page-password type SharePopup should gate links with. */

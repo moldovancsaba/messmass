@@ -65,6 +65,28 @@ export async function middleware(request: NextRequest) {
     }
   }
   
+  // WHAT: Step 8 (PLAN.md) & owner decision 803 — stop all writes to legacy /api/v3/*
+  //     endpoints while preserving read-only GET access and historical data.
+  if (
+    pathname.startsWith('/api/v3') &&
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method.toUpperCase())
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: 'V3_WRITE_RETIRED',
+        error: 'Legacy v3 write endpoints are retired. Historical v3 data is preserved read-only.',
+      },
+      {
+        status: 410,
+        headers: {
+          Deprecation: 'true',
+          'X-Messmass-Deprecated': 'v3',
+        },
+      }
+    );
+  }
+
   // WHAT: 1. Apply rate limiting
   // WHY: Prevent DDoS and brute-force attacks
   const rateLimitResponse = await rateLimitMiddleware(

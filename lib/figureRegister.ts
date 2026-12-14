@@ -171,3 +171,24 @@ export function readEventFigures(
 
   return result;
 }
+
+/**
+ * Step 8 (PLAN.md): stop writing retired legacy figure fields when their value
+ * is 0 or empty on newly created events, while keeping all historical values
+ * untouched in MongoDB.
+ */
+export function stripRetiredZeroFields(
+  stats: Record<string, unknown>
+): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(stats)) {
+    if (
+      RETIRED_FIGURE_KEYS.has(key) &&
+      (value === 0 || value === '0' || value === '' || value === null || value === undefined)
+    ) {
+      continue;
+    }
+    cleaned[key] = value;
+  }
+  return cleaned;
+}

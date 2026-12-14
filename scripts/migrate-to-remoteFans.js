@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+// RETIRED (Step 8, PLAN.md): Overwrites or removes historical figures on every event.
+console.error('RETIRED: scripts/migrate-to-remoteFans.js is disabled because it overwrites/removes historical event stats. Historical data is kept intact and resolved at read time via lib/figureRegister.ts.');
+process.exit(1);
+
 /**
  * SINGLE REFERENCE SYSTEM - Database Migration Script
  * 

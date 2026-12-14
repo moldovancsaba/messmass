@@ -1,4 +1,8 @@
 // scripts/migrate-stats-v2.13.0.js
+// RETIRED (Step 8, PLAN.md): Overwrites or removes historical figures on every event.
+console.error('RETIRED: scripts/migrate-stats-v2.13.0.js is disabled because it overwrites/removes historical event stats. Historical data is kept intact and resolved at read time via lib/figureRegister.ts.');
+process.exit(1);
+
 // Purpose: Migrate existing projects' stats to new schema conveniences
 // - remoteFans = indoor + outdoor
 // - socialVisit = sum of individual social visits

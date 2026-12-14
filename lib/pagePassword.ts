@@ -15,6 +15,7 @@ export type PageType =
   | 'event-report'
   | 'partner-report'
   | 'organization-report'
+  | 'competition-report'
   | 'edit'
   | 'partner-edit'
   | 'organization-edit'
