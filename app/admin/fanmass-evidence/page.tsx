@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- crops are content-addressed R2 files of unknown size */
 
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ensureCsrfToken } from '@/lib/apiClient';
 import type { BrandEvidenceDoc } from '@/lib/fanmassEvidence';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
@@ -122,6 +122,7 @@ function PredictiveEntityInput({
 
 const FILTERS: Array<[string, string]> = [
   ['needs_review', 'Needs review (weakest first)'],
+  ['auto_verified', 'Auto-verified (100% text, ≥80%)'],
   ['unnamed', 'Unnamed (no brand or club yet)'],
   ['needs_investigation', 'Needs investigation'],
   ['confirmed', 'Confirmed'],
@@ -130,7 +131,7 @@ const FILTERS: Array<[string, string]> = [
   ['human', 'Added by a person'],
   ['all', 'All'],
 ];
-const PAGE = 20;
+const PAGE_SIZES = [25, 50, 100] as const;
 const MAX_IMAGE_BYTES = 1_400_000;
 const pct = (v: number | null) => (v === null ? 'n/a' : `${Math.round(v * 100)}%`);
 const TIER_LABELS: Record<string, string> = { text_read: 'Text read', model_identified: 'Model guess', reference_match: 'Logo match' };
@@ -176,7 +177,11 @@ export default function SzrtEvidenceReviewPage() {
   const [kind, setKind] = useState('');
   const [name, setName] = useState('');
   const [origin, setOrigin] = useState('');
+  const [pageSize, setPageSize] = useState<number>(100);
   const [offset, setOffset] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const trainingLoadedRef = useRef(false);
 
   // Hydrate initial origin/eventId filter from URL query params (e.g. from an Event's AI Photo Proof tab)
   useEffect(() => {
@@ -220,7 +225,12 @@ export default function SzrtEvidenceReviewPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const q = new URLSearchParams({ status, limit: String(PAGE), offset: String(offset), includeTraining: '1' });
+    const q = new URLSearchParams({
+      status,
+      limit: String(pageSize),
+      offset: String(offset),
+      ...(!trainingLoadedRef.current ? { includeTraining: '1' } : {}),
+    });
     if (kind) q.set('kind', kind);
     if (name.trim()) q.set('name', name.trim());
     if (origin.trim()) q.set('origin', origin.trim().toLowerCase());
@@ -232,18 +242,35 @@ export default function SzrtEvidenceReviewPage() {
       }
       setRows(data.rows);
       setTotal(data.total);
-      if (data.trainingSummary) setTrainingSummary(data.trainingSummary);
+      setSelectedIds(new Set());
+      if (data.trainingSummary) {
+        trainingLoadedRef.current = true;
+        setTrainingSummary(data.trainingSummary);
+      }
       setMessage('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not load the samples.');
     } finally {
       setLoading(false);
     }
-  }, [status, kind, name, origin, offset]);
+  }, [status, kind, name, origin, offset, pageSize]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const removesFromCurrentFilter = useCallback(
+    (action: string) => {
+      if (status === 'all') return false;
+      if (status === 'needs_review' || status === 'auto_verified' || status === 'unnamed') return true;
+      if (status === 'confirmed' && action !== 'confirm') return true;
+      if (status === 'rejected' && action !== 'reject') return true;
+      if (status === 'corrected' && action !== 'correct') return true;
+      if (status === 'needs_investigation' && action !== 'investigate') return true;
+      return false;
+    },
+    [status]
+  );
 
   const act = async (row: Row, body: Record<string, unknown>) => {
     const noteText = (notes[row.id] ?? '').trim();
@@ -251,39 +278,150 @@ export default function SzrtEvidenceReviewPage() {
       setMessage('Add a note explaining what needs investigation before sending it back.');
       return;
     }
+    const action = String(body.action || '');
+    const shouldRemove = removesFromCurrentFilter(action);
+    const prevRows = rows;
+    const prevTotal = total;
+
+    // Optimistic in-place update: never reload the full page or jump scroll
+    setEditing(null);
+    setSelectedIds((prev) => {
+      if (!prev.has(row.id)) return prev;
+      const next = new Set(prev);
+      next.delete(row.id);
+      return next;
+    });
+    if (shouldRemove) {
+      setRows((prev) => prev.filter((r) => r.id !== row.id));
+      setTotal((prev) => Math.max(0, prev - 1));
+    }
+
     const { ok, data } = await call(`/api/admin/fanmass-evidence/${encodeURIComponent(row.id)}`, 'PATCH', {
       ...body,
       note: noteText,
     });
-    setMessage(
-      ok
-        ? body.action === 'investigate'
-          ? 'Sent back for further investigation.'
-          : 'Saved. Report figures update on the next publish run.'
-        : data?.error?.message || 'Could not save.'
-    );
-    setEditing(null);
-    if (ok) {
-      if (body.action === 'correct' && typeof body.name === 'string' && body.name.trim()) {
-        const nextName = body.name.trim();
-        const nextKind: 'brand' | 'club' = body.kind === 'club' ? 'club' : 'brand';
-        setCandidates((prev) =>
-          prev.some((c) => c.name.toLowerCase() === nextName.toLowerCase() && c.kind === nextKind)
-            ? prev
-            : [...prev, { name: nextName, kind: nextKind }].sort((a, b) => a.name.localeCompare(b.name))
-        );
-      }
-      await load();
+    if (!ok) {
+      // Roll back only on failure
+      setRows(prevRows);
+      setTotal(prevTotal);
+      setMessage(data?.error?.message || 'Could not save.');
+      return;
     }
+
+    setMessage(
+      action === 'investigate'
+        ? `Sent "${row.name || 'sample'}" back for further investigation.`
+        : `Saved "${typeof body.name === 'string' && body.name.trim() ? body.name.trim() : row.name || 'sample'}".`
+    );
+
+    if (!shouldRemove && data?.row) {
+      setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, ...data.row, id: row.id } : r)));
+    }
+    if (action === 'correct' && typeof body.name === 'string' && body.name.trim()) {
+      const nextName = body.name.trim();
+      const nextKind: 'brand' | 'club' = body.kind === 'club' ? 'club' : 'brand';
+      setCandidates((prev) =>
+        prev.some((c) => c.name.toLowerCase() === nextName.toLowerCase() && c.kind === nextKind)
+          ? prev
+          : [...prev, { name: nextName, kind: nextKind }].sort((a, b) => a.name.localeCompare(b.name))
+      );
+    }
+  };
+
+  const runBulkAction = async (action: 'confirm' | 'reject') => {
+    const targets = rows.filter((r) => {
+      if (!selectedIds.has(r.id)) return false;
+      if (action === 'confirm' && (r.unnamed || r.source === 'human')) return false;
+      return true;
+    });
+    if (targets.length === 0) return;
+
+    setBulkBusy(true);
+    const shouldRemove = removesFromCurrentFilter(action);
+    const targetIds = new Set(targets.map((t) => t.id));
+    const prevRows = rows;
+    const prevTotal = total;
+
+    if (shouldRemove) {
+      setRows((prev) => prev.filter((r) => !targetIds.has(r.id)));
+      setTotal((prev) => Math.max(0, prev - targets.length));
+    }
+    setSelectedIds(new Set());
+
+    const results = await Promise.all(
+      targets.map(async (row) => {
+        const res = await call(`/api/admin/fanmass-evidence/${encodeURIComponent(row.id)}`, 'PATCH', {
+          action,
+          note: (notes[row.id] ?? '').trim(),
+        });
+        return { row, ok: res.ok, updated: res.data?.row };
+      })
+    );
+
+    const failed = results.filter((r) => !r.ok);
+    const succeeded = results.filter((r) => r.ok);
+    if (failed.length > 0) {
+      const failedIds = new Set(failed.map((f) => f.row.id));
+      setRows(shouldRemove ? prevRows.filter((r) => !targetIds.has(r.id) || failedIds.has(r.id)) : prevRows);
+      setTotal(shouldRemove ? Math.max(0, prevTotal - succeeded.length) : prevTotal);
+      setMessage(`Updated ${succeeded.length} of ${targets.length}; ${failed.length} failed.`);
+    } else {
+      if (!shouldRemove) {
+        const byId = new Map(succeeded.filter((s) => s.updated).map((s) => [s.row.id, s.updated]));
+        setRows((prev) => prev.map((r) => (byId.has(r.id) ? { ...r, ...byId.get(r.id), id: r.id } : r)));
+      }
+      setMessage(`${action === 'confirm' ? 'Confirmed' : 'Rejected'} ${succeeded.length} proof sample(s).`);
+    }
+    setBulkBusy(false);
+  };
+
+  const nameCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of rows) {
+      if (!r.unnamed && r.name) {
+        const k = r.name.toLowerCase();
+        counts.set(k, (counts.get(k) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [rows]);
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectSameName = (entityName: string) => {
+    const target = entityName.toLowerCase();
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const r of rows) {
+        if (!r.unnamed && r.name.toLowerCase() === target) next.add(r.id);
+      }
+      return next;
+    });
   };
 
   const confirmRemove = async () => {
     if (!pendingDeleteRow) return;
     const row = pendingDeleteRow;
     setPendingDeleteRow(null);
+    const prevRows = rows;
+    const prevTotal = total;
+    setRows((prev) => prev.filter((r) => r.id !== row.id));
+    setTotal((prev) => Math.max(0, prev - 1));
     const { ok, data } = await call(`/api/admin/fanmass-evidence/${encodeURIComponent(row.id)}`, 'DELETE');
-    setMessage(ok ? 'Sample deleted.' : data?.error?.message || 'Could not delete.');
-    if (ok) await load();
+    if (!ok) {
+      setRows(prevRows);
+      setTotal(prevTotal);
+      setMessage(data?.error?.message || 'Could not delete.');
+      return;
+    }
+    setMessage('Sample deleted.');
   };
 
   const add = async (event: React.FormEvent) => {
@@ -403,7 +541,73 @@ export default function SzrtEvidenceReviewPage() {
             }}
           />
         </label>
+        <label className={styles.field}>
+          Per page
+          <select
+            className={styles.input}
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setOffset(0);
+            }}
+          >
+            {PAGE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+
+      {!loading && rows.length > 0 && (
+        <div className={styles.bulkBar}>
+          <div className={styles.bulkGroup}>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={() =>
+                setSelectedIds(
+                  selectedIds.size === rows.length ? new Set() : new Set(rows.map((r) => r.id))
+                )
+              }
+            >
+              {selectedIds.size === rows.length ? 'Unselect all' : `Select all visible (${rows.length})`}
+            </button>
+            {selectedIds.size > 0 && (
+              <span className={styles.hint}>{selectedIds.size} selected</span>
+            )}
+          </div>
+          {selectedIds.size > 0 && (
+            <div className={styles.bulkGroup}>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.primary}`}
+                disabled={bulkBusy}
+                onClick={() => void runBulkAction('confirm')}
+              >
+                {bulkBusy ? 'Saving…' : `Confirm selected (${selectedIds.size})`}
+              </button>
+              <button
+                type="button"
+                className={`${styles.button} ${styles.danger}`}
+                disabled={bulkBusy}
+                onClick={() => void runBulkAction('reject')}
+              >
+                Reject selected ({selectedIds.size})
+              </button>
+              <button
+                type="button"
+                className={styles.button}
+                disabled={bulkBusy}
+                onClick={() => setSelectedIds(new Set())}
+              >
+                Clear
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {adding && (
         <form className={styles.panel} onSubmit={add}>
@@ -503,13 +707,22 @@ export default function SzrtEvidenceReviewPage() {
           {rows.map((row) => {
             const review = row.review;
             const human = row.source === 'human';
+            const isSelected = selectedIds.has(row.id);
+            const sameNameCount = !row.unnamed && row.name ? nameCounts.get(row.name.toLowerCase()) || 0 : 0;
             return (
-              <li key={row.id} className={styles.card}>
+              <li key={row.id} className={`${styles.card} ${isSelected ? styles.cardSelected : ''}`}>
                 <div className={styles.cropFrame}>
                   <img src={row.cropUrl} alt={row.unnamed ? 'Crop of a find without a name' : `Crop for ${row.name}`} loading="lazy" />
                 </div>
                 <div className={styles.body}>
                   <h2 className={styles.name}>
+                    <input
+                      type="checkbox"
+                      className={styles.cardCheck}
+                      checked={isSelected}
+                      aria-label={`Select ${row.unnamed ? 'unnamed sample' : row.name}`}
+                      onChange={() => toggleSelect(row.id)}
+                    />
                     <span>{row.unnamed ? 'Unnamed' : row.name}</span>
                     <span className={styles.badge}>{row.entityKind}</span>
                     <span className={styles.badge}>{row.origin}</span>
@@ -517,6 +730,15 @@ export default function SzrtEvidenceReviewPage() {
                       <span className={getStatusBadgeClass(review.status)}>{review.status}</span>
                     ) : (
                       <span className={styles.badge}>{human ? 'added' : 'not reviewed'}</span>
+                    )}
+                    {sameNameCount >= 2 && (
+                      <button
+                        type="button"
+                        className={styles.button}
+                        onClick={() => selectSameName(row.name)}
+                      >
+                        Select all “{row.name}” ({sameNameCount})
+                      </button>
                     )}
                   </h2>
                   {row.readText && <div className={styles.readText}>“{row.readText}”</div>}
@@ -667,18 +889,18 @@ export default function SzrtEvidenceReviewPage() {
           type="button"
           className={styles.button}
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE))}
+          onClick={() => setOffset(Math.max(0, offset - pageSize))}
         >
           Previous
         </button>
         <span className={styles.hint}>
-          {total === 0 ? '0' : `${offset + 1}–${Math.min(offset + PAGE, total)}`} of {total}
+          {total === 0 ? '0' : `${offset + 1}–${Math.min(offset + pageSize, total)}`} of {total}
         </span>
         <button
           type="button"
           className={styles.button}
-          disabled={offset + PAGE >= total}
-          onClick={() => setOffset(offset + PAGE)}
+          disabled={offset + pageSize >= total}
+          onClick={() => setOffset(offset + pageSize)}
         >
           Next
         </button>

@@ -33,7 +33,7 @@ import { storeMedia } from './mediaStorage';
 export const REVIEW_PAGE_LIMIT = 100;
 export const MAX_OVERRIDES = 5000;
 
-export type ReviewFilter = 'needs_review' | 'unnamed' | 'needs_investigation' | 'confirmed' | 'rejected' | 'corrected' | 'human' | 'all';
+export type ReviewFilter = 'needs_review' | 'auto_verified' | 'unnamed' | 'needs_investigation' | 'confirmed' | 'rejected' | 'corrected' | 'human' | 'all';
 export type ReviewAction = 'confirm' | 'reject' | 'correct' | 'investigate' | 'restore';
 
 type Cursor = { sort: (s: unknown) => Cursor; skip: (n: number) => Cursor; limit: (n: number) => Cursor; toArray: () => Promise<unknown[]> };
@@ -48,7 +48,7 @@ type ReviewCollection = {
 export type ReviewDb = { collection: (name: string) => ReviewCollection };
 
 const KINDS = new Set(['brand', 'club']);
-const REVIEW_FILTERS = new Set(['needs_review', 'unnamed', 'needs_investigation', 'confirmed', 'rejected', 'corrected', 'human', 'all']);
+const REVIEW_FILTERS = new Set(['needs_review', 'auto_verified', 'unnamed', 'needs_investigation', 'confirmed', 'rejected', 'corrected', 'human', 'all']);
 const ACTIONS = new Set(['confirm', 'reject', 'correct', 'investigate', 'restore']);
 
 
@@ -70,9 +70,31 @@ export async function listEvidenceForReview(
 ): Promise<{ total: number; limit: number; offset: number; rows: Array<BrandEvidenceDoc & { id: string }> }> {
   const status = (REVIEW_FILTERS.has(input.status ?? '') ? input.status : 'needs_review') as ReviewFilter;
   const filter: Record<string, unknown> = {};
-  // Unnamed finds have their own list: there is nothing to confirm in them, and they would bury the named ones
-  if (status === 'needs_review') Object.assign(filter, { review: { $exists: false }, source: { $ne: 'human' }, unnamed: { $ne: true } });
-  else if (status === 'unnamed') Object.assign(filter, { review: { $exists: false }, unnamed: true });
+  // Unnamed finds have their own list: there is nothing to confirm in them, and they would bury the named ones.
+  // High-confidence text reads (100% OCR text confidence AND >= 80% overall confidence) are auto-verified and
+  // skipped from `needs_review` so reviewers only spend time on uncertain crops (still visible under `auto_verified` and `all`).
+  if (status === 'needs_review') {
+    Object.assign(filter, {
+      review: { $exists: false },
+      source: { $ne: 'human' },
+      unnamed: { $ne: true },
+      $or: [
+        { tier: { $ne: 'text_read' } },
+        { ocrConfidence: { $lt: 0.999 } },
+        { ocrConfidence: null },
+        { confidence: { $lt: 0.8 } },
+      ],
+    });
+  } else if (status === 'auto_verified') {
+    Object.assign(filter, {
+      review: { $exists: false },
+      source: { $ne: 'human' },
+      unnamed: { $ne: true },
+      tier: 'text_read',
+      ocrConfidence: { $gte: 0.999 },
+      confidence: { $gte: 0.8 },
+    });
+  } else if (status === 'unnamed') Object.assign(filter, { review: { $exists: false }, unnamed: true });
   else if (status === 'human') filter.source = 'human';
   else if (status !== 'all') filter['review.status'] = status;
   if (input.kind && KINDS.has(input.kind)) filter.entityKind = input.kind;

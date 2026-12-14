@@ -35,6 +35,8 @@ function memory(rows: BrandEvidenceDoc[]) {
       if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
         if ('$exists' in cond) return (v !== undefined) === cond.$exists;
         if ('$ne' in cond) return v !== cond.$ne;
+        if ('$lt' in cond) return typeof v === 'number' && v < cond.$lt;
+        if ('$gte' in cond) return typeof v === 'number' && v >= cond.$gte;
         if ('$in' in cond) return cond.$in.includes(v);
         if ('$regex' in cond) return new RegExp(cond.$regex).test(String(v ?? ''));
       }
@@ -65,11 +67,17 @@ function memory(rows: BrandEvidenceDoc[]) {
 }
 
 describe('review: read', () => {
-  it('lists the weakest unreviewed proof first by default and can filter by decision, kind and name', async () => {
-    const { db } = memory([doc(), doc({ _id: 'Football/b.jpg#ocr_001', fileKey: 'Football/b.jpg', name: 'Veolia', nameKey: 'veolia', entityKind: 'brand', score: 0.98 }), doc({ _id: 'x#1', fileKey: 'x', review: { status: 'rejected', by: 'a', at: now(), note: '' } })]);
+  it('lists the weakest unreviewed proof first by default, skips 100% text / >=80% reads into auto_verified, and can filter by decision, kind and name', async () => {
+    const { db } = memory([
+      doc({ confidence: 0.72 }),
+      doc({ _id: 'Football/b.jpg#ocr_001', fileKey: 'Football/b.jpg', name: 'Veolia', nameKey: 'veolia', entityKind: 'brand', ocrConfidence: 0.95, confidence: 0.78, score: 0.75 }),
+      doc({ _id: 'Basketball/high.jpg#ocr_001', fileKey: 'Basketball/high.jpg', name: 'Spalding', nameKey: 'spalding', entityKind: 'brand', ocrConfidence: 1, confidence: 0.8, score: 0.8 }),
+      doc({ _id: 'x#1', fileKey: 'x', review: { status: 'rejected', by: 'a', at: now(), note: '' } }),
+    ]);
     expect((await listEvidenceForReview(db, {})).rows.map((r) => r.id)).toEqual(['Basketball/a.jpg#ocr_001', 'Football/b.jpg#ocr_001']);
+    expect((await listEvidenceForReview(db, { status: 'auto_verified' })).rows.map((r) => r.id)).toEqual(['Basketball/high.jpg#ocr_001']);
     expect((await listEvidenceForReview(db, { status: 'rejected' })).rows.map((r) => r.id)).toEqual(['x#1']);
-    expect((await listEvidenceForReview(db, { status: 'all', kind: 'brand' })).rows.map((r) => r.name)).toEqual(['Veolia']);
+    expect((await listEvidenceForReview(db, { status: 'all', kind: 'brand' })).rows.map((r) => r.name)).toEqual(['Veolia', 'Spalding']);
     expect((await listEvidenceForReview(db, { status: 'all', name: 'por' })).total).toBe(2);
   });
 });

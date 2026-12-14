@@ -202,6 +202,41 @@
   background: var(--mm-white);
 }
 
+.cardSelected {
+  border-color: var(--mm-color-primary-500);
+  background: var(--mm-gray-50);
+}
+
+.bulkBar {
+  position: sticky;
+  top: var(--mm-space-2);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mm-space-2);
+  padding: var(--mm-space-3) var(--mm-space-4);
+  border: 1px solid var(--mm-border-color-default);
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-white);
+  box-shadow: var(--mm-shadow-sm);
+}
+
+.bulkGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mm-space-2);
+}
+
+.cardCheck {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--mm-color-primary-600);
+}
+
 .cropFrame {
   display: flex;
   align-items: center;
