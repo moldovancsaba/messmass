@@ -231,6 +231,86 @@ export interface TrainingRule {
   kind: EvidenceKind;
 }
 
+export interface BlockedTrainingToken {
+  text: string;
+  readText: string;
+  reason: 'generic_token' | 'multi_target_conflict';
+  targets: string[];
+}
+
+export interface VisualPrototypeEntry {
+  id: string;
+  cropUrl: string;
+  name: string;
+  kind: EvidenceKind;
+  status: 'confirmed' | 'corrected' | 'rejected' | 'human';
+  readText: string;
+  updatedAt: string;
+}
+
+export interface TrainingRulesPayload {
+  deny: TrainingRule[];
+  alias: TrainingRule[];
+  blockedAmbiguous: BlockedTrainingToken[];
+  visualPrototypes: VisualPrototypeEntry[];
+  negativePrototypes: VisualPrototypeEntry[];
+}
+
+/**
+ * Generic sports/common OCR tokens that must NEVER become global text aliases
+ * because they appear on dozens of unrelated brands and clubs (e.g. "sport"
+ * appearing on Sport Szelet, Kappa Sport, Tipsport Liga, Sportakadémia).
+ * Crops carrying these tokens are disambiguated visually instead (Phase 2).
+ */
+export const GENERIC_TRAINING_STOPWORDS = new Set<string>([
+  'sport',
+  'sports',
+  'liga',
+  'league',
+  'club',
+  'klub',
+  'team',
+  'hungary',
+  'magyar',
+  'live',
+  'official',
+  'cup',
+  'kupa',
+  'arena',
+  'stadium',
+  'stadion',
+  'fan',
+  'fans',
+  'photo',
+  'photos',
+  'shop',
+  'store',
+  'group',
+  'world',
+  'tour',
+  'women',
+  'men',
+  'youth',
+  'pro',
+  'vip',
+  'news',
+  'media',
+  'com',
+  'www',
+  'http',
+  'https',
+  'kft',
+  'zrt',
+  'inc',
+  'ltd',
+]);
+
+export function isGenericTrainingToken(foldedText: string): boolean {
+  if (!foldedText || foldedText.length < 3) return true;
+  if (/^\d+$/.test(foldedText)) return true;
+  return GENERIC_TRAINING_STOPWORDS.has(foldedText);
+}
+
 /** The text in the key form Fanmass uses: lowercase, accent-free, letters and digits only. */
 export function trainingTextKey(value: string): string {
   return evidenceNameKey(value).replace(/-/g, '');
@@ -239,29 +319,124 @@ export function trainingTextKey(value: string): string {
 /**
  * What the people's decisions teach the whole system, for every project and event.
  * - `deny`: this exact text is not that name (a rejected sample, and the original of a corrected one).
- * - `alias`: this exact text is that name (a corrected, confirmed or person-added sample that has text).
+ * - `alias`: this exact text is unambiguously that name (stopword-filtered and conflict-free).
+ * - `blockedAmbiguous`: generic tokens or multi-target OCR collisions routed to visual matching instead.
+ * - `visualPrototypes` / `negativePrototypes`: crop URLs for neural visual prototype indexing in Fanmass.
  * Fanmass applies both to every later analysis and to results already made (`services/evidence_learning.py`).
  */
-export async function listTrainingRules(db: ReviewDb): Promise<{ deny: TrainingRule[]; alias: TrainingRule[] }> {
+export async function listTrainingRules(db: ReviewDb): Promise<TrainingRulesPayload> {
   const rows = (await db
     .collection(FANMASS_EVIDENCE_COLLECTION)
-    .find({ readText: { $ne: '' }, $or: [{ review: { $exists: true } }, { source: 'human' }] })
+    .find({ $or: [{ review: { $exists: true } }, { source: 'human' }] })
     .sort({ _id: 1 })
     .limit(MAX_OVERRIDES * 4)
     .toArray()) as BrandEvidenceDoc[];
+
   const deny = new Map<string, TrainingRule>();
-  const alias = new Map<string, TrainingRule>();
-  const put = (target: Map<string, TrainingRule>, row: BrandEvidenceDoc, name: string, kind: EvidenceKind) => {
-    const text = trainingTextKey(row.readText);
-    if (text.length >= 3 && name) target.set(`${text}|${evidenceNameKey(name)}|${kind}`, { text, readText: row.readText, name, kind });
+  const aliasCandidates = new Map<string, Map<string, TrainingRule>>();
+  const blockedMap = new Map<string, BlockedTrainingToken>();
+  const visualPrototypes: VisualPrototypeEntry[] = [];
+  const negativePrototypes: VisualPrototypeEntry[] = [];
+
+  const putDeny = (row: BrandEvidenceDoc, name: string, kind: EvidenceKind) => {
+    const folded = trainingTextKey(row.readText || '');
+    if (folded.length >= 3 && name) {
+      deny.set(`${folded}|${evidenceNameKey(name)}|${kind}`, { text: folded, readText: row.readText || '', name, kind });
+    }
   };
+
+  const putAliasCandidate = (row: BrandEvidenceDoc, name: string, kind: EvidenceKind) => {
+    const folded = trainingTextKey(row.readText || '');
+    if (folded.length < 3 || !name) return;
+    if (isGenericTrainingToken(folded)) {
+      const existing = blockedMap.get(folded);
+      if (existing) {
+        if (!existing.targets.includes(name)) existing.targets.push(name);
+      } else {
+        blockedMap.set(folded, { text: folded, readText: row.readText || '', reason: 'generic_token', targets: [name] });
+      }
+      return;
+    }
+    let byName = aliasCandidates.get(folded);
+    if (!byName) {
+      byName = new Map<string, TrainingRule>();
+      aliasCandidates.set(folded, byName);
+    }
+    const nameKey = evidenceNameKey(name);
+    if (!byName.has(nameKey)) {
+      byName.set(nameKey, { text: folded, readText: row.readText || '', name, kind });
+    }
+  };
+
   for (const row of rows) {
     const status = row.review?.status;
-    if (status === 'rejected') put(deny, row, row.name, row.entityKind);
-    else if (status === 'corrected') {
-      put(alias, row, row.name, row.entityKind);
-      if (row.review?.original) put(deny, row, row.review.original.name, row.review.original.entityKind);
-    } else if (status === 'confirmed' || row.source === 'human') put(alias, row, row.name, row.entityKind);
+    const updatedAt = row.review?.at || row.receivedAt || '';
+    const hasCrop = typeof row.cropUrl === 'string' && row.cropUrl.trim().length > 0;
+
+    if (status === 'rejected') {
+      putDeny(row, row.name, row.entityKind);
+      if (hasCrop && row.name) {
+        negativePrototypes.push({
+          id: row._id,
+          cropUrl: row.cropUrl,
+          name: row.name,
+          kind: row.entityKind,
+          status: 'rejected',
+          readText: row.readText || '',
+          updatedAt,
+        });
+      }
+    } else if (status === 'corrected') {
+      putAliasCandidate(row, row.name, row.entityKind);
+      if (row.review?.original) putDeny(row, row.review.original.name, row.review.original.entityKind);
+      if (hasCrop && row.name) {
+        visualPrototypes.push({
+          id: row._id,
+          cropUrl: row.cropUrl,
+          name: row.name,
+          kind: row.entityKind,
+          status: 'corrected',
+          readText: row.readText || '',
+          updatedAt,
+        });
+      }
+    } else if (status === 'confirmed' || row.source === 'human') {
+      putAliasCandidate(row, row.name, row.entityKind);
+      if (hasCrop && row.name) {
+        visualPrototypes.push({
+          id: row._id,
+          cropUrl: row.cropUrl,
+          name: row.name,
+          kind: row.entityKind,
+          status: row.source === 'human' ? 'human' : 'confirmed',
+          readText: row.readText || '',
+          updatedAt,
+        });
+      }
+    }
   }
-  return { deny: [...deny.values()], alias: [...alias.values()] };
+
+  const alias: TrainingRule[] = [];
+  for (const [folded, targets] of aliasCandidates.entries()) {
+    if (targets.size === 1) {
+      const only = targets.values().next().value;
+      if (only) alias.push(only);
+    } else if (targets.size > 1) {
+      const list = [...targets.values()];
+      blockedMap.set(folded, {
+        text: folded,
+        readText: list[0].readText,
+        reason: 'multi_target_conflict',
+        targets: list.map((t) => t.name),
+      });
+    }
+  }
+
+  return {
+    deny: [...deny.values()],
+    alias,
+    blockedAmbiguous: [...blockedMap.values()],
+    visualPrototypes,
+    negativePrototypes,
+  };
 }

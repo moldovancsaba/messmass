@@ -189,6 +189,13 @@ export default function SzrtEvidenceReviewPage() {
   const [file, setFile] = useState<File | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [pendingDeleteRow, setPendingDeleteRow] = useState<Row | null>(null);
+  const [trainingSummary, setTrainingSummary] = useState<{
+    activeAliases: number;
+    denyRules: number;
+    visualPrototypes: number;
+    negativePrototypes: number;
+    blockedAmbiguous: Array<{ text: string; reason: string; targets: string[] }>;
+  } | null>(null);
 
   useEffect(() => {
     fetch('/api/admin/fanmass-evidence/candidates', { cache: 'no-store' })
@@ -203,7 +210,7 @@ export default function SzrtEvidenceReviewPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const q = new URLSearchParams({ status, limit: String(PAGE), offset: String(offset) });
+    const q = new URLSearchParams({ status, limit: String(PAGE), offset: String(offset), includeTraining: '1' });
     if (kind) q.set('kind', kind);
     if (name.trim()) q.set('name', name.trim());
     if (origin.trim()) q.set('origin', origin.trim().toLowerCase());
@@ -215,6 +222,7 @@ export default function SzrtEvidenceReviewPage() {
       }
       setRows(data.rows);
       setTotal(data.total);
+      if (data.trainingSummary) setTrainingSummary(data.trainingSummary);
       setMessage('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not load the samples.');
@@ -314,6 +322,19 @@ export default function SzrtEvidenceReviewPage() {
           </button>
         }
       />
+
+      {trainingSummary && (
+        <div role="status" className={styles.message}>
+          <strong>Training Loop:</strong> {trainingSummary.activeAliases} conflict-safe text aliases ·{' '}
+          {trainingSummary.denyRules} deny rules · {trainingSummary.visualPrototypes} visual crop prototypes
+          {trainingSummary.blockedAmbiguous.length > 0 && (
+            <>
+              {' '}· {trainingSummary.blockedAmbiguous.length} generic/ambiguous token(s) routed to visual matching (
+              {trainingSummary.blockedAmbiguous.map((b) => `"${b.text}"`).join(', ')})
+            </>
+          )}
+        </div>
+      )}
 
       <div className={styles.toolbar}>
         <label className={styles.field}>
