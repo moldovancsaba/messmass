@@ -21,9 +21,15 @@ function slugify(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+function isSvgUrl(url: string): boolean {
+  const low = String(url || '').toLowerCase();
+  return low.endsWith('.svg') || low.includes('.svg?') || low.startsWith('data:image/svg+xml');
+}
+
 /**
  * GET /api/brand-assets
- * Returns all registered brand assets, augmented with any brands discovered by Fanmass Vision.
+ * Returns all registered brand assets, augmented with all brands discovered across
+ * Fanmass evidence, AI event summaries, and Vision progress.
  */
 export async function GET() {
   const authError = await requireSession();
@@ -33,11 +39,26 @@ export async function GET() {
     // WHY: messmass issue 621: one configured database only (getDb), never a second hardcoded one.
     const db = await getDb();
 
-    // 1. Fetch all registered brand assets and mappings
-    const [registeredAssets, canonicalMappings, reclassifiedClubs] = await Promise.all([
+    // 1. Fetch all registered brand assets, mappings, reclassified clubs, and all discovery sources
+    const evidenceCol = db.collection('fanmass_evidence');
+    const [registeredAssets, canonicalMappings, reclassifiedClubs, visionDoc, evidenceBrands, summaries] = await Promise.all([
       db.collection('brand_assets').find({}).sort({ name: 1 }).toArray(),
       db.collection('brand_canonical_mappings').find({}).toArray(),
       db.collection('reclassified_clubs').find({}).toArray(),
+      db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any }),
+      typeof evidenceCol.aggregate === 'function'
+        ? evidenceCol
+            .aggregate([
+              { $match: { entityKind: 'brand', 'review.status': { $ne: 'rejected' } } },
+              { $group: { _id: '$name', count: { $sum: 1 } } },
+              { $sort: { count: -1 } },
+            ])
+            .toArray()
+        : Promise.resolve([]),
+      db
+        .collection('ai_analysis_summaries')
+        .find({}, { projection: { brandMentions: 1, 'summary.brandMentions': 1 } })
+        .toArray(),
     ]);
 
     const mappedAliases = new Set<string>();
@@ -50,38 +71,71 @@ export async function GET() {
       if (r.name) reclassifiedSet.add(r.name.toLowerCase().trim());
     }
 
-    // 2. Discover brands from Vision progress (to show newly detected brands needing logos)
-    const visionDoc = await db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any });
+    // 2. Discover brands and sighting counts across all Fanmass sources
+    const sightingsByKey = new Map<string, number>();
+    const discoveredByKey = new Map<string, string>();
 
-    const discoveredBrands: string[] = [];
+    const recordBrand = (rawName: unknown, count = 1) => {
+      const name = String(rawName || '').trim();
+      if (!name || name.length < 2) return;
+      const key = name.toLowerCase();
+      if (!discoveredByKey.has(key)) discoveredByKey.set(key, name);
+      sightingsByKey.set(key, (sightingsByKey.get(key) || 0) + (Number(count) || 1));
+    };
+
+    for (const ev of evidenceBrands) {
+      if (ev?._id) recordBrand(ev._id, ev.count || 1);
+    }
+
     if (visionDoc?.aggregates?.topBrands) {
       for (const b of visionDoc.aggregates.topBrands) {
-        if (b.brand && !discoveredBrands.includes(b.brand)) {
-          discoveredBrands.push(b.brand);
-        }
+        if (b?.brand) recordBrand(b.brand, b.count || 1);
+      }
+    }
+
+    for (const s of summaries) {
+      const list = s.brandMentions || s.summary?.brandMentions || [];
+      for (const item of list) {
+        const bName = item?.name || item?.brand;
+        if (bName) recordBrand(bName, item.count || 1);
       }
     }
 
     // Map registered by slug and alias
     const registeredSlugMap = new Map<string, any>();
-    for (const asset of registeredAssets) {
-      registeredSlugMap.set(asset.canonicalSlug, asset);
-      registeredSlugMap.set(slugify(asset.name), asset);
-      registeredSlugMap.set(asset.name.toLowerCase().trim(), asset);
+    const enrichedAssets = registeredAssets.map((asset) => {
+      const keys = new Set<string>([
+        String(asset.canonicalSlug || '').toLowerCase().trim(),
+        slugify(asset.name || ''),
+        String(asset.name || '').toLowerCase().trim(),
+      ]);
       if (asset.aliases && Array.isArray(asset.aliases)) {
         for (const alias of asset.aliases) {
-          registeredSlugMap.set(slugify(alias), asset);
-          registeredSlugMap.set(alias.toLowerCase().trim(), asset);
+          keys.add(slugify(String(alias)));
+          keys.add(String(alias).toLowerCase().trim());
         }
       }
-    }
+      let sightings = 0;
+      for (const k of keys) {
+        if (!k) continue;
+        registeredSlugMap.set(k, asset);
+        sightings += sightingsByKey.get(k) || 0;
+      }
+      const logoUrl = asset.logoUrl || '';
+      return {
+        ...asset,
+        logoUrl,
+        isVectorSvg: Boolean(logoUrl && isSvgUrl(logoUrl)),
+        sightings,
+      };
+    });
 
     // Merge discovered brands that don't have an asset yet (and aren't clubs/venues/noise)
     const unconfigured: any[] = [];
-    for (const brand of discoveredBrands) {
+    for (const [bLow, brand] of discoveredByKey.entries()) {
       const slug = slugify(brand);
-      const bLow = brand.toLowerCase().trim();
       if (
+        !slug ||
         registeredSlugMap.has(slug) ||
         registeredSlugMap.has(bLow) ||
         mappedAliases.has(bLow) ||
@@ -99,16 +153,32 @@ export async function GET() {
         aliases: [bLow],
         logoUrl: '',
         darkLogoUrl: '',
+        isVectorSvg: false,
+        sightings: sightingsByKey.get(bLow) || 0,
         isDiscovered: true,
       });
     }
 
+    unconfigured.sort((a, b) => (b.sightings || 0) - (a.sightings || 0) || a.name.localeCompare(b.name));
+
+    const svgCount = enrichedAssets.filter((a) => a.isVectorSvg).length;
+    const rasterCount = enrichedAssets.filter((a) => Boolean(a.logoUrl) && !a.isVectorSvg).length;
+    const missingRegisteredCount = enrichedAssets.filter((a) => !a.logoUrl).length;
+    const missingTotal = missingRegisteredCount + unconfigured.length;
+
     return NextResponse.json({
       success: true,
-      assets: registeredAssets,
+      assets: enrichedAssets,
       unconfigured,
-      totalRegistered: registeredAssets.length,
-      totalDiscovered: discoveredBrands.length,
+      totalRegistered: enrichedAssets.length,
+      totalDiscovered: discoveredByKey.size,
+      stats: {
+        total: enrichedAssets.length + unconfigured.length,
+        registered: enrichedAssets.length,
+        svg: svgCount,
+        raster: rasterCount,
+        missing: missingTotal,
+      },
     });
   } catch (err: any) {
     logError('Failed to fetch brand assets', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));

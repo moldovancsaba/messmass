@@ -8,9 +8,9 @@ afterEach(() => {
 });
 
 describe('Milestone 16 — Single-Entity Workspace Endpoints & Consolidated Sidebar', () => {
-  it('consolidates all 6 admin sections into 14 sidebar groups (+ Overview = 15 top-level items)', () => {
+  it('consolidates all 6 admin sections into 15 sidebar groups (+ Overview = 16 top-level items)', () => {
     const groups = adminNavSections.flatMap((section) => getSidebarNavGroups(section));
-    expect(groups).toHaveLength(14);
+    expect(groups).toHaveLength(15);
 
     const allUnderlyingPaths = adminNavSections.flatMap((s) => s.items.map((i) => i.path));
     const groupedPaths = groups.flatMap((g) => [g.parent.path, ...g.children.map((c) => c.path)]);

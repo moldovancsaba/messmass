@@ -485,7 +485,8 @@ export function getSidebarNavGroups(section: AdminNavSection): SidebarNavGroup[]
       return buildGroupedItems(section.items, [
         { parentPath: '/admin/partners', childPaths: ['/admin/project-partners', '/admin/club-clusters'] },
         { parentPath: '/admin/organizations', childPaths: ['/admin/competitions'] },
-        { parentPath: '/admin/club-logos', childPaths: ['/admin/brand-assets'] },
+        { parentPath: '/admin/club-logos', childPaths: [] },
+        { parentPath: '/admin/brand-assets', childPaths: [] },
       ]);
     case 'reports':
       return buildGroupedItems(section.items, [

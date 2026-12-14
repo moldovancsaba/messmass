@@ -24,7 +24,11 @@ interface BrandAsset {
   accentColor?: string;
   updatedAt?: string;
   isDiscovered?: boolean;
+  isVectorSvg?: boolean;
+  sightings?: number;
 }
+
+type FormatFilter = 'all' | 'svg' | 'raster' | 'missing';
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <span>{text}</span>;
@@ -50,6 +54,7 @@ export default function BrandAssetsAdminPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
   const [selectedSlugs, setSelectedSlugs] = useState<Set<string>>(new Set());
 
   // Edit/Upload Modal
@@ -168,27 +173,55 @@ export default function BrandAssetsAdminPage() {
     return allKnownClubs.some((c) => c.toLowerCase() === q);
   }, [allKnownClubs, targetClubName]);
 
+  const isAssetSvg = (a: BrandAsset) => {
+    if (typeof a.isVectorSvg === 'boolean') return a.isVectorSvg;
+    const u = (a.logoUrl || '').toLowerCase();
+    return u.endsWith('.svg') || u.includes('.svg?') || u.startsWith('data:image/svg+xml');
+  };
+
+  const brandCounts = useMemo(() => {
+    let svg = 0;
+    let raster = 0;
+    let missingReg = 0;
+    for (const a of assets) {
+      if (!a.logoUrl) missingReg++;
+      else if (isAssetSvg(a)) svg++;
+      else raster++;
+    }
+    return {
+      all: assets.length + unconfigured.length,
+      svg,
+      raster,
+      missing: missingReg + unconfigured.length,
+    };
+  }, [assets, unconfigured]);
+
   const filteredAssets = useMemo(() => {
-    if (!searchQuery.trim()) return assets;
     const q = searchQuery.toLowerCase().trim();
-    return assets.filter(
-      (a) =>
+    return assets.filter((a) => {
+      if (formatFilter === 'svg' && !isAssetSvg(a)) return false;
+      if (formatFilter === 'raster' && (!a.logoUrl || isAssetSvg(a))) return false;
+      if (formatFilter === 'missing' && Boolean(a.logoUrl)) return false;
+      if (!q) return true;
+      return (
         a.name.toLowerCase().includes(q) ||
         a.canonicalSlug.toLowerCase().includes(q) ||
         (a.aliases && a.aliases.some((al) => al.toLowerCase().includes(q)))
-    );
-  }, [assets, searchQuery]);
+      );
+    });
+  }, [assets, searchQuery, formatFilter]);
 
   const filteredUnconfigured = useMemo(() => {
-    if (!searchQuery.trim()) return unconfigured;
+    if (formatFilter === 'svg' || formatFilter === 'raster') return [];
     const q = searchQuery.toLowerCase().trim();
+    if (!q) return unconfigured;
     return unconfigured.filter(
       (u) =>
         u.name.toLowerCase().includes(q) ||
         u.canonicalSlug.toLowerCase().includes(q) ||
         (u.aliases && u.aliases.some((al) => al.toLowerCase().includes(q)))
     );
-  }, [unconfigured, searchQuery]);
+  }, [unconfigured, searchQuery, formatFilter]);
 
   // Open Edit / Upload Modal
   const openEditModal = (brand: Partial<BrandAsset>) => {
@@ -479,6 +512,30 @@ export default function BrandAssetsAdminPage() {
 
       {successMsg && <div className={styles.alertBanner}>✅ {successMsg}</div>}
 
+      {/* Format Filter Strip */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
+        {(
+          [
+            { key: 'all', label: `All Brands (${brandCounts.all})` },
+            { key: 'svg', label: `Vector SVG (${brandCounts.svg})` },
+            { key: 'raster', label: `Pixel / Raster (${brandCounts.raster})` },
+            { key: 'missing', label: `Missing Logo (${brandCounts.missing})` },
+          ] as Array<{ key: FormatFilter; label: string }>
+        ).map((tab) => {
+          const active = formatFilter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFormatFilter(tab.key)}
+              className={active ? styles.primaryBtn : styles.refreshBtn}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Section 1: Configured Official Brand Logos */}
       <div className={styles.sectionTitle}>
         <span>Official Brand Logos ({filteredAssets.length})</span>
@@ -520,8 +577,8 @@ export default function BrandAssetsAdminPage() {
                       <span className={styles.brandSlug}>/{asset.canonicalSlug}</span>
                     </div>
                   </div>
-                  <span className={`${styles.categoryTag} ${styles.categoryPartner}`}>
-                    Official Asset
+                  <span className={`${styles.categoryTag} ${asset.logoUrl ? (isAssetSvg(asset) ? styles.categoryPartner : styles.categoryApparel) : styles.categoryApparel}`}>
+                    {!asset.logoUrl ? 'Missing Logo' : isAssetSvg(asset) ? 'SVG' : 'Pixel'}
                   </span>
                 </div>
 
@@ -626,7 +683,9 @@ export default function BrandAssetsAdminPage() {
                       />
                       <div className={styles.brandMeta}>
                         <h3 className={styles.brandName}>{item.name}</h3>
-                        <span className={styles.brandSlug}>Discovered in selfies</span>
+                        <span className={styles.brandSlug}>
+                          {item.sightings ? `${item.sightings} sightings · Needs logo` : 'Discovered in event photos'}
+                        </span>
                       </div>
                     </div>
                     <span className={`${styles.categoryTag} ${styles.categoryApparel}`}>
