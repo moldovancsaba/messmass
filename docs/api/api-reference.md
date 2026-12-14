@@ -4,7 +4,7 @@ Last Updated: 2026-09-28T12:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.9.9
+**Version:** 12.10.0
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 

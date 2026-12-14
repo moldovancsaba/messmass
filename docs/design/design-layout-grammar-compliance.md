@@ -5,7 +5,7 @@ Canonical: No
 Owner: Architecture
 
 **Date:** 2026-01-02
-**Version:** 12.9.9
+**Version:** 12.10.0
 **Status:** ✅ COMPLIANT
 
 ---

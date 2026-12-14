@@ -1,8 +1,19 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-13T00:00:00.000Z
+Last Updated: 2026-12-14T00:00:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [v12.10.0] — 2026-12-14 — Sport Structure, Complete Sponsor Reports & Competition/Edition Reports
+
+**Completed the full 9-step Messmass data refactor (Steps 0–8), verified against an 860-report baseline and live on `www.messmass.com`.**
+
+- **Complete Sponsor Report Pages & Pass-Through (`801`, `806`, `820`)**: Unified sponsor coverage across sponsor report pages and the Sponsorship Hub (`lib/sponsorshipScope.ts`). Szerencsejáték Zrt. (Tippmix) and MOL Group Sports Sponsorships now list every sponsored event with working `/report/<slug || _id>` links. Password-protected event reports listed on a sponsor page open directly from that page while keeping their password on direct links; zero existing report passwords were changed.
+- **Period Reports Separated from Events (`802`, `807`)**: The 16 statistics rollups plus `MLSZ x SEYU 2023-2025` and `Zenga Kampány 2026 március` are classified as `period_report`, excluded from event totals, and displayed in their own **Period Reports** section on organization/sponsor pages.
+- **Multi-Organiser Roles & Sport Structure (`804`)**: Added additive `eventKind`, `roles` (`owner`, `organiser`, `co_organiser`, `host` — strictly separate from sponsors), and `sponsorships` records. Backfilled all 504 events, including `FIBA` (`owner`) + `MKOSZ` (`co_organiser`/`Host`) on FIBA 3x3 events and `MLSZ` (`organiser`) on `Debreceni VSC x Diósgyőri VTK`.
+- **Competition & Edition Reports (`Step 7`)**: Added password-protected `/competition-report/[id]` pages with edition/season switchers (`?edition=2025/2026`) and `/admin/competitions/[id]/reports` inside the existing Reports Workspace.
+- **Figure Register, Unified Calculations & Empty-Start Events (`809`–`819`)**: Added `lib/figureRegister.ts` (read-time alias resolution and part-based totals) and `lib/unifiedCalculations.ts`; new events now start with empty `stats: {}` instead of seeding 18–35 synthetic zeros.
+- **Access & Guard Rails (`803`, `808`)**: Restricted non-admin event figure saves to event organisers (`403 FORBIDDEN` otherwise), disabled the destructive variable merge tool (`410 TOOL_DISABLED`), added `npm run check:formula-variables` (0 issues across all 210 live charts after registering 13 Mr Vegas fanzone variables), non-destructively merged 5 exact duplicate match pairs (`status: 'merged'`), and retired writes to legacy `/api/v3/*` endpoints (`410 V3_WRITE_RETIRED`, keeping `GET` read-only and all historical data intact).
 
 ## [v12.9.9] — 2026-12-11 — Data Loss and False Numbers
 
