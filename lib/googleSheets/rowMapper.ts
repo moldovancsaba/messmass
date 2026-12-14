@@ -1,5 +1,5 @@
 // lib/googleSheets/rowMapper.ts
-// WHAT: Bidirectional mapping between Google Sheet rows and {messmass} events (v12.0.0)
+// WHAT: Bidirectional mapping between Google Sheet rows and {messmass} events
 // WHY: Convert sheet data to database format and vice versa
 // HOW: Use column map to transform values with type-specific parsing
 

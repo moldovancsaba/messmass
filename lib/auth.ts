@@ -17,11 +17,11 @@ export interface AdminUser {
   email: string
   role: UserRole
   permissions: string[]
-  // WHAT: API access fields (v10.6.0+)
+  // WHAT: API access fields
   apiKeyEnabled?: boolean
   apiUsageCount?: number
   lastAPICallAt?: string
-  // WHAT: Multi-tenant organization scoping (v12.1.1+)
+  // WHAT: Multi-tenant organization scoping
   organizationIds?: string[]
 }
 

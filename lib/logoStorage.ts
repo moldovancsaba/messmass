@@ -159,7 +159,7 @@ export async function storeOutsideLogos(db: Db, config: LogoStorageConfig | null
   if (!config) return { moved, failed };
   const partners = await db.collection('partners').find({ logoUrl: { $regex: '^(https?:|data:image/)' } }, { projection: { logoUrl: 1 } }).toArray();
   // ponytail: 25 a day, and 25 dead links would hold the queue; every logo is inside the bucket today, so only new ones show up here.
-  for (const partner of partners.filter((p) => !isStoredLogoUrl(p.logoUrl, config)).slice(0, 25)) {
+  for (const partner of partners.filter((p) => !isStoredLogoUrl(p.logoUrl, config)).slice(0, 50)) {
     const from = String(partner.logoUrl);
     const inline = /^data:image\/[a-z+.-]+;base64,/i.exec(from);
     const bytes = inline ? Buffer.from(from.slice(inline[0].length), 'base64') : await downloadLogo(from, fetcher);
@@ -175,5 +175,65 @@ export async function storeOutsideLogos(db: Db, config: LogoStorageConfig | null
     await db.collection('v3_entities').updateOne({ _id: partner._id, 'metadata.logoUrl': from }, { $set: { 'metadata.logoUrl': stored.url, updatedAt } });
     moved.push({ partnerId: String(partner._id), logoUrl: stored.url });
   }
+  return { moved, failed };
+}
+
+/**
+ * Evicts inline data:image/* logos from brand_assets, club_assets, and organizations into Cloudflare R2
+ * so visual assets never remain embedded inside MongoDB Atlas documents.
+ */
+export async function storeOutsideAssetLogos(
+  db: Db,
+  config: LogoStorageConfig | null = logoStorageConfig(),
+  fetcher: Fetcher = fetch,
+  limit = 50
+): Promise<{ moved: number; failed: number }> {
+  let moved = 0;
+  let failed = 0;
+  if (!config) return { moved, failed };
+
+  const targets: Array<{ collection: 'brand_assets' | 'club_assets' | 'organizations'; field: 'logoUrl' | 'metadata.logoUrl' }> = [
+    { collection: 'brand_assets', field: 'logoUrl' },
+    { collection: 'club_assets', field: 'logoUrl' },
+    { collection: 'organizations', field: 'logoUrl' },
+    { collection: 'organizations', field: 'metadata.logoUrl' },
+  ];
+
+  const seen = new Map<string, string>();
+  let processed = 0;
+
+  for (const t of targets) {
+    if (processed >= limit) break;
+    const docs = await db
+      .collection(t.collection)
+      .find({ [t.field]: { $regex: '^data:image/' } }, { projection: { logoUrl: 1, 'metadata.logoUrl': 1 } })
+      .limit(limit - processed)
+      .toArray();
+
+    for (const doc of docs) {
+      if (processed >= limit) break;
+      const from = t.field === 'logoUrl' ? String(doc.logoUrl || '') : String(doc.metadata?.logoUrl || '');
+      const inline = /^data:image\/[a-z+.-]+;base64,/i.exec(from);
+      if (!inline) continue;
+      processed += 1;
+
+      let targetUrl = seen.get(from);
+      if (!targetUrl) {
+        const bytes = Buffer.from(from.slice(inline[0].length), 'base64');
+        const stored = await storeLogo(bytes, fetcher, config);
+        if (!stored) {
+          failed += 1;
+          continue;
+        }
+        targetUrl = stored.url;
+        seen.set(from, targetUrl);
+      }
+
+      const updatedAt = new Date().toISOString();
+      await db.collection(t.collection).updateOne({ _id: doc._id, [t.field]: from }, { $set: { [t.field]: targetUrl, updatedAt } });
+      moved += 1;
+    }
+  }
+
   return { moved, failed };
 }

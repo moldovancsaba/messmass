@@ -1,4 +1,4 @@
-// WHAT: Partner Events List Component (v12.0.0)
+// WHAT: Partner Events List Component
 // WHY: Show all events for this partner at bottom of partner report
 // HOW: Display event cards with links to individual event reports
 

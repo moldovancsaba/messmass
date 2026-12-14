@@ -7,13 +7,13 @@
   border-radius: var(--mm-radius-lg);
   padding: var(--mm-space-4);
   min-height: 400px;
-  /* WHAT: Apply custom font from style editor (v11.50.0)
+  /* WHAT: Apply custom font from style editor
      WHY: Show selected font in live preview
      HOW: Uses CSS variable injected by injectStyleAsCSS */
   font-family: var(--reportFontFamily, 'Inter', system-ui, -apple-system, sans-serif) !important;
 }
 
-/* WHAT: Elements naturally inherit font from .preview container (v11.52.1)
+/* WHAT: Elements naturally inherit font from .preview container
    WHY: CSS inheritance works by default, no need to force it
    HOW: .preview sets font-family, children inherit automatically
    NOTE: Removed universal selector to avoid overriding Material Icons inline styles */

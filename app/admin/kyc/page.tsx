@@ -289,7 +289,7 @@ export default function KycVariablesPage() {
         </>
       )}
 
-      {/* Edit Variable Modal - Unified Modal System v8.24.0+ */}
+      {/* Edit Variable Modal */}
       <FormModal
         isOpen={!!activeVar}
         onClose={() => { setActiveVar(null); load(); }}
@@ -301,7 +301,7 @@ export default function KycVariablesPage() {
         {activeVar && <EditVariableMeta variable={activeVar} onClose={() => { setActiveVar(null); load(); }} />}
       </FormModal>
 
-      {/* Create Variable Modal - Unified Modal System v8.24.0+ */}
+      {/* Create Variable Modal */}
       <FormModal
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}

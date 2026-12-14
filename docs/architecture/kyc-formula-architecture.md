@@ -10,7 +10,7 @@ Version: 12.11.0
 This architecture governs the end-to-end data pipeline from KYC and AI metric ingestion through formula evaluation to report rendering, in strict adherence to:
 - **`INV-001` (Multi-Tenant Isolation)**: Metrics and variables are strictly partitioned by `organizationId`, `partnerId`, and `eventId`.
 - **`INV-004` (Zero-Trace KYC & Biometrics Separation)**: Raw biometric embeddings, facial crops, and PII are never persisted in attendee analytics collections (`v3_metric_values` or `projects.stats`).
-- Level 0 Schemas: [`Architecture/schemas/messmass/kyc-variables.json`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/messmass/kyc-variables.json)
+- Level 0 Schemas: `planetbrain/Architecture/schemas/messmass/kyc-variables.json`
 
 ## 2. KYC Variable Catalog vs. Static Content Slots
 

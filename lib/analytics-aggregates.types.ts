@@ -9,7 +9,6 @@
  * - partner_analytics: Partner-level aggregated metrics
  * - event_comparisons: Event-to-event comparison data
  * 
- * Version: 6.1.0
  * Created: 2025-01-21T17:00:00.000Z
  */
 

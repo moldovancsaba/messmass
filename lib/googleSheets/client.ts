@@ -1,5 +1,5 @@
 // lib/googleSheets/client.ts
-// WHAT: Google Sheets API client wrapper (v12.0.0)
+// WHAT: Google Sheets API client wrapper
 // WHY: Centralized authentication and sheet operations
 // HOW: Uses googleapis with service account authentication
 // NOTE: This file is server-side only - contains private credentials

@@ -148,7 +148,7 @@ export interface ProjectDTO {
   createdAt: string;
   updatedAt: string;
   
-  // Google Sheets sync fields (v12.0.0)
+  // Google Sheets sync fields
   googleSheetUuid?: string;
   googleSheetSyncedAt?: string;
   googleSheetModifiedAt?: string;

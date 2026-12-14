@@ -1,5 +1,5 @@
 // lib/googleSheets/eventTypeDetector.ts
-// WHAT: Event type detection from Google Sheet rows (v12.0.0)
+// WHAT: Event type detection from Google Sheet rows
 // WHY: Determine event structure based on which partner/title columns are filled
 // HOW: Rule-based logic using Partner1, Partner2, and EventTitle columns
 

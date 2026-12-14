@@ -11,7 +11,6 @@
  * 
  * Response: Partner summary with aggregated KPIs across all events
  * 
- * Version: 6.26.0 (Phase 1 - Data Aggregation Infrastructure)
  * Created: 2025-10-19T11:58:43.000Z
  */
 

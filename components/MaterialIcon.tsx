@@ -13,7 +13,6 @@
  * 
  * Browse icons: https://fonts.google.com/icons
  * 
- * Version: 10.4.0
  * Created: 2025-11-03T00:30:47.000Z
  */
 
@@ -61,7 +60,7 @@ function normalizeIconName(iconName: string): string {
  * WHY: Consistent icon rendering with parent text color + fallback when font fails to load
  * HOW: Uses currentColor CSS keyword + emoji fallback for reliability
  * 
- * IMPROVEMENTS (v11.46.0):
+ * IMPROVEMENTS:
  * - Normalizes icon names (handles hyphens/spaces → underscores)
  * - Better compatibility with all Google Font Material Icons
  */

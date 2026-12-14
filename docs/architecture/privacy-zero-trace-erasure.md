@@ -10,9 +10,9 @@ Version: 12.11.0
 - **Zero-Trace Principle**: Biometrics, raw selfies, and user emails are strictly partitioned from anonymous aggregate event statistics.
 - **Cryptographic Verification**: Erasure actions across services return an HMAC-SHA256 receipt signed with the service secret.
 - Level 0 Contracts:
-  - SSO Ledger: [`Architecture/schemas/sso/privacy-erasure-case.json`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/sso/privacy-erasure-case.json)
-  - Camera Records: [`Architecture/schemas/camera/camera-record-erasure.json`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/camera/camera-record-erasure.json)
-  - Messmass Contract: [`Architecture/schemas/messmass/privacy-erasure-contract.json`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/messmass/privacy-erasure-contract.json)
+  - SSO Ledger: `planetbrain/Architecture/schemas/sso/privacy-erasure-case.json`
+  - Camera Records: `planetbrain/Architecture/schemas/camera/camera-record-erasure.json`
+  - Messmass Contract: `planetbrain/Architecture/schemas/messmass/privacy-erasure-contract.json`
 
 ## 2. Distributed Erasure Flow
 

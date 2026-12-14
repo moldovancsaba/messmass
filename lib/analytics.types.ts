@@ -9,7 +9,6 @@
  * - partner_analytics: Partner/team-level aggregated summaries
  * - event_comparisons: Comparative analysis data for benchmarking
  * 
- * Version: 6.25.0 (Phase 1 - Data Aggregation Infrastructure)
  * Created: 2025-10-19T11:06:37.000Z
  */
 

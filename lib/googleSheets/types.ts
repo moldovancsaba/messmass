@@ -1,5 +1,5 @@
 // lib/googleSheets/types.ts
-// WHAT: TypeScript types for Google Sheets integration (v12.0.0)
+// WHAT: TypeScript types for Google Sheets integration
 // WHY: Type safety for all sheet sync operations
 
 import { ObjectId } from 'mongodb';

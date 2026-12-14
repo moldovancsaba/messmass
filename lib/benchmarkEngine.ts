@@ -5,7 +5,6 @@
  * WHY: Provide context for performance evaluation - "Are we above/below average?"
  * HOW: Calculate percentile rankings, averages, and relative performance scores
  * 
- * Version: 6.27.0 (Phase 2 - Insights Engine)
  * Created: 2025-10-19T12:43:10.000Z
  */
 

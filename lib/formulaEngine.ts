@@ -3,7 +3,7 @@
 // Returns 'NA' for division by zero or invalid expressions
 // Missing variables/fields are treated as 0 by default (graceful degradation)
 //
-// V12 ARCHITECTURE NOTE (v12.0.0+):
+// V12 ARCHITECTURE NOTE:
 // WHAT: This is the SINGLE formula evaluation engine used across the entire system
 // WHY: All chart calculations must use the same formula syntax and evaluation logic
 // HOW: ReportCalculator (lib/report-calculator.ts) uses this engine internally

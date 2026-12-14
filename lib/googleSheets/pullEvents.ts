@@ -1,5 +1,5 @@
 // lib/googleSheets/pullEvents.ts
-// WHAT: Pull events from Google Sheets to {messmass} (v12.0.0)
+// WHAT: Pull events from Google Sheets to {messmass}
 // WHY: Sync sheet data to database (Sheet → {messmass} direction)
 // HOW: Read rows, map to events, create/update in database
 

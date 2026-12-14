@@ -27,7 +27,6 @@
  * }
  * 
  * Performance Target: <150ms
- * Version: 6.32.0 (Phase 3 - Executive Dashboard)
  */
 
 import { NextRequest, NextResponse } from 'next/server';

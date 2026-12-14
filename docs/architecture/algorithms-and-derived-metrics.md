@@ -22,7 +22,7 @@ Camera Event / Drive Image
 ### Result Delivery Contract (`fanmass.messmass.photo-analysis.v2`)
 Fanmass delivers exact single-photo analysis results to Messmass via:
 `POST /api/integrations/fanmass/events/{messmassEventId}/photos/{cameraPhotoId}`
-Level 0 Contract: [`Architecture/schemas/fanmass/photo-analysis-v2.json`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/fanmass/photo-analysis-v2.json).
+Level 0 Contract: `planetbrain/Architecture/schemas/fanmass/photo-analysis-v2.json`.
 
 ## 2. Messmass Derived Metrics (`ensureDerivedMetrics`)
 

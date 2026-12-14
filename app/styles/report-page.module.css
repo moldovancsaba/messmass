@@ -8,14 +8,14 @@
   min-height: 100vh;
   background: var(--page-bg, var(--mm-gray-50)); /* WHAT: Themed page background; falls back to gray for contrast */
   padding: var(--mm-space-6) var(--mm-space-4);
-  /* WHAT: Apply custom font from report style (v11.49.0)
+  /* WHAT: Apply custom font from report style
      WHY: Allow per-style font customization
      HOW: Falls back to Inter if not set
      !important: Overrides body font-family from globals.css */
   font-family: var(--reportFontFamily, 'Inter', system-ui, -apple-system, sans-serif) !important;
 }
 
-/* WHAT: Elements naturally inherit font from .page container (v11.52.1)
+/* WHAT: Elements naturally inherit font from .page container
    WHY: CSS inheritance works by default, no need to force it
    HOW: .page sets font-family, children inherit automatically
    NOTE: Removed universal selector to avoid overriding Material Icons inline styles */

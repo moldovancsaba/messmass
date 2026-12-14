@@ -11,7 +11,6 @@
  *   - maxEvents: Max events to analyze (default: 50, max: 100)
  *
  * Response: Counts only (no insight bodies). Performance target: <500ms
- * Version: 11.55.1 (OPS-ANALYTICS-01 Phase 2)
  */
 
 import { NextRequest, NextResponse } from 'next/server';

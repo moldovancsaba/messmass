@@ -5,7 +5,6 @@
  * WHY: Enable growth/decline detection, forecasting, and understanding seasonal patterns
  * HOW: Moving averages, linear regression, growth rates, seasonality detection
  * 
- * Version: 6.27.0 (Phase 2 - Insights Engine)
  * Created: 2025-10-19T12:43:10.000Z
  */
 

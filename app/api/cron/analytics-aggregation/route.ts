@@ -11,7 +11,6 @@
  * - Manual trigger: POST to this endpoint with Authorization header
  * - Local testing: Call endpoint directly
  * 
- * Version: 6.1.0
  * Created: 2025-01-21T17:00:00.000Z
  */
 
@@ -25,7 +24,7 @@ import { NextRequest, NextResponse } from 'next/server';
 //     silently and upward (audit F-023). Scheduling this route as it was would have
 //     corrupted the analytics rather than refreshed them.
 import { runEventAggregation } from '@/lib/eventAggregation';
-import { storeOutsideLogos } from '@/lib/logoStorage';
+import { storeOutsideAssetLogos, storeOutsideLogos } from '@/lib/logoStorage';
 import { notifyCameraPartnerChanged } from '@/lib/cameraThemeNotify';
 import clientPromise from '@/lib/mongodb';
 import { Db, Collection } from 'mongodb';
@@ -221,7 +220,8 @@ export async function GET(request: NextRequest) {
         const db = (await clientPromise).db(config.dbName);
         const outcome = await storeOutsideLogos(db);
         for (const m of outcome.moved) await notifyCameraPartnerChanged(db, m.partnerId, { logoUrl: m.logoUrl });
-        logos = { moved: outcome.moved.length, failed: outcome.failed };
+        const assetOutcome = await storeOutsideAssetLogos(db);
+        logos = { moved: outcome.moved.length + assetOutcome.moved, failed: outcome.failed + assetOutcome.failed };
         if (logos.moved || logos.failed) console.log(`[Logo storage] moved ${logos.moved}, failed ${logos.failed}`);
       } catch (error) {
         console.error('[Logo storage] daily copy failed:', error);

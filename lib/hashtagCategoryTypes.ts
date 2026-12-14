@@ -90,7 +90,7 @@ export interface ProjectWithCategories {
   createdAt: string;               // ISO 8601 timestamp
   updatedAt: string;               // ISO 8601 timestamp
   
-  // Google Sheets sync fields (v12.0.0)
+  // Google Sheets sync fields
   googleSheetUuid?: string;        // UUID stored in Google Sheet column A
   googleSheetSyncedAt?: string;    // ISO 8601 timestamp of last sync
   googleSheetModifiedAt?: string;  // ISO 8601 timestamp of last modification

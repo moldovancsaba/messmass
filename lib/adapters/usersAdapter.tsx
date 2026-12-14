@@ -16,7 +16,7 @@ interface UserDTO {
   createdAt: string;
   updatedAt: string;
   lastLogin?: string;
-  // WHAT: API access fields (v10.6.0+)
+  // WHAT: API access fields
   // WHY: Track API key usage and status for external integrations
   apiKeyEnabled?: boolean;
   apiUsageCount?: number;

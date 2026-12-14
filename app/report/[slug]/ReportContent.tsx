@@ -1,4 +1,4 @@
-// WHAT: Report Content Grid Renderer (v12.0.0)
+// WHAT: Report Content Grid Renderer
 // WHY: Renders report blocks with charts in responsive grid layout
 // HOW: Uses ReportChart components with CSS Grid for layout
 
@@ -350,7 +350,7 @@ function ResponsiveRow({ rowCharts, chartResults, charts, rowIndex, unifiedTextF
     >
       {rowCharts.map(chart => {
         const result = chartResults.get(String(chart.chartId));
-        // WHAT: Skip charts with no valid data (v11.48.0); when allowNA (static landing), show if result exists and no error
+        // WHAT: Skip charts with no valid data; when allowNA (static landing), show if result exists and no error
         const skip = allowNA
           ? !result || !!result.chartError
           : !hasValidChartData(result) || !result;
@@ -418,7 +418,7 @@ function ReportBlock({ block, chartResults, charts, allowNA = false, showBlockTi
   const allCharts = block.rows.flatMap(r => r.charts);
   const sortedCharts = [...allCharts].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   
-  // WHAT: Filter out charts with no data (v11.48.0); when allowNA (static landing), show any result without error
+  // WHAT: Filter out charts with no data; when allowNA (static landing), show any result without error
   // WHY: Hide empty cells in live reports; on static landing show structure even if values are NA
   const validCharts = sortedCharts.filter(chart => {
     const result = chartResults.get(String(chart.chartId));

@@ -8,7 +8,7 @@ import {
 import { withOrgContext } from '@/lib/middleware/v3/orgContext';
 import { otherUses, templateUsers, userCount } from '@/lib/reportTemplateUsage';
 
-// WHAT: Report Templates CRUD API (v11.0.0)
+// WHAT: Report Templates CRUD API
 // WHY: Manage report template configurations for partners and events with V3 Org scoping
 // HOW: Wrapped with withOrgContext for multi-tenant isolation
 

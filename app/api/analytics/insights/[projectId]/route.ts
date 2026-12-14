@@ -32,7 +32,6 @@
  * }
  * 
  * Performance Target: <300ms
- * Version: 6.26.1
  */
 
 import { NextRequest, NextResponse } from 'next/server';

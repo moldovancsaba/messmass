@@ -7,7 +7,6 @@
  * Usage:
  *   import { LineChart, MetricCard, InsightCard } from '@/components/analytics';
  * 
- * Version: 6.28.0 (Phase 3 - Dashboards)
  */
 
 export { default as LineChart } from './LineChart';

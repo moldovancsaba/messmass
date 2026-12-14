@@ -14,7 +14,6 @@
  * - Responsive sizing
  * - Export to PNG
  * 
- * Version: 6.28.0 (Phase 3 - Dashboards)
  * Created: 2025-10-19T13:10:00.000Z
  */
 

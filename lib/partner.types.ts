@@ -152,7 +152,7 @@ export interface Partner {
   //   or lib/cameraPartnerSync.ts (camera -> messmass), whichever direction linked first
   cameraPartnerId?: string;
   
-  // WHAT: Google Sheets integration configuration (v12.0.0)
+  // WHAT: Google Sheets integration configuration
   // WHY: Enable automated event sync from Google Sheets to {messmass}
   googleSheetConfig?: {
     enabled: boolean;                    // Is Google Sheets sync active?
@@ -169,7 +169,7 @@ export interface Partner {
     columnMap: Record<string, unknown>;  // Column letter -> field mapping
   };
   
-  // WHAT: Google Sheets sync statistics (v12.0.0)
+  // WHAT: Google Sheets sync statistics
   // WHY: Track sync activity and performance metrics
   googleSheetStats?: {
     totalEvents: number;                 // Total events in linked sheet

@@ -1,4 +1,4 @@
-// WHAT: React Hook for Report Layout Resolution (v12.0.0)
+// WHAT: React Hook for Report Layout Resolution
 // WHY: Components need to fetch and work with report layouts and grid settings
 // HOW: Fetch from /api/reports/resolve and provide layout utilities
 

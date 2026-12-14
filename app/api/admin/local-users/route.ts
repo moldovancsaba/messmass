@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
         // WHY: Without it the UI cannot tell an admin that an SSO-managed role will
         //      be rewritten at the user's next sign-in.
         roleManagedLocally: u.roleManagedLocally || false,
-        // WHAT: Include API access fields (v10.5.1+)
+        // WHAT: Include API access fields
         // WHY: Admin UI needs to display/manage API access settings
         apiKeyEnabled: u.apiKeyEnabled || false,
         apiUsageCount: u.apiUsageCount || 0,

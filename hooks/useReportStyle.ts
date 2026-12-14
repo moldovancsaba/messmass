@@ -1,4 +1,4 @@
-/* WHAT: Hook to fetch and apply report styles (v12.0.0+)
+/* WHAT: Hook to fetch and apply report styles
  * WHY: Reports can have custom styling themes via styleId
  * HOW: Fetch style from NEW /api/report-styles, inject 26 CSS variables */
 

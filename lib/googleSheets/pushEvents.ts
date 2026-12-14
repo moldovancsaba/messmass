@@ -1,5 +1,5 @@
 // lib/googleSheets/pushEvents.ts
-// WHAT: Push events from {messmass} to Google Sheets (v12.0.0)
+// WHAT: Push events from {messmass} to Google Sheets
 // WHY: Sync database data to sheet ({messmass} → Sheet direction)
 // HOW: Fetch events, map to rows, write/update in sheet
 

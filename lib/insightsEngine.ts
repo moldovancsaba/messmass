@@ -5,7 +5,6 @@
  * WHY: Transform raw metrics into business intelligence with natural language explanations
  * HOW: Combines anomaly detection, trend analysis, and benchmarking to auto-generate 5-10 insights per event
  * 
- * Version: 6.27.0 (Phase 2 - Insights Engine)
  * Created: 2025-10-19T12:43:10.000Z
  */
 

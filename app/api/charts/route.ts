@@ -1,4 +1,4 @@
-// WHAT: Charts API Endpoint (v12.0.0)
+// WHAT: Charts API Endpoint
 // WHY: Frontend needs to fetch chart configurations for rendering
 // HOW: Query charts collection with filtering and sorting
 

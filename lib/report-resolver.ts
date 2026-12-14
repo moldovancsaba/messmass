@@ -1,4 +1,4 @@
-// WHAT: Report Resolver - Simplified 2-Level Hierarchy (v12.0.0)
+// WHAT: Report Resolver - Simplified 2-Level Hierarchy
 // WHY: Replace complex 4-level fallback (Project → Partner → Default → Hardcoded) with simple 2-level
 // HOW: Project-specific report → System default (partner inheritance handled at data level)
 

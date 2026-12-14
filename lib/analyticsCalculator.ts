@@ -14,7 +14,6 @@
  * - Email open rate: 35% average
  * - Average views: 300 per shared image
  * 
- * Version: 6.25.0 (Phase 1 - Data Aggregation Infrastructure)
  * Created: 2025-10-19T11:06:37.000Z
  */
 
@@ -91,7 +90,7 @@ export interface ProjectStats {
   bitlyReferrers?: { [key: string]: number };
   bitlyTopReferrer?: string;
   
-  // Games (Added v12.3.0)
+  // Games
   totalGames?: number;
   gamesWithoutAds?: number;
   gamesWithAds?: number;
@@ -101,14 +100,14 @@ export interface ProjectStats {
   gamesWithSelfie?: number;
   gamesWithoutSelfie?: number;
   
-  // Registration & Users (Added v12.3.0)
+  // Registration & Users
   userRegistration?: number;
   userRegistrationHostess?: number;
   uniqueUsers?: number;                 // Total unique users
   newUsersAdded?: number;               // New users in this event
   marketingOptin?: number;              // Users who opted in for marketing
   
-  // CTA Visits (Added v12.3.0)
+  // CTA Visits
   visitCta1?: number;
   visitCta2?: number;
   visitCta3?: number;

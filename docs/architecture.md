@@ -170,7 +170,7 @@ largest, and the ones to read first:
 | `lib/db.ts` | 60 | 17 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `lib/apiClient.ts` | 51 | 258 |
-| `components/MaterialIcon.tsx` | 46 | 119 |
+| `components/MaterialIcon.tsx` | 46 | 118 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
@@ -2060,7 +2060,7 @@ Report template, style, and clicker set are resolved in a **project → partner 
 | Event edit | project → partner → default | project → partner → template | partner.clickerSetId → default |
 | Partner edit | partner → default | partner.styleId | N/A (content only) |
 
-**Implementation:** `/api/report-config/[identifier]` (project/partner type); style in same resolution; variable groups via `clickerSetId` from partner. **Audit and full classification:** [docs/2026-03-09_AUDIT_CORE_VS_PARTNER_FUNCTIONS.md](2026-03-09_AUDIT_CORE_VS_PARTNER_FUNCTIONS.md) (Sections 5A, 5B, 5C).
+**Implementation:** `/api/report-config/[identifier]` (project/partner type); style in same resolution; variable groups via `clickerSetId` from partner. **Audit and full classification:** [docs/2026-03-09_AUDIT_CORE_VS_PARTNER_FUNCTIONS.md](archive/historical-2026/2026-03-09_AUDIT_CORE_VS_PARTNER_FUNCTIONS.md) (Sections 5A, 5B, 5C).
 
 ---
 

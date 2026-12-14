@@ -1,4 +1,4 @@
-// WHAT: Report Hero Section (v12.0.0)
+// WHAT: Report Hero Section
 // WHY: Display event information and export options at top of report
 // HOW: Clean, responsive header with event details and PDF export button
 

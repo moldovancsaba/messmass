@@ -15,7 +15,7 @@ import { projectPartnerId } from '@/lib/projectPartnerRef';
  * WHY: Templates follow inheritance: entity-specific → partner → default
  * HOW: Try each level in sequence, return first match with metadata
  * 
- * UPDATED (v11.37.0): Added support for hashtag and filter report types
+ * UPDATED: Added support for hashtag and filter report types
  */
 async function resolveReportTemplate(
   entityType: 'project' | 'partner' | 'hashtag' | 'filter',

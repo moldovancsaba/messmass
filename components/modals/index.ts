@@ -1,5 +1,5 @@
 /**
- * Modal System - Unified Modal Components (v8.24.0+)
+ * Modal System - Unified Modal Components
  *
  * Centralized export for all modal components.
  * Replaces 640+ lines of duplicated modal code across admin pages.

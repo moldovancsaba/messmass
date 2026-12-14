@@ -1,4 +1,4 @@
-// WHAT: Single Chart Renderer (v12.0.0)
+// WHAT: Single Chart Renderer
 // WHY: Atomic component for rendering individual chart types in reports
 // HOW: Receives ChartResult from ReportCalculator and renders based on type
 
@@ -221,7 +221,7 @@ export default function ReportChart({ result, chart, width, blockHeight, unified
     }
   })();
 
-  // WHAT: Hide cells with no data (v11.48.0)
+  // WHAT: Hide cells with no data
   // WHY: Clean reports - only show charts with actual data
   // HOW: Return null instead of placeholder when no data
   // NOTE: A-R-11 - Errors are shown above, empty data is still hidden
@@ -442,7 +442,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
   const showTitle = result.showTitle !== false && Boolean(result.title && result.title.trim());
   
   // WHAT: Check if percentages should be shown (default: true for backward compatibility)
-  // WHY: v11.38.0 - Allow hiding percentages in pie chart legends
+  // WHY: Allow hiding percentages in pie chart legends
   const showPercentages = result.showPercentages !== false;
   
   // ponytail: removed the measure→mutate→measure body-height effect. The pie container now

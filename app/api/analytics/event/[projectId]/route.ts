@@ -7,7 +7,6 @@
  * Endpoint: GET /api/analytics/event/[projectId]
  * Response: AnalyticsAggregate with all pre-computed metrics
  * 
- * Version: 6.25.0 (Phase 1 - Data Aggregation Infrastructure)
  * Created: 2025-10-19T11:12:27.000Z
  */
 

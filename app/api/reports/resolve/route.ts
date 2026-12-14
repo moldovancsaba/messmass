@@ -1,4 +1,4 @@
-// WHAT: Report Resolution API Endpoint (v12.0.0)
+// WHAT: Report Resolution API Endpoint
 // WHY: Frontend needs to fetch resolved reports with simplified 2-level hierarchy
 // HOW: Use ReportResolver to resolve project/partner reports
 

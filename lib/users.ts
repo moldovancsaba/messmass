@@ -48,7 +48,7 @@ export interface UserDoc {
   //   login sync leaves `role` alone. It never affects ACCESS: hasAppAccess() still
   //   gates sign-in entirely, so revoking someone in SSO still locks them out.
   roleManagedLocally?: boolean
-  // API Access fields (v10.5.1+)
+  // API Access fields
   apiKeyEnabled?: boolean // Enable/disable API access for this user (default: false)
   apiUsageCount?: number // Track API calls made with this user's key
   lastAPICallAt?: string // ISO 8601 with milliseconds - last successful API request
@@ -57,7 +57,7 @@ export interface UserDoc {
   apiWriteCount?: number // Track API write operations made with this user's key
   lastAPIWriteAt?: string // ISO 8601 with milliseconds - last successful API write operation
   
-  // WHAT: Multi-tenant organization scoping (v12.1.1+)
+  // WHAT: Multi-tenant organization scoping
   // WHY: Restrict organization reporting to specific IDs for non-superadmins
   organizationIds?: string[]
   

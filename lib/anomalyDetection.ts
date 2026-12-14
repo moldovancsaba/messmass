@@ -5,7 +5,6 @@
  * WHY: Enable automatic detection of exceptional performance or problems requiring attention
  * HOW: Z-Score, IQR, and percent change methods for multi-dimensional anomaly detection
  * 
- * Version: 6.27.0 (Phase 2 - Insights Engine)
  * Created: 2025-10-19T12:43:10.000Z
  */
 

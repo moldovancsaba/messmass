@@ -1,4 +1,4 @@
-/* WHAT: ReportContent Component Styles (v12.0.0)
+/* WHAT: ReportContent Component Styles
  * WHY: Responsive grid layout for report blocks and charts
  * HOW: CSS Grid with custom properties for dynamic column counts
  */
@@ -97,7 +97,7 @@
   text-align: left;
 }
 
-/* WHAT: Row-Based Layout System (v12.1.0)
+/* WHAT: Row-Based Layout System
  * WHY: Each row must fill 100% width with dynamic column distribution
  * HOW: Each row is independent grid with columns calculated from chart widths
  */

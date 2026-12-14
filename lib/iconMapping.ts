@@ -12,7 +12,6 @@
  * const iconName = getIconForEmoji('📊'); // Returns 'analytics'
  * ```
  * 
- * Version: 10.4.0
  * Created: 2025-11-03T00:30:47.000Z
  */
 
