@@ -1106,6 +1106,10 @@ function evaluateSimpleExpression(expression: string): number | string | 'NA' {
       return result;
     } catch (parseError) {
       const errorMessage = parseError instanceof Error ? parseError.message : String(parseError);
+      // Evaluated division-by-zero (e.g. 0/(0+0)) is a normal NA case, not a parser bug.
+      if (errorMessage === 'Division by zero') {
+        return 'NA';
+      }
       console.error('[formulaEngine] Internal parser failed:', {
         expression: cleanExpression,
         error: errorMessage,
