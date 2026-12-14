@@ -141,22 +141,22 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 152 | `components/` |
-| **Utility Modules** | 306 | `lib/` |
+| **Utility Modules** | 302 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
-| **App routes (pages)** | 101 | `app/**/page.tsx` |
-| **API routes** | 267 | `app/api/**/route.ts` |
+| **App routes (pages)** | 95 | `app/**/page.tsx` |
+| **API routes** | 264 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 130 | 185 |
-| `lib/mongodb.ts` | 113 | 112 |
-| `lib/logger.ts` | 106 | 392 |
-| `lib/apiGuards.ts` | 105 | 433 |
+| `lib/config.ts` | 128 | 185 |
+| `lib/mongodb.ts` | 111 | 112 |
+| `lib/logger.ts` | 105 | 392 |
+| `lib/apiGuards.ts` | 102 | 433 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/db.ts` | 60 | 17 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
@@ -1026,7 +1026,7 @@ shows up here on the next regeneration, which is the point.
 
 <!-- GENERATED:routes -->
 
-### Pages (101)
+### Pages (95)
 
 | Route | File |
 |-------|------|
@@ -1037,7 +1037,6 @@ shows up here on the next regeneration, which is the point.
 | `/admin/analytics/ai/[eventId]` | `app/admin/analytics/ai/[eventId]/page.tsx` |
 | `/admin/analytics/combined-insights` | `app/admin/analytics/combined-insights/page.tsx` |
 | `/admin/analytics/executive` | `app/admin/analytics/executive/page.tsx` |
-| `/admin/analytics/insights` | `app/admin/analytics/insights/page.tsx` |
 | `/admin/analytics/marketing` | `app/admin/analytics/marketing/page.tsx` |
 | `/admin/analytics/operations` | `app/admin/analytics/operations/page.tsx` |
 | `/admin/analytics/sponsorship` | `app/admin/analytics/sponsorship/page.tsx` |
@@ -1058,14 +1057,12 @@ shows up here on the next regeneration, which is the point.
 | `/admin/competitions/[id]/edit` | `app/admin/competitions/[id]/edit/page.tsx` |
 | `/admin/competitions/[id]/reports` | `app/admin/competitions/[id]/reports/page.tsx` |
 | `/admin/content-library` | `app/admin/content-library/page.tsx` |
-| `/admin/dashboard` | `app/admin/dashboard/page.tsx` |
 | `/admin/design` | `app/admin/design/page.tsx` |
 | `/admin/events` | `app/admin/events/page.tsx` |
 | `/admin/events/[id]` | `app/admin/events/[id]/page.tsx` |
 | `/admin/events/[id]/camera` | `app/admin/events/[id]/camera/page.tsx` |
 | `/admin/events/[id]/edit` | `app/admin/events/[id]/edit/page.tsx` |
 | `/admin/events/[id]/kyc-data` | `app/admin/events/[id]/kyc-data/page.tsx` |
-| `/admin/fanmass` | `app/admin/fanmass/page.tsx` |
 | `/admin/fanmass-evidence` | `app/admin/fanmass-evidence/page.tsx` |
 | `/admin/filter` | `app/admin/filter/page.tsx` |
 | `/admin/filter/[slug]/reports` | `app/admin/filter/[slug]/reports/page.tsx` |
@@ -1075,7 +1072,6 @@ shows up here on the next regeneration, which is the point.
 | `/admin/help` | `app/admin/help/page.tsx` |
 | `/admin/help/guides` | `app/admin/help/guides/page.tsx` |
 | `/admin/help/guides/[slug]` | `app/admin/help/guides/[slug]/page.tsx` |
-| `/admin/insights` | `app/admin/insights/page.tsx` |
 | `/admin/kyc` | `app/admin/kyc/page.tsx` |
 | `/admin/login` | `app/admin/login/page.tsx` |
 | `/admin/mainpage` | `app/admin/mainpage/page.tsx` |
@@ -1092,9 +1088,7 @@ shows up here on the next regeneration, which is the point.
 | `/admin/partners/[id]/lifecycle` | `app/admin/partners/[id]/lifecycle/page.tsx` |
 | `/admin/partners/[id]/reports` | `app/admin/partners/[id]/reports/page.tsx` |
 | `/admin/project-partners` | `app/admin/project-partners/page.tsx` |
-| `/admin/projects` | `app/admin/projects/page.tsx` |
 | `/admin/quick-add` | `app/admin/quick-add/page.tsx` |
-| `/admin/register` | `app/admin/register/page.tsx` |
 | `/admin/report-preview` | `app/admin/report-preview/page.tsx` |
 | `/admin/reports` | `app/admin/reports/page.tsx` |
 | `/admin/styles` | `app/admin/styles/page.tsx` |
@@ -1132,7 +1126,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (267)
+### API routes (264)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1166,7 +1160,6 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/fanmass/snapshot` | GET | `getAdminUser` |
 | `/api/admin/filter-style` | GET, POST | `requireAdmin` |
 | `/api/admin/fix-mojibake-text` | GET | `getAdminUser` |
-| `/api/admin/hashtag-style` | GET, POST | `requireAdmin` |
 | `/api/admin/landing-projects` | GET | `getAdminUser` |
 | `/api/admin/landing-settings` | GET, PUT | `getAdminUser` |
 | `/api/admin/landing-static-generate` | POST | `getAdminUser` |
@@ -1681,7 +1674,6 @@ means the route calls none — public by construction, or a gap.
 |-------|---------|------|
 | `/api/sports-db/fixtures` | GET | `getAdminUser` |
 | `/api/sports-db/fixtures/draft` | POST | `getAdminUser` |
-| `/api/sports-db/lookup` | GET, POST, PUT, DELETE | `requireSession` |
 | `/api/sports-db/search` | GET, POST, PUT, DELETE | `requireSession` |
 | `/api/sports-db/sync` | POST | `getAdminUser` |
 
@@ -1690,12 +1682,6 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/stakeholder/invite` | POST | `getAdminUser, requireAdmin` |
-
-#### `/api/stats`
-
-| Route | Methods | Auth |
-|-------|---------|------|
-| `/api/stats` | GET | `requireSession` |
 
 #### `/api/user-preferences`
 

@@ -8,8 +8,8 @@
 //     which showed only the analytics-insights.ts pipeline: that page's
 //     entire content was the filtered insight feed, no other unique section,
 //     so once this page matched its filter/sort/search capability there was
-//     nothing left it did that this doesn't -- see the redirect at
-//     app/admin/analytics/insights/page.tsx. Neither the Executive Dashboard
+//     nothing left it did that this doesn't -- see the redirect in
+//     next.config.js. Neither the Executive Dashboard
 //     nor its own KPI/trend/leaderboard content is touched; only its "View
 //     All Insights" link now points here.
 // HOW: Filters/sort/search mirror the retired page's UX exactly, adapted for

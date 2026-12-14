@@ -104,6 +104,12 @@ const nextConfig = {
         destination: '/report/hashtag/tippmixreport2026',
         permanent: true,
       },
+      { source: '/admin/dashboard', destination: '/admin', permanent: true },
+      { source: '/admin/projects', destination: '/admin/events', permanent: true },
+      { source: '/admin/insights', destination: '/admin/analytics/combined-insights', permanent: true },
+      { source: '/admin/analytics/insights', destination: '/admin/analytics/combined-insights', permanent: true },
+      { source: '/admin/fanmass', destination: '/admin/analytics/ai', permanent: true },
+      { source: '/admin/register', destination: '/admin/login', permanent: true },
     ];
   },
   // Universal Interactive Report Aliases (Day 4 Deliverable)

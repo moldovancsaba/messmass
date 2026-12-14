@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (267 endpoints, including the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (264 endpoints, including the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 267 of 267 routes documented, enforced by
+Coverage: 264 of 264 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -57,7 +57,6 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/fanmass/snapshot | GET | getAdminUser + admin/superadmin role | `?eventId` | 410 `FANMASS_EVENT_DASHBOARD_RETIRED` | no reads or writes |
 | /api/admin/filter-style | GET, POST | requireAdmin (both methods) | GET `?hashtags=a,b`; POST `{hashtags[],styleId}` | `{success,styleId…}` | insert/update `filter_slugs` |
 | /api/admin/fix-mojibake-text | GET | getAdminUser | `?apply=1` (dry-run default) | scan/repair report | updates mojibake text across multiple collections when applied |
-| /api/admin/hashtag-style | GET, POST | requireAdmin (both methods) | GET `?hashtag=`; POST `{hashtag,styleId}` | `{success,styleId…}` | updates `hashtag_slugs` |
 | /api/admin/landing-projects | GET | getAdminUser | — | `{success,projects[]}` | reads `projects` |
 | /api/admin/landing-settings | GET, PUT | getAdminUser | PUT `{landingReportSlug,…}` | `{success,settings}` | updates `settings` (landing doc) |
 | /api/admin/landing-static-generate | POST | getAdminUser | — | `{success,generatedAt}` | reads `report_templates`,`data_blocks`,`partners`,`chart_configurations`; self-fetch of own config API; writes snapshot into `settings` |
@@ -300,7 +299,6 @@ All require `requireAPIAuth` (Bearer machine token, cookies rejected). OPTIONS i
 |---|---|---|---|---|---|
 | /api/sports-db/fixtures/draft | POST | getAdminUser | fixture draft body | `{success,draft}` | creates draft events from fixtures |
 | /api/sports-db/fixtures | GET | getAdminUser | `?partnerId&homeOnly&teamId&dateFrom&dateTo&status&limit&offset` | fixtures list | reads `sportsdb_fixtures` |
-| /api/sports-db/lookup | GET, POST, PUT, DELETE | requireSession (all methods); POST/PUT/DELETE are 405 stubs | `?type&id` | TheSportsDB lookup result | outbound TheSportsDB |
 | /api/sports-db/search | GET, POST, PUT, DELETE | requireSession (all methods); POST/PUT/DELETE are 405 stubs | `?type&query` | TheSportsDB search result | outbound TheSportsDB |
 | /api/sports-db/sync | POST | getAdminUser | — | `{success,sync,matched}` | outbound TheSportsDB; writes `sportsdb_fixtures`, matches to `partners` |
 
@@ -392,7 +390,6 @@ All wrapped in `withOrgContext` (getAdminUser + `x-v3-org-id` injection) except 
 | /api/paid-campaigns/[id] | DELETE | requireAdmin | — | `{success}` | deletes from `paid_campaigns` |
 | /api/paid-campaigns/[id]/measurement | GET | requireAdmin | — | `{success,campaign,organicEvidence,costPerBitlyClick}` | reads `paid_campaigns`, `projects`, `bitly_project_links` -- paid spend juxtaposed with real organic evidence, not attributed |
 | /api/stakeholder/invite | POST | requireAdmin | `{email,role,scopeType,scopeId}` | `{success,grant,loginUrl}` | writes `stakeholder_grants` (messmass#231) |
-| /api/stats | GET | requireSession | `?slug\|id` | redirect or basic info | none |
 | /api/user-preferences | GET, PUT | getAdminUser | PUT preferences body | `{success,preferences}` | upserts `user_preferences` |
 | /api/variables-config | GET, POST, PUT, DELETE | GET none (read-only metadata, editor read); POST/PUT/DELETE requireAdmin (a76aa66e) | bodies; `?action`/`?name` | `{success,variables[]}` | update/delete `variables_metadata` store |
 | /api/variables-groups | GET, POST, DELETE | GET none (editor read; lazy default-set insert + legacy backfill); POST/DELETE requireAdmin | `?clickerSetId`; POST body; DELETE `?clickerSetId&groupOrder` | `{success,groups[]}` | insert/update/delete variable groups (+ clicker-set seed) |
@@ -407,10 +404,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **230** |
+| Fully guarded (every method) | **227** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
-| **Total** | **267** |
+| **Total** | **264** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first
