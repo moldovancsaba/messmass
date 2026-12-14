@@ -3,7 +3,7 @@
    WHY: Replace dynamic <style jsx> with static CSS module using design tokens */
 
 /* WHAT: Charts grid base - fr-based proportional columns
-   WHY: Match UnifiedDataVisualization rendering with chart width ratios
+   WHY: Match ReportContent rendering with chart width ratios
    HOW: Dynamic grid-template-columns set via inline styles (e.g., "2fr 2fr 3fr") */
 .chartsGridBase {
   display: grid;

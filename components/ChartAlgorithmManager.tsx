@@ -45,15 +45,15 @@ interface ChartConfigFormData {
     formatting?: { rounded: boolean; prefix?: string; suffix?: string; }; // WHAT: New flexible formatting
     parameters?: ChartElement['parameters'];
   }[];
-  icon?: string; // WHAT: Material Icon name (v10.4.0)
-  iconVariant?: 'outlined' | 'rounded'; // WHAT: Icon variant (v10.4.0)
+  icon?: string; // WHAT: Material Icon name
+  iconVariant?: 'outlined' | 'rounded'; // WHAT: Icon variant
   subtitle?: string;
   showTotal?: boolean;
   totalLabel?: string;
-  aspectRatio?: '16:9' | '9:16' | '1:1'; // WHAT: Image aspect ratio (v9.3.0) for automatic grid width calculation
+  aspectRatio?: '16:9' | '9:16' | '1:1'; // WHAT: Image aspect ratio for automatic grid width calculation
   showTitle?: boolean; // WHAT: Chart-level title visibility control
-  showPercentages?: boolean; // WHAT: Pie chart percentage visibility control (v11.38.0)
-  preset?: 'standard' | 'compact' | 'hero' | 'callout'; // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+  showPercentages?: boolean; // WHAT: Pie chart percentage visibility control
+  preset?: 'standard' | 'compact' | 'hero' | 'callout'; // WHAT: Markdown rendering preset
 }
 
 // Sample project stats for testing formulas
@@ -463,15 +463,15 @@ export default function ChartAlgorithmManager({ user }: ChartAlgorithmManagerPro
         order: config.order,
         isActive: config.isActive,
         elements: config.elements,
-        icon: config.icon, // v10.4.0: Material Icon name
-        iconVariant: config.iconVariant, // v10.4.0: Icon variant
+        icon: config.icon, // Material Icon name
+        iconVariant: config.iconVariant, // Icon variant
         subtitle: config.subtitle,
         showTotal: config.showTotal,
         totalLabel: config.totalLabel,
-        aspectRatio: config.aspectRatio, // v9.3.0: Image aspect ratio
+        aspectRatio: config.aspectRatio, // Image aspect ratio
         showTitle: config.showTitle, // WHAT: Chart-level title visibility control
-        showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility (v11.38.0)
-        preset: config.preset // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+        showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility
+        preset: config.preset // WHAT: Markdown rendering preset
       });
     } else {
       // Create new configuration with proper element count based on type
@@ -485,14 +485,14 @@ export default function ChartAlgorithmManager({ user }: ChartAlgorithmManagerPro
         elements: [
           { id: 'element1', label: '', formula: '', color: CHART_COLOR.green, description: '' }
         ],
-        icon: '', // v10.4.0: Material Icon name (default empty)
-        iconVariant: 'outlined', // v10.4.0: Icon variant (default outlined)
+        icon: '', // Material Icon name (default empty)
+        iconVariant: 'outlined', // Icon variant (default outlined)
         showTotal: false,
         totalLabel: '',
-        aspectRatio: '16:9', // WHAT: Default aspect ratio for image charts (v9.3.0); WHY: Ensures new image charts have correct display ratio
+        aspectRatio: '16:9', // WHAT: Default aspect ratio for image charts; WHY: Ensures new image charts have correct display ratio
         showTitle: true, // WHAT: Default to showing title on new charts
-        showPercentages: true, // WHAT: Default to showing percentages in pie charts (v11.38.0)
-        preset: 'standard' // WHAT: Default markdown preset (v12.2.0, Issue #48)
+        showPercentages: true, // WHAT: Default to showing percentages in pie charts
+        preset: 'standard' // WHAT: Default markdown preset
       });
     }
     setShowEditor(true);
@@ -1218,7 +1218,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
               </select>
             </div>
 
-            {/* WHAT: Aspect Ratio Selector for Image and Text Charts (v9.3.0, updated v11.54.4) */}
+            {/* WHAT: Aspect Ratio Selector for Image and Text Charts */}
             {/* WHY: Determines grid width automatically from aspect ratio */}
             {/* HOW: Portrait (1 unit), Square & Landscape (2 units max per Spec v2.0) */}
             {(formData.type === 'image' || formData.type === 'text') && (
@@ -1247,7 +1247,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
               </div>
             )}
 
-            {/* WHAT: Markdown Preset Selector for Text Charts (v12.2.0, Issue #48) */}
+            {/* WHAT: Markdown Preset Selector for Text Charts */}
             {/* WHY: Allow different visual styles for text content */}
             {formData.type === 'text' && (
               <div className="form-group">
@@ -1328,7 +1328,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
                   />
                 </div>
                 
-                {/* ROW 2: Icon Field (v10.4.0 Material Icons - Always Visible) */}
+                {/* ROW 2: Icon Field (Material Icons - Always Visible) */}
                 <div className="form-group">
                   <label className="form-label">Icon (Optional)</label>
                   <div className="flex-row-gap-center">
@@ -1390,7 +1390,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
                   )}
                 </div>
                 
-                {/* ROW 4: Show Percentages (Pie Charts Only) - v11.38.0 */}
+                {/* ROW 4: Show Percentages (Pie Charts Only) */}
                 {formData.type === 'pie' && (
                   <div className="formatting-row">
                     <label className="formatting-checkbox">
@@ -2137,7 +2137,7 @@ function ChartConfigurationEditor({ config, availableVariables, onSave, onUpdate
 }
 
 /**
- * WHAT: Multi-ratio image preview helper (v12.2.0, Issue #48)
+ * WHAT: Multi-ratio image preview helper
  * WHY: Allow admins to see how an image fits in different aspect ratios
  * HOW: Renders 16:9, 9:16, and 1:1 frames with CSS object-fit
  */

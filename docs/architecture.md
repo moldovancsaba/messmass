@@ -1,20 +1,19 @@
 # {messmass} Architecture Documentation
 Status: Active
-Last Updated: 2026-12-03T00:00:00.000Z
+Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.10.0
+Version: 12.11.0
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
 > not a plan, and not a record of how anything came to be that way.
 >
 > - Dated release history: [`docs/operations/operations-release-notes.md`](operations/operations-release-notes.md)
-> - Level 0 Ground Truth Schemas: [`/Users/Shared/Projects/planetbrain/Architecture/schemas/`](file:///Users/Shared/Projects/planetbrain/Architecture/schemas/)
-> - Active Specifications: [`/Users/Shared/Projects/planetbrain/Specs/active/`](file:///Users/Shared/Projects/planetbrain/Specs/active/)
+> - User Guides (in-app at `/admin/help/guides`): [`docs/guides/guides-tutorials-index.md`](guides/guides-tutorials-index.md)
 
-## 🌐 Modern Architectural Foundations (v12.3.51)
+## 🌐 Modern Architectural Foundations (v12.11.0)
 
 ### 1. Single-Cluster Database Topology & Pre-Flight Data Safety
 Messmass operates against **one single authoritative MongoDB Atlas cluster** configured via `MONGODB_URI`:
@@ -52,6 +51,16 @@ To prevent Vercel CDN and browser HTTP cache from serving stale visualization bl
 - **Formula Engine (`lib/formulaEngine.ts`, `lib/report-calculator.ts`)**: Decouples fast-path content asset slots (`[TEXT:slug]`, `reportImage1..N`) from pure numeric arithmetic AST evaluation. Percentage KPI formulas with addition are automatically averaged ($(\%_1 + \%_2)/2$).
 - **Dynamic Brand Styles (`useReportStyle`, `report_styles`)**: Injects scoped CSS custom properties (`--primary`, `--secondary`, `--pieColor1`..`--pieColor6`, `--kpiIconColor`) directly from database records, styling KPI badges and donut slices without hardcoded hex values (`INV-005`).
 
+### 5. Unified Classic & AI Reporting, Exports & Optional AI Switcher
+- **Unified Export Pipeline**: Both Classic reports (`/report/[slug]`, `/partner-report/[slug]`, `/organization-report/[id]`, `/competition-report/[id]`, `/filter/[slug]`) and AI/Interactive reports (`/interactive-report/*`) share the server-side Chromium PDF renderer (`app/api/export/pdf/route.ts`), CSV exporters (`lib/export/csv.ts`), and safe clipboard sharing (`lib/clipboard.ts`).
+- **Optional Classic / AI Report Switcher**: Hidden by default on public reports; controlled per entity via `shareAiReport` on Events, Partners, Organizations, and Competitions.
+- **Sport Structure, Competitions & Sponsor Pass-Through**: `lib/sportStructure.ts`, `lib/sponsorshipScope.ts`, and `lib/figureRegister.ts` enforce `eventKind` (`match`, `period_report`, etc.), multi-organiser `roles` (`organiser`, `co_organiser`, `host`) separate from commercial `sponsorships`, edition-scoped `/competition-report/[id]`, and automatic `event-report` pass-through grants when opening password-protected events from a commercial sponsor report.
+
+### 6. Separated Brand & Club SVG Registries + Fanmass Proof Review
+- **Brand Logos (`/admin/brand-assets`, `brand_assets`)** and **Club Logos (`/admin/club-logos`, `club_assets`)** are independent top-level registries under **Directory & Assets**. `GET /api/brand-assets` aggregates registered brands plus all brands discovered across `fanmass_evidence`, `ai_analysis_summaries`, and `szrt_vision_progress`, with `All / Vector SVG / Pixel / Missing` filters.
+- **High-Speed Fanmass Proof Review (`/admin/fanmass-evidence`, `lib/fanmassEvidenceReview.ts`)**: Optimistic zero-reload mutations, 100 items/page default with lazy crops, sticky bulk Confirm/Reject and per-brand batch selection, and automatic skip of `text_read` items at ≥90% text confidence and ≥80% overall confidence into `Auto-verified`.
+- **Live Worker Telemetry (`/admin/analytics/ai`)**: Displays active Fanmass worker phase (`Phase 1/4`–`4/4`), queue depths (Camera, Vegas, Uploads, Folders), completed count, and last photo.
+
 ---
 
 ## 🔍 MANDATORY: Implementation Standards
@@ -65,7 +74,7 @@ To prevent Vercel CDN and browser HTTP cache from serving stale visualization bl
 **Reference Files:**
 - **Modals**: `components/modals/FormModal.tsx`
 - **Cards**: `components/ColoredCard.tsx`
-- **Forms**: `app/admin/projects/ProjectsPageClient.tsx`
+- **Entity Edit Forms**: `app/admin/events/[id]/edit/page.tsx`, `app/admin/partners/[id]/edit/page.tsx`, `app/admin/organizations/[id]/edit/page.tsx`
 - **Hashtags**: `components/UnifiedHashtagInput.tsx`
 - **Partners**: `components/PartnerSelector.tsx`
 - **Admin Layout**: `components/UnifiedAdminHeroWithSearch.tsx`
@@ -3581,7 +3590,7 @@ migration plan for removing a workaround from a file that had already been delet
 
 | Technology | Version | Purpose |
 |------------|---------|----------|
-| **Next.js** | 15.5.27 | React framework with App Router (RSC) |
+| **Next.js** | 15.5.x | React framework with App Router (RSC) |
 | **React** | ^19.2.6 | UI library with concurrent features |
 | **TypeScript** | ^5.6.3 | Type safety and developer experience (strict mode) |
 | **Chart.js** | ^4.5.1 | Chart rendering library |
@@ -3599,8 +3608,8 @@ migration plan for removing a workaround from a file that had already been delet
 
 | Technology | Version | Purpose |
 |------------|---------|----------|
-| **MongoDB** | ^6.8.0 | NoSQL database (MongoDB Atlas cloud) |
-| **Next.js API Routes** | 15.5.27 | REST API endpoints (serverless functions) |
+| **MongoDB** | ^7.x | NoSQL database (MongoDB Atlas cloud) |
+| **Next.js API Routes** | 15.5.x | REST API endpoints (serverless functions) |
 | **Node.js** | >=24.0.0 <25.0.0 | JavaScript runtime (server-side) |
 | **dotenv** | ^17.4.2 | Environment variable management |
 | **sharp** | ^0.35.5 | Reads format and size of uploaded pictures and logos (`lib/logoStorage.ts`, `lib/imgbbApi.ts`); declared directly since 2026-10-11 (it used to resolve only through Next's optional dependency) |
@@ -3815,25 +3824,6 @@ The core collections, with the indexes `scripts/createMissingIndexes.ts` creates
 | `szrt_vision_progress` | `lib/interactiveReportAggregator.ts` |
 | `user_preferences` | `app/api/user-preferences/route.ts` |
 | `variables_groups` | `lib/variableMerge.ts` |
-
-### Real-Time Architecture (Removed in v12.2.0)
-
-**Removed in v12.2.0.** The separate WebSocket real-time server was deleted (the `server/` directory, `hooks/useWebSocket.ts`, and the `ws`/`@types/ws` dependencies). Live data, badge, and notification updates now happen via REST + polling only. The subsystem below is retained for historical reference and is no longer part of the stack.
-
-**WebSocket Server** (Separate Node.js Process) — removed in v12.2.0:
-- **Location**: `server/websocket-server.js`
-- **Port**: 7654 (configurable)
-- **Protocol**: WebSocket (ws library)
-- **Features**:
-  - Project-based rooms for isolation
-  - Automatic reconnection with exponential backoff
-  - Heartbeat mechanism (ping/pong)
-  - Message types: join-project, stat-update, project-update
-
-**Client-Side Integration** — removed in v12.2.0:
-- **Hook**: `hooks/useWebSocket.ts`
-- **Auto-Reconnect**: Yes, with exponential backoff
-- **Connection URL**: `NEXT_PUBLIC_WS_URL` environment variable
 
 ### Performance Optimizations
 
@@ -4182,5 +4172,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.10.0*
+*Version: 12.11.0*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

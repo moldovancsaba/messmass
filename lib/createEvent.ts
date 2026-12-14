@@ -79,8 +79,8 @@ export async function insertEvent(
   const { viewSlug, editSlug } = await generateProjectSlugs();
   logDebug('Generated slugs', { context: 'projects', viewSlugPrefix: viewSlug.substring(0, 8), editSlugPrefix: editSlug.substring(0, 8) });
 
-  // WHAT: Validate styleId against page_styles_enhanced collection
-  // WHY: Migrated from old pageStyles system to new enhanced system
+  // WHAT: Validate styleId against report_styles collection
+  // WHY: Report themes are stored in report_styles
   
   if (styleId && styleId !== null && styleId !== 'null') {
     if (!ObjectId.isValid(styleId)) {
@@ -113,7 +113,7 @@ export async function insertEvent(
     updatedAt: now
   };
   
-  // WHAT: Add styleIdEnhanced field for page_styles_enhanced system integration
+  // WHAT: Add styleIdEnhanced field for report_styles integration
   // WHY: Migrated from old styleId to new styleIdEnhanced field name
   if (styleId && styleId !== null && styleId !== 'null') {
     project.styleIdEnhanced = styleId;

@@ -6,7 +6,7 @@ import { error as logError, info as logInfo, warn as logWarn, debug as logDebug 
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
 import { projectPartnerId } from '@/lib/projectPartnerRef';
 
-// WHAT: Report configuration resolution endpoint (v11.0.0)
+// WHAT: Report configuration resolution endpoint
 // WHY: Central API for resolving report templates with hierarchy support
 // HOW: Project → Partner → Default → Hardcoded fallback. A project's partner is read through lib/projectPartnerRef.ts.
 
@@ -59,7 +59,7 @@ async function resolveReportTemplate(
         return null;
       }
 
-      // WHAT: Return full block structure that UnifiedDataVisualization expects
+      // WHAT: Return full block structure that ReportContent expects
       // WHY: Component needs charts array with chartId, width, order for each chart
       return {
         _id: block._id.toString(),
@@ -256,7 +256,7 @@ async function resolveReportTemplate(
   }
 
   // ==========================================
-  // LEVEL 2.5: Hashtag/Filter Template (NEW v11.37.0)
+  // LEVEL 2.5: Hashtag/Filter Template
   // ==========================================
   // WHAT: For hashtag and filter reports, use global default template
   // WHY: Hashtags/filters don't have individual templates, but should use same v12 system

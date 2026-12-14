@@ -1,6 +1,6 @@
 # {messmass}
 Status: Active
-Last Updated: 2026-11-06T18:30:00.000Z
+Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: No
 Owner: Product
 
@@ -9,10 +9,10 @@ Owner: Product
 </p>
 
 <h1 align="center">{messmass}</h1>
-<p align="center"><strong>Enterprise event analytics, partner reporting, reporting operations, and admin workflow tooling for sports organizations, venues, and brands.</strong></p>
+<p align="center"><strong>Enterprise event analytics, partner reporting, AI photo intelligence, and admin workflow tooling for sports organizations, competitions, venues, and commercial brands.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v12.3.48-2563EB?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-v12.11.0-2563EB?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/platform-Web%20App-0F172A?style=for-the-badge" alt="Platform">
   <img src="https://img.shields.io/badge/stack-Next.js%20%7C%20MongoDB%20%7C%20Mantine-0EA5E9?style=for-the-badge" alt="Stack">
 </p>
@@ -102,15 +102,15 @@ The current internal product map is organized by job, not by legacy route names:
 - `Reporting Workspace` at `/admin/reports` owns report authoring and report dependencies
 - `Analytics Workspace` at `/admin/analytics` owns sponsorship, activation, executive, and insight workflows
 
-Main admin areas:
-- `Operations`: Events, Partner Activation, Quick Add, Messages
-- `Entities`: Partners, Organizations, Project-Partner relationships
-- `Reports`: Report Builder, Report Themes, Content Library, Chart Algorithms, KYC Variables, Clicker Sets
-- `Data`: Bitly Links, filters, and supporting integrations
-- `Analytics`: Analytics Home, AI Analytics, Sponsorship Hub, Executive, Marketing, Operations, Combined Insights, Fanmass (Partner Activation lives under `Operations`)
-- `System`: Users, Main Page, Cache, Help
+Main admin areas (canonical sidebar in `lib/adminNavigation.ts`):
+- `Operations`: Events (`/admin/events`), Quick Add (`/admin/quick-add`), Partner Activation (`/admin/analytics/sponsorship/activation`), Messages (`/admin/messages`)
+- `Directory & Assets`: Partners (`/admin/partners`), Matchup Assignments (`/admin/project-partners`), Club Clusters (`/admin/club-clusters`), Organizations (`/admin/organizations`), Competitions (`/admin/competitions`), Club Logos (`/admin/club-logos`), Brand Logos (`/admin/brand-assets`)
+- `Reporting`: Reporting Workspace (`/admin/reports`), Report Builder (`/admin/visualization`), Report Themes (`/admin/styles`), Report Preview (`/admin/report-preview`), Charts & KPI Formulas (`/admin/charts`), Content Library (`/admin/content-library`), Global Report (`/admin/global/reports`)
+- `Data & Tagging`: Metrics & Fields (`/admin/kyc`), Live Counter Layouts (`/admin/clicker-manager`), Filters (`/admin/filter`), Hashtags (`/admin/hashtags`), Categories (`/admin/categories`), Bitly Links (`/admin/bitly`)
+- `Intelligence`: Analytics Hub (`/admin/analytics`), Sponsorship Hub, Executive, Marketing, Operations, Automated Insights (`/admin/analytics/combined-insights`), AI Analytics (`/admin/analytics/ai`), Fanmass Proof Review (`/admin/fanmass-evidence`)
+- `System`: Users (`/admin/users`), Main Page (`/admin/mainpage`), Cache (`/admin/cache`), Help & User Guides (`/admin/help`, `/admin/help/guides`)
 
-Legacy routes such as `/admin/dashboard` and `/admin/insights` are retained only as redirects into the canonical workspace structure; `/admin/analytics/insights` redirects to `/admin/analytics/combined-insights` (#414).
+Legacy admin routes redirect via `next.config.js` permanent redirects into the canonical workspace structure.
 
 ## Operations and Validation
 
@@ -137,7 +137,7 @@ Important repo note:
 - If `npm run type-check` fails on missing `.next/types`, run `npm run build` first and rerun the type check.
 
 Current release version:
-- `v12.3.47`
+- `v12.11.0`
 
 ## Fleet
 
@@ -173,12 +173,12 @@ Live product:
 ## Architecture Snapshot
 
 Main system areas:
-- `app/admin/*` for internal operations, reporting, analytics, and admin workflow surfaces
-- `app/report/[slug]`, `app/partner-report/[slug]`, and `app/organization-report/[id]` for external report delivery
-- `app/edit/[slug]`, `app/partner-edit/[slug]`, and `app/organization-edit/[id]` for operational editing flows
-- `app/api/*` for admin, public, analytics, Bitly, report, organization, partner, and project APIs
-- `lib/*` for adapters, analytics engines, reporting logic, integrations, CSRF-safe client utilities, and shared business logic
-- `docs/*` for canonical product, engineering, operations, and audit documentation
+- `app/admin/*` for internal operations, directory & assets, reporting, intelligence, and system workflows
+- `app/report/[slug]`, `app/partner-report/[slug]`, `app/organization-report/[id]`, `app/competition-report/[id]`, `app/filter/[slug]`, and `app/interactive-report/*` for Classic and AI report delivery (with unified server PDF export, CSV export, and optional AI report switcher)
+- `app/edit/[slug]`, `app/admin/events/[id]/edit`, `app/admin/partners/[id]/edit`, and `app/admin/organizations/[id]/edit` for operational and entity editing flows
+- `app/api/*` for admin, public, analytics, Fanmass photo uploads & proof review, report, competition, organization, partner, and project APIs
+- `lib/*` for adapters, figure register & unified calculations, analytics engines, reporting logic, Cloudflare R2 logo/media storage, integrations, and CSRF-safe client utilities
+- `docs/*` for canonical product, engineering, operations, use-case user guides (`/admin/help/guides`), and audit documentation
 
 Current UI foundation note:
 - Root Mantine runtime is now installed and active through `app/providers.tsx` and `lib/ui/mantineTheme.ts`

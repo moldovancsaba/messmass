@@ -1,8 +1,18 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-14T00:00:00.000Z
+Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [v12.11.0] — 2026-12-14 — Unified Reporting Exports, High-Speed Fanmass Proof Review, Brand/Club SVG Registry & Full Documentation Overhaul
+
+- **Unified PDF, CSV & Share on Classic and AI Reports**: Replaced `window.print()` on Interactive/AI reports with the shared server-rendered PDF pipeline (`/api/export/pdf`), added unified CSV export (`exportInteractiveReportToCSV`) and safe clipboard sharing (`lib/clipboard.ts`), wired Filter Report CSV export, fixed Competition Report password/share (`ALLOWED_PAGE_TYPES`), and added `/report/competition/:slug*` rewrite.
+- **Optional Classic / AI Report Switcher**: Removed the `[Classic Report] [AI Report]` selector from public reports by default and added the per-entity `Show Classic / AI Report switcher on public report (share AI results)` (`shareAiReport`) setting on Events, Partners, Organizations, and Competitions.
+- **High-Speed Fanmass Proof Review (`/admin/fanmass-evidence`)**: Replaced full-page reloads with zero-reload optimistic updates on Confirm, Reject, Correct, Investigate, and Delete; raised default page size to 100 items/page with lazy-loaded crops; added sticky bulk actions (`Select all visible`, `Confirm selected`, `Reject selected`, and 1-click `Select all "<Brand>" (N)`); and automatically skipped `text_read` items at ≥90% text confidence and ≥80% overall confidence into the dedicated **Auto-verified (≥90% text, ≥80% overall)** filter.
+- **Live Fanmass Worker & Rescan Telemetry**: Added the live Fanmass worker status card on `/admin/analytics/ai` showing active phase (`Phase 1/4`–`4/4`), Camera/Vegas/Uploads/Folder queues remaining, completed count, unreadable/skipped count, and last completed photo.
+- **Separated Brand Logos & Club Logos + Full Brand Discovery**: Un-nested **Brand Logos** (`/admin/brand-assets`) from **Club Logos** (`/admin/club-logos`) in admin navigation, expanded `GET /api/brand-assets` to discover all brands across `fanmass_evidence`, `ai_analysis_summaries`, and `szrt_vision_progress`, and added **All / Vector SVG / Pixel (Raster) / Missing Logo** filter chips.
+- **Codebase Security & Dead-Code Remediation (Waves 1–4)**: Gated unauthenticated `V3Organization` fallbacks, hard-enabled bcrypt/JWT/HTML-sanitization security flags, removed deprecated `pageStyles` DB queries and duplicate admin modals/search bars, consolidated `ImageUploadField` onto `ImageUploader`, moved 6 legacy admin redirects into `next.config.js`, and deleted 13 zero-caller dead routes and library modules.
+- **Documentation, Architecture & Use-Case User Guides Overhaul**: Updated `README.md`, `docs/architecture.md`, `/admin/help`, and the complete step-by-step use-case tutorials in `docs/guides/` (`/admin/help/guides`) covering Event creation, date editing, ZIP/Drive Fanmass uploads, Proof Review, Brand/Club Logos, and Classic/AI Report delivery.
 
 ## [v12.10.0] — 2026-12-14 — Sport Structure, Complete Sponsor Reports & Competition/Edition Reports
 

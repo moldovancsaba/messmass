@@ -1,4 +1,4 @@
-// WHAT: Unified Report Calculation Engine (v12.0.0)
+// WHAT: Unified Report Calculation Engine
 // WHY: Single source of truth for all chart calculations - replaces 5+ scattered calculation files
 // HOW: Class-based calculator with formula evaluation, type checking, and error handling
 
@@ -46,8 +46,8 @@ export interface Chart {
   };
   aspectRatio?: '16:9' | '9:16' | '1:1';
   showTitle?: boolean; // Controls whether title/subtitle appear in rendered chart
-  showPercentages?: boolean; // Controls whether pie charts show percentages in legend (v11.38.0)
-  preset?: 'standard' | 'compact' | 'hero' | 'callout'; // Markdown rendering preset (v12.2.0, Issue #48)
+  showPercentages?: boolean; // Controls whether pie charts show percentages in legend
+  preset?: 'standard' | 'compact' | 'hero' | 'callout'; // Markdown rendering preset
   subtitle?: string;
   showTotal?: boolean;
   totalLabel?: string;
@@ -94,9 +94,9 @@ export interface ChartResult {
   formatting?: Chart['formatting'];
   aspectRatio?: Chart['aspectRatio'];
   showTitle?: boolean; // Controls whether title/subtitle appear in rendered chart
-  showPercentages?: boolean; // Controls whether pie charts show percentages in legend (v11.38.0)
+  showPercentages?: boolean; // Controls whether pie charts show percentages in legend
   error?: string; // Legacy error field for backward compatibility
-  preset?: Chart['preset']; // Markdown rendering preset (v12.2.0, Issue #48)
+  preset?: Chart['preset']; // Markdown rendering preset
   /** A-R-11: Structured error information with type and context */
   chartError?: ChartError;
   hasErrors?: boolean;

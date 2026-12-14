@@ -71,8 +71,9 @@ export default function HelpPage() {
                       entity management
                     </li>
                     <li>
-                      <strong>Admin:</strong> User access plus Reporting Workspace, Analytics
-                      Workspace, Bitly Links, KYC Variables, Clicker Sets, and report setup
+                      <strong>Admin:</strong> User access plus Reporting Workspace, Intelligence
+                      (AI Analytics &amp; Proof Review), Directory &amp; Assets (Competitions,
+                      Club Logos, Brand Logos), Metrics &amp; Fields, and Live Counter Layouts
                     </li>
                     <li>
                       <strong>Superadmin:</strong> Full system access, user management, and
@@ -108,12 +109,12 @@ export default function HelpPage() {
             to enter the product by job, not by old internal route names.
           </p>
           <ul>
-            <li><strong>Operations:</strong> Events, Messages, Quick Add, and execution work</li>
-            <li><strong>Entities:</strong> Partners and Organizations</li>
-            <li><strong>Reports:</strong> Reporting Workspace and report-authoring tools</li>
-            <li><strong>Data:</strong> Integrations and supporting data systems</li>
-            <li><strong>Analytics:</strong> Analytics Workspace, Sponsorship Hub, and Insights</li>
-            <li><strong>System:</strong> User access, cache, and admin-only controls</li>
+            <li><strong>Operations:</strong> Events (<code>/admin/events</code>), Quick Add (<code>/admin/quick-add</code>), Partner Activation (<code>/admin/analytics/sponsorship/activation</code>), Messages (<code>/admin/messages</code>)</li>
+            <li><strong>Directory &amp; Assets:</strong> Partners (<code>/admin/partners</code>), Matchup Assignments (<code>/admin/project-partners</code>), Club Clusters (<code>/admin/club-clusters</code>), Organizations (<code>/admin/organizations</code>), Competitions (<code>/admin/competitions</code>), Club Logos (<code>/admin/club-logos</code>), Brand Logos (<code>/admin/brand-assets</code>)</li>
+            <li><strong>Reporting:</strong> Reporting Workspace (<code>/admin/reports</code>), Report Builder, Report Themes, Report Preview, Charts &amp; KPI Formulas, Content Library, Global Report (<code>/admin/global/reports</code>)</li>
+            <li><strong>Data &amp; Tagging:</strong> Metrics &amp; Fields (<code>/admin/kyc</code>), Live Counter Layouts (<code>/admin/clicker-manager</code>), Filters, Hashtags, Categories, Bitly Links</li>
+            <li><strong>Intelligence:</strong> Analytics Hub (<code>/admin/analytics</code>), Sponsorship Hub, Executive, Marketing, Operations, Automated Insights (<code>/admin/analytics/combined-insights</code>), AI Analytics (<code>/admin/analytics/ai</code>), Fanmass Proof Review (<code>/admin/fanmass-evidence</code>)</li>
+            <li><strong>System:</strong> Users, Main Page (<code>/admin/mainpage</code>), Cache, Help &amp; User Guides</li>
           </ul>
 
           <h3>Canonical Workspace Rules</h3>
@@ -150,33 +151,34 @@ export default function HelpPage() {
             <Link href="/admin/help/guides"><strong>📖 Open the user guides →</strong></Link>
           </p>
 
-          <h3>Core objects</h3>
+          <h3>Core objects &amp; daily use cases</h3>
           <ul>
-            <li><Link href="/admin/help/guides/getting-started"><strong>Getting Started</strong></Link>: the Organisation → Partner → Event → Report model, roles, and login</li>
-            <li><Link href="/admin/help/guides/organisations"><strong>Organisations</strong></Link>: group partners and run org-level reports — <code>/admin/organizations</code></li>
-            <li><Link href="/admin/help/guides/partners"><strong>Partners</strong></Link>: teams, clubs, and sponsors that own events — <code>/admin/partners</code></li>
-            <li><Link href="/admin/help/guides/events"><strong>Events</strong></Link>: the individual matches/activities you report on — <code>/admin/events</code></li>
-            <li><Link href="/admin/help/guides/collecting-data"><strong>Collecting event data</strong></Link>: the Clicker &amp; Manual editor — <code>/edit/[event-slug]</code></li>
-            <li><Link href="/admin/help/guides/reports"><strong>Building reports</strong></Link>: templates, data blocks, and charts — <code>/admin/visualization</code></li>
+            <li><Link href="/admin/help/guides/getting-started"><strong>Getting Started</strong></Link>: workspace map, roles, and login</li>
+            <li><Link href="/admin/help/guides/organisations"><strong>Organisations, Competitions &amp; Sponsors</strong></Link>: federations, sponsors, editions, period reports, and sponsor pass-through — <code>/admin/organizations</code>, <code>/admin/competitions</code></li>
+            <li><Link href="/admin/help/guides/partners"><strong>Partners</strong></Link>: teams, clubs, venues, and hosts — <code>/admin/partners</code></li>
+            <li><Link href="/admin/help/guides/events"><strong>Events (Create, Edit Date &amp; Hierarchy)</strong></Link>: create matches/events, change dates, manage sponsors &amp; slugs — <code>/admin/events</code>, <code>/admin/quick-add</code></li>
+            <li><Link href="/admin/help/guides/collecting-data"><strong>Collecting event data</strong></Link>: Matchday Stats Recorder (Clicker, Manual &amp; Builder modes) — <code>/edit/[event-slug]</code></li>
+            <li><Link href="/admin/help/guides/reports"><strong>Building &amp; exporting reports</strong></Link>: Classic &amp; AI reports, unified PDF/CSV export, optional AI switcher — <code>/admin/reports</code></li>
             <li><Link href="/admin/help/guides/report-themes"><strong>Report themes &amp; styles</strong></Link>: colours and fonts — <code>/admin/styles</code></li>
             <li><Link href="/admin/help/guides/report-variants"><strong>Report variants</strong></Link>: time-scoped, publishable report versions</li>
-            <li><Link href="/admin/help/guides/sharing-access"><strong>Sharing &amp; access</strong></Link>: links, page passwords, and who can see what</li>
+            <li><Link href="/admin/help/guides/sharing-access"><strong>Sharing &amp; access</strong></Link>: links, page passwords, sponsor pass-through, and edit-link security</li>
+            <li><Link href="/admin/help/guides/brand-and-club-logos"><strong>Brand Logos &amp; Club Logos</strong></Link>: separate registries, SVG/Pixel/Missing filters, merges, and reclassification — <code>/admin/brand-assets</code>, <code>/admin/club-logos</code></li>
           </ul>
 
           <h3>Building blocks</h3>
           <ul>
-            <li><Link href="/admin/help/guides/variables-kyc"><strong>Variables (KYC)</strong></Link>: the single source of truth for every stat — <code>/admin/kyc</code></li>
-            <li><Link href="/admin/help/guides/clicker-sets"><strong>Clicker sets</strong></Link>: the live capture layout — <code>/admin/clicker-manager</code></li>
-            <li><Link href="/admin/help/guides/charts-formulas"><strong>Charts &amp; formulas</strong></Link>: chart types and the <code>[variable]</code> language — <code>/admin/charts</code></li>
+            <li><Link href="/admin/help/guides/variables-kyc"><strong>Metrics &amp; Fields (KYC)</strong></Link>: the single source of truth for every stat — <code>/admin/kyc</code></li>
+            <li><Link href="/admin/help/guides/clicker-sets"><strong>Live Counter Layouts</strong></Link>: the live capture layout — <code>/admin/clicker-manager</code></li>
+            <li><Link href="/admin/help/guides/charts-formulas"><strong>Charts &amp; KPI formulas</strong></Link>: chart types and the <code>[variable]</code> language — <code>/admin/charts</code></li>
             <li><Link href="/admin/help/guides/content-library"><strong>Content Library</strong></Link>: reusable image/text assets — <code>/admin/content-library</code></li>
             <li><Link href="/admin/help/guides/hashtags-filters"><strong>Hashtags &amp; filters</strong></Link>: tagging and cross-event filter reports — <code>/admin/hashtags</code>, <code>/admin/filter</code></li>
           </ul>
 
-          <h3>Integrations</h3>
+          <h3>Integrations &amp; AI Photo Intelligence</h3>
           <ul>
+            <li><Link href="/admin/help/guides/fanmass"><strong>Fanmass &amp; AI Analytics</strong></Link>: upload <code>.zip</code> photo packages &amp; Drive folders, monitor live worker, and review proofs at 100/page — <code>/admin/analytics/ai</code>, <code>/admin/fanmass-evidence</code></li>
             <li><Link href="/admin/help/guides/camera-app"><strong>Camera app</strong></Link>: provisioning orgs/partners/events into the selfie-capture app</li>
-            <li><Link href="/admin/help/guides/fanmass"><strong>Fanmass</strong></Link>: image-intelligence analytics and the mapping API</li>
-            <li><Link href="/admin/help/guides/bitly"><strong>Bitly</strong></Link>: stored short-link click numbers attributed to events/partners (Bitly is no longer synced automatically) — <code>/admin/bitly</code></li>
+            <li><Link href="/admin/help/guides/bitly"><strong>Bitly</strong></Link>: stored short-link click numbers attributed to events/partners — <code>/admin/bitly</code></li>
             <li><Link href="/admin/help/guides/sport-databases"><strong>Sport databases</strong></Link>: Football-Data.org, API-Football, and TheSportsDB enrichment</li>
             <li><Link href="/admin/help/guides/google-sheets"><strong>Google Sheets</strong></Link>: managing a partner&apos;s events from a spreadsheet</li>
             <li><Link href="/admin/help/guides/authentication-sso"><strong>Authentication &amp; SSO</strong></Link>: sign-in, roles, SSO, and API keys</li>
@@ -186,39 +188,21 @@ export default function HelpPage() {
         <section id="core-workflows" className={styles.section}>
           <h2>⚙️ Core Workflows</h2>
 
-          <h3>Event Setup and Editing</h3>
-          <p>
-            Events now use a staged workflow so you do not have to decide everything at once.
-          </p>
+          <h3>Event Setup, Editing Dates &amp; Photo Uploads</h3>
           <ol>
-            <li>Open <strong>Events</strong> at <code>/admin/events</code>.</li>
-            <li>Create a new event or edit an existing one.</li>
-            <li>Complete <strong>Event Basics</strong> first.</li>
-            <li>Continue into <strong>Reporting</strong> or <strong>Reporting &amp; Distribution</strong>.</li>
-            <li>Use <strong>Open Editor</strong> on an event for live data capture, and <strong>Reports</strong> on a partner or organization to open, edit or share any of its report variants.</li>
-          </ol>
-
-          <h3>Partner Setup and Editing</h3>
-          <p>
-            Partners follow the same staged pattern: identity first, reporting and integrations
-            second.
-          </p>
-          <ol>
-            <li>Open <strong>Partners</strong> at <code>/admin/partners</code>.</li>
-            <li>Create or edit the partner record.</li>
-            <li>Finish <strong>Partner Basics</strong> before moving to integrations.</li>
-            <li>Use the second step for Bitly, templates, clicker sets, Google Sheets, and logo/report setup.</li>
+            <li>Create new matches via <strong>Quick Add</strong> (<code>/admin/quick-add</code>) or <strong>Create Event</strong> on <code>/admin/events</code>; picking a <strong>Competition / League</strong> auto-fills federation, gender, season, and default sponsors.</li>
+            <li>To modify an event&apos;s <strong>Event Date</strong>, matchup, hierarchy, theme, template, or optional <strong>Share AI Report</strong> switcher, open the full-page editor at <code>/admin/events/[id]/edit</code> (<strong>Setup &amp; Edit</strong> tab) and click <strong>Save Changes</strong>.</li>
+            <li>To upload a <code>.zip</code> photo package or connect a Google Drive folder for Fanmass AI analysis, scroll to <strong>Photos for Fanmass analysis</strong> on <code>/admin/events/[id]/edit</code>.</li>
           </ol>
 
           <h3>Live Event Tracking</h3>
           <p>
-            Use the event editor at <code>/edit/[event-slug]</code> for live collection.
+            Use the Matchday Stats Recorder at <code>/edit/[event-slug]</code> for live collection:
           </p>
           <ul>
-            <li><strong>Clicker Mode:</strong> Fast button-based entry during live execution</li>
-            <li><strong>Manual Mode:</strong> Exact field-based entry and cleanup</li>
-            <li><strong>Shared entry:</strong> Several people can collect on the same event; the dashboard refreshes on load and on save, not live</li>
-            <li><strong>Best default:</strong> Use Clicker live, then Manual for correction and completion</li>
+            <li><strong>Clicker Mode:</strong> Fast tap-based counters during live events</li>
+            <li><strong>Manual Mode:</strong> Exact numeric, text, and image field entry</li>
+            <li><strong>Builder Mode:</strong> Visual template-layout editing with Report Content slots</li>
           </ul>
         </section>
 
@@ -230,33 +214,18 @@ export default function HelpPage() {
             <code>/admin/reports</code> is the canonical home for report authoring.
           </p>
           <ul>
-            <li><strong>Report Builder:</strong> Compose report structures and content</li>
-            <li><strong>Report Themes:</strong> Control visual styling and brand presentation</li>
-            <li><strong>Content Library:</strong> Reusable report assets and content blocks</li>
-            <li><strong>Chart Algorithms:</strong> Manage chart logic and rendering behavior</li>
-            <li><strong>KYC Variables:</strong> Define the metric schema available to reports and editors</li>
-            <li><strong>Clicker Sets:</strong> Control the live input layout that feeds report data</li>
+            <li><strong>Report Builder:</strong> Compose report structures and content (<code>/admin/visualization</code>)</li>
+            <li><strong>Report Themes:</strong> Control visual styling and brand presentation (<code>/admin/styles</code>)</li>
+            <li><strong>Report Preview:</strong> Preview any template and theme with sample values (<code>/admin/report-preview</code>)</li>
+            <li><strong>Charts &amp; KPI Formulas:</strong> Manage chart logic and formula expressions (<code>/admin/charts</code>)</li>
+            <li><strong>Content Library:</strong> Reusable report images and text assets (<code>/admin/content-library</code>)</li>
+            <li><strong>Global Report:</strong> Portfolio-wide report, variants, and password controls (<code>/admin/global/reports</code>)</li>
           </ul>
 
-          <h3>How to Think About Variables and Clicker Sets</h3>
+          <h3>Data Dependencies</h3>
           <p>
-            KYC Variables and Clicker Sets are not isolated admin utilities. They are report
-            dependencies.
+            <strong>Metrics &amp; Fields</strong> (<code>/admin/kyc</code>) and <strong>Live Counter Layouts</strong> (<code>/admin/clicker-manager</code>) live under <strong>Data &amp; Tagging</strong> and define the schema and live inputs feeding every report.
           </p>
-          <ul>
-            <li>
-              Update <strong>KYC Variables</strong> when you need to add, rename, or hide the
-              metrics available to events and reports.
-            </li>
-            <li>
-              Update <strong>Clicker Sets</strong> when you need to change the operator-facing
-              live capture layout.
-            </li>
-            <li>
-              Return to <strong>Report Builder</strong> after schema or input changes so the
-              final report composition stays aligned.
-            </li>
-          </ul>
 
           <h3>Common Reporting Path</h3>
           <ol>
@@ -276,12 +245,13 @@ export default function HelpPage() {
             right analysis lens instead of starting from legacy dashboard routes.
           </p>
 
-          <h3>Primary Analytics Surfaces</h3>
+          <h3>Primary Intelligence Surfaces</h3>
           <ul>
             <li><strong>Sponsorship Hub:</strong> Unified sponsorship evidence and performance rollups</li>
-            <li><strong>Partner Activation:</strong> Proof-of-performance readiness and gap triage</li>
             <li><strong>Executive / Marketing / Operations:</strong> Role-specific decision views</li>
-            <li><strong>Insights:</strong> Higher-level synthesized findings</li>
+            <li><strong>Automated Insights:</strong> Synthesized cross-event findings (<code>/admin/analytics/combined-insights</code>)</li>
+            <li><strong>AI Analytics:</strong> Live Fanmass worker &amp; rescan status card plus per-event photo results (<code>/admin/analytics/ai</code>)</li>
+            <li><strong>Fanmass Proof Review:</strong> High-speed zero-reload verification (100/page, bulk actions, Auto-verified ≥90% text / ≥80% overall) at <code>/admin/fanmass-evidence</code></li>
           </ul>
 
           <h3>Recommended Analytics Path</h3>
@@ -303,18 +273,20 @@ export default function HelpPage() {
             share actions when you need a recipient-safe link.
           </p>
 
-          <h3>Shareable Outputs</h3>
+          <h3>Shareable Outputs (Classic &amp; AI)</h3>
           <ul>
-            <li><strong>Event Report:</strong> <code>/report/[event-slug]</code></li>
-            <li><strong>Partner Report:</strong> <code>/partner-report/[partner-slug]</code></li>
-            <li><strong>Organization Report:</strong> <code>/organization-report/[id]</code></li>
+            <li><strong>Event Report:</strong> <code>/report/[event-slug]</code> · AI: <code>/interactive-report/event/[id]</code></li>
+            <li><strong>Partner Report:</strong> <code>/partner-report/[partner-slug]</code> · AI: <code>/interactive-report/partner/[slug]</code></li>
+            <li><strong>Organization / Sponsor Report:</strong> <code>/organization-report/[id]</code> · AI: <code>/interactive-report/organization/[slug]</code></li>
+            <li><strong>Competition Report:</strong> <code>/competition-report/[id]</code> (with <code>?edition=</code> switcher) · AI: <code>/interactive-report/competition/[slug]</code></li>
+            <li><strong>Global Report:</strong> <code>/interactive-report/global</code> (classic view: <code>?report=classic</code>)</li>
           </ul>
 
-          <h3>Export Types</h3>
+          <h3>Export Types &amp; AI Switcher</h3>
           <ul>
-            <li><strong>CSV:</strong> Data extraction for spreadsheet analysis</li>
-            <li><strong>PNG:</strong> Individual chart image export from report surfaces</li>
-            <li><strong>Report output:</strong> Styled, shareable stakeholder view through the report routes</li>
+            <li><strong>Export PDF:</strong> Unified server-rendered PDF export (<code>/api/export/pdf</code>) across both Classic and AI reports</li>
+            <li><strong>Export CSV:</strong> Structured spreadsheet export across Classic, Filter, and AI reports</li>
+            <li><strong>Optional AI Switcher:</strong> Hidden by default; enable per entity via <strong>Show Classic / AI Report switcher on public report</strong></li>
           </ul>
         </section>
 

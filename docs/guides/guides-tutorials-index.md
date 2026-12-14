@@ -1,6 +1,6 @@
-# messmass Tutorials — Learning Path
+# messmass User Guide & Tutorials — Learning Path
 Status: Active
-Last Updated: 2026-10-12T00:00:00.000Z
+Last Updated: 2026-12-14T22:15:00.000Z
 Canonical: Yes
 Owner: Documentation
 
@@ -8,78 +8,85 @@ Owner: Documentation
 
 ## What this is
 
-A task-oriented set of tutorials for **using** messmass — creating and managing the core objects, and connecting the platform to the other apps it works with. Each tutorial explains *what a thing is*, *why it exists*, and *how to create and manage it*, with the exact admin routes and button labels.
+A task-oriented, use-case-driven user guide for **using** `{messmass}` (v12.11.0). Every tutorial walks through real day-to-day operator tasks with the exact admin routes, section names, and button labels.
 
-If you read nothing else, read **[Getting Started](guides-tutorial-getting-started.md)** first — it sets up the mental model everything below builds on.
+If you are new to `{messmass}`, start with **[Getting Started](guides-tutorial-getting-started.md)** — it explains the workspace map and how Organisations, Competitions, Partners, Events, and Reports connect.
+
+## Jump straight to a common task (Use Cases)
+
+- **Create a new sports match or partner event** → [Events — Use Cases 1 & 2](guides-tutorial-events.md#use-case-1-create-a-sports-match)
+- **Modify the date, venue, matchup, or sponsors of an event** → [Events — Use Case 3](guides-tutorial-events.md#use-case-3-modify-an-events-date-details-or-hierarchy)
+- **Record matchday stats (Clicker, Manual, or Builder mode)** → [Collecting event data](guides-tutorial-collecting-data.md)
+- **Upload a `.zip` photo package or Google Drive folder for Fanmass AI analysis** → [Fanmass & AI Analytics — Use Cases 1 & 2](guides-tutorial-fanmass.md#use-case-1-upload-a-zip-photo-package-for-fanmass)
+- **Check live Fanmass worker & rescan progress** → [Fanmass & AI Analytics — Use Case 4](guides-tutorial-fanmass.md#use-case-4-monitor-live-fanmass-worker--rescan-status)
+- **Review, confirm, or bulk-approve Fanmass brand & club proofs** → [Fanmass & AI Analytics — Use Case 5](guides-tutorial-fanmass.md#use-case-5-review-and-confirm-brand--club-proofs-at-high-speed)
+- **See all brands, find missing or pixel logos, and manage Brand vs Club logos** → [Brand Logos & Club Logos](guides-tutorial-brand-and-club-logos.md)
+- **Export PDF / CSV, share a report link, or enable the AI Report switcher** → [Building & Exporting Reports](guides-tutorial-reports.md) & [Sharing & Access Control](guides-tutorial-sharing-access.md)
+- **Manage Competitions, Editions, Period Reports, and Sponsor Pass-Through** → [Organisations, Competitions & Sponsors](guides-tutorial-organisations.md)
 
 ## The mental model
 
-```
-Organisation  →  Partner  →  Event (project)  →  Report
-     │              │              │                 │
-  groups        team / club     one match /      what the audience
-  partners      / sponsor       activity         actually sees
+```text
+Organisation (Federation / Sponsor)
+   └─ Competition & Season Edition (e.g. EHF Champions League · 2025/2026)
+         └─ Event / Match (Home Partner × Away Partner)
+               ├─ Classic Report (/report/[slug]) — Clicker/Manual KPIs, charts, PDF & CSV
+               └─ AI Report (/interactive-report/event/[id]) — Fanmass photo proof, brands, PDF & CSV
 ```
 
-Data is captured against an **event** (via the Clicker/Manual editor, Google Sheets, or Fanmass), then presented through a **report** (a template of blocks and charts, themed by a style, optionally sliced into time-based variants), and shared with a link.
+Data is captured against an **event** (via the Matchday Stats Recorder `/edit/[slug]`, Camera app, Google Sheets, or Fanmass `.zip` / Drive uploads), then delivered through **Classic** and **AI Reports** with unified PDF/CSV exports and optional page passwords.
 
 ## Learning path
 
-### Phase 1 — Core objects (start here)
-1. [Getting Started with messmass](guides-tutorial-getting-started.md) — the big picture, roles, and logging in.
-2. [Organisations](guides-tutorial-organisations.md) — the top-level grouping of partners.
-3. [Partners](guides-tutorial-partners.md) — teams, clubs, and sponsors that own events.
-4. [Events](guides-tutorial-events.md) — the individual matches/activities you report on.
-5. [Collecting event data](guides-tutorial-collecting-data.md) — the Clicker & Manual editor.
-6. [Building reports](guides-tutorial-reports.md) — templates, data blocks, and charts.
+### Phase 1 — Core objects & daily operator workflows
+1. [Getting Started with messmass](guides-tutorial-getting-started.md) — workspace map, roles, and logging in.
+2. [Organisations, Competitions & Sponsors](guides-tutorial-organisations.md) — federations, commercial sponsors, competitions/editions, period reports, and sponsor pass-through.
+3. [Partners](guides-tutorial-partners.md) — teams, clubs, venues, and hosts that own events.
+4. [Events](guides-tutorial-events.md) — creating matches/events, **modifying event dates**, hierarchy, slugs, and report settings.
+5. [Collecting event data](guides-tutorial-collecting-data.md) — the Matchday Stats Recorder (`/edit/[slug]`: Clicker, Manual, and Builder modes).
+6. [Building & exporting reports](guides-tutorial-reports.md) — templates, blocks, Classic vs AI reports, optional AI switcher, and PDF/CSV export.
 7. [Report themes & styles](guides-tutorial-report-themes.md) — colours, fonts, and how a theme is chosen.
 8. [Report variants](guides-tutorial-report-variants.md) — time-scoped, publishable report versions.
-9. [Sharing reports & access control](guides-tutorial-sharing-access.md) — links, page passwords, and who can see what.
+9. [Sharing reports & access control](guides-tutorial-sharing-access.md) — share links, page passwords, sponsor pass-through, and who can see what.
+10. [Brand Logos & Club Logos](guides-tutorial-brand-and-club-logos.md) — managing commercial Brand Logos separately from Club/Federation Logos, filtering SVG/Pixel/Missing, merging aliases, and reclassifying entities.
 
-### Phase 2 — Building blocks (power users)
-10. [Variables (KYC)](guides-tutorial-variables-kyc.md) — the single source of truth for every stat.
-11. [Clicker sets & variable groups](guides-tutorial-clicker-sets.md) — how the data-entry counters are laid out.
-12. [Charts & formulas](guides-tutorial-charts-formulas.md) — chart types and the `[variable]` formula language.
-13. [Content Library (images & text)](guides-tutorial-content-library.md) — reusable media/text assets for reports.
-14. [Hashtags, categories & filters](guides-tutorial-hashtags-filters.md) — tagging and cross-event filter reports.
+### Phase 2 — Building blocks (report designers & power users)
+11. [Metrics & Fields (KYC Variables)](guides-tutorial-variables-kyc.md) — the single source of truth for every stat.
+12. [Live Counter Layouts (Clicker sets)](guides-tutorial-clicker-sets.md) — how the data-entry counters are laid out.
+13. [Charts & KPI formulas](guides-tutorial-charts-formulas.md) — chart types and the `[variable]` formula language.
+14. [Content Library (images & text)](guides-tutorial-content-library.md) — reusable media/text assets for reports.
+15. [Hashtags, categories & filters](guides-tutorial-hashtags-filters.md) — tagging and cross-event filter reports.
 
-### Phase 3 — Integrations & connections
-15. [Camera app integration](guides-tutorial-camera-app.md) — provisioning orgs/partners/events into the selfie-capture app.
-16. [Reviewing photos at an event](guides-tutorial-approving-photos.md) — consent eligibility, one-at-a-time and card views, human approve/reject decisions, rejection reasons, email outcomes, and the separate Fanmass Photo analysis workflow (English and Hungarian).
-17. [E-mails to the users (camera app)](guides-tutorial-camera-emails.md) — the five e-mails (welcome, arrived, approved, declined, follow up), the toolbar editor, variables, the legal part with three levels, the preview and the test e-mail (English and Hungarian).
-18. [Layouts, messages and the dark area (camera app)](guides-tutorial-camera-layouts-messages.md) — name a frame for the chooser, select or add its printed event message during upload, choose which message goes on which design, how people get the layout and the message, the dark area (English and Hungarian).
-19. [The giant screen (camera app slideshow)](guides-tutorial-camera-giant-screen.md) — the default screen, full screen, how it plays, looking at the crossfade with ?crossfade=1, how it recovers and reloads (and waits while offline), the welcome page picture that is drawn again by itself, the card for existing events, the venue checklist (English and Hungarian).
-20. [The CTA page with a picture (camera app)](guides-tutorial-camera-cta-page.md) — the picture fits the page, hide the text and buttons, make the whole picture a link (English and Hungarian).
-21. [The event gallery (camera app)](guides-tutorial-camera-event-gallery.md) — the Gallery page, uploading photos with the event's frame, selecting many at once with Shift, Ctrl and a dragged box, removing and framing the selection (English and Hungarian).
-22. [Frame slots, composing the frame of an event (camera app)](guides-tutorial-camera-frame-slots.md) — up to twelve optional text and picture slots, bars and corner pictures, strips chosen by message, the preview, the MTK pink month example (English and Hungarian).
-23. [The acceptance on the "Who are you" page (camera app)](guides-tutorial-camera-journey-acceptance.md) — the consent page as one checkbox with one sentence on the Who-are-you page, everything off until it is ticked, one setting in both editors, the records and the sign-in (English and Hungarian).
-24. [The order of the pages, and Take photo + Submit (camera app)](guides-tutorial-camera-journey-order.md) — page order, Take photo + Submit, named journey versions at Global/Partner/Event level, and choosing the journey served by an Event's existing QR and public links (English and Hungarian).
-25. [Sample selfies and the photo window of the welcome page screen (camera app)](guides-tutorial-camera-sample-selfies.md) — the general sample selfies, a partner's own, the event's choice (a sample selfie, a photo of the event, or the stand-in), Pick another (English and Hungarian).
-26. [Stadium backgrounds and QR texts for the stage of the default slideshow (camera app)](guides-tutorial-camera-stadium-backgrounds-qr-texts.md) — the two global libraries, a partner's and an event's own stadium backgrounds, the Default stage card (Draw the stage again, Pick another), the random pick made once, the QR text above the QR code that the slideshow editor can change, and what never changes by itself (English and Hungarian).
-27. [Which camera the photo page uses (camera app)](guides-tutorial-camera-mode.md) — the four ways to take the photo (automatic, live with view buttons, live with a real sensor photo, live with the screen picture), chosen for all events of a partner or per event (English and Hungarian).
-28. [The Analytics view of an event (camera app)](guides-tutorial-camera-analytics.md) — event and all-event operational summaries, decisions and rejection reasons, screens, tracked sources, email and consent outcomes, Journey recording, filters, CSV, and known measurement gaps. Per-photo Fanmass detections, boxes, and human corrections are in Camera Photo analysis (English and Hungarian).
-29. [Fanmass integration](guides-tutorial-fanmass.md) — image-intelligence analytics and the mapping API.
-30. [Bitly integration](guides-tutorial-bitly.md) — short-link click analytics attributed to events/partners.
-31. [Sport databases](guides-tutorial-sport-databases.md) — Football-Data.org, API-Football, and TheSportsDB enrichment.
-32. [Google Sheets sync](guides-tutorial-google-sheets.md) — managing a partner's events from a spreadsheet.
-33. [Authentication, roles & SSO](guides-tutorial-authentication-sso.md) — sign-in, roles, SSO, and API keys.
+### Phase 3 — Integrations & AI Photo Intelligence
+16. [Fanmass & AI Analytics](guides-tutorial-fanmass.md) — uploading `.zip` photo packages & Drive folders, monitoring the live worker, and reviewing brand/club proofs at high speed.
+17. [Camera app integration](guides-tutorial-camera-app.md) — provisioning orgs/partners/events into the selfie-capture app.
+18. [Reviewing photos at an event](guides-tutorial-approving-photos.md) — consent eligibility, one-at-a-time and card views, human approve/reject decisions, rejection reasons, email outcomes (English and Hungarian).
+19. [E-mails to the users (camera app)](guides-tutorial-camera-emails.md) — the five e-mails, variables, legal footer, preview and test e-mail (English and Hungarian).
+20. [Layouts, messages and the dark area (camera app)](guides-tutorial-camera-layouts-messages.md) — frames, printed event messages, and layout selection (English and Hungarian).
+21. [The giant screen (camera app slideshow)](guides-tutorial-camera-giant-screen.md) — full screen, crossfade, offline recovery, venue checklist (English and Hungarian).
+22. [The CTA page with a picture (camera app)](guides-tutorial-camera-cta-page.md) — full-image CTA pages (English and Hungarian).
+23. [The event gallery (camera app)](guides-tutorial-camera-event-gallery.md) — gallery uploads, batch selection, framing (English and Hungarian).
+24. [Frame slots, composing the frame of an event (camera app)](guides-tutorial-camera-frame-slots.md) — optional text/picture slots and previews (English and Hungarian).
+25. [The acceptance on the "Who are you" page (camera app)](guides-tutorial-camera-journey-acceptance.md) — consent checkbox and records (English and Hungarian).
+26. [The order of the pages, and Take photo + Submit (camera app)](guides-tutorial-camera-journey-order.md) — named journey versions and page order (English and Hungarian).
+27. [Sample selfies and the photo window of the welcome page screen (camera app)](guides-tutorial-camera-sample-selfies.md) — welcome screen photo options (English and Hungarian).
+28. [Stadium backgrounds and QR texts for the stage of the default slideshow (camera app)](guides-tutorial-camera-stadium-backgrounds-qr-texts.md) — default stage dressing and QR texts (English and Hungarian).
+29. [Which camera the photo page uses (camera app)](guides-tutorial-camera-mode.md) — automatic, live, sensor, and screen capture modes (English and Hungarian).
+30. [The Analytics view of an event (camera app)](guides-tutorial-camera-analytics.md) — operational summaries, consent outcomes, CSV export (English and Hungarian).
+31. [Bitly integration](guides-tutorial-bitly.md) — short-link click analytics attributed to events/partners.
+32. [Sport databases](guides-tutorial-sport-databases.md) — Football-Data.org, API-Football, and TheSportsDB enrichment.
+33. [Google Sheets sync](guides-tutorial-google-sheets.md) — managing a partner's events from a spreadsheet.
+34. [Authentication, roles & SSO](guides-tutorial-authentication-sso.md) — sign-in, roles, SSO, and API keys.
 
 ## Quick start by role
 
-- **New operator** → Getting Started → Organisations → Partners → Events → Collecting data → Building reports → Sharing.
-- **Report designer** → Variables → Charts → Content Library → Building reports → Themes → Variants.
-- **Integrations / setup** → Authentication & SSO → Camera → Fanmass → Bitly → Sport databases → Google Sheets.
-- **Photo reviewer at a live event** → Reviewing photos at an event (sign in, consent eligibility, the Vetting tab, approve/reject, rejection reasons, email outcomes); use Photo analysis for Fanmass results and human corrections.
-- **Event editor in the camera app** → Layouts, messages and the dark area → E-mails to the users → The CTA page with a picture → The event gallery → Frame slots (the Frames page, the Emails page, the pages editor, the Gallery page).
-- **Person running the giant screen at the venue** → The giant screen (full screen, the checklist, Reload the screen).
-- **Event editor who dresses the stage of the giant screen** → Stadium backgrounds and QR texts (the Default stage card) → Sample selfies → The giant screen.
-
-## Notes on scope
-
-- These tutorials describe the **current** admin experience. A few legacy internals are called out where they might confuse (for example the legacy `reports` collection versus the current report templates, and the legacy page-style system versus the current report styles).
-- Screenshots are being added in a follow-up pass; each tutorial has a **Screenshots** section reserved for them.
+- **New operator** → Getting Started → Events (create & edit dates) → Collecting data → Building & exporting reports → Sharing.
+- **AI / Fanmass analyst** → Fanmass & AI Analytics (`.zip`/Drive uploads, worker monitor, Proof Review) → Brand Logos & Club Logos.
+- **Sponsor / Federation manager** → Organisations, Competitions & Sponsors → Report variants → Sharing & access control.
+- **Report designer** → Metrics & Fields → Charts & KPI formulas → Content Library → Building reports → Themes.
+- **Camera operator / venue crew** → Camera app integration → Reviewing photos at an event → Giant screen → Event gallery.
 
 ## Related
 
-- [Admin end-user guide](../admin/admin-end-user-guide.md) — the canonical operator reference these tutorials expand on.
-- [Documentation index](../index.md) — the full documentation map.
+- [Admin end-user guide](../admin/admin-end-user-guide.md) — canonical operator reference.
+- [Documentation index](../index.md) — full technical and operations documentation map.

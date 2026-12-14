@@ -15,7 +15,7 @@ interface Project {
   eventDate: string;
   hashtags?: string[];
   categorizedHashtags?: { [categoryName: string]: string[] };
-  styleIdEnhanced?: string; // Reference to page_styles_enhanced collection
+  styleIdEnhanced?: string; // Reference to report_styles collection
   partner1?: { _id: string; name: string; emoji: string; logoUrl?: string; clickerSetId?: string };
   partner2?: { _id: string; name: string; emoji: string; logoUrl?: string; clickerSetId?: string };
   // WHAT: Flexible stats object to support all variables including new ones

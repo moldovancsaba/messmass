@@ -1,5 +1,5 @@
 // WHAT: Filter Report Page (v12 Unified Architecture)
-// WHY: Migrate from legacy UnifiedDataVisualization to v12 ReportContent system
+// WHY: Render filter reports with the unified ReportContent system
 // HOW: Use same components as event/partner reports for consistency
 
 'use client';

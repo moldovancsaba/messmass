@@ -71,14 +71,14 @@ export async function GET() {
         order: config.order,
         isActive: config.isActive, // WHAT: Include isActive field for frontend filtering
         elements: config.elements,
-        icon: config.icon, // v10.4.0: Material Icon name
-        iconVariant: config.iconVariant, // v10.4.0: Icon variant (outlined/rounded)
+        icon: config.icon, // Material Icon name
+        iconVariant: config.iconVariant, // Icon variant (outlined/rounded)
         subtitle: config.subtitle,
         showTotal: config.showTotal,
         totalLabel: config.totalLabel,
-        aspectRatio: config.aspectRatio, // v9.3.0: Image aspect ratio for grid width calculation
+        aspectRatio: config.aspectRatio, // Image aspect ratio for grid width calculation
         showTitle: config.showTitle, // WHAT: Chart-level title visibility control
-        showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility (v11.38.0)
+        showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility
         formatting: config.elements && config.elements.length > 0 ? config.elements[0].formatting : undefined, // WHAT: Extract formatting from first element
         // Exclude sensitive fields like createdBy, lastModifiedBy, etc.
       };

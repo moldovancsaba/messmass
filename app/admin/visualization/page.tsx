@@ -2267,7 +2267,7 @@ export default function VisualizationPage() {
                     </div>
                   ) : (
                     <>
-                      {/* Live Preview Grid - matches UnifiedDataVisualization */}
+                      {/* Live Preview Grid - matches ReportContent */}
                       {/* WHAT: Apply CSS module base classes + dynamic grid ID for per-block responsive styling
                            WHY: Static styles use CSS modules; dynamic responsive grid uses inline <style> with block ID */}
                       <div className={`charts-grid charts-grid-${block._id || 'preview'} viz-preview-grid ${vizStyles.chartsGridBase}`}>
@@ -2292,7 +2292,7 @@ export default function VisualizationPage() {
                       </div>
 
                       {/* WHAT: Dynamic responsive grid styling per block ID
-                           WHY: Match UnifiedDataVisualization fr-based proportional grid system
+                           WHY: Match ReportContent fr-based proportional grid system
                            HOW: Build fr units from chart widths (e.g., [2, 2, 3] → "2fr 2fr 3fr") */}
                       <style jsx>{`
                         /* Desktop: Auto-calculated fr units from chart widths (matches report pages) */

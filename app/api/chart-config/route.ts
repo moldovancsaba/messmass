@@ -318,17 +318,17 @@ export async function GET(request: NextRequest) {
       order: config.order,
       isActive: config.isActive,
       elements: config.elements,
-      icon: config.icon, // v10.4.0: Material Icon name
-      iconVariant: config.iconVariant, // v10.4.0: Icon variant (outlined/rounded)
+      icon: config.icon, // Material Icon name
+      iconVariant: config.iconVariant, // Icon variant (outlined/rounded)
       subtitle: config.subtitle,
       showTotal: config.showTotal,
       totalLabel: config.totalLabel,
-      aspectRatio: config.aspectRatio, // v9.3.0: Image aspect ratio
+      aspectRatio: config.aspectRatio, // Image aspect ratio
       heroSettings: config.heroSettings, // HERO block visibility settings
       alignmentSettings: config.alignmentSettings, // Block alignment settings
       showTitle: config.showTitle, // WHAT: Chart-level title visibility control
-      showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility (v11.38.0)
-      preset: config.preset, // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+      showPercentages: config.showPercentages, // WHAT: Pie chart percentage visibility
+      preset: config.preset, // WHAT: Markdown rendering preset
       createdAt: config.createdAt,
       updatedAt: config.updatedAt,
       createdBy: config.createdBy,
@@ -429,17 +429,17 @@ export async function POST(request: NextRequest) {
       order: normalizedOrder as number,
       isActive: isActive ?? true,
       elements,
-      icon, // v10.4.0: Material Icon name
-      iconVariant, // v10.4.0: Icon variant (outlined/rounded)
+      icon, // Material Icon name
+      iconVariant, // Icon variant (outlined/rounded)
       subtitle,
       showTotal,
       totalLabel,
-      aspectRatio, // v9.3.0: Image aspect ratio (9:16, 1:1, 16:9)
+      aspectRatio, // Image aspect ratio (9:16, 1:1, 16:9)
       heroSettings, // HERO block visibility settings
       alignmentSettings, // Block alignment settings
       showTitle, // WHAT: Chart-level title visibility control
-      showPercentages, // WHAT: Pie chart percentage visibility (v11.38.0)
-      preset, // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+      showPercentages, // WHAT: Pie chart percentage visibility
+      preset, // WHAT: Markdown rendering preset
       createdAt: now,
       updatedAt: now,
       createdBy: user.id
@@ -564,7 +564,7 @@ export async function PUT(request: NextRequest) {
     // WHY: element.formatting is in updateData and must persist
     const updateFields = {
       ...updateData,
-      preset, // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+      preset, // WHAT: Markdown rendering preset
       updatedAt: new Date().toISOString(),
       lastModifiedBy: user.id
     };

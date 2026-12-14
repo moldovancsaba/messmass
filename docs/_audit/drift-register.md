@@ -8,6 +8,9 @@ not bind it to a version it is not about.
 Enforcement live: CI runs `inventory:check` (`scripts/fleet-audit-inventory.py
 --check`) since 2026-09-08 (messmass#355; rule in `contract-first-rule.md`).
 
+**Re-verification 2026-12-14 (re-verified @ b4feb7f7, v12.11.0).**
+Re-verified after Waves 1–4 dead-code/security/export unification, Competition & Edition reports, Sponsor pass-through, Period Reports, unified server PDF/CSV exports on Classic & AI reports, optional `shareAiReport` switcher, high-speed Fanmass Proof Review, separated Brand Logos vs Club Logos navigation, and the v12.11.0 README, Architecture, and Use-Case User Guides overhaul.
+
 **Re-verification 2026-12-10 (re-verified @ 08781d73, v12.9.8).**
 Read on `main` at `08781d73` (91 commits after `2c05a04a`) plus the flagged-photos
 change committed with this note; counts include its files. Re-read: crons and

@@ -1,4 +1,4 @@
-// WHAT: Report Template System Types (v11.0.0)
+// WHAT: Report Template System Types
 // WHY: Enable flexible per-partner and per-event report configurations
 // HOW: Template hierarchy - Project → Partner → Default
 
@@ -31,7 +31,7 @@ export interface ReportTemplate {
   isDefault: boolean;                       // Global fallback template
   
   // Style Configuration
-  styleId?: ObjectId | string;              // Reference to page_styles_enhanced
+  styleId?: ObjectId | string;              // Reference to report_styles
   
   // Chart/Block Configuration
   dataBlocks: DataBlockReference[];         // Ordered list of blocks to render

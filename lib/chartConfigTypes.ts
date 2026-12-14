@@ -127,7 +127,7 @@ export interface ChartConfiguration {
   
   // Optional configuration properties
   /** 
-   * WHAT: Material Icon name (v10.4.0 - replaces emoji)
+   * WHAT: Material Icon name
    * WHY: Professional, scalable icons with automatic color inheritance
    * HOW: Use icon names from Google Material Icons (e.g., 'analytics', 'star', 'trending_up')
    * Browse: https://fonts.google.com/icons
@@ -135,7 +135,7 @@ export interface ChartConfiguration {
   icon?: string;
   
   /**
-   * WHAT: Material Icon variant (v10.4.0)
+   * WHAT: Material Icon variant
    * WHY: Supports both Outlined (default) and Rounded styles
    */
   iconVariant?: 'outlined' | 'rounded';
@@ -144,7 +144,7 @@ export interface ChartConfiguration {
   showTotal?: boolean; // Whether to show total value above bars
   totalLabel?: string; // Custom label for total (e.g., "possible merch sales", "Advertisement Value")
   
-  // WHAT: Image/text chart aspect ratio (v9.3.0, spec v2.0)
+  // WHAT: Image/text chart aspect ratio
   // WHY: Content aspect ratio is a property of the content, not the layout
   // HOW: Used by blockHeightCalculator to solve for consistent block heights
   aspectRatio?: AspectRatio; // For image/text charts
@@ -169,12 +169,12 @@ export interface ChartConfiguration {
   // HOW: Controls whether title/subtitle appear in the rendered chart
   showTitle?: boolean;
   
-  // WHAT: Pie chart percentage visibility control (v11.38.0)
+  // WHAT: Pie chart percentage visibility control
   // WHY: Allow pie charts to hide percentages in legend/tooltips
   // HOW: Controls whether "Label: 25%" or just "Label" appears
   showPercentages?: boolean;
 
-  // WHAT: Markdown rendering preset (v12.2.0, Issue #48)
+  // WHAT: Markdown rendering preset
   // WHY: Allow different visual styles for text content (e.g., standard, compact, hero)
   // HOW: Determines which CSS classes are applied to the markdown content
   preset?: 'standard' | 'compact' | 'hero' | 'callout';
@@ -256,10 +256,10 @@ export interface ChartCalculationResult {
   title: string;
   type: 'pie' | 'bar' | 'kpi' | 'text' | 'image' | 'table' | 'valuechain'; // Chart type
   
-  /** WHAT: Material Icon name (v10.4.0) */
+  /** WHAT: Material Icon name */
   icon?: string;
   
-  /** WHAT: Material Icon variant (v10.4.0) */
+  /** WHAT: Material Icon variant */
   iconVariant?: 'outlined' | 'rounded';
   
   subtitle?: string; // Chart subtitle from configuration
@@ -270,7 +270,7 @@ export interface ChartCalculationResult {
     value: number | string | 'NA'; // WHAT: Support string values for text/image content
     color: string;
     /**
-     * WHAT: Legacy type for backward compatibility (to be removed after migration)
+     * WHAT: Legacy type for backward compatibility
      */
     type?: 'currency' | 'percentage' | 'number';
     /**
@@ -280,7 +280,7 @@ export interface ChartCalculationResult {
   }[];
   total?: number | 'NA'; // Total value for bar charts
   kpiValue?: number | string | 'NA'; // WHAT: Support string for text/image charts
-  aspectRatio?: '16:9' | '9:16' | '1:1'; // WHAT: Image aspect ratio for grid width calculation (v9.3.0)
+  aspectRatio?: '16:9' | '9:16' | '1:1'; // WHAT: Image aspect ratio for grid width calculation
   showTitle?: boolean; // WHAT: Chart-level title visibility control
 
   hasErrors: boolean; // Whether any element had calculation errors

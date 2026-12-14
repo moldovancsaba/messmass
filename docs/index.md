@@ -1,6 +1,6 @@
 # Documentation Index
 Status: Active
-Last Updated: 2026-11-18T12:00:00.000Z
+Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Documentation
 
@@ -18,7 +18,7 @@ Owner: Documentation
 Task-oriented, end-user tutorials for creating and managing the core objects and connecting messmass to the apps it works with. Start with the index, which orders everything into a learning path.
 
 - [guides-tutorials-index.md](guides/guides-tutorials-index.md) — **Start here.** The tutorials hub and ordered learning path.
-- Core objects: [Getting Started](guides/guides-tutorial-getting-started.md) · [Organisations](guides/guides-tutorial-organisations.md) · [Partners](guides/guides-tutorial-partners.md) · [Events](guides/guides-tutorial-events.md) · [Collecting event data](guides/guides-tutorial-collecting-data.md) · [Building reports](guides/guides-tutorial-reports.md) · [Report themes & styles](guides/guides-tutorial-report-themes.md) · [Report variants](guides/guides-tutorial-report-variants.md) · [Sharing & access](guides/guides-tutorial-sharing-access.md)
+- Core objects: [Getting Started](guides/guides-tutorial-getting-started.md) · [Organisations, Competitions & Sponsors](guides/guides-tutorial-organisations.md) · [Partners](guides/guides-tutorial-partners.md) · [Events (Create & Edit Dates)](guides/guides-tutorial-events.md) · [Collecting event data](guides/guides-tutorial-collecting-data.md) · [Building & Exporting Reports](guides/guides-tutorial-reports.md) · [Report themes & styles](guides/guides-tutorial-report-themes.md) · [Report variants](guides/guides-tutorial-report-variants.md) · [Sharing & access](guides/guides-tutorial-sharing-access.md) · [Brand Logos & Club Logos](guides/guides-tutorial-brand-and-club-logos.md)
 - Building blocks: [Variables (KYC)](guides/guides-tutorial-variables-kyc.md) · [Clicker sets](guides/guides-tutorial-clicker-sets.md) · [Charts & formulas](guides/guides-tutorial-charts-formulas.md) · [Content Library](guides/guides-tutorial-content-library.md) · [Hashtags & filters](guides/guides-tutorial-hashtags-filters.md)
 - Integrations: [Camera app](guides/guides-tutorial-camera-app.md) · [Fanmass & AI Analytics](guides/guides-tutorial-fanmass.md) · [Bitly](guides/guides-tutorial-bitly.md) · [Sport databases](guides/guides-tutorial-sport-databases.md) · [Google Sheets](guides/guides-tutorial-google-sheets.md) · [Authentication & SSO](guides/guides-tutorial-authentication-sso.md)
 

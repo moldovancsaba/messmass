@@ -1,7 +1,7 @@
 // app/api/variables-config/route.ts
 // WHAT: Variables configuration API - fully database-driven variable system
 // WHY: ALL variables stored in MongoDB for dynamic configuration without code changes
-// HOW: Read from variables_metadata collection (seeded from registry via npm run seed:variables)
+// HOW: Read from variables_metadata collection (managed in /admin/kyc)
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getDb } from '@/lib/db'
