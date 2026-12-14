@@ -113,6 +113,7 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
           activeMode="classic"
           classicHref={`/organization-report/${encodeURIComponent(orgSlug)}${variantQs}`}
           aiHref={`/interactive-report/organization/${encodeURIComponent(orgSlug)}${variantQs}`}
+          showModeSwitcher={Boolean(organization.shareAiReport ?? organization.metadata?.shareAiReport)}
         />
         <div id="report-hero">
           <ReportHero

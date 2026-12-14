@@ -39,6 +39,7 @@ export default function OrganizationEditPage() {
   const [defaultSport, setDefaultSport] = useState('');
   const [defaultSeason, setDefaultSeason] = useState('2025/2026');
   const [logoUrl, setLogoUrl] = useState('');
+  const [shareAiReport, setShareAiReport] = useState(false);
   const [members, setMembers] = useState<PartnerMemberRow[]>([]);
 
   const loadData = useCallback(async () => {
@@ -67,6 +68,7 @@ export default function OrganizationEditPage() {
       setDefaultSport(o.defaultSport || '');
       setDefaultSeason(o.defaultSeason || '2025/2026');
       setLogoUrl(o.logoUrl || '');
+      setShareAiReport(Boolean(o.shareAiReport ?? o.metadata?.shareAiReport));
 
       if (membersData?.success && Array.isArray(membersData.partners)) {
         setMembers(membersData.partners);
@@ -116,6 +118,7 @@ export default function OrganizationEditPage() {
         defaultSport: defaultSport.trim(),
         defaultSeason: defaultSeason.trim(),
         logoUrl: logoUrl.trim(),
+        shareAiReport,
         memberPartnerIds,
       });
 
@@ -287,6 +290,15 @@ export default function OrganizationEditPage() {
             />
           </div>
         </div>
+
+        <label className={formStyles.checkboxRow}>
+          <input
+            type="checkbox"
+            checked={shareAiReport}
+            onChange={(e) => setShareAiReport(e.target.checked)}
+          />
+          <span>Show Classic / AI Report switcher on public report (share AI results)</span>
+        </label>
       </FormSection>
 
       {members.length > 0 && (

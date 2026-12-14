@@ -429,6 +429,7 @@ export default function ReportPage() {
           activeMode="classic"
           classicHref={`/report/${encodeURIComponent(slug)}`}
           aiHref={`/interactive-report/event/${encodeURIComponent(slug)}`}
+          showModeSwitcher={Boolean((project as unknown as { shareAiReport?: boolean })?.shareAiReport)}
         />
         {/* Hero Section */}
         <div id="report-hero">

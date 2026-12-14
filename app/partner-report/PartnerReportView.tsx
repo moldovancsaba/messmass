@@ -109,6 +109,7 @@ export function PartnerReportView({ slug, variant }: PartnerReportViewProps) {
           activeMode="classic"
           classicHref={`/partner-report/${encodeURIComponent(slug)}${variantQs}`}
           aiHref={`/interactive-report/partner/${encodeURIComponent(slug)}${variantQs}`}
+          showModeSwitcher={Boolean((partner as unknown as { shareAiReport?: boolean })?.shareAiReport)}
         />
         <div id="report-hero">
           <ReportHero

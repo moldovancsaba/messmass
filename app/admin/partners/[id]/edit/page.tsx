@@ -46,6 +46,7 @@ export default function PartnerEditPage() {
   const [clickerSetId, setClickerSetId] = useState('');
   const [showEventsList, setShowEventsList] = useState(true);
   const [showOnlyTeam1Events, setShowOnlyTeam1Events] = useState(false);
+  const [shareAiReport, setShareAiReport] = useState(false);
   const [hashtags, setHashtags] = useState<string[]>([]);
   const [categorizedHashtags, setCategorizedHashtags] = useState<Record<string, string[]>>({});
   const [contactName, setContactName] = useState('');
@@ -91,6 +92,7 @@ export default function PartnerEditPage() {
       setClickerSetId(p.clickerSetId || '');
       setShowEventsList(p.showEventsList ?? true);
       setShowOnlyTeam1Events(p.showOnlyTeam1Events ?? false);
+      setShareAiReport(p.shareAiReport === true);
       setHashtags(Array.isArray(p.hashtags) ? p.hashtags : []);
       setCategorizedHashtags(p.categorizedHashtags || {});
       setContactName(p.contactName || '');
@@ -141,6 +143,7 @@ export default function PartnerEditPage() {
         clickerSetId: clickerSetId || null,
         showEventsList,
         showOnlyTeam1Events,
+        shareAiReport,
         hashtags,
         categorizedHashtags,
         contactName: contactName.trim(),
@@ -399,6 +402,15 @@ export default function PartnerEditPage() {
             <span>Include only Home (Partner 1) matches in partner reports</span>
           </label>
         </div>
+
+        <label className={formStyles.checkboxRow}>
+          <input
+            type="checkbox"
+            checked={shareAiReport}
+            onChange={(e) => setShareAiReport(e.target.checked)}
+          />
+          <span>Show Classic / AI Report switcher on public report (share AI results)</span>
+        </label>
       </FormSection>
 
       <FormSection

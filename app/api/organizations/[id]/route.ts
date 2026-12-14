@@ -125,6 +125,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         orgType: organization.orgType || (organization.metadata?.orgType as string) || 'federation',
         defaultSport: (organization.metadata?.defaultSport as string) || '',
         defaultSeason: (organization.metadata?.defaultSeason as string) || '',
+        shareAiReport: Boolean(organization.shareAiReport ?? organization.metadata?.shareAiReport),
         metadata: organization.metadata || {},
         createdAt: organization.createdAt || null,
         updatedAt: organization.updatedAt || null,
@@ -192,6 +193,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
     if (typeof body.defaultSeason === 'string') {
       nextMetadata.defaultSeason = body.defaultSeason.trim();
+    }
+    if (typeof body.shareAiReport === 'boolean') {
+      setFields.shareAiReport = body.shareAiReport;
+      nextMetadata.shareAiReport = body.shareAiReport;
     }
 
     let hostedLogoUrl: string | undefined;

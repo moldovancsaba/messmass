@@ -20,6 +20,7 @@ interface CompetitionReportPayload {
     emoji?: string;
     logoUrl?: string;
     styleId?: string;
+    shareAiReport?: boolean;
     createdAt: string;
     updatedAt: string;
   };
@@ -169,6 +170,7 @@ export default function CompetitionReportView({
         activeMode="classic"
         classicHref={`/competition-report/${encodeURIComponent(compSlug)}${editionQs}`}
         aiHref={`/interactive-report/competition/${encodeURIComponent(compSlug)}${editionQs}`}
+        showModeSwitcher={Boolean(competition.shareAiReport)}
       />
       <div id="report-hero">
         <ReportHero

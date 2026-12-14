@@ -113,6 +113,9 @@ export async function PUT(
     if (body?.status === 'active' || body?.status === 'archived') {
       $set.status = body.status;
     }
+    if (typeof body?.shareAiReport === 'boolean') {
+      $set.shareAiReport = body.shareAiReport;
+    }
 
     await db.collection('competitions').updateOne({ _id: comp._id }, { $set });
     const updated = await db.collection('competitions').findOne({ _id: comp._id });

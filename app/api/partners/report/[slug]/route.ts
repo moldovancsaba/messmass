@@ -170,6 +170,7 @@ const db = client.db(config.dbName);
         showEventsListDetails: resolvedVariant.variant.showEventsListDetails ?? partner.showEventsListDetails ?? true,
         showEmoji: resolvedVariant.variant.showEmoji ?? partner.showEmoji ?? true,
         showOnlyTeam1Events,
+        shareAiReport: partner.shareAiReport === true,
         createdAt: partner.createdAt,
         updatedAt: partner.updatedAt,
         // WHAT: Include partner-level stats (reportText*, reportImage*) for chart display

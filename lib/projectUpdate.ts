@@ -5,7 +5,7 @@ import { addDerivedMetrics } from '@/lib/projectStatsUtils';
  * The write for PUT /api/projects/[id]: only the fields the request names, each stored as the rest of the app stores it.
  * Anything not listed here is ignored, and stored numbers are touched only when the request sends `stats`.
  */
-const PLAIN = ['eventName', 'eventDate', 'location', 'description', 'viewSlug', 'editSlug', 'hashtags', 'categorizedHashtags', 'organizationIds', 'roles', 'eventKind'] as const;
+const PLAIN = ['eventName', 'eventDate', 'location', 'description', 'viewSlug', 'editSlug', 'hashtags', 'categorizedHashtags', 'organizationIds', 'roles', 'eventKind', 'shareAiReport'] as const;
 
 const isEmpty = (v: unknown) => v === null || v === '' || v === 'null' || v === 'none';
 

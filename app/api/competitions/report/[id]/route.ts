@@ -70,6 +70,7 @@ export async function GET(
         emoji: resolvedVariant.variant.emoji ?? competition.emoji,
         logoUrl: resolvedVariant.variant.logoUrl ?? competition.logoUrl,
         styleId: resolvedVariant.variant.styleId ?? (competition.styleId ? String(competition.styleId) : undefined),
+        shareAiReport: Boolean(competition.shareAiReport),
         createdAt: competition.createdAt || new Date().toISOString(),
         updatedAt: competition.updatedAt || new Date().toISOString(),
       },

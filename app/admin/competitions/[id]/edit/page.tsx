@@ -47,6 +47,7 @@ export default function CompetitionEditPage() {
   const [defaultSponsorIds, setDefaultSponsorIds] = useState<string[]>([]);
   const [aliasesText, setAliasesText] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [shareAiReport, setShareAiReport] = useState(false);
 
   const [orgs, setOrgs] = useState<OrgOption[]>([]);
   const [allComps, setAllComps] = useState<CompOption[]>([]);
@@ -78,6 +79,7 @@ export default function CompetitionEditPage() {
       setDefaultSponsorIds(Array.isArray(c.defaultSponsorIds) ? c.defaultSponsorIds : []);
       setAliasesText(Array.isArray(c.aliases) ? c.aliases.join(', ') : '');
       setLogoUrl(c.logoUrl || '');
+      setShareAiReport(Boolean(c.shareAiReport));
 
       if (orgsRes?.success && Array.isArray(orgsRes.organizations)) {
         setOrgs(orgsRes.organizations);
@@ -129,6 +131,7 @@ export default function CompetitionEditPage() {
         defaultSponsorIds,
         aliases,
         logoUrl: logoUrl.trim() || null,
+        shareAiReport,
       });
       if (!res.success) {
         throw new Error(res.error || 'Failed to save competition');
@@ -378,6 +381,15 @@ export default function CompetitionEditPage() {
             className={formStyles.input}
           />
         </div>
+
+        <label className={formStyles.checkboxRow}>
+          <input
+            type="checkbox"
+            checked={shareAiReport}
+            onChange={(e) => setShareAiReport(e.target.checked)}
+          />
+          <span>Show Classic / AI Report switcher on public report (share AI results)</span>
+        </label>
       </FormSection>
     </AdminEditorScaffold>
   );

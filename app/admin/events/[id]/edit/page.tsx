@@ -89,6 +89,7 @@ export default function EventEditPage() {
   const [season, setSeason] = useState('2025/2026');
   const [styleId, setStyleId] = useState('');
   const [reportTemplateId, setReportTemplateId] = useState('');
+  const [shareAiReport, setShareAiReport] = useState(false);
   const [hashtags, setHashtags] = useState<string[]>([]);
   const [categorizedHashtags, setCategorizedHashtags] = useState<Record<string, string[]>>({});
   const [cameraEventId, setCameraEventId] = useState<string>('');
@@ -153,6 +154,7 @@ export default function EventEditPage() {
       }
       setStyleId(String(p.styleIdEnhanced || p.styleId || ''));
       setReportTemplateId(p.reportTemplateId ? String(p.reportTemplateId) : '');
+      setShareAiReport(Boolean(p.shareAiReport));
       setHashtags(Array.isArray(p.hashtags) ? p.hashtags : []);
       setCategorizedHashtags(p.categorizedHashtags || {});
       setCameraEventId(p.externalRefs?.camera?.eventId || '');
@@ -242,6 +244,7 @@ export default function EventEditPage() {
       },
       styleId: styleId || null,
       reportTemplateId: reportTemplateId || null,
+      shareAiReport,
       hashtags,
       categorizedHashtags,
     };
@@ -700,6 +703,15 @@ export default function EventEditPage() {
             </select>
           </div>
         </div>
+
+        <label className={formStyles.checkboxRow}>
+          <input
+            type="checkbox"
+            checked={shareAiReport}
+            onChange={(e) => setShareAiReport(e.target.checked)}
+          />
+          <span>Show Classic / AI Report switcher on public report (share AI results)</span>
+        </label>
       </FormSection>
 
       <FormSection

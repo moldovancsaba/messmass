@@ -146,6 +146,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         googleSheetsUrl: partner.googleSheetsUrl || '',
         showEventsList: partner.showEventsList ?? true,
         showOnlyTeam1Events: partner.showOnlyTeam1Events ?? false,
+        shareAiReport: partner.shareAiReport === true,
         contactName: partner.contactName || '',
         contactEmail: partner.contactEmail || '',
         websiteUrl: partner.websiteUrl || '',
@@ -212,6 +213,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
     if (typeof body.showOnlyTeam1Events === 'boolean') {
       setFields.showOnlyTeam1Events = body.showOnlyTeam1Events;
+    }
+    if (typeof body.shareAiReport === 'boolean') {
+      setFields.shareAiReport = body.shareAiReport;
     }
     if (typeof body.googleSheetsUrl === 'string') {
       setFields.googleSheetsUrl = body.googleSheetsUrl.trim();
