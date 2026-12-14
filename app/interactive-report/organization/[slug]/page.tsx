@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
@@ -37,8 +38,21 @@ export default async function OrganizationInteractiveReportPage({ params, search
 
   const decoded = decodeURIComponent(slug);
   const resolvedSearchParams = searchParams ? await searchParams : {};
+  const dbClient = (await clientPromise).db(config.dbName);
+
+  // If this legacy organization was retired into a canonical Competition, redirect seamlessly
+  const orgLookup = ObjectId.isValid(decoded)
+    ? { $or: [{ _id: new ObjectId(decoded) }, { slug: decoded }] }
+    : { slug: decoded };
+  const migratedOrg = await dbClient.collection('organizations').findOne(orgLookup, {
+    projection: { status: 1, migratedToCompetitionSlug: 1 },
+  });
+  if (migratedOrg?.status === 'migrated' && typeof migratedOrg.migratedToCompetitionSlug === 'string' && migratedOrg.migratedToCompetitionSlug) {
+    redirect(`/interactive-report/competition/${encodeURIComponent(migratedOrg.migratedToCompetitionSlug)}`);
+  }
+
   // One gate over the organization's _id, slug and URL id, and the variant (security-embargo issue 9).
-  const { ids } = await organizationReportAccessIds((await clientPromise).db(config.dbName) as never, decoded);
+  const { ids } = await organizationReportAccessIds(dbClient as never, decoded);
   const gate = await gateScope({
     targets: [{ pageType: 'organization-report', baseIds: ids }],
     variant: resolvedSearchParams.variant || null,
