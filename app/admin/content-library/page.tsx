@@ -10,7 +10,7 @@ import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch'
 import ReportingWorkspaceNav from '@/components/ReportingWorkspaceNav';
 import ColoredCard from '@/components/ColoredCard';
 import { FormModal } from '@/components/modals';
-import ImageUploadField from '@/components/ImageUploadField';
+import ImageUploader from '@/components/ImageUploader';
 import MaterialIcon from '@/components/MaterialIcon';
 import styles from './page.module.css';
 import Image from 'next/image';
@@ -751,10 +751,11 @@ function CreateAssetModal({
                   ? 'Define field now. Upload event-specific images in Manual Edit per project.'
                   : 'Upload reusable image (e.g., company logo) shared across all projects.'}
               </p>
-              <ImageUploadField
+              <ImageUploader
                 label=""
                 value={form.imageUrl}
-                onSave={(url) => setForm({ ...form, imageUrl: url })}
+                maxSizeMB={32}
+                onChange={(url) => setForm({ ...form, imageUrl: url || '' })}
               />
             </div>
           </>
@@ -998,10 +999,11 @@ function EditAssetModal({
                   <Image src={form.imageUrl} alt="Preview" width={320} height={180} unoptimized />
                 </div>
               )}
-              <ImageUploadField
+              <ImageUploader
                 label="Change Image"
                 value={form.imageUrl}
-                onSave={(url) => setForm({ ...form, imageUrl: url })}
+                maxSizeMB={32}
+                onChange={(url) => setForm({ ...form, imageUrl: url || '' })}
               />
             </div>
           </>

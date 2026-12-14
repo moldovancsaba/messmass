@@ -140,7 +140,7 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 153 | `components/` |
+| **UI Components** | 152 | `components/` |
 | **Utility Modules** | 306 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
@@ -153,7 +153,7 @@ largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 131 | 185 |
+| `lib/config.ts` | 130 | 185 |
 | `lib/mongodb.ts` | 113 | 112 |
 | `lib/logger.ts` | 106 | 392 |
 | `lib/apiGuards.ts` | 105 | 433 |

@@ -65,7 +65,6 @@ jest.mock('@/components/ReportContentManager', () => ({
   },
 }));
 jest.mock('@/components/UnifiedHashtagInput', () => ({ __esModule: true, default: () => null }));
-jest.mock('@/components/ImageUploadField', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/ImageUploader', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/TextareaField', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/BuilderMode', () => ({ __esModule: true, default: () => null }));

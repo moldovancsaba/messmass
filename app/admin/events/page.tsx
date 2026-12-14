@@ -773,7 +773,7 @@ export default function ProjectsPageUnified() {
       user,
       openModal: (modalKey, project) => {
         if (modalKey === 'edit-project') {
-          editProject(project);
+          window.location.href = `/admin/events/${project._id}/edit`;
           return;
         }
 
@@ -799,7 +799,7 @@ export default function ProjectsPageUnified() {
         }
       },
     }
-  ), [deleteProject, editProject, exportProjectCsv, handleShareOpen, user]);
+  ), [deleteProject, exportProjectCsv, handleShareOpen, user]);
   
   // Loading state
   if (authLoading || loading) {

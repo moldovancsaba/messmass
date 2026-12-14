@@ -5,7 +5,6 @@ import ColoredCard from './ColoredCard';
 import { evaluateFormula } from '@/lib/formulaEngine';
 import ColoredHashtagBubble from './ColoredHashtagBubble';
 import UnifiedHashtagInput from './UnifiedHashtagInput';
-import ImageUploadField from './ImageUploadField';
 import ImageUploader from './ImageUploader';
 import TextareaField from './TextareaField';
 import ReportContentManager from './ReportContentManager';

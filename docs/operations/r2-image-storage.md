@@ -22,7 +22,7 @@ Cloudflare R2 is the fleet CDN standard across `camera` and `messmass`:
 ## Upload Flow (Future Report Editing)
 
 1. **Browser Uploads:**
-   - User selects an image in [`components/ImageUploader.tsx`](../../components/ImageUploader.tsx), [`components/ImageUploadField.tsx`](../../components/ImageUploadField.tsx), or [`components/ReportContentManager.tsx`](../../components/ReportContentManager.tsx).
+   - User selects an image in [`components/ImageUploader.tsx`](../../components/ImageUploader.tsx) or [`components/ReportContentManager.tsx`](../../components/ReportContentManager.tsx).
    - Component calls [`lib/imgbbClientUpload.ts`](../../lib/imgbbClientUpload.ts) (`uploadImageToImgbb`).
    - The file is sent via `POST /api/media/upload` with CSRF protection.
    - The route handler validates the session, processes the image with `sharp`, content-hashes (SHA-256), and writes to R2 bucket `messmass-logos` via the Cloudflare R2 REST API.
