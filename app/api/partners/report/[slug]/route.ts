@@ -11,6 +11,7 @@ import { addDerivedMetrics } from '@/lib/projectStatsUtils';
 import { resolveReportVariant, filterEventsByReportVariant } from '@/lib/reportVariants';
 import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
+import { inferEventKind } from '@/lib/sportStructure';
 import { partnerAliasIds, reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
@@ -90,7 +91,9 @@ const db = client.db(config.dbName);
         };
 
     const leagueEvents = await leagueEventsFilter(db, partner as { name?: unknown; organizationId?: unknown });
-    const eventQuery = leagueEvents ? { $or: [...asTeam.$or, leagueEvents] } : asTeam;
+    const eventQuery = leagueEvents
+      ? { status: { $ne: 'merged' }, $or: [...asTeam.$or, leagueEvents] }
+      : { status: { $ne: 'merged' }, ...asTeam };
 
     // Fetch all report-eligible events associated with this partner
     // WHAT: partner1 / partner1Id represent the local-home side in existing builders
@@ -119,7 +122,9 @@ const db = client.db(config.dbName);
       .toArray();
 
     const scopedEvents = filterEventsByReportVariant(allEvents, resolvedVariant.variant);
-    const events = scopedEvents.filter((event) => isEventDateInPeriod(event.eventDate, resolvedVariant.period));
+    const events = scopedEvents
+      .filter((event) => inferEventKind(event) !== 'period_report')
+      .filter((event) => isEventDateInPeriod(event.eventDate, resolvedVariant.period));
 
     const useLegacyAllTimeAggregation = !variantSlug && resolvedVariant.isVirtualDefault && resolvedVariant.period.periodPreset === 'all_time';
     const aggregatedStats: Record<string, number | string> = useLegacyAllTimeAggregation

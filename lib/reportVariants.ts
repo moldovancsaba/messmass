@@ -607,6 +607,7 @@ export async function resolveOrganizationReportScope(
 
   let assignedPartners = await partnersCollection
     .find({
+      status: { $ne: 'merged' },
       $or: [
         { organizationId: { $in: relatedOrgIds } },
         { federationOrganizationId: orgId },
@@ -666,29 +667,33 @@ export async function resolveOrganizationReportScope(
   }
 
   const rawProjects = await projectsCollection
-    .find({ $or: matchConditions })
+    .find(
+      { status: { $ne: 'merged' }, $or: matchConditions },
+      {
+        projection: {
+          _id: 1,
+          eventName: 1,
+          eventDate: 1,
+          viewSlug: 1,
+          status: 1,
+          eventKind: 1,
+          organizationId: 1,
+          federationOrganizationId: 1,
+          competitionType: 1,
+          isSyntheticRollup: 1,
+          partner1: 1,
+          partner2: 1,
+          partner1Id: 1,
+          partner2Id: 1,
+          hashtags: 1,
+          categorizedHashtags: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          stats: 1,
+        },
+      }
+    )
     .sort({ eventDate: -1 })
-    .project({
-      _id: 1,
-      eventName: 1,
-      eventDate: 1,
-      viewSlug: 1,
-      status: 1,
-      eventKind: 1,
-      organizationId: 1,
-      federationOrganizationId: 1,
-      competitionType: 1,
-      isSyntheticRollup: 1,
-      partner1: 1,
-      partner2: 1,
-      partner1Id: 1,
-      partner2Id: 1,
-      hashtags: 1,
-      categorizedHashtags: 1,
-      createdAt: 1,
-      updatedAt: 1,
-      stats: 1,
-    })
     .toArray();
 
   // Exclude non-destructively merged duplicate events (Step 6 List 3) from org/sponsor totals & lists.

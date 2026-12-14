@@ -52,8 +52,16 @@ describe('Reporting Unification (Waves A, B & C)', () => {
     expect(src).toContain('FanmassDashboardPage');
   });
 
-  it('resolveOrganizationReportScope matches multi-org organizationIds for federations and leagues', () => {
+  it('resolveOrganizationReportScope matches multi-org organizationIds and excludes merged docs', () => {
     const src = readRepoFile('lib/reportVariants.ts');
     expect(src).toContain('organizationIds: { $in: relatedOrgIdValues }');
+    expect(src).toContain("status: { $ne: 'merged' }");
+  });
+
+  it('AI resolveScopeProjectIds delegates organization scope to resolveOrganizationReportScope and excludes merged/period_report', () => {
+    const src = readRepoFile('lib/interactiveReportAggregator.ts');
+    expect(src).toContain('resolveOrganizationReportScope(db, orgDoc');
+    expect(src).toContain('inferEventKind(p) !== "period_report"');
+    expect(src).toContain('partner.showOnlyTeam1Events === true');
   });
 });

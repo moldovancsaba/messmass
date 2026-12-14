@@ -6,6 +6,8 @@ import { escapeRegex } from './regex';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
+import { resolveOrganizationReportScope } from '@/lib/reportVariants';
+import { inferEventKind } from '@/lib/sportStructure';
 import { consistentRate } from '@/lib/consistentRate';
 import { loadUploadVetting, type UploadVetting } from '@/lib/photoUploads';
 import {
@@ -1900,38 +1902,20 @@ export async function resolveScopeProjectIds(
 
     const orgId = orgDoc._id;
     const orgIdStr = String(orgId);
-    const orgPartners = await db
-      .collection("partners")
-      .find(
-        { $or: [{ organizationId: orgId }, { organizationId: orgIdStr }] },
-        { projection: { _id: 1 } },
-      )
-      .toArray();
-    const orgPartnerIds = orgPartners.map((p: any) => p._id);
-    const orgPartnerIdStrs = orgPartners.map((p: any) => String(p._id));
-
-    const projectFilter: any = {
-      $or: [
-        { organizationId: orgId },
-        { organizationId: orgIdStr },
-        { organizationIds: orgId },
-        { organizationIds: orgIdStr },
-        ...(orgPartnerIds.length > 0
-          ? [
-              { partner1Id: { $in: orgPartnerIds } },
-              { partner2Id: { $in: orgPartnerIds } },
-              { partner1Id: { $in: orgPartnerIdStrs } },
-              { partner2Id: { $in: orgPartnerIdStrs } },
-            ]
-          : []),
-      ],
-    };
-
-    campaignProjects = await db
-      .collection("projects")
-      .find(projectFilter, { projection: REPORT_PROJECT_FIELDS })
-      .sort({ eventDate: 1 })
-      .toArray();
+    // Single source of truth: delegate organization event selection to the exact same
+    // resolver used by Classic Organization Reports so Classic and AI Reports always agree.
+    const { projects: scopedOrgProjects } = await resolveOrganizationReportScope(db, orgDoc, {
+      eventFilter: null,
+    });
+    const scopedIds = scopedOrgProjects.map((p: any) => p._id);
+    campaignProjects =
+      scopedIds.length > 0
+        ? await db
+            .collection("projects")
+            .find({ _id: { $in: scopedIds }, status: { $ne: "merged" } }, { projection: REPORT_PROJECT_FIELDS })
+            .sort({ eventDate: 1 })
+            .toArray()
+        : [];
 
     scopeHeader = {
       type: "organization",
@@ -1984,18 +1968,26 @@ export async function resolveScopeProjectIds(
 
     const partnerId = partner._id;
     const partnerIdStr = String(partner._id);
+    const showOnlyTeam1Events = partner.showOnlyTeam1Events === true;
 
     const partnerProjectFilter: any = {
-      $or: [
-        { partner1Id: partnerId },
-        { partner2Id: partnerId },
-        { partner1Id: partnerIdStr },
-        { partner2Id: partnerIdStr },
-        { partner1: partnerId },
-        { partner2: partnerId },
-        { partner1: partnerIdStr },
-        { partner2: partnerIdStr },
-      ],
+      $or: showOnlyTeam1Events
+        ? [
+            { partner1Id: partnerId },
+            { partner1Id: partnerIdStr },
+            { partner1: partnerId },
+            { partner1: partnerIdStr },
+          ]
+        : [
+            { partner1Id: partnerId },
+            { partner2Id: partnerId },
+            { partner1Id: partnerIdStr },
+            { partner2Id: partnerIdStr },
+            { partner1: partnerId },
+            { partner2: partnerId },
+            { partner1: partnerIdStr },
+            { partner2: partnerIdStr },
+          ],
     };
     const leagueEvents = await leagueEventsFilter(db, partner);
     if (leagueEvents) partnerProjectFilter.$or.push(leagueEvents);
@@ -2084,6 +2076,19 @@ export async function resolveScopeProjectIds(
       subtitle: `Match telemetry, photo activation, and attendee demographics for ${project.eventName}.`,
       organizationId: project.organizationId ? String(project.organizationId) : organizationId,
     };
+  }
+
+  // Match Classic Reports: exclude merged duplicates across all multi-event scopes,
+  // and exclude period_report rollup rows from organization, partner, and global scopes
+  // (preserving SZRT hashtag/filter campaign cycle rows where timeline cycles rely on them).
+  if (scopeType !== "event") {
+    const excludePeriodReports =
+      scopeType === "organization" || scopeType === "partner" || scopeType === "global";
+    campaignProjects = campaignProjects.filter(
+      (p: any) =>
+        p?.status !== "merged" &&
+        (!excludePeriodReports || inferEventKind(p) !== "period_report")
+    );
   }
 
   return {
