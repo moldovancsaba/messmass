@@ -150,3 +150,21 @@
   border-color: var(--exportButtonBackground, var(--mm-color-primary-600));
   color: var(--exportButtonText, var(--mm-white));
 }
+
+@media print {
+  .variantBar {
+    display: none !important;
+  }
+
+  .title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .entityCard {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}

@@ -47,3 +47,9 @@
   color: var(--mm-color-primary-700);
   box-shadow: var(--mm-shadow-xs);
 }
+
+@media print {
+  .bar {
+    display: none !important;
+  }
+}

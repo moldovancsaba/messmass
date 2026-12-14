@@ -2266,4 +2266,31 @@ img {
   #report-content * {
     box-shadow: none !important;
   }
+
+  /* WHAT: Repeating header table shell injected by app/api/export/pdf/route.ts so
+     every printed PDF page starts cleanly with the #report-hero header. */
+  table.pdf-print-shell {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  table.pdf-print-shell > thead {
+    display: table-header-group;
+  }
+
+  table.pdf-print-shell > tbody {
+    display: table-row-group;
+  }
+
+  table.pdf-print-shell > thead > tr > td {
+    padding: 0 0 12px 0;
+    vertical-align: top;
+  }
+
+  table.pdf-print-shell > tbody > tr > td {
+    padding: 0;
+    vertical-align: top;
+  }
 }

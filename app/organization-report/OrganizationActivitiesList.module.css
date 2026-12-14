@@ -103,3 +103,28 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media print {
+  .activitiesSection {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .activitiesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .activityCard {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}

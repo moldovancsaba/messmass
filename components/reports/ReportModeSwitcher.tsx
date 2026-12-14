@@ -36,7 +36,7 @@ export default function ReportModeSwitcher({
         workspaceLabel={workspaceLabel}
         editHref={editHref}
       />
-      <nav className={styles.bar} aria-label="Report view mode">
+      <nav className={styles.bar} aria-label="Report view mode" data-print-hide="true">
         <div className={styles.group}>
           {classicHref && (
             <Link

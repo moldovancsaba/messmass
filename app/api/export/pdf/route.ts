@@ -43,7 +43,7 @@ export const maxDuration = 60;
 // resolves to a real, correctly-rendered page. '/filter/' is the one users actually
 // reach; it was missing here entirely until this was caught by testing the export
 // button on that page specifically, not just /report/.
-const ALLOWED_PATH_PREFIXES = ['/report/', '/hashtag/', '/filter/', '/partner-report/', '/organization-report/'];
+const ALLOWED_PATH_PREFIXES = ['/report/', '/hashtag/', '/filter/', '/partner-report/', '/organization-report/', '/competition-report/'];
 
 function validatePath(path: string): string | null {
   if (!path.startsWith('/') || path.startsWith('//')) return null;
@@ -301,6 +301,39 @@ export async function GET(request: NextRequest) {
       .catch(() => {}); // best-effort: a correction that never converges should not hang the whole export
 
     await new Promise((resolve) => setTimeout(resolve, 250));
+
+    // WHAT: Wrap the report hero into a native HTML <thead> so Chromium repeats the
+    //       exact styled report header (logo + title + subtitle) at the top of EVERY PDF page,
+    //       while keeping all cards/rows intact via break-inside:avoid.
+    await page.evaluate(() => {
+      const hero = document.getElementById('report-hero');
+      if (!hero || !hero.parentElement) return;
+      const container = hero.parentElement;
+      if (container.querySelector('table.pdf-print-shell')) return;
+
+      const table = document.createElement('table');
+      table.className = 'pdf-print-shell';
+
+      const thead = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      const headCell = document.createElement('td');
+      headCell.appendChild(hero);
+      headRow.appendChild(headCell);
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      const bodyRow = document.createElement('tr');
+      const bodyCell = document.createElement('td');
+      while (container.firstChild) {
+        bodyCell.appendChild(container.firstChild);
+      }
+      bodyRow.appendChild(bodyCell);
+      tbody.appendChild(bodyRow);
+      table.appendChild(tbody);
+
+      container.appendChild(table);
+    });
 
     await page.emulateMediaType('print');
 
