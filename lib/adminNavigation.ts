@@ -120,6 +120,14 @@ export const adminNavSections: AdminNavSection[] = [
         accentColor: navAccent.primary,
       },
       {
+        navKey: 'competitions',
+        label: 'Competitions',
+        path: '/admin/competitions',
+        icon: 'emoji_events',
+        description: 'Browse leagues, cups, and tournament series with their yearly edition reports.',
+        accentColor: navAccent.warning,
+      },
+      {
         navKey: 'club-logos',
         label: 'Club Logos',
         path: '/admin/club-logos',
@@ -476,7 +484,7 @@ export function getSidebarNavGroups(section: AdminNavSection): SidebarNavGroup[]
     case 'entities':
       return buildGroupedItems(section.items, [
         { parentPath: '/admin/partners', childPaths: ['/admin/project-partners', '/admin/club-clusters'] },
-        { parentPath: '/admin/organizations', childPaths: [] },
+        { parentPath: '/admin/organizations', childPaths: ['/admin/competitions'] },
         { parentPath: '/admin/club-logos', childPaths: ['/admin/brand-assets'] },
       ]);
     case 'reports':

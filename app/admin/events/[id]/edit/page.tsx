@@ -12,6 +12,7 @@ import PartnerSelector from '@/components/PartnerSelector';
 import UnifiedHashtagInput from '@/components/UnifiedHashtagInput';
 import DriveFoldersEditor from '@/components/DriveFoldersEditor';
 import PhotoUploadsEditor from '@/components/PhotoUploadsEditor';
+import BitlyLinksEditor from '@/components/BitlyLinksEditor';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
 interface PartnerOption {
@@ -241,10 +242,12 @@ export default function EventEditPage() {
           tabs={[
             { label: 'Overview', href: `/admin/events/${id}`, icon: 'event' },
             { label: 'Setup & Edit', href: `/admin/events/${id}/edit`, icon: 'settings' },
+            { label: 'Camera', href: `/admin/events/${id}/camera`, icon: 'photo_camera' },
             { label: 'Metrics Table', href: `/admin/events/${id}/kyc-data`, icon: 'table_chart' },
             { label: 'AI Photo Proof', href: `/admin/analytics/ai/${id}`, icon: 'smart_toy' },
             { label: 'Stats Recorder', href: `/edit/${editSlug || id}`, icon: 'edit' },
             { label: 'Classic Report', href: `/report/${viewSlug || id}`, icon: 'bar_chart' },
+            { label: 'AI Dashboard', href: `/interactive-report/event/${viewSlug || id}`, icon: 'insights' },
           ]}
         />
       }
@@ -262,6 +265,25 @@ export default function EventEditPage() {
       disableSave={!eventName.trim()}
       error={error}
       successMessage={successMessage}
+      afterForm={
+        id ? (
+          <>
+            <FormSection
+              title="Bitly Links"
+              description="Tracked short links attached to this event. Links save immediately without clicking Save Changes above."
+            >
+              <BitlyLinksEditor projectId={id} projectName={eventName} />
+            </FormSection>
+            <FormSection
+              title="Photos for Fanmass analysis"
+              description="Link a Google Drive folder or upload a .zip of photos; uploads save on their own and are never required to update event settings."
+            >
+              <DriveFoldersEditor projectId={id} projectName={eventName} />
+              <PhotoUploadsEditor projectId={id} />
+            </FormSection>
+          </>
+        ) : undefined
+      }
     >
       <FormSection
         title="Event Details"
@@ -602,18 +624,6 @@ export default function EventEditPage() {
           <span className={formStyles.kvValue}>{cameraEventId || 'Not linked to a Camera event'}</span>
         </div>
       </FormSection>
-
-      {/* Same two boxes as the Edit dialog on the Events list, so Drive folders and zip uploads are reachable from
-          Setup & Edit too (owner 2026-12-03). They save on their own, not with this form's Save. */}
-      {id && (
-        <FormSection
-          title="Photos for Fanmass analysis"
-          description="Link a Google Drive folder or upload a .zip of photos; Fanmass analyses them for this event's report."
-        >
-          <DriveFoldersEditor projectId={id} projectName={eventName} />
-          <PhotoUploadsEditor projectId={id} />
-        </FormSection>
-      )}
 
       <FormSection
         title="Hashtags"

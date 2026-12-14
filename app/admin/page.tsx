@@ -8,31 +8,31 @@ import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch'
 import styles from './page.module.css';
 import '../styles/admin.css';
 
-type Hit = { href: string; name: string; detail?: string };
-type Hits = { events: Hit[]; partners: Hit[]; organizations: Hit[] };
-const EMPTY: Hits = { events: [], partners: [], organizations: [] };
+type Hit = { id: string; href: string; reportHref?: string; name: string; detail?: string };
+type Hits = {
+  events: Hit[];
+  partners: Hit[];
+  organizations: Hit[];
+  competitions: Hit[];
+  hashtags: Hit[];
+};
 const PER_KIND = 8;
 
-/* WHAT: One search across events, partners and organizations (client feedback, owner answer 575 B, 2026-11-30).
-   HOW: Reuses the existing list APIs (projects ?q, partners ?search); organizations are few (one list call, filtered here).
-   Each result opens the entity's own admin page. */
-async function searchAll(term: string): Promise<Hits> {
+/* WHAT: Unified server-side search across events, partners, organizations/sponsors, competitions, and hashtags.
+   HOW: Queries GET /api/admin/search so every entity type and its direct report link are searchable in one round-trip. */
+async function searchAll(term: string, signal?: AbortSignal): Promise<Hits> {
   const q = encodeURIComponent(term);
-  const [events, partners, orgs] = await Promise.all([
-    fetch(`/api/projects?q=${q}&limit=${PER_KIND}`).then((r) => r.json()).catch(() => null),
-    fetch(`/api/partners?search=${q}&limit=${PER_KIND}`).then((r) => r.json()).catch(() => null),
-    fetch('/api/organizations').then((r) => r.json()).catch(() => null),
-  ]);
-  const lower = term.toLowerCase();
+  const res = await fetch(`/api/admin/search?q=${q}&limit=${PER_KIND}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Search failed (${res.status})`);
+  }
+  const data = await res.json();
   return {
-    events: (events?.projects ?? []).map((p: { _id: string; eventName: string; eventDate?: string }) => ({
-      href: `/admin/events/${p._id}`, name: p.eventName, detail: p.eventDate?.slice(0, 10),
-    })),
-    partners: (partners?.partners ?? []).map((p: { _id: string; name: string }) => ({ href: `/admin/partners/${p._id}`, name: p.name })),
-    organizations: (orgs?.organizations ?? [])
-      .filter((o: { name: string }) => o.name?.toLowerCase().includes(lower))
-      .slice(0, PER_KIND)
-      .map((o: { _id: string; name: string }) => ({ href: `/admin/organizations/${o._id}`, name: o.name })),
+    events: data?.events ?? [],
+    partners: data?.partners ?? [],
+    organizations: data?.organizations ?? [],
+    competitions: data?.competitions ?? [],
+    hashtags: data?.hashtags ?? [],
   };
 }
 
@@ -48,13 +48,41 @@ export default function AdminPage() {
   const { user, loading } = useAdminAuth();
   const [term, setTerm] = useState('');
   const [hits, setHits] = useState<Hits | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   useEffect(() => {
     const t = term.trim();
-    if (t.length < 2) { setHits(null); return; }
+    if (t.length < 2) {
+      setHits(null);
+      setSearching(false);
+      setSearchError(null);
+      return;
+    }
+    const controller = new AbortController();
     let current = true;
-    const timer = setTimeout(() => searchAll(t).then((h) => { if (current) setHits(h); }), 250);
-    return () => { current = false; clearTimeout(timer); };
+    setSearching(true);
+    setSearchError(null);
+    const timer = setTimeout(() => {
+      searchAll(t, controller.signal)
+        .then((h) => {
+          if (current) {
+            setHits(h);
+            setSearching(false);
+          }
+        })
+        .catch((err) => {
+          if (current && err?.name !== 'AbortError') {
+            setSearchError('Search is temporarily unavailable. Please try again.');
+            setSearching(false);
+          }
+        });
+    }, 220);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [term]);
 
   /* What: Loading state
@@ -88,9 +116,19 @@ export default function AdminPage() {
         showSearch
         searchValue={term}
         onSearchChange={setTerm}
-        searchPlaceholder="Search events, partners, organizations..."
+        searchPlaceholder="Search events, partners, organizations, sponsors, competitions, hashtags..."
       />
-      {hits && <SearchResults hits={hits} />}
+      {searching && (
+        <p className={styles.status} role="status">
+          Searching workspace…
+        </p>
+      )}
+      {searchError && (
+        <p className={styles.error} role="alert">
+          {searchError}
+        </p>
+      )}
+      {!searching && !searchError && hits && <SearchResults hits={hits} />}
       <AdminDashboard 
         user={user}
         permissions={{
@@ -105,9 +143,15 @@ export default function AdminPage() {
 }
 
 function SearchResults({ hits }: { hits: Hits }) {
-  const groups: [string, Hit[]][] = [['Events', hits.events], ['Partners', hits.partners], ['Organizations', hits.organizations]];
+  const groups: [string, Hit[]][] = [
+    ['Events', hits.events],
+    ['Partners', hits.partners],
+    ['Organizations & Sponsors', hits.organizations],
+    ['Competitions', hits.competitions],
+    ['Hashtags', hits.hashtags],
+  ];
   if (groups.every(([, list]) => !list.length)) {
-    return <p className={styles.empty} role="status">Nothing found.</p>;
+    return <p className={styles.empty} role="status">No matching events, partners, organizations, competitions, or hashtags found.</p>;
   }
   return (
     <div className={styles.results} role="region" aria-label="Search results">
@@ -116,11 +160,20 @@ function SearchResults({ hits }: { hits: Hits }) {
           <h2 className={styles.groupTitle}>{label}</h2>
           <ul className={styles.list}>
             {list.map((hit) => (
-              <li key={hit.href}>
+              <li key={`${label}-${hit.id}`} className={styles.hitRow}>
                 <Link href={hit.href} className={styles.hit}>
-                  <span>{hit.name}</span>
+                  <span className={styles.hitName}>{hit.name}</span>
                   {hit.detail && <span className={styles.detail}>{hit.detail}</span>}
                 </Link>
+                {hit.reportHref && (
+                  <Link
+                    href={hit.reportHref}
+                    className={styles.reportLink}
+                    title={`Open public report for ${hit.name}`}
+                  >
+                    Report →
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

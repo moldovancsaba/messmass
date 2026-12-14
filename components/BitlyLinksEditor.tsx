@@ -76,9 +76,9 @@ export default function BitlyLinksEditor({ projectId, projectName }: BitlyLinksE
     loadLinks();
   }, [loadLinks]);
 
-  // WHAT: Handle adding a new Bitly link to this project
-  async function handleAddLink(e: React.FormEvent) {
-    e.preventDefault();
+  // WHAT: Handle adding a new Bitly link to this project (never relies on nested <form>)
+  async function handleAddLink(e?: React.FormEvent | React.MouseEvent | React.KeyboardEvent) {
+    e?.preventDefault();
     setError('');
     setSuccess('');
 
@@ -153,19 +153,24 @@ export default function BitlyLinksEditor({ projectId, projectName }: BitlyLinksE
       {success && <div className={styles.success}>{success}</div>}
 
       {showAddForm && (
-        <form onSubmit={handleAddLink} className={styles.addForm}>
+        <div className={styles.addForm}>
           <input
             type="text"
             value={newBitlink}
             onChange={(e) => setNewBitlink(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleAddLink(e);
+              }
+            }}
             placeholder="Paste Bitly link (e.g., bit.ly/abc123)"
             className={styles.input}
-            required
           />
-          <button type="submit" className={styles.submitButton}>
+          <button type="button" onClick={() => void handleAddLink()} className={styles.submitButton}>
             Add
           </button>
-        </form>
+        </div>
       )}
 
       {loading ? (
@@ -196,6 +201,7 @@ export default function BitlyLinksEditor({ projectId, projectName }: BitlyLinksE
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => handleRemoveLink(link._id, link.bitlink)}
                 className={styles.removeButton}
                 title="Remove from this event"

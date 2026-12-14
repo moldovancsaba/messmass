@@ -7,6 +7,8 @@ export interface AdminEditorScaffoldProps {
   tabs?: React.ReactNode;
   header: React.ReactNode;
   children: React.ReactNode;
+  /** Independent self-saving widgets rendered outside `<form>` so they never block or trigger form submit. */
+  afterForm?: React.ReactNode;
   onSave: () => void;
   onCancel: () => void;
   saveLabel?: string;
@@ -21,6 +23,7 @@ export default function AdminEditorScaffold({
   tabs,
   header,
   children,
+  afterForm,
   onSave,
   onCancel,
   saveLabel = 'Save Changes',
@@ -76,6 +79,8 @@ export default function AdminEditorScaffold({
           </button>
         </div>
       </form>
+
+      {afterForm}
     </div>
   );
 }

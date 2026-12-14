@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (263 endpoints, including the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (266 endpoints, including unified admin search, admin competitions directory, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 263 of 263 routes documented, enforced by
+Coverage: 266 of 266 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -32,10 +32,13 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | `validateOrganizationAccess` | `lib/auth/orgGuard` | getAdminUser + org membership check for the requested org. |
 | `requireStakeholderRole` | `lib/apiGuards`, `lib/auth/stakeholderSession` | Valid `stakeholder-session` cookie (HS256 JWT, `JWT_SECRET`, 30 days, minted by `/api/auth/sso/stakeholder-callback` from a non-revoked `stakeholder_grants` row) with an allowed role; the route must compare `session.scopeId` itself (messmass#231). No route calls it @ 7aa072cf. |
 
-## /api/admin (36 routes)
+## /api/admin (39 routes)
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
+| /api/admin/competitions | GET | requireAdmin | — | `{success,competitions[],total}` | reads `competitions` and resolves event counts/editions from `projects` |
+| /api/admin/events/[id]/camera | GET, POST | requireAdmin | POST `{action:'provision'\|'sync'}` | `{success,cameraConfigured,event,link,frameContext,cameraStats}` / `{success,provisioned,cameraEventId,link}` | GET reads `projects`, `partners`, `report_templates`, `report_styles`; POST provisions/syncs event in Camera and stamps `externalRefs.camera` |
+| /api/admin/search | GET | requireAdmin | `?q=&limit=` | `{success,query,events[],partners[],organizations[],competitions[],hashtags[]}` | read-only bounded search across 5 collections returning workspace + report links |
 | /api/admin/variables/merge | POST | getAdminUser + admin/superadmin role | `{sourceId,targetId}` | `{success,merged}` | rewrites variable references, deletes the source |
 | /api/admin/variables/merge-candidates | GET | getAdminUser + admin/superadmin role | — | `{success,candidates[]}` | reads variable registry |
 | /api/admin/fanmass-evidence/candidates | GET | requireAdmin | — | `{success,candidates[]}` | reads distinct brand/club names from `partners`, `brand_assets`, `fanmass_evidence`, and franchise directory |
@@ -403,10 +406,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **226** |
+| Fully guarded (every method) | **229** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
-| **Total** | **263** |
+| **Total** | **266** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first

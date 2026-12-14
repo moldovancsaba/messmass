@@ -241,6 +241,18 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           ]}
         />
       )}
+      {config.ownerType === 'competition' && (
+        <EntityWorkspaceTabs
+          ariaLabel="Competition workspace navigation"
+          backHref="/admin/competitions"
+          backLabel="Competitions"
+          tabs={[
+            { label: 'Overview', href: `/admin/competitions/${id}`, icon: 'emoji_events' },
+            { label: 'Reports & Variants', href: `/admin/competitions/${id}/reports`, icon: 'view_list' },
+            { label: 'Public Report', href: config.reportHref(publicSlug), icon: 'bar_chart' },
+          ]}
+        />
+      )}
       <div className={styles.header}>
         <div>
           <p className={styles.eyebrow}>{config.eyebrow}</p>

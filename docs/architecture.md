@@ -140,13 +140,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 148 | `components/` |
+| **UI Components** | 149 | `components/` |
 | **Utility Modules** | 306 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
-| **App routes (pages)** | 96 | `app/**/page.tsx` |
-| **API routes** | 263 | `app/api/**/route.ts` |
+| **App routes (pages)** | 99 | `app/**/page.tsx` |
+| **API routes** | 266 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -156,18 +156,18 @@ largest, and the ones to read first:
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 114 | 112 |
 | `lib/logger.ts` | 108 | 392 |
-| `lib/apiGuards.ts` | 99 | 433 |
+| `lib/apiGuards.ts` | 102 | 433 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 55 | 17 |
+| `lib/db.ts` | 58 | 17 |
 | `lib/fanmassIntegration.ts` | 53 | 331 |
-| `lib/apiClient.ts` | 48 | 258 |
+| `lib/apiClient.ts` | 49 | 258 |
+| `components/MaterialIcon.tsx` | 43 | 119 |
 | `components/ColoredCard.tsx` | 39 | 52 |
-| `components/MaterialIcon.tsx` | 39 | 119 |
-| `components/UnifiedAdminHeroWithSearch.tsx` | 29 | 209 |
-| `hooks/useAdminAuth.ts` | 23 | 65 |
+| `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
+| `hooks/useAdminAuth.ts` | 26 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 271 |
+| `components/LogoImage.tsx` | 21 | 36 |
 | `lib/report-calculator.ts` | 21 | 1023 |
-| `lib/pageAccess.ts` | 21 | 542 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -1026,7 +1026,7 @@ shows up here on the next regeneration, which is the point.
 
 <!-- GENERATED:routes -->
 
-### Pages (96)
+### Pages (99)
 
 | Route | File |
 |-------|------|
@@ -1053,12 +1053,15 @@ shows up here on the next regeneration, which is the point.
 | `/admin/clicker-manager` | `app/admin/clicker-manager/page.tsx` |
 | `/admin/club-clusters` | `app/admin/club-clusters/page.tsx` |
 | `/admin/club-logos` | `app/admin/club-logos/page.tsx` |
+| `/admin/competitions` | `app/admin/competitions/page.tsx` |
+| `/admin/competitions/[id]` | `app/admin/competitions/[id]/page.tsx` |
 | `/admin/competitions/[id]/reports` | `app/admin/competitions/[id]/reports/page.tsx` |
 | `/admin/content-library` | `app/admin/content-library/page.tsx` |
 | `/admin/dashboard` | `app/admin/dashboard/page.tsx` |
 | `/admin/design` | `app/admin/design/page.tsx` |
 | `/admin/events` | `app/admin/events/page.tsx` |
 | `/admin/events/[id]` | `app/admin/events/[id]/page.tsx` |
+| `/admin/events/[id]/camera` | `app/admin/events/[id]/camera/page.tsx` |
 | `/admin/events/[id]/edit` | `app/admin/events/[id]/edit/page.tsx` |
 | `/admin/events/[id]/kyc-data` | `app/admin/events/[id]/kyc-data/page.tsx` |
 | `/admin/fanmass` | `app/admin/fanmass/page.tsx` |
@@ -1127,7 +1130,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (263)
+### API routes (266)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1147,8 +1150,10 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/auth` | GET | `getAdminUser` |
 | `/api/admin/clear-cache` | POST | `getAdminUser` |
 | `/api/admin/clear-cookies` | GET, POST | — |
+| `/api/admin/competitions` | GET | `requireAdmin` |
 | `/api/admin/contact-inquiries` | GET | `getAdminUser` |
 | `/api/admin/email-selftest` | GET | `requireSession` |
+| `/api/admin/events/[id]/camera` | GET, POST | `requireAdmin` |
 | `/api/admin/fanmass-evidence` | GET, POST | `getAdminUser, requireAdmin` |
 | `/api/admin/fanmass-evidence/[id]` | PATCH, DELETE | `getAdminUser, requireAdmin` |
 | `/api/admin/fanmass-evidence/candidates` | GET | `requireAdmin` |
@@ -1177,6 +1182,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/projects/[id]` | DELETE | — |
 | `/api/admin/register` | POST | — |
 | `/api/admin/report-preview` | GET | `requireAdmin` |
+| `/api/admin/search` | GET | `requireAdmin` |
 | `/api/admin/sync-events-to-camera` | GET | `getAdminUser` |
 | `/api/admin/sync-partners-to-camera` | GET | `getAdminUser` |
 | `/api/admin/ui-settings` | GET, PUT | `requireAdmin` |

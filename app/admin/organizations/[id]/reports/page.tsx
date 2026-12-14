@@ -18,7 +18,10 @@ const CONFIG: OwnerConfig = {
     const res = await fetch(`/api/admin/organizations/${id}`, { cache: 'no-store' });
     const data = await res.json();
     if (!data.success) throw new Error(data.error || 'Failed to load organization');
-    return { name: data.organization.name };
+    return {
+      name: data.organization.name,
+      publicSlug: data.organization.slug || id,
+    };
   },
   reportHref: (id, slug) =>
     slug ? `/organization-report/${id}?variant=${encodeURIComponent(slug)}` : `/organization-report/${id}`,

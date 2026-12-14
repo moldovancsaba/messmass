@@ -12,6 +12,7 @@ import MaterialIcon from '@/components/MaterialIcon';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
+import EntityReportsLinksCard from '@/components/admin/EntityReportsLinksCard';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
 interface PartnerEventItem {
@@ -202,6 +203,46 @@ export default function PartnerDetailPage({
       />
 
       <div className={formStyles.gridTwo}>
+        <EntityReportsLinksCard
+          title="Reports & Sharing"
+          shareConfig={{
+            pageId: partner.viewSlug || partner._id,
+            pageType: 'partner-report',
+            customTitle: `${partner.name} — Partner Report`,
+          }}
+          links={[
+            {
+              key: 'partner-classic',
+              label: 'Public Partner Report',
+              description: 'Aggregated partner report across all linked events.',
+              href: `/partner-report/${partner.viewSlug || partner._id}`,
+              icon: 'bar_chart',
+            },
+            {
+              key: 'partner-ai',
+              label: 'AI Photo Dashboard',
+              description: 'Automated Fanmass AI brand/club exposure dashboard.',
+              href: `/interactive-report/partner/${partner.viewSlug || partner._id}`,
+              icon: 'insights',
+            },
+            {
+              key: 'partner-editor',
+              label: 'Partner Report Editor',
+              description: 'Edit partner-level report copy and overrides.',
+              href: `/partner-edit/${partner.viewSlug || partner._id}`,
+              icon: 'edit',
+            },
+            {
+              key: 'partner-variants',
+              label: 'Reports & Variants Workspace',
+              description: 'Manage period variants, publish status, and passwords.',
+              href: `/admin/partners/${partner._id}/reports`,
+              icon: 'view_list',
+              copyable: false,
+            },
+          ]}
+        />
+
         <div className={formStyles.card}>
           <div className={formStyles.cardHeader}>
             <h2 className={formStyles.cardTitle}>

@@ -10,6 +10,7 @@ import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
+import EntityReportsLinksCard from '@/components/admin/EntityReportsLinksCard';
 import styles from './EventDetail.module.css';
 
 interface PartnerBrief {
@@ -53,7 +54,6 @@ export default function EventDetailPage() {
   const [project, setProject] = useState<EventProject | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const fetchEvent = useCallback(async () => {
     if (!id) return;
@@ -96,14 +96,6 @@ export default function EventDetailPage() {
     }
   }, [authLoading, user, fetchEvent]);
 
-  const copyToClipboard = (text: string, key: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2000);
-    }
-  };
-
   if (authLoading || (loading && !error)) {
     return (
       <div className={styles.loadingWrapper}>
@@ -133,9 +125,8 @@ export default function EventDetailPage() {
     );
   }
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const reportUrl = `${origin}/report/${project.viewSlug || project._id}`;
-  const editUrl = `${origin}/edit/${project.editSlug || project._id}`;
+  const reportSlug = project.viewSlug || project._id;
+  const editSlug = project.editSlug || project._id;
   const cameraEventId = project.externalRefs?.camera?.eventId;
   const cameraBase = (process.env.NEXT_PUBLIC_CAMERA_BASE_URL || 'https://camera.messmass.com').replace(/\/$/, '');
 
@@ -154,11 +145,12 @@ export default function EventDetailPage() {
         tabs={[
           { label: 'Overview', href: `/admin/events/${project._id}`, icon: 'event' },
           { label: 'Setup & Edit', href: `/admin/events/${project._id}/edit`, icon: 'settings' },
+          { label: 'Camera', href: `/admin/events/${project._id}/camera`, icon: 'photo_camera' },
           { label: 'Metrics Table', href: `/admin/events/${project._id}/kyc-data`, icon: 'table_chart' },
           { label: 'AI Photo Proof', href: `/admin/analytics/ai/${project._id}`, icon: 'smart_toy' },
-          { label: 'Stats Recorder', href: `/edit/${project.editSlug || project._id}`, icon: 'edit' },
-          { label: 'Classic Report', href: `/report/${project.viewSlug || project._id}`, icon: 'bar_chart' },
-          { label: 'AI Dashboard', href: `/interactive-report/event/${project.viewSlug || project._id}`, icon: 'insights' },
+          { label: 'Stats Recorder', href: `/edit/${editSlug}`, icon: 'edit' },
+          { label: 'Classic Report', href: `/report/${reportSlug}`, icon: 'bar_chart' },
+          { label: 'AI Dashboard', href: `/interactive-report/event/${reportSlug}`, icon: 'insights' },
         ]}
       />
 
@@ -343,44 +335,37 @@ export default function EventDetailPage() {
           </div>
         </div>
 
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <h2 className={styles.cardTitle}>
-              <MaterialIcon name="share" />
-              <span>Direct Share &amp; Recorder Links</span>
-            </h2>
-          </div>
-
-          <div className={styles.partnerStack}>
-            <div className={styles.linkBox}>
-              <div className={styles.linkHeader}>
-                <span className={styles.linkName}>Public Classic Report URL</span>
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(reportUrl, 'report')}
-                  className={styles.copyBtn}
-                >
-                  {copiedKey === 'report' ? '✓ Copied' : 'Copy'}
-                </button>
-              </div>
-              <span className={styles.linkValue}>{reportUrl}</span>
-            </div>
-
-            <div className={styles.linkBox}>
-              <div className={styles.linkHeader}>
-                <span className={styles.linkName}>Matchday Stats Recorder URL</span>
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(editUrl, 'edit')}
-                  className={styles.copyBtn}
-                >
-                  {copiedKey === 'edit' ? '✓ Copied' : 'Copy'}
-                </button>
-              </div>
-              <span className={styles.linkValue}>{editUrl}</span>
-            </div>
-          </div>
-        </div>
+        <EntityReportsLinksCard
+          title="Reports & Sharing"
+          shareConfig={{
+            pageId: reportSlug,
+            pageType: 'event-report',
+            customTitle: `${project.eventName} — Public Report`,
+          }}
+          links={[
+            {
+              key: 'classic-report',
+              label: 'Public Classic Report',
+              description: 'Customizable LayoutV2 report with charts, KPIs, and PDF export.',
+              href: `/report/${reportSlug}`,
+              icon: 'bar_chart',
+            },
+            {
+              key: 'ai-dashboard',
+              label: 'AI Photo Dashboard',
+              description: 'Automated Fanmass AI brand/club exposure and photo analytics.',
+              href: `/interactive-report/event/${reportSlug}`,
+              icon: 'insights',
+            },
+            {
+              key: 'stats-recorder',
+              label: 'Matchday Stats Recorder',
+              description: 'Live tap-to-count stats editor for event operators.',
+              href: `/edit/${editSlug}`,
+              icon: 'edit',
+            },
+          ]}
+        />
       </div>
     </div>
   );

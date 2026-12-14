@@ -159,6 +159,7 @@ export default function ImageUploader({
         {/* Action Buttons */}
         <div className="button-group mt-2">
           <button
+            type="button"
             className="btn btn-small btn-primary"
             onClick={handleUploadClick}
             disabled={disabled || uploading}
@@ -169,6 +170,7 @@ export default function ImageUploader({
           
           {value && !disabled && (
             <button
+              type="button"
               className="btn btn-small btn-danger"
               onClick={handleDelete}
               disabled={uploading}

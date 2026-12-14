@@ -116,28 +116,33 @@ export const organizationsEntityConfig: AdminEntityConfig<OrganizationDTO> = {
     {
       id: 'organization-edit',
       label: 'Edit',
+      mobileLabel: 'Edit',
+      title: 'Open Full-Page Organization Setup & Members Editor',
       icon: 'edit',
       variant: 'secondary',
       priority: 'overflow',
       requiredCapabilities: ['edit'],
       requiredPermissions: ['superadmin'],
       execution: {
-        kind: 'modal',
-        modalKey: 'edit-organization',
+        kind: 'route',
+        getHref: (org) => `/admin/organizations/${org._id}/edit`,
+        target: '_self',
       },
     },
     {
       id: 'organization-manage-members',
       label: 'Manage Members',
       mobileLabel: 'Members',
+      title: 'Manage Member Clubs on Full-Page Organization Editor',
       icon: 'group',
       variant: 'secondary',
       priority: 'overflow',
       requiredCapabilities: ['manage-members'],
       requiredPermissions: ['superadmin'],
       execution: {
-        kind: 'modal',
-        modalKey: 'manage-members',
+        kind: 'route',
+        getHref: (org) => `/admin/organizations/${org._id}/edit`,
+        target: '_self',
       },
     },
     {
@@ -184,9 +189,24 @@ export const organizationsAdapter: AdminPageAdapter<OrganizationDTO> = {
         key: 'slug',
         label: 'Slug',
         sortable: true,
-        minWidth: '180px',
+        minWidth: '160px',
         mobile: { behavior: 'secondary' },
         render: (org) => <span className="adapter-meta-text">/{org.slug}</span>,
+      },
+      {
+        key: 'orgType',
+        label: 'Type',
+        sortable: false,
+        minWidth: '120px',
+        mobile: { behavior: 'secondary' },
+        render: (org) => {
+          const raw =
+            typeof org.metadata?.orgType === 'string' && org.metadata.orgType.trim()
+              ? org.metadata.orgType.trim()
+              : 'organization';
+          const label = raw.charAt(0).toUpperCase() + raw.slice(1);
+          return <span className="adapter-meta-text">{label}</span>;
+        },
       },
       {
         key: 'status',

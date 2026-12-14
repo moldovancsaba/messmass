@@ -292,7 +292,10 @@ export default function PhotoUploadsEditor({ projectId }: PhotoUploadsEditorProp
             {busy ? 'Uploading…' : 'Upload'}
           </button>
           <span className={styles.progress} role="status" aria-live="polite">
-            {progress}
+            {progress ||
+              (file && (!approval || !consent)
+                ? `To upload this archive: ${[!approval && 'select Approved or Declined', !consent && 'confirm consent'].filter(Boolean).join(' and ')}.`
+                : '')}
           </span>
         </div>
       </div>

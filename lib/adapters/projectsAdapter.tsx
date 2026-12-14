@@ -64,18 +64,17 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       },
     },
     {
-      id: 'project-full-edit',
-      label: 'Full Setup',
-      mobileLabel: 'Setup',
-      title: 'Open Full-Page Event Setup & Hierarchy Editor',
-      icon: 'settings',
+      id: 'project-camera',
+      label: 'Camera Setup',
+      mobileLabel: 'Camera',
+      title: 'Manage Camera Provisioning, Frame Context & Sync',
+      icon: 'photo_camera',
       variant: 'secondary',
       priority: 'overflow',
-      requiredCapabilities: ['edit'],
       requiredPermissions: ['admin'],
       execution: {
         kind: 'route',
-        getHref: (project) => `/admin/events/${project._id}/edit`,
+        getHref: (project) => `/admin/events/${project._id}/camera`,
       },
     },
     {
@@ -140,14 +139,16 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
     {
       id: 'project-edit',
       label: 'Edit',
+      mobileLabel: 'Edit',
+      title: 'Open Full-Page Event Setup & Edit Workspace',
       icon: 'edit',
       variant: 'secondary',
       priority: 'overflow',
       requiredCapabilities: ['edit'],
       requiredPermissions: ['admin'],
       execution: {
-        kind: 'modal',
-        modalKey: 'edit-project',
+        kind: 'route',
+        getHref: (project) => `/admin/events/${project._id}/edit`,
       },
     },
     {

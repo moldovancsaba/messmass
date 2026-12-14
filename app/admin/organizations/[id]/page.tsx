@@ -9,6 +9,7 @@ import MaterialIcon from '@/components/MaterialIcon';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
+import EntityReportsLinksCard from '@/components/admin/EntityReportsLinksCard';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 import LogoImage from '@/components/LogoImage';
 
@@ -158,6 +159,46 @@ export default function OrganizationDetailPage() {
           { label: 'Sanctioned Matches', value: stats.sanctionedMatchesCount, icon: 'event' },
           { label: 'Total Photos', value: stats.totalPhotos, icon: 'photo_library' },
           { label: 'Total Fans', value: stats.totalFans, icon: 'groups' },
+        ]}
+      />
+
+      <EntityReportsLinksCard
+        title="Reports & Sharing"
+        shareConfig={{
+          pageId: organization.slug || organization._id,
+          pageType: 'organization-report',
+          customTitle: `${organization.name} — Organization Report`,
+        }}
+        links={[
+          {
+            key: 'org-classic',
+            label: 'Public Organization / Sponsor Report',
+            description: 'Classic report listing all linked events and aggregate stats.',
+            href: `/organization-report/${organization.slug || organization._id}`,
+            icon: 'bar_chart',
+          },
+          {
+            key: 'org-ai',
+            label: 'AI League / Sponsor Dashboard',
+            description: 'Interactive Fanmass AI brand & audience dashboard.',
+            href: `/interactive-report/organization/${organization.slug || organization._id}`,
+            icon: 'insights',
+          },
+          {
+            key: 'org-editor',
+            label: 'Organization Report Editor',
+            description: 'Edit organization-level report content and overrides.',
+            href: `/organization-edit/${organization.slug || organization._id}`,
+            icon: 'edit',
+          },
+          {
+            key: 'org-variants',
+            label: 'Reports & Variants Workspace',
+            description: 'Create season/date variants and manage page passwords.',
+            href: `/admin/organizations/${organization._id}/reports`,
+            icon: 'view_list',
+            copyable: false,
+          },
         ]}
       />
 

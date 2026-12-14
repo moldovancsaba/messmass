@@ -32,6 +32,7 @@ export const MENU_PERMISSIONS: Record<string, UserRole[]> = {
 
   // WHAT: Entities
   'Organizations': ['superadmin'],
+  'Competitions': ['admin', 'superadmin'],
   'Events': ['user', 'admin', 'superadmin'],
   'Project Partners': ['admin', 'superadmin'],
   'Matchup Assignments': ['admin', 'superadmin'],
