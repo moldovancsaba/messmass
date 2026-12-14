@@ -95,6 +95,12 @@ export async function GET(
     }
 
     const v3OrgId = v3Organization._id.toString();
+    const v3Denied = await reportApiDenied(
+      'organization-report',
+      Array.from(new Set([v3OrgId, typeof v3Organization.slug === 'string' ? v3Organization.slug : '', id].filter(Boolean))),
+      variantSlug
+    );
+    if (v3Denied) return v3Denied;
     const ownedActivities = await V3Activity.find({ organizationId: v3OrgId }).lean();
     const ownedIds = ownedActivities.map((activity) => activity._id.toString());
 

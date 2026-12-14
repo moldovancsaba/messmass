@@ -17,10 +17,9 @@ import {
   syncClubAssetAcrossEntities,
   type CentralizedClubRegistry,
 } from '@/lib/clubLogoResolver';
+import { MASTER_ORG_ID } from '@/lib/middleware/v3/orgContext';
 
 export const runtime = 'nodejs';
-
-const MASTER_ORG_ID = '69b322e0cb8e841f95de9aa1';
 
 type OrganizationRecord = {
   _id: ObjectId;

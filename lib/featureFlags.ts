@@ -20,29 +20,14 @@
  */
 
 export const FEATURE_FLAGS = {
-  /**
-   * WHAT: Enable bcrypt password hashing for authentication
-   * WHY: Migrate from plaintext passwords to secure hashing
-   * DEFAULT: false (legacy plaintext until migration complete)
-   * ROLLBACK: Set ENABLE_BCRYPT_AUTH=false in Vercel
-   */
-  USE_BCRYPT_AUTH: process.env.ENABLE_BCRYPT_AUTH === 'true',
+  /** Permanently enabled — plaintext password fallback retired. */
+  USE_BCRYPT_AUTH: true,
 
-  /**
-   * WHAT: Enable JWT session tokens instead of Base64
-   * WHY: Migrate from unsigned tokens to cryptographically signed tokens
-   * DEFAULT: false (legacy Base64 until migration complete)
-   * ROLLBACK: Set ENABLE_JWT_SESSIONS=false in Vercel
-   */
-  USE_JWT_SESSIONS: process.env.ENABLE_JWT_SESSIONS === 'true',
+  /** Permanently enabled — unsigned Base64 session token fallback retired. */
+  USE_JWT_SESSIONS: true,
 
-  /**
-   * WHAT: Enable HTML sanitization for XSS protection
-   * WHY: Prevent XSS attacks via dangerouslySetInnerHTML
-   * DEFAULT: false (no sanitization until migration complete)
-   * ROLLBACK: Set ENABLE_HTML_SANITIZATION=false in Vercel
-   */
-  USE_SANITIZED_HTML: process.env.ENABLE_HTML_SANITIZATION === 'true',
+  /** Permanently enabled — unsanitized HTML fallback retired. */
+  USE_SANITIZED_HTML: true,
 
   /* USE_SAFE_FORMULA_PARSER was removed on 2026-09-16 (F-014, messmass#389).
    * It documented "ROLLBACK: Set ENABLE_SAFE_FORMULA_PARSER=false in Vercel",

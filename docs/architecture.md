@@ -146,16 +146,16 @@ it drifts. Do not edit between the markers.
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 101 | `app/**/page.tsx` |
-| **API routes** | 269 | `app/api/**/route.ts` |
+| **API routes** | 267 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 133 | 185 |
-| `lib/mongodb.ts` | 115 | 112 |
-| `lib/logger.ts` | 108 | 392 |
+| `lib/config.ts` | 131 | 185 |
+| `lib/mongodb.ts` | 113 | 112 |
+| `lib/logger.ts` | 106 | 392 |
 | `lib/apiGuards.ts` | 105 | 433 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/db.ts` | 60 | 17 |
@@ -1132,7 +1132,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (269)
+### API routes (267)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1179,10 +1179,8 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/organizations/[id]` | GET, PUT, PATCH, DELETE | `getAdminUser` |
 | `/api/admin/organizations/[id]/members` | GET, PUT | `getAdminUser` |
 | `/api/admin/partners` | GET | `requireSession` |
-| `/api/admin/permissions` | GET, POST, DELETE | — |
 | `/api/admin/project-partners` | GET, PUT | `getAdminUser, requireAdmin, requireSession` |
 | `/api/admin/project-partners/auto-suggest` | POST | `requireSession` |
-| `/api/admin/projects/[id]` | DELETE | — |
 | `/api/admin/register` | POST | — |
 | `/api/admin/report-preview` | GET | `requireAdmin` |
 | `/api/admin/reports-directory` | GET | `requireAdmin` |
@@ -1400,8 +1398,8 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/drive-folders` | GET, POST | `getAdminUser` |
-| `/api/drive-folders/[linkId]` | PATCH, DELETE | `getAdminUser` |
+| `/api/drive-folders` | GET, POST | `getAdminUser, requireAdmin` |
+| `/api/drive-folders/[linkId]` | PATCH, DELETE | `getAdminUser, requireAdmin` |
 
 #### `/api/export`
 

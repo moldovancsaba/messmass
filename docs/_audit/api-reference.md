@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (269 endpoints, including the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (267 endpoints, including the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 269 of 269 routes documented, enforced by
+Coverage: 267 of 267 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -70,10 +70,8 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/organizations/[id] | GET, PUT, PATCH, DELETE | getAdminUser | PUT/PATCH `{name,metadata,…}` | `{success,organization}` | update/delete `organizations`; detaches `partners` on delete |
 | /api/admin/organizations | GET, POST | getAdminUser | POST `{name,…}` | `{success,organizations[]/organization}` | inserts `organizations` |
 | /api/admin/partners | GET | requireSession | — | `{success,partners[]}` (name + reportTemplateId) | reads `partners` |
-| /api/admin/permissions | GET, POST, DELETE | SSO bearer (validated via SSO `/api/validate`) | POST `{userId,projectId,role,…}`; DELETE `?projectId&userId` | `{success,…}` | writes `project_permissions`, `audit_logs` |
 | /api/admin/project-partners/auto-suggest | POST | requireSession | — | `{success,updated}` | matches partners to projects by hashtag, updates `projects` |
 | /api/admin/project-partners | GET, PUT | requireAdmin (both methods) | PUT `{projectId,partnerIds…}` | `{success,…}` | PUT updates `projects` partner links |
-| /api/admin/projects/[id] | DELETE | SSO bearer | path id | `{success}` | deletes from `projects`, inserts `audit_logs` |
 | /api/admin/register | POST | none (public-by-design) | — | **410 Gone** (SSO-only) | none |
 | /api/admin/report-preview | GET | requireAdmin | `?templateId` | `{templates[],styles[]}` or `{report}` | reads `report_templates`, `report_styles`, `data_blocks`, `chart_configurations` (preview only, writes nothing) |
 | /api/admin/sync-events-to-camera | GET | getAdminUser | — | `{success,synced}` | reads `projects`; outbound POSTs to camera internal API |
@@ -409,10 +407,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **232** |
+| Fully guarded (every method) | **230** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
-| **Total** | **269** |
+| **Total** | **267** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first
@@ -480,6 +478,6 @@ protected data via `requirePageAccess` — not by these.
 
 - `/api/admin/project-partners`: marker said getAdminUser, but the function was imported and never called — both methods were unauthenticated. Since fixed: both are requireAdmin.
 - `/api/content-assets`: marker said getAdminUser, but only POST called it; PUT and DELETE were unauthenticated. Since fixed: POST/PUT/DELETE are requireSession.
-- `/api/admin/permissions`, `/api/admin/projects/[id]`: marker scan shows none/getAdminUser, but these actually validate an SSO bearer token against the SSO service — they are guarded. (`/api/admin/projects` and `/api/admin/users` were deleted in 8271614b.)
+- `/api/admin/permissions` and `/api/admin/projects/[id]` (retired stale-SSO routes) were deleted alongside `/api/admin/projects` and `/api/admin/users`.
 - `/api/report-templates` and all `/api/v3/*` routes: guarded via `withOrgContext`/`validateOrganizationAccess` wrappers (both call getAdminUser), which marker scans that look for direct calls can miss.
 - `/api/admin/filter-style`, `/api/admin/hashtag-style`, `/api/admin/ui-settings`, `/api/data-blocks`, `/api/filter-slug`, `/api/partners/upload-logo`, `/api/partners/[id]/google-sheet/*`: guarded by `requireSession` (marker list did not track that guard). The first four have since moved to `requireAdmin` (#400).

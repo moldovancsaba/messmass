@@ -3,12 +3,12 @@ describe('sanitizeHTML feature flag', () => {
     jest.resetModules();
   });
 
-  test('returns input unchanged when ENABLE_HTML_SANITIZATION is false', async () => {
+  test('always strips scripts even if ENABLE_HTML_SANITIZATION is false (permanently enabled)', async () => {
     process.env.ENABLE_HTML_SANITIZATION = 'false';
     const { sanitizeHTML } = await import('../lib/sanitize');
 
     const dirty = '<p>Safe</p><script>alert(1)</script>';
-    expect(sanitizeHTML(dirty)).toBe(dirty);
+    expect(sanitizeHTML(dirty)).toBe('<p>Safe</p>');
   });
 
   test('removes scripts and event handlers when ENABLE_HTML_SANITIZATION is true (server fallback)', async () => {
