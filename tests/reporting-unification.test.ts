@@ -51,4 +51,9 @@ describe('Reporting Unification (Waves A, B & C)', () => {
     expect(src).toContain('resolveCompetitionReportScope');
     expect(src).toContain('FanmassDashboardPage');
   });
+
+  it('resolveOrganizationReportScope matches multi-org organizationIds for federations and leagues', () => {
+    const src = readRepoFile('lib/reportVariants.ts');
+    expect(src).toContain('organizationIds: { $in: relatedOrgIdValues }');
+  });
 });

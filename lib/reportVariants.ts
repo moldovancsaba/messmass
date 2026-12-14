@@ -616,11 +616,16 @@ export async function resolveOrganizationReportScope(
     .toArray();
 
   const partnerIds = assignedPartners.map((p) => p._id);
+  const relatedOrgIdValues: Array<ObjectId | string> = [
+    ...relatedOrgIds,
+    ...relatedOrgIds.map((oid) => oid.toString()),
+  ];
   const matchConditions: any[] =
     orgType === 'sponsor'
       ? await buildSponsorProjectMatchConditions(db, organization)
       : [
           { organizationId: { $in: relatedOrgIds } },
+          { organizationIds: { $in: relatedOrgIdValues } },
           { federationOrganizationId: orgId },
         ];
 
