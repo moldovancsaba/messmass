@@ -78,16 +78,32 @@ interface SourceCounts {
 
 interface FanmassWorkerStatus {
   status: string;
+  currentPhase?: string | null;
   readerVersion: number;
   deployedSha: string | null;
+  cameraRereadLeft?: number | null;
+  vegasLeft?: number | null;
   uploadsLeft: number;
   cameraQueueWaiting: number;
   folderLeft: number | null;
   notReadable: number;
   activeJobs: number;
   reanalysisEventsCount: number;
+  completedSinceStart?: number;
+  lastPhoto?: string | null;
+  lastPhotoAt?: string | null;
   updatedAt: string | null;
 }
+
+const PHASE_LABELS: Record<string, string> = {
+  camera_reread: 'Phase 1/4: Camera reread',
+  vegas_reread: 'Phase 2/4: Mr Vegas Darts reread',
+  uploads_reread: 'Phase 3/4: Uploads reread',
+  folder_reread: 'Phase 4/4: Folder library reread',
+  event_reanalysis: 'Event full reanalysis',
+  live_jobs: 'Live queue processing',
+  idle: 'Idle',
+};
 
 interface ResponseData {
   events: AiPhotoEvent[];
@@ -193,7 +209,7 @@ export default function AiAnalyticsView() {
         title="Live Fanmass Worker & Rescan Status"
         subtitle={
           workerStatus
-            ? `${workerOnline ? '🟢 Online' : '🟡 Last heartbeat > 15m ago'} · People Reader v${workerStatus.readerVersion}${workerStatus.deployedSha ? ` · ${workerStatus.deployedSha.slice(0, 7)}` : ''} · Updated ${formatDate(workerStatus.updatedAt)}`
+            ? `${workerOnline ? '🟢 Online' : '🟡 Last heartbeat > 15m ago'}${workerStatus.currentPhase ? ` · ${PHASE_LABELS[workerStatus.currentPhase] || workerStatus.currentPhase}` : ''} · People Reader v${workerStatus.readerVersion}${workerStatus.deployedSha ? ` · ${workerStatus.deployedSha.slice(0, 7)}` : ''} · Updated ${formatDate(workerStatus.updatedAt)}`
             : 'Waiting for first heartbeat from the local Fanmass worker.'
         }
         actions={
@@ -203,14 +219,23 @@ export default function AiAnalyticsView() {
         }
       >
         {workerStatus ? (
-          <dl className={styles.eventMetrics}>
-            <div><dt>Uploads left (v{workerStatus.readerVersion} reread)</dt><dd>{workerStatus.uploadsLeft.toLocaleString()}</dd></div>
-            <div><dt>Camera queue waiting</dt><dd>{workerStatus.cameraQueueWaiting.toLocaleString()}</dd></div>
-            <div><dt>Folder queue left</dt><dd>{workerStatus.folderLeft === null ? 'Idle / checking' : workerStatus.folderLeft.toLocaleString()}</dd></div>
-            <div><dt>Event reanalyses queued</dt><dd>{workerStatus.reanalysisEventsCount.toLocaleString()}</dd></div>
-            <div><dt>Active analysis jobs</dt><dd>{workerStatus.activeJobs.toLocaleString()}</dd></div>
-            <div><dt>Unreadable / skipped</dt><dd>{workerStatus.notReadable.toLocaleString()}</dd></div>
-          </dl>
+          <>
+            <dl className={styles.eventMetrics}>
+              <div><dt>Camera reread left (1st)</dt><dd>{workerStatus.cameraRereadLeft === null || workerStatus.cameraRereadLeft === undefined ? '—' : workerStatus.cameraRereadLeft.toLocaleString()}</dd></div>
+              <div><dt>Vegas reread left (2nd)</dt><dd>{workerStatus.vegasLeft === null || workerStatus.vegasLeft === undefined ? '—' : workerStatus.vegasLeft.toLocaleString()}</dd></div>
+              <div><dt>Uploads left (3rd)</dt><dd>{workerStatus.uploadsLeft.toLocaleString()}</dd></div>
+              <div><dt>Folder queue left (4th)</dt><dd>{workerStatus.folderLeft === null ? 'Queued after uploads' : workerStatus.folderLeft.toLocaleString()}</dd></div>
+              <div><dt>Completed this run</dt><dd>{(workerStatus.completedSinceStart ?? 0).toLocaleString()}</dd></div>
+              <div><dt>Live Camera / jobs waiting</dt><dd>{(workerStatus.cameraQueueWaiting + workerStatus.activeJobs).toLocaleString()}</dd></div>
+              <div><dt>Unreadable / skipped</dt><dd>{workerStatus.notReadable.toLocaleString()}</dd></div>
+            </dl>
+            {workerStatus.lastPhoto && (
+              <p className={styles.eventDate}>
+                Last completed photo: <code>{workerStatus.lastPhoto}</code>
+                {workerStatus.lastPhotoAt ? ` (${formatDate(workerStatus.lastPhotoAt)})` : ''}
+              </p>
+            )}
+          </>
         ) : (
           <p className={styles.eventDate}>
             The Fanmass worker pushes its queue state automatically every cycle. Click Refresh in a minute to view live counts.

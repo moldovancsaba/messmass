@@ -36,14 +36,20 @@ export async function POST(request: NextRequest) {
     const now = new Date().toISOString();
     const doc = {
       status: typeof body.status === 'string' && body.status.trim() ? body.status.trim().slice(0, 40) : 'running',
+      currentPhase: typeof body.currentPhase === 'string' && body.currentPhase.trim() ? body.currentPhase.trim().slice(0, 40) : null,
       readerVersion: nonNegInt(body.readerVersion),
       deployedSha: typeof body.deployedSha === 'string' ? body.deployedSha.trim().slice(0, 64) : null,
+      cameraRereadLeft: body.cameraRereadLeft === null || body.cameraRereadLeft === undefined ? null : nonNegInt(body.cameraRereadLeft),
+      vegasLeft: body.vegasLeft === null || body.vegasLeft === undefined ? null : nonNegInt(body.vegasLeft),
       uploadsLeft: nonNegInt(body.uploadsLeft),
       cameraQueueWaiting: nonNegInt(body.cameraQueueWaiting),
       folderLeft: body.folderLeft === null || body.folderLeft === undefined ? null : nonNegInt(body.folderLeft),
       notReadable: nonNegInt(body.notReadable),
       activeJobs: nonNegInt(body.activeJobs),
       reanalysisEventsCount: nonNegInt(body.reanalysisEventsCount),
+      completedSinceStart: nonNegInt(body.completedSinceStart),
+      lastPhoto: typeof body.lastPhoto === 'string' && body.lastPhoto.trim() ? body.lastPhoto.trim().slice(0, 160) : null,
+      lastPhotoAt: typeof body.lastPhotoAt === 'string' && body.lastPhotoAt.trim() ? body.lastPhotoAt.trim().slice(0, 64) : null,
       updatedAt: typeof body.updatedAt === 'string' && body.updatedAt.trim() ? body.updatedAt.trim() : now,
       receivedAt: now,
     };

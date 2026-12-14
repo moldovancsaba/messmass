@@ -55,14 +55,20 @@ export interface AiPhotoEventRow {
 
 export interface FanmassWorkerStatusSummary {
   status: string;
+  currentPhase: string | null;
   readerVersion: number;
   deployedSha: string | null;
+  cameraRereadLeft: number | null;
+  vegasLeft: number | null;
   uploadsLeft: number;
   cameraQueueWaiting: number;
   folderLeft: number | null;
   notReadable: number;
   activeJobs: number;
   reanalysisEventsCount: number;
+  completedSinceStart: number;
+  lastPhoto: string | null;
+  lastPhotoAt: string | null;
   updatedAt: string | null;
 }
 
@@ -370,14 +376,20 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
   const workerStatus: FanmassWorkerStatusSummary | null = workerStatusDoc
     ? {
         status: String(workerStatusDoc.status || 'running'),
+        currentPhase: typeof workerStatusDoc.currentPhase === 'string' ? workerStatusDoc.currentPhase : null,
         readerVersion: finiteNumber(workerStatusDoc.readerVersion),
         deployedSha: typeof workerStatusDoc.deployedSha === 'string' ? workerStatusDoc.deployedSha : null,
+        cameraRereadLeft: typeof workerStatusDoc.cameraRereadLeft === 'number' ? finiteNumber(workerStatusDoc.cameraRereadLeft) : null,
+        vegasLeft: typeof workerStatusDoc.vegasLeft === 'number' ? finiteNumber(workerStatusDoc.vegasLeft) : null,
         uploadsLeft: finiteNumber(workerStatusDoc.uploadsLeft),
         cameraQueueWaiting: finiteNumber(workerStatusDoc.cameraQueueWaiting),
         folderLeft: typeof workerStatusDoc.folderLeft === 'number' ? finiteNumber(workerStatusDoc.folderLeft) : null,
         notReadable: finiteNumber(workerStatusDoc.notReadable),
         activeJobs: finiteNumber(workerStatusDoc.activeJobs),
         reanalysisEventsCount: finiteNumber(workerStatusDoc.reanalysisEventsCount),
+        completedSinceStart: finiteNumber(workerStatusDoc.completedSinceStart),
+        lastPhoto: typeof workerStatusDoc.lastPhoto === 'string' ? workerStatusDoc.lastPhoto : null,
+        lastPhotoAt: typeof workerStatusDoc.lastPhotoAt === 'string' ? workerStatusDoc.lastPhotoAt : null,
         updatedAt: typeof workerStatusDoc.updatedAt === 'string' ? workerStatusDoc.updatedAt : null,
       }
     : null;
