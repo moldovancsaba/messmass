@@ -43,7 +43,7 @@ export const maxDuration = 60;
 // resolves to a real, correctly-rendered page. '/filter/' is the one users actually
 // reach; it was missing here entirely until this was caught by testing the export
 // button on that page specifically, not just /report/.
-const ALLOWED_PATH_PREFIXES = ['/report/', '/hashtag/', '/filter/', '/partner-report/', '/organization-report/', '/competition-report/'];
+const ALLOWED_PATH_PREFIXES = ['/report/', '/hashtag/', '/filter/', '/partner-report/', '/organization-report/', '/competition-report/', '/interactive-report/'];
 
 function validatePath(path: string): string | null {
   if (!path.startsWith('/') || path.startsWith('//')) return null;
@@ -207,7 +207,7 @@ export async function GET(request: NextRequest) {
     // WHAT: #report-content only mounts once the page's own `loading` state flips
     // false (app/report/[slug]/page.tsx) — the app's own existing readiness contract,
     // not a new one invented for this route.
-    await page.waitForSelector('#report-content', { timeout: 30000 });
+    await page.waitForSelector('#report-content, [data-report-ready="true"]', { timeout: 30000 });
 
     // WHAT: Best-effort settle for anything that started loading after that mount
     // point (e.g. an image fetched only once real content renders).
@@ -229,7 +229,7 @@ export async function GET(request: NextRequest) {
     await page
       .waitForFunction(
         () => {
-          const imgs = Array.from(document.querySelectorAll('#report-content img'));
+          const imgs = Array.from(document.querySelectorAll('#report-content img, [data-report-ready="true"] img'));
           return imgs.every((img) => (img as HTMLImageElement).complete);
         },
         { timeout: 12000, polling: 200 }

@@ -134,6 +134,10 @@ const nextConfig = {
         source: '/report/event/:id*',
         destination: '/interactive-report/event/:id*',
       },
+      {
+        source: '/report/competition/:slug*',
+        destination: '/interactive-report/competition/:slug*',
+      },
     ];
   },
   // WHAT: Aggressive cache-busting headers for HTML and assets

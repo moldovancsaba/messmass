@@ -64,12 +64,15 @@ describe('the header has no catch-all map link', () => {
       <InteractiveReportHeader
         activeTab="overview"
         onTabChange={() => undefined}
+        onExportPDF={() => undefined}
+        onExportCSV={() => undefined}
         data={{ scope, partner: { name: 'Club', viewSlug: 'view-p1' }, summary: summary(), matches: [], vision: null } as never}
       />,
     );
     expect(html).not.toMatch(/href="\/interactive-report\/[^"]*\/map"/);
     expect(html).not.toContain('Territory Map');
     expect(html.indexOf('Share Report')).toBeGreaterThan(-1);
-    expect(html.indexOf('Share Report')).toBeLessThan(html.indexOf('Print / PDF'));
+    expect(html.indexOf('Share Report')).toBeLessThan(html.indexOf('Export CSV'));
+    expect(html.indexOf('Export CSV')).toBeLessThan(html.indexOf('Export PDF'));
   });
 });

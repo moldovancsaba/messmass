@@ -62,6 +62,7 @@ export async function GET(
       partner2: project.partner2 || null, // Include partner 2 data (away team)
       styleIdEnhanced: (project as any).styleIdEnhanced ? (project as any).styleIdEnhanced.toString() : null, // Page style for report
       reportTemplateId: (project as any).reportTemplateId ? (project as any).reportTemplateId.toString() : null, // Report template
+      shareAiReport: Boolean((project as any).shareAiReport),
       // Names only (no reasons): figures marked unverified are never compared (report layout audit phase 4)
       unverifiedStatKeys: Object.keys((project as any).unverifiedStats || {}),
       createdAt: project.createdAt,

@@ -11,6 +11,7 @@ import { resolveSportIcon } from '@/lib/sportIcons';
 import styles from './interactive-report.module.css';
 import { mappedVenues } from './TerritoryMapCanvas';
 import LogoImage from '@/components/LogoImage';
+import { copyTextToClipboard } from '@/lib/clipboard';
 
 interface InteractiveReportHeaderProps {
   data: InteractiveReportData;
@@ -18,9 +19,20 @@ interface InteractiveReportHeaderProps {
   onTabChange: (tab: DashboardTab) => void;
   /** The Fanmass report: Fanmass header figures and tabs only (InteractiveReportDashboard). */
   fanmass?: HashtagReport;
+  onExportPDF?: () => void;
+  onExportCSV?: () => void;
+  isExportingPDF?: boolean;
 }
 
-export default function InteractiveReportHeader({ data, activeTab, onTabChange, fanmass }: InteractiveReportHeaderProps) {
+export default function InteractiveReportHeader({
+  data,
+  activeTab,
+  onTabChange,
+  fanmass,
+  onExportPDF,
+  onExportCSV,
+  isExportingPDF = false,
+}: InteractiveReportHeaderProps) {
   const [copied, setCopied] = useState(false);
   const { summary, partner, scope } = data;
 
@@ -54,11 +66,13 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
   // the map is reached through the typed report's Territory tab.
   const emoji = scope?.emoji || partner.emoji;
 
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      const ok = await copyTextToClipboard(window.location.href);
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
     }
   };
 
@@ -151,14 +165,26 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
             )}
           </div>
 
-          {/* Quick Action Buttons */}
-          <div className={styles.actionsGroup}>
-            <button onClick={handleCopyLink} className={styles.shareActionBtn}>
+          {/* Quick Action Buttons — unified with Classic Report exports (server PDF + CSV + safe clipboard share) */}
+          <div className={styles.actionsGroup} data-print-hide="true">
+            <button type="button" onClick={() => void handleCopyLink()} className={styles.shareActionBtn}>
               🔗 {copied ? 'Copied Link!' : 'Share Report'}
             </button>
-            <button onClick={() => window.print()} className={styles.printActionBtn}>
-              🖨️ Print / PDF
-            </button>
+            {onExportCSV && (
+              <button type="button" onClick={onExportCSV} className={styles.printActionBtn}>
+                📊 Export CSV
+              </button>
+            )}
+            {onExportPDF && (
+              <button
+                type="button"
+                onClick={onExportPDF}
+                disabled={isExportingPDF}
+                className={styles.printActionBtn}
+              >
+                {isExportingPDF ? '⏳ Exporting...' : '📄 Export PDF'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -329,7 +355,7 @@ export default function InteractiveReportHeader({ data, activeTab, onTabChange, 
       </div>
 
       {/* Navigation Tab Pills */}
-      <nav className={styles.tabNav} role="tablist" aria-label="Report sections">
+      <nav className={styles.tabNav} role="tablist" aria-label="Report sections" data-print-hide="true">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (

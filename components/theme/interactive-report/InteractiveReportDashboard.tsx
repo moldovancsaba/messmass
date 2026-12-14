@@ -14,6 +14,8 @@ import { getReportSlug } from './reportSlug';
 import HashtagReportView from '@/components/hashtagReport/HashtagReportView';
 import type { HashtagReport } from '@/lib/hashtagReport/types';
 import { getContrastTextHex, resolvePartnerTheme } from '@/lib/theme/interactiveReportPalette';
+import { exportReportToPDF } from '@/lib/export/pdf';
+import { exportInteractiveReportToCSV } from '@/lib/export/csv';
 import styles from './interactive-report.module.css';
 
 interface InteractiveReportDashboardProps {
@@ -31,6 +33,7 @@ export default function InteractiveReportDashboard({ initialData, fanmass }: Int
   const [activeTab, setActiveTab] = useState<DashboardTab>(fanmass && !initialData.vision ? 'figures' : 'overview');
   const [selectedPeriodId, setSelectedPeriodId] = useState<string | null>(null);
   const [selectedMatch, setSelectedMatch] = useState<MatchItem | null>(null);
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
 
   // Slug the report routes understand (hashtag-<name>, event-<slug>, partner slug)
   const reportSlug = getReportSlug(data);
@@ -114,14 +117,35 @@ export default function InteractiveReportDashboard({ initialData, fanmass }: Int
     '--report-gender-female': partnerTheme.genderFemale,
   } as React.CSSProperties;
 
+  const handleExportPDF = async () => {
+    if (isExportingPDF || typeof window === 'undefined') return;
+    setIsExportingPDF(true);
+    try {
+      const safeName = (scopeName || reportSlug || 'ai-report').replace(/[^a-zA-Z0-9]/g, '_');
+      await exportReportToPDF({
+        pathAndQuery: window.location.pathname + window.location.search,
+        filename: `${safeName}_ai_report`,
+      });
+    } finally {
+      setIsExportingPDF(false);
+    }
+  };
+
+  const handleExportCSV = () => {
+    exportInteractiveReportToCSV(data, fanmass);
+  };
+
   return (
     /* eslint-disable-next-line react/forbid-dom-props */
-    <div className={styles.pageContainer} style={themeVars}>
+    <div id="report-content" data-report-ready="true" className={styles.pageContainer} style={themeVars}>
       {/* Client Header & Navigation */}
       <InteractiveReportHeader
         data={data}
         fanmass={fanmass}
         activeTab={activeTab}
+        onExportPDF={() => void handleExportPDF()}
+        onExportCSV={handleExportCSV}
+        isExportingPDF={isExportingPDF}
         onTabChange={(tab) => {
           setActiveTab(tab);
           setSelectedMatch(null);

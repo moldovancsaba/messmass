@@ -165,6 +165,8 @@ export default function PagePasswordLogin({
         return 'Partner Report';
       case 'organization-report':
         return 'Organization Report';
+      case 'competition-report':
+        return 'Competition Report';
       case 'global-report':
         return 'Global Report';
       case 'edit':

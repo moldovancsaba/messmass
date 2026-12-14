@@ -11,17 +11,20 @@ import { isUuidV4, resolvePartnerIdentifier } from './partnerIdentifier';
  * Page password types and interfaces for {messmass} authentication system
  */
 
-export type PageType =
-  | 'event-report'
-  | 'partner-report'
-  | 'organization-report'
-  | 'competition-report'
-  | 'edit'
-  | 'partner-edit'
-  | 'organization-edit'
-  | 'filter'
-  | 'hashtag'
-  | 'global-report';
+export const ALLOWED_PAGE_TYPES = [
+  'event-report',
+  'partner-report',
+  'organization-report',
+  'competition-report',
+  'edit',
+  'partner-edit',
+  'organization-edit',
+  'filter',
+  'hashtag',
+  'global-report',
+] as const;
+
+export type PageType = (typeof ALLOWED_PAGE_TYPES)[number];
 
 export interface PagePassword {
   _id?: string;

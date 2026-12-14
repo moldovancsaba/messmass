@@ -146,6 +146,7 @@ export async function GET(
           name: organization.name,
           slug: organization.slug,
           status: organization.status || 'active',
+          shareAiReport: Boolean((organization as Record<string, unknown>).shareAiReport ?? (mergedMetadata as Record<string, unknown>)?.shareAiReport),
           metadata: mergedMetadata,
           createdAt: organization.createdAt || new Date().toISOString(),
           updatedAt: organization.updatedAt || new Date().toISOString(),

@@ -11,6 +11,8 @@ import ReportContent from '@/app/report/[slug]/ReportContent';
 import UnifiedProjectsSection from '@/components/UnifiedProjectsSection';
 import { ReportCalculator } from '@/lib/report-calculator';
 import { exportReportToPDF } from '@/lib/export/pdf';
+import { exportReportToCSV } from '@/lib/export/csv';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 import { useReportStyle } from '@/hooks/useReportStyle';
 import PagePasswordLogin, { clearAuthentication } from '@/components/PagePasswordLogin';
 import type { PageType } from '@/lib/pagePassword';
@@ -276,19 +278,26 @@ export default function FilterReportPage() {
     });
   };
 
+  const handleCSVExport = () => {
+    exportReportToCSV(
+      {
+        eventName: reportData.project.eventName,
+        eventDate: reportData.project.dateRange.newest,
+      },
+      reportData.project.stats as any,
+      chartResults
+    );
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.container}>
-        {/* Interactive Dashboard Direct Switch */}
-        <div className={styles.interactiveSwitchBar}>
-          <a
-            href={`/interactive-report/filter/${encodeURIComponent(filterSlug)}${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`}
-            className={styles.interactiveSwitchBtn}
-            title="Open real-time interactive dashboard for this filter"
-          >
-            ⚡ Open Interactive Dashboard ➔
-          </a>
-        </div>
+        <ReportModeSwitcher
+          activeMode="classic"
+          classicHref={`/filter/${encodeURIComponent(filterSlug)}${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`}
+          aiHref={`/interactive-report/filter/${encodeURIComponent(filterSlug)}${variant ? `?variant=${encodeURIComponent(variant)}` : ''}`}
+          showModeSwitcher={false}
+        />
 
         {/* Hero Section - REUSED from event reports */}
         {/* WHAT: id="report-hero"/"report-content" match app/report/[slug]/page.tsx's
@@ -305,6 +314,7 @@ export default function FilterReportPage() {
             customSubtitle={(reportData as any).reportVariant ? `${(reportData as any).reportVariant.name} · ${(reportData as any).reportVariant.period?.label || 'All Time'}` : undefined}
             showExport={true}
             onExportPDF={handlePDFExport}
+            onExportCSV={handleCSVExport}
           />
         </div>
 

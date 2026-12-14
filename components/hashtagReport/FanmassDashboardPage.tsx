@@ -20,19 +20,24 @@ export default async function FanmassDashboardPage({
   base,
   classicHref,
   aiHref,
+  showModeSwitcher = false,
 }: {
   report: HashtagReport;
   base: InteractiveReportData | null;
   classicHref?: string | null;
   aiHref?: string | null;
+  showModeSwitcher?: boolean;
 }) {
   const db = (await clientPromise).db(config.dbName);
   const initialData = await enrichInteractiveReportLogos(db, fanmassDashboardData(base, report));
   return (
     <main className={styles.pageMain}>
-      {classicHref && (
-        <ReportModeSwitcher activeMode="ai" classicHref={classicHref} aiHref={aiHref || '#'} />
-      )}
+      <ReportModeSwitcher
+        activeMode="ai"
+        classicHref={classicHref}
+        aiHref={aiHref}
+        showModeSwitcher={showModeSwitcher}
+      />
       <InteractiveReportDashboard initialData={initialData} fanmass={report} />
     </main>
   );

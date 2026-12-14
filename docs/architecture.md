@@ -165,7 +165,7 @@ largest, and the ones to read first:
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
-| `components/theme/interactive-report/types.ts` | 23 | 271 |
+| `components/theme/interactive-report/types.ts` | 24 | 271 |
 | `lib/pageAccess.ts` | 22 | 542 |
 | `components/LogoImage.tsx` | 21 | 36 |
 

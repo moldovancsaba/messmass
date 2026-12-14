@@ -7,6 +7,8 @@
 import { isEuroChart } from '@/lib/reportChartRules';
 import type { ChartResult } from '@/lib/report-calculator';
 import type { ProjectStats } from '@/lib/report-calculator';
+import type { InteractiveReportData } from '@/components/theme/interactive-report/types';
+import type { HashtagReport } from '@/lib/hashtagReport/types';
 import { hasValidChartData } from './chartValidation';
 
 /**
@@ -322,4 +324,127 @@ export function isCSVExportReady(
   chartResults?: Map<string, ChartResult> | null
 ): boolean {
   return !!(project && stats && chartResults);
+}
+
+/**
+ * WHAT: Unified CSV export for Interactive / AI Reports (same RFC-4180 structure & download flow as Classic CSV).
+ */
+export function exportInteractiveReportToCSV(
+  data: InteractiveReportData,
+  fanmass?: HashtagReport,
+  filename?: string
+): void {
+  const rows: string[][] = [['Section', 'Metric', 'Value']];
+  const reportTitle = data.scope?.name || data.partner?.name || 'AI Report';
+
+  rows.push(['Metadata', 'Report', reportTitle]);
+  rows.push(['Metadata', 'Scope', data.scope?.type || 'interactive']);
+  rows.push(['Metadata', 'Exported At', new Date().toISOString()]);
+  if (data.summary?.totalMatches) {
+    rows.push(['Metadata', 'Events Included', String(data.summary.totalMatches)]);
+  }
+
+  const vision = data.vision;
+  const photosVal = vision?.processedCount ?? (fanmass ? fanmass.measured.drive.analysed + fanmass.measured.photos.analysed : data.summary?.totalPhotos ?? 0);
+  const peopleVal = vision?.aggregates?.totalPeople ?? (fanmass ? fanmass.measured.drive.people + fanmass.measured.photos.people.measured : 0);
+
+  rows.push(['Overview', 'Photos Analyzed', String(photosVal)]);
+  rows.push(['Overview', 'People Detected', String(peopleVal)]);
+  if (photosVal > 0 && peopleVal > 0) {
+    rows.push(['Overview', 'Average People per Photo', (peopleVal / photosVal).toFixed(2)]);
+  }
+  const optInShare = fanmass?.calculated?.photoOptInShare;
+  if (optInShare && typeof optInShare.value === 'number') {
+    rows.push(['Overview', 'Photo Opt-In Share', `${Math.round(optInShare.value * 100)}%`]);
+  }
+  if (data.summary?.totalOptIns) {
+    rows.push(['Overview', 'Total Opt-Ins', String(data.summary.totalOptIns)]);
+  }
+
+  const genders = vision?.aggregates?.genders;
+  if (genders) {
+    Object.entries(genders).forEach(([k, v]) => {
+      if (typeof v === 'number' && v > 0) rows.push(['Demographics - Gender', k, String(v)]);
+    });
+  } else if (data.demographics) {
+    if (data.demographics.male > 0) rows.push(['Demographics - Gender', 'male', String(data.demographics.male)]);
+    if (data.demographics.female > 0) rows.push(['Demographics - Gender', 'female', String(data.demographics.female)]);
+  }
+
+  const ageGroups = vision?.aggregates?.ageGroups;
+  if (ageGroups) {
+    Object.entries(ageGroups).forEach(([k, v]) => {
+      if (typeof v === 'number' && v > 0) rows.push(['Demographics - Age Group', k, String(v)]);
+    });
+  } else if (data.demographics?.generations?.length) {
+    data.demographics.generations.forEach((g) => {
+      if (g.count > 0) rows.push(['Demographics - Generation', g.label, String(g.count)]);
+    });
+  }
+
+  const emotionsMap = (vision?.aggregates as Record<string, unknown> | undefined)?.emotions as Record<string, number> | undefined;
+  if (emotionsMap && typeof emotionsMap === 'object') {
+    Object.entries(emotionsMap).forEach(([k, v]) => {
+      if (typeof v === 'number' && v > 0) rows.push(['Demographics - Emotion', k, String(v)]);
+    });
+  }
+
+  const topBrands = vision?.aggregates?.topBrands || [];
+  if (topBrands.length > 0) {
+    topBrands.forEach((b) => {
+      if (b.brand && b.count > 0) rows.push(['Brands Seen', b.brand, String(b.count)]);
+    });
+  } else if (fanmass) {
+    [...fanmass.measured.drive.brands, ...fanmass.measured.photos.brands].forEach((b) => {
+      if (b.name && b.count > 0) rows.push(['Brands Seen', b.name, String(b.count)]);
+    });
+  }
+
+  const topClubs = vision?.aggregates?.topClubs || [];
+  if (topClubs.length > 0) {
+    topClubs.forEach((c) => {
+      if (c.club && c.count > 0) rows.push(['Clubs Seen', c.club, String(c.count)]);
+    });
+  } else if (fanmass) {
+    [...fanmass.measured.drive.clubs, ...fanmass.measured.photos.clubs].forEach((c) => {
+      if (c.name && c.count > 0) rows.push(['Clubs Seen', c.name, String(c.count)]);
+    });
+  }
+
+  if (Array.isArray(data.matches) && data.matches.length > 0) {
+    data.matches.forEach((m) => {
+      rows.push([
+        'Events',
+        `${m.cleanName || 'Event'} (${m.date || 'N/A'})`,
+        `submitted=${m.submitted ?? 0}; approved=${m.approved ?? 0}; hostess=${m.hostess ?? 0}`,
+      ]);
+    });
+  }
+
+  const csvContent = rows
+    .map((row) =>
+      row
+        .map((cell) => {
+          const str = String(cell ?? '');
+          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        })
+        .join(',')
+    )
+    .join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const timestamp = new Date().toISOString().split('T')[0];
+  const safeName = reportTitle.replace(/[^a-zA-Z0-9]/g, '_') || 'ai_report';
+  link.setAttribute('href', url);
+  link.setAttribute('download', filename || `${safeName}_ai_report_${timestamp}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
