@@ -146,7 +146,7 @@ it drifts. Do not edit between the markers.
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 101 | `app/**/page.tsx` |
-| **API routes** | 268 | `app/api/**/route.ts` |
+| **API routes** | 269 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -156,10 +156,10 @@ largest, and the ones to read first:
 | `lib/config.ts` | 133 | 185 |
 | `lib/mongodb.ts` | 115 | 112 |
 | `lib/logger.ts` | 108 | 392 |
-| `lib/apiGuards.ts` | 104 | 433 |
+| `lib/apiGuards.ts` | 105 | 433 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/db.ts` | 60 | 17 |
-| `lib/fanmassIntegration.ts` | 53 | 331 |
+| `lib/fanmassIntegration.ts` | 54 | 331 |
 | `lib/apiClient.ts` | 51 | 258 |
 | `components/MaterialIcon.tsx` | 46 | 119 |
 | `components/ColoredCard.tsx` | 39 | 52 |
@@ -1132,7 +1132,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (268)
+### API routes (269)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1522,6 +1522,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/integrations/fanmass/szrt-progress` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/szrt-publish` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/variables` | GET, POST | `requireFanmassIntegrationAuth` |
+| `/api/integrations/fanmass/worker-status` | GET, POST | `requireAdmin, requireFanmassIntegrationAuth` |
 | `/api/integrations/privacy/erase-camera-photo` | DELETE | — |
 
 #### `/api/interactive-report`

@@ -53,6 +53,19 @@ export interface AiPhotoEventRow {
   analysisInProgress?: { photos: number; analysed: number; uploading: number };
 }
 
+export interface FanmassWorkerStatusSummary {
+  status: string;
+  readerVersion: number;
+  deployedSha: string | null;
+  uploadsLeft: number;
+  cameraQueueWaiting: number;
+  folderLeft: number | null;
+  notReadable: number;
+  activeJobs: number;
+  reanalysisEventsCount: number;
+  updatedAt: string | null;
+}
+
 export interface AiPhotoAnalyticsTotals {
   eventsWithResults: number;
   photoResultsReceived: number;
@@ -95,6 +108,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
   partners: AiPartnerSummary[];
   organizations: AiOrganizationSummary[];
   szrtProgress: SzrtCampaignProgressSummary | null;
+  workerStatus: FanmassWorkerStatusSummary | null;
 }> {
   const db = await getDb();
   const toNumber = (input: unknown) => ({
@@ -333,7 +347,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
   }
 
   const evidenceOrigins = grouped.map((row) => `camera-${String(row._id)}`);
-  const [partnerDocs, orgDocs, evidenceSamples] = await Promise.all([
+  const [partnerDocs, orgDocs, evidenceSamples, workerStatusDoc] = await Promise.all([
     partnerIdSet.size > 0
       ? db.collection('partners')
           .find({ _id: { $in: [...partnerIdSet].map((id) => new ObjectId(id)) } }, { projection: { name: 1, emoji: 1, viewSlug: 1, organizationId: 1 } })
@@ -350,7 +364,23 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           .limit(600)
           .toArray()
       : Promise.resolve([]),
+    db.collection('szrt_vision_progress').findOne({ _id: 'fanmass_worker_status' as unknown as never }).catch(() => null),
   ]);
+
+  const workerStatus: FanmassWorkerStatusSummary | null = workerStatusDoc
+    ? {
+        status: String(workerStatusDoc.status || 'running'),
+        readerVersion: finiteNumber(workerStatusDoc.readerVersion),
+        deployedSha: typeof workerStatusDoc.deployedSha === 'string' ? workerStatusDoc.deployedSha : null,
+        uploadsLeft: finiteNumber(workerStatusDoc.uploadsLeft),
+        cameraQueueWaiting: finiteNumber(workerStatusDoc.cameraQueueWaiting),
+        folderLeft: typeof workerStatusDoc.folderLeft === 'number' ? finiteNumber(workerStatusDoc.folderLeft) : null,
+        notReadable: finiteNumber(workerStatusDoc.notReadable),
+        activeJobs: finiteNumber(workerStatusDoc.activeJobs),
+        reanalysisEventsCount: finiteNumber(workerStatusDoc.reanalysisEventsCount),
+        updatedAt: typeof workerStatusDoc.updatedAt === 'string' ? workerStatusDoc.updatedAt : null,
+      }
+    : null;
 
   const szrtProgress: SzrtCampaignProgressSummary | null = szrtDoc
     ? {
@@ -476,5 +506,6 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
     partners: [...partnerDirectoryMap.values()].sort((a, b) => (b.eventCount ?? 0) - (a.eventCount ?? 0) || a.name.localeCompare(b.name)),
     organizations: [...orgsMap.values()].sort((a, b) => a.name.localeCompare(b.name)),
     szrtProgress,
+    workerStatus,
   };
 }

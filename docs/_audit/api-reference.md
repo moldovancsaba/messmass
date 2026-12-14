@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (268 endpoints, including the live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (269 endpoints, including the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 268 of 268 routes documented, enforced by
+Coverage: 269 of 269 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -208,6 +208,7 @@ All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token)
 | /api/admin/fanmass-evidence | GET, POST | requireAdmin | GET `?status&kind&name&origin&limit&offset`; POST `{name,kind,crop,origin?,sport?,readText?,note?,box?}` | `{success,rows,total}` / `{success,row}` | lists `fanmass_evidence`; POST stores the picture in R2 and inserts a person-made sample |
 | /api/admin/fanmass-evidence/[id] | PATCH, DELETE | requireAdmin | PATCH `{action:confirm\\|reject\\|correct\\|restore,name?,kind?,note?}` | `{success,row}` / `{success}` | writes a human review onto one sample; DELETE removes only a sample a person added (409 otherwise) |
 | /api/integrations/fanmass/szrt-progress | POST | requireFanmassIntegrationAuth | `{pipeline,totalImages,processedCount,status,currentSport,lastUpdated,aggregates}` | `{success,data:{processedCount,totalImages,status}}` | replaces the figures of the `szrt_vision_progress` document `szrt_progress`; clears old per-image text; never writes `publishApproved` |
+| /api/integrations/fanmass/worker-status | GET, POST | requireAdmin (GET) / requireFanmassIntegrationAuth (POST) | `{status,readerVersion,deployedSha,uploadsLeft,cameraQueueWaiting,folderLeft,notReadable,activeJobs,reanalysisEventsCount,updatedAt}` | `{success,workerStatus}` / `{success,data}` | stores and serves live Fanmass worker & people-reread queue status in `szrt_vision_progress` (`fanmass_worker_status`) |
 | /api/integrations/fanmass/szrt-publish | POST | requireFanmassIntegrationAuth | `{approved,approvedBy,note?}` | `{success,data:{publishApproved,publishApprovedBy,publishApprovedAt,processedCount,invalidatedScopes}}` | sets `publishApproved` on `szrt_progress` and records who and when; drops cached SZRT report snapshots; 409 before figures were delivered |
 | /api/integrations/fanmass/events/[eventId]/context | GET | path id | 410 `EVENT_CONTEXT_RETIRED`; Camera supplies routing IDs with each photo task | none |
 | /api/integrations/fanmass/events/[eventId]/drive-folders/status | POST | status body | `{success}` | updates `drive_folder_links` status |
@@ -408,10 +409,10 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **231** |
+| Fully guarded (every method) | **232** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
-| **Total** | **268** |
+| **Total** | **269** |
 
 The previous run of this section (2026-08) listed 40 GAP routes, 21 of them
 unauthenticated writes. Those are closed: messmass#347 and #386 took the first

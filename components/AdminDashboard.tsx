@@ -38,6 +38,7 @@ interface RecentEventRow {
 export default function AdminDashboard({ user, permissions }: AdminDashboardProps) {
   const [recentEvents, setRecentEvents] = useState<RecentEventRow[]>([]);
   const [pendingProofCount, setPendingProofCount] = useState<number | null>(null);
+  const [workerLabel, setWorkerLabel] = useState<string>('Checking…');
 
   useEffect(() => {
     let active = true;
@@ -48,13 +49,24 @@ export default function AdminDashboard({ user, permissions }: AdminDashboardProp
       fetch('/api/admin/fanmass-evidence?status=needs_review&limit=1', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-    ]).then(([projRes, proofRes]) => {
+      fetch('/api/integrations/fanmass/worker-status', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([projRes, proofRes, workerRes]) => {
       if (!active) return;
       if (Array.isArray(projRes?.projects)) {
         setRecentEvents(projRes.projects.slice(0, 5));
       }
       if (typeof proofRes?.total === 'number') {
         setPendingProofCount(proofRes.total);
+      }
+      const ws = workerRes?.workerStatus;
+      if (ws) {
+        const remaining = (Number(ws.uploadsLeft) || 0) + (Number(ws.cameraQueueWaiting) || 0) + (Number(ws.folderLeft) || 0);
+        const fresh = ws.updatedAt && Date.now() - Date.parse(ws.updatedAt) < 15 * 60 * 1000;
+        setWorkerLabel(fresh ? `${remaining > 0 ? `${remaining} left` : 'Idle'}` : 'Stale');
+      } else {
+        setWorkerLabel('No heartbeat');
       }
     });
     return () => {
@@ -116,6 +128,10 @@ export default function AdminDashboard({ user, permissions }: AdminDashboardProp
               <span className={styles.queueBadge}>
                 {pendingProofCount === null ? '…' : pendingProofCount}
               </span>
+            </Link>
+            <Link href="/admin/analytics/ai" className={styles.queueItem}>
+              <span>Fanmass Worker &amp; Rescan Queue</span>
+              <span className={styles.queueBadge}>{workerLabel}</span>
             </Link>
             <Link href="/admin/quick-add" className={styles.queueItem}>
               <span>+ Quick Add Sports Match / Event</span>

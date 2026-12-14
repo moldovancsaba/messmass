@@ -76,6 +76,19 @@ interface SourceCounts {
   local_storage: number;
 }
 
+interface FanmassWorkerStatus {
+  status: string;
+  readerVersion: number;
+  deployedSha: string | null;
+  uploadsLeft: number;
+  cameraQueueWaiting: number;
+  folderLeft: number | null;
+  notReadable: number;
+  activeJobs: number;
+  reanalysisEventsCount: number;
+  updatedAt: string | null;
+}
+
 interface ResponseData {
   events: AiPhotoEvent[];
   total: number;
@@ -84,6 +97,7 @@ interface ResponseData {
   partners?: AiPartnerSummary[];
   organizations?: AiOrganizationSummary[];
   szrtProgress?: SzrtCampaignProgressSummary | null;
+  workerStatus?: FanmassWorkerStatus | null;
 }
 
 const EMPTY_TOTALS: Totals = {
@@ -169,9 +183,40 @@ export default function AiAnalyticsView() {
   const sourceCounts = data?.sourceCounts;
   const partners = data?.partners || [];
   const organizations = data?.organizations || [];
+  const workerStatus = data?.workerStatus || null;
+  const workerAgeMs = workerStatus?.updatedAt ? Date.now() - Date.parse(workerStatus.updatedAt) : Number.POSITIVE_INFINITY;
+  const workerOnline = Number.isFinite(workerAgeMs) && workerAgeMs < 15 * 60 * 1000;
 
   return (
     <div className={styles.wrapper}>
+      <AnalyticsSectionCard
+        title="Live Fanmass Worker & Rescan Status"
+        subtitle={
+          workerStatus
+            ? `${workerOnline ? '🟢 Online' : '🟡 Last heartbeat > 15m ago'} · People Reader v${workerStatus.readerVersion}${workerStatus.deployedSha ? ` · ${workerStatus.deployedSha.slice(0, 7)}` : ''} · Updated ${formatDate(workerStatus.updatedAt)}`
+            : 'Waiting for first heartbeat from the local Fanmass worker.'
+        }
+        actions={
+          <button type="button" className="btn btn-secondary" onClick={() => void load()}>
+            Refresh
+          </button>
+        }
+      >
+        {workerStatus ? (
+          <dl className={styles.eventMetrics}>
+            <div><dt>Uploads left (v{workerStatus.readerVersion} reread)</dt><dd>{workerStatus.uploadsLeft.toLocaleString()}</dd></div>
+            <div><dt>Camera queue waiting</dt><dd>{workerStatus.cameraQueueWaiting.toLocaleString()}</dd></div>
+            <div><dt>Folder queue left</dt><dd>{workerStatus.folderLeft === null ? 'Idle / checking' : workerStatus.folderLeft.toLocaleString()}</dd></div>
+            <div><dt>Event reanalyses queued</dt><dd>{workerStatus.reanalysisEventsCount.toLocaleString()}</dd></div>
+            <div><dt>Active analysis jobs</dt><dd>{workerStatus.activeJobs.toLocaleString()}</dd></div>
+            <div><dt>Unreadable / skipped</dt><dd>{workerStatus.notReadable.toLocaleString()}</dd></div>
+          </dl>
+        ) : (
+          <p className={styles.eventDate}>
+            The Fanmass worker pushes its queue state automatically every cycle. Click Refresh in a minute to view live counts.
+          </p>
+        )}
+      </AnalyticsSectionCard>
       <AnalyticsSectionCard
         title="AI Reports & Entity Navigation"
         subtitle="Jump directly to the Global AI Report, partner/organization reports, or visual proof review."
