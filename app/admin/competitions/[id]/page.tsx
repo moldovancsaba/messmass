@@ -133,6 +133,7 @@ export default function CompetitionDetailPage() {
         backLabel="Competitions"
         tabs={[
           { label: 'Overview', href: `/admin/competitions/${competition._id}`, icon: 'emoji_events' },
+          { label: 'Setup & Edit', href: `/admin/competitions/${competition._id}/edit`, icon: 'settings' },
           { label: 'Reports & Variants', href: `/admin/competitions/${competition._id}/reports`, icon: 'view_list' },
           { label: 'Public Report', href: `/competition-report/${encodeURIComponent(publicSlug)}`, icon: 'bar_chart' },
         ]}

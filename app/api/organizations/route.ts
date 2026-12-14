@@ -6,16 +6,19 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { requireSession } from '@/lib/apiGuards';
 
-export async function GET() {
+export async function GET(request: Request) {
   const __denied = await requireSession();
   if (__denied) return __denied;
 
   try {
+    const includeMigrated =
+      new URL(request.url).searchParams.get('includeMigrated') === '1';
     const client = await clientPromise;
     const db = client.db(config.dbName);
+    const query = includeMigrated ? {} : { status: { $ne: 'migrated' } };
     const orgs = await db
       .collection('organizations')
-      .find({}, { projection: { name: 1, slug: 1, logoUrl: 1, status: 1 } })
+      .find(query, { projection: { name: 1, slug: 1, logoUrl: 1, status: 1, 'metadata.orgType': 1 } })
       .sort({ name: 1 })
       .toArray();
 
@@ -27,6 +30,8 @@ export async function GET() {
         slug: o.slug,
         logoUrl: o.logoUrl || null,
         status: o.status || 'active',
+        orgType:
+          (o.metadata as { orgType?: string } | undefined)?.orgType || 'federation',
       })),
     });
   } catch (error) {

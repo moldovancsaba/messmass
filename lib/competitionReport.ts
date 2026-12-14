@@ -20,6 +20,10 @@ export interface CompetitionDoc extends Document {
   tierLevel?: number | null;
   sponsorTitle?: string | null;
   governingOrgId?: string | ObjectId | null;
+  parentCompetitionId?: string | ObjectId | null;
+  defaultSponsorIds?: Array<string | ObjectId>;
+  aliases?: string[];
+  status?: 'active' | 'archived';
   emoji?: string;
   logoUrl?: string;
   styleId?: string | ObjectId | null;
@@ -39,7 +43,7 @@ export async function findCompetitionByIdentifier(
     const byId = await col.findOne({ _id: new ObjectId(raw) });
     if (byId) return byId;
   }
-  return col.findOne({ slug: raw });
+  return col.findOne({ $or: [{ slug: raw }, { aliases: raw }] });
 }
 
 /**
@@ -92,6 +96,32 @@ export async function resolveCompetitionReportScope(
     { competitionId: competition._id },
     { competitionId: competition._id.toString() },
   ];
+
+  // If this competition is a parent series (e.g. "EHF Champions League"),
+  // include events linked to any of its gender/sub-series child competitions.
+  const compCol = db.collection<CompetitionDoc>('competitions');
+  const childCursor =
+    typeof compCol?.find === 'function'
+      ? compCol.find(
+          {
+            $or: [
+              { parentCompetitionId: competition._id },
+              { parentCompetitionId: competition._id.toString() },
+            ],
+          },
+          { projection: { _id: 1 } }
+        )
+      : null;
+  const childComps =
+    childCursor && typeof childCursor.toArray === 'function'
+      ? await childCursor.toArray()
+      : [];
+  for (const child of childComps) {
+    matchConditions.push(
+      { competitionId: child._id },
+      { competitionId: child._id.toString() }
+    );
+  }
 
   const tags = slugVariants(competition.slug || '');
   if (tags.length > 0) {

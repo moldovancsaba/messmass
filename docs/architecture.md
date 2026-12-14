@@ -145,8 +145,8 @@ it drifts. Do not edit between the markers.
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
-| **App routes (pages)** | 99 | `app/**/page.tsx` |
-| **API routes** | 266 | `app/api/**/route.ts` |
+| **App routes (pages)** | 100 | `app/**/page.tsx` |
+| **API routes** | 267 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -156,15 +156,15 @@ largest, and the ones to read first:
 | `lib/config.ts` | 132 | 185 |
 | `lib/mongodb.ts` | 114 | 112 |
 | `lib/logger.ts` | 108 | 392 |
-| `lib/apiGuards.ts` | 102 | 433 |
+| `lib/apiGuards.ts` | 103 | 433 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 58 | 17 |
+| `lib/db.ts` | 59 | 17 |
 | `lib/fanmassIntegration.ts` | 53 | 331 |
-| `lib/apiClient.ts` | 49 | 258 |
+| `lib/apiClient.ts` | 51 | 258 |
 | `components/MaterialIcon.tsx` | 43 | 119 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
-| `hooks/useAdminAuth.ts` | 26 | 65 |
+| `hooks/useAdminAuth.ts` | 27 | 65 |
 | `components/theme/interactive-report/types.ts` | 23 | 271 |
 | `components/LogoImage.tsx` | 21 | 36 |
 | `lib/report-calculator.ts` | 21 | 1023 |
@@ -1026,7 +1026,7 @@ shows up here on the next regeneration, which is the point.
 
 <!-- GENERATED:routes -->
 
-### Pages (99)
+### Pages (100)
 
 | Route | File |
 |-------|------|
@@ -1055,6 +1055,7 @@ shows up here on the next regeneration, which is the point.
 | `/admin/club-logos` | `app/admin/club-logos/page.tsx` |
 | `/admin/competitions` | `app/admin/competitions/page.tsx` |
 | `/admin/competitions/[id]` | `app/admin/competitions/[id]/page.tsx` |
+| `/admin/competitions/[id]/edit` | `app/admin/competitions/[id]/edit/page.tsx` |
 | `/admin/competitions/[id]/reports` | `app/admin/competitions/[id]/reports/page.tsx` |
 | `/admin/content-library` | `app/admin/content-library/page.tsx` |
 | `/admin/dashboard` | `app/admin/dashboard/page.tsx` |
@@ -1130,7 +1131,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (266)
+### API routes (267)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1150,7 +1151,8 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/auth` | GET | `getAdminUser` |
 | `/api/admin/clear-cache` | POST | `getAdminUser` |
 | `/api/admin/clear-cookies` | GET, POST | — |
-| `/api/admin/competitions` | GET | `requireAdmin` |
+| `/api/admin/competitions` | GET, POST | `requireAdmin` |
+| `/api/admin/competitions/[id]` | GET, PUT | `requireAdmin` |
 | `/api/admin/contact-inquiries` | GET | `getAdminUser` |
 | `/api/admin/email-selftest` | GET | `requireSession` |
 | `/api/admin/events/[id]/camera` | GET, POST | `requireAdmin` |

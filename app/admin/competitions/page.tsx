@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { apiPost } from '@/lib/apiClient';
 import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch';
 import MaterialIcon from '@/components/MaterialIcon';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
@@ -29,6 +30,34 @@ export default function AdminCompetitionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newSport, setNewSport] = useState('handball');
+  const [newDivision, setNewDivision] = useState('men');
+  const [newFormat, setNewFormat] = useState('league');
+
+  const handleCreate = async () => {
+    if (!newName.trim()) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const res = await apiPost('/api/admin/competitions', {
+        name: newName.trim(),
+        sport: newSport,
+        division: newDivision,
+        format: newFormat,
+      });
+      if (!res.success || !res.competition?._id) {
+        throw new Error(res.error || 'Failed to create competition');
+      }
+      router.push(`/admin/competitions/${res.competition._id}/edit`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create competition');
+    } finally {
+      setCreating(false);
+    }
+  };
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -94,7 +123,69 @@ export default function AdminCompetitionsPage() {
             <MaterialIcon name="emoji_events" />
             <span>Competitions ({filtered.length})</span>
           </h2>
+          <button
+            type="button"
+            onClick={() => setShowCreate((v) => !v)}
+            className={formStyles.actionLinkPrimary}
+          >
+            <MaterialIcon name={showCreate ? 'close' : 'add'} />
+            <span>{showCreate ? 'Cancel' : 'New Competition'}</span>
+          </button>
         </div>
+
+        {showCreate && (
+          <div className={formStyles.gridThree}>
+            <div className={formStyles.fieldGroup}>
+              <label className={formStyles.label}>Competition Name</label>
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. EHF Champions League Men"
+                className={formStyles.input}
+              />
+            </div>
+            <div className={formStyles.fieldGroup}>
+              <label className={formStyles.label}>Sport &amp; Division</label>
+              <div className={formStyles.inlineActions}>
+                <select value={newSport} onChange={(e) => setNewSport(e.target.value)} className={formStyles.select}>
+                  <option value="football">Football</option>
+                  <option value="handball">Handball</option>
+                  <option value="basketball">Basketball</option>
+                  <option value="ice_hockey">Ice Hockey</option>
+                  <option value="volleyball">Volleyball</option>
+                  <option value="aquatics">Aquatics</option>
+                  <option value="motorsport">Motorsport</option>
+                  <option value="other">Other</option>
+                </select>
+                <select value={newDivision} onChange={(e) => setNewDivision(e.target.value)} className={formStyles.select}>
+                  <option value="men">Men</option>
+                  <option value="women">Women</option>
+                  <option value="mixed">Mixed</option>
+                  <option value="youth_u21">U21</option>
+                  <option value="youth_u20">U20</option>
+                </select>
+                <select value={newFormat} onChange={(e) => setNewFormat(e.target.value)} className={formStyles.select}>
+                  <option value="league">League</option>
+                  <option value="cup">Cup</option>
+                  <option value="tournament">Tournament</option>
+                  <option value="qualifier">Qualifier</option>
+                </select>
+              </div>
+            </div>
+            <div className={formStyles.fieldGroup}>
+              <span className={formStyles.label}>Action</span>
+              <button
+                type="button"
+                disabled={creating || !newName.trim()}
+                onClick={handleCreate}
+                className={formStyles.actionLinkPrimary}
+              >
+                {creating ? 'Creating…' : 'Create & Configure'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {filtered.length === 0 ? (
           <div className={formStyles.emptyState}>No competitions match your search.</div>
@@ -132,6 +223,9 @@ export default function AdminCompetitionsPage() {
                       <div className={formStyles.inlineActions}>
                         <Link href={`/admin/competitions/${comp._id}`} className={formStyles.rowLink}>
                           Workspace
+                        </Link>
+                        <Link href={`/admin/competitions/${comp._id}/edit`} className={formStyles.rowLink}>
+                          Edit
                         </Link>
                         <Link href={`/admin/competitions/${comp._id}/reports`} className={formStyles.rowLink}>
                           Reports &amp; Variants

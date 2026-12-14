@@ -248,6 +248,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           backLabel="Competitions"
           tabs={[
             { label: 'Overview', href: `/admin/competitions/${id}`, icon: 'emoji_events' },
+            { label: 'Setup & Edit', href: `/admin/competitions/${id}/edit`, icon: 'settings' },
             { label: 'Reports & Variants', href: `/admin/competitions/${id}/reports`, icon: 'view_list' },
             { label: 'Public Report', href: config.reportHref(publicSlug), icon: 'bar_chart' },
           ]}

@@ -5,7 +5,7 @@ import { addDerivedMetrics } from '@/lib/projectStatsUtils';
  * The write for PUT /api/projects/[id]: only the fields the request names, each stored as the rest of the app stores it.
  * Anything not listed here is ignored, and stored numbers are touched only when the request sends `stats`.
  */
-const PLAIN = ['eventName', 'eventDate', 'location', 'description', 'viewSlug', 'editSlug', 'hashtags', 'categorizedHashtags', 'organizationIds'] as const;
+const PLAIN = ['eventName', 'eventDate', 'location', 'description', 'viewSlug', 'editSlug', 'hashtags', 'categorizedHashtags', 'organizationIds', 'roles', 'eventKind'] as const;
 
 const isEmpty = (v: unknown) => v === null || v === '' || v === 'null' || v === 'none';
 
@@ -23,6 +23,11 @@ export function buildProjectUpdate(existing: Record<string, any>, body: Record<s
   if (body.competitionType !== undefined) {
     if (isEmpty(body.competitionType)) unset('competitionType');
     else if (typeof body.competitionType === 'string') $set.competitionType = body.competitionType.trim();
+  }
+
+  if (body.competitionId !== undefined) {
+    if (isEmpty(body.competitionId)) unset('competitionId');
+    else if (ObjectId.isValid(String(body.competitionId))) $set.competitionId = new ObjectId(String(body.competitionId));
   }
 
   if (body.organizationId !== undefined) {

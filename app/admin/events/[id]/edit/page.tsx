@@ -27,6 +27,22 @@ interface OrgOption {
   _id: string;
   name: string;
   slug: string;
+  status?: string;
+  orgType?: string;
+  metadata?: { orgType?: string };
+}
+
+interface CompetitionOption {
+  _id: string;
+  name: string;
+  slug: string;
+  sport?: string | null;
+  division?: string | null;
+  format?: string | null;
+  tierLabel?: string | null;
+  sponsorTitle?: string | null;
+  governingOrgId?: string | null;
+  defaultSponsorIds?: string[];
 }
 
 interface NamedOption {
@@ -48,6 +64,7 @@ export default function EventEditPage() {
 
   const [partners, setPartners] = useState<PartnerOption[]>([]);
   const [organizations, setOrganizations] = useState<OrgOption[]>([]);
+  const [competitionsList, setCompetitionsList] = useState<CompetitionOption[]>([]);
   const [stylesList, setStylesList] = useState<NamedOption[]>([]);
   const [templatesList, setTemplatesList] = useState<NamedOption[]>([]);
 
@@ -61,6 +78,7 @@ export default function EventEditPage() {
   const [partner2Id, setPartner2Id] = useState<string | null>(null);
   const [organizationId, setOrganizationId] = useState<string>('');
   const [organizationIds, setOrganizationIds] = useState<string[]>([]);
+  const [competitionId, setCompetitionId] = useState<string>('');
   const [competitionType, setCompetitionType] = useState<string>('');
   const [sport, setSport] = useState('football');
   const [format, setFormat] = useState('league');
@@ -83,18 +101,20 @@ export default function EventEditPage() {
     setLoading(true);
     setError(null);
     try {
-      const [projRes, partnersRes, orgsRes, stylesRes, tplRes] = await Promise.all([
+      const [projRes, partnersRes, orgsRes, compsRes, stylesRes, tplRes] = await Promise.all([
         fetch(`/api/projects/${id}`, { cache: 'no-store' }),
         fetch('/api/admin/partners', { cache: 'no-store' }),
-        fetch('/api/admin/organizations', { cache: 'no-store' }),
+        fetch('/api/organizations', { cache: 'no-store' }),
+        fetch('/api/admin/competitions?includeCounts=0', { cache: 'no-store' }),
         fetch('/api/report-styles', { cache: 'no-store' }),
         fetch('/api/report-templates?includeAssociations=false', { cache: 'no-store' }),
       ]);
 
-      const [projData, partnersData, orgsData, stylesData, tplData] = await Promise.all([
+      const [projData, partnersData, orgsData, compsData, stylesData, tplData] = await Promise.all([
         projRes.json().catch(() => null),
         partnersRes.json().catch(() => null),
         orgsRes.json().catch(() => null),
+        compsRes.json().catch(() => null),
         stylesRes.json().catch(() => null),
         tplRes.json().catch(() => null),
       ]);
@@ -120,6 +140,7 @@ export default function EventEditPage() {
       setOrganizationIds(
         Array.isArray(p.organizationIds) ? p.organizationIds.map((oid: unknown) => String(oid)) : []
       );
+      setCompetitionId(p.competitionId ? String(p.competitionId) : '');
       setCompetitionType(p.competitionType || '');
       if (p.competition && typeof p.competition === 'object') {
         setSport(p.competition.sport || 'football');
@@ -137,6 +158,9 @@ export default function EventEditPage() {
 
       if (partnersData?.success) setPartners(partnersData.partners || []);
       if (orgsData?.success) setOrganizations(orgsData.organizations || []);
+      if (compsData?.success && Array.isArray(compsData.competitions)) {
+        setCompetitionsList(compsData.competitions);
+      }
       if (Array.isArray(stylesData?.styles)) setStylesList(stylesData.styles);
       if (Array.isArray(tplData?.templates)) setTemplatesList(tplData.templates);
     } catch (e) {
@@ -156,38 +180,71 @@ export default function EventEditPage() {
     }
   }, [authLoading, loadData, router, user]);
 
+  const handleSelectCompetition = (nextCompId: string) => {
+    setCompetitionId(nextCompId);
+    const chosen = competitionsList.find((c) => c._id === nextCompId);
+    if (!chosen) return;
+    if (chosen.sport) setSport(chosen.sport);
+    if (chosen.format) setFormat(chosen.format);
+    if (chosen.division) setDivision(chosen.division);
+    if (chosen.tierLabel) setTierLabel(chosen.tierLabel);
+    if (chosen.sponsorTitle) setSponsorTitle(chosen.sponsorTitle);
+    if (chosen.governingOrgId) setOrganizationId(chosen.governingOrgId);
+    if (Array.isArray(chosen.defaultSponsorIds) && chosen.defaultSponsorIds.length > 0) {
+      setOrganizationIds((prev) => Array.from(new Set([...prev, ...chosen.defaultSponsorIds!])));
+    }
+  };
+
   const toggleCoOrg = (orgId: string) => {
     setOrganizationIds((prev) =>
       prev.includes(orgId) ? prev.filter((item) => item !== orgId) : [...prev, orgId]
     );
   };
 
-  const formPayload = () => ({
-    eventName: eventName.trim(),
-    eventDate: eventDate || undefined,
-    location: location.trim(),
-    description: description.trim(),
-    viewSlug: viewSlug.trim() || undefined,
-    editSlug: editSlug.trim() || undefined,
-    partner1Id: partner1Id || null,
-    partner2Id: partner2Id || null,
-    organizationId: organizationId || null,
-    organizationIds: Array.from(new Set([...(organizationId ? [organizationId] : []), ...organizationIds])),
-    competitionType: competitionType || null,
-    competition: {
-      sport,
-      governingOrgId: organizationId || null,
-      format,
-      division,
-      tierLabel: tierLabel.trim() || null,
-      sponsorTitle: sponsorTitle.trim() || null,
-      season: season.trim() || '2025/2026',
-    },
-    styleId: styleId || null,
-    reportTemplateId: reportTemplateId || null,
-    hashtags,
-    categorizedHashtags,
-  });
+  const formPayload = () => {
+    const mergedOrgIds = Array.from(new Set([...(organizationId ? [organizationId] : []), ...organizationIds]));
+    const federationSet = new Set(
+      organizations
+        .filter((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor')
+        .map((o) => o._id)
+    );
+    const roles = mergedOrgIds
+      .filter((oid) => federationSet.has(oid))
+      .map((oid) => ({
+        organizationId: oid,
+        role: oid === organizationId ? 'organiser' : 'co_organiser',
+      }));
+
+    return {
+      eventName: eventName.trim(),
+      eventDate: eventDate || undefined,
+      location: location.trim(),
+      description: description.trim(),
+      viewSlug: viewSlug.trim() || undefined,
+      editSlug: editSlug.trim() || undefined,
+      partner1Id: partner1Id || null,
+      partner2Id: partner2Id || null,
+      organizationId: organizationId || null,
+      organizationIds: mergedOrgIds,
+      roles,
+      competitionId: competitionId || null,
+      competitionType: competitionType || null,
+      competition: {
+        ...(competitionId ? { competitionId } : {}),
+        sport,
+        governingOrgId: organizationId || null,
+        format,
+        division,
+        tierLabel: tierLabel.trim() || null,
+        sponsorTitle: sponsorTitle.trim() || null,
+        season: season.trim() || '2025/2026',
+      },
+      styleId: styleId || null,
+      reportTemplateId: reportTemplateId || null,
+      hashtags,
+      categorizedHashtags,
+    };
+  };
 
   useEffect(() => {
     if (!loading && !loaded.current) loaded.current = formPayload();
@@ -374,8 +431,28 @@ export default function EventEditPage() {
 
         <div className={formStyles.gridTwo}>
           <div className={formStyles.fieldGroup}>
+            <label htmlFor={`${baseId}-comp`} className={formStyles.label}>
+              Competition / League (Auto-fills Federation, Gender &amp; Default Sponsors)
+            </label>
+            <select
+              id={`${baseId}-comp`}
+              value={competitionId}
+              onChange={(e) => handleSelectCompetition(e.target.value)}
+              className={formStyles.select}
+            >
+              <option value="">None / Custom Competition</option>
+              {competitionsList.map((comp) => (
+                <option key={comp._id} value={comp._id}>
+                  {comp.name}
+                  {comp.division ? ` (${comp.division})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className={formStyles.fieldGroup}>
             <label htmlFor={`${baseId}-org`} className={formStyles.label}>
-              Primary Governing Federation / Organization
+              Primary Governing Federation / Body
             </label>
             <select
               id={`${baseId}-org`}
@@ -384,14 +461,18 @@ export default function EventEditPage() {
               className={formStyles.select}
             >
               <option value="">None (Standalone Partner Game)</option>
-              {organizations.map((org) => (
-                <option key={org._id} value={org._id}>
-                  {org.name}
-                </option>
-              ))}
+              {organizations
+                .filter((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor')
+                .map((org) => (
+                  <option key={org._id} value={org._id}>
+                    {org.name}
+                  </option>
+                ))}
             </select>
           </div>
+        </div>
 
+        <div className={formStyles.gridTwo}>
           <div className={formStyles.fieldGroup}>
             <label htmlFor={`${baseId}-comptype`} className={formStyles.label}>
               Competition Classification
@@ -405,10 +486,26 @@ export default function EventEditPage() {
               <option value="">Unspecified</option>
               <option value="domestic_league">Domestic League</option>
               <option value="international_club">International Club</option>
+              <option value="national_team">National Team</option>
+              <option value="domestic_cup">Domestic Cup</option>
               <option value="cup">Cup</option>
               <option value="friendly">Friendly</option>
               <option value="standalone">Standalone</option>
             </select>
+          </div>
+
+          <div className={formStyles.fieldGroup}>
+            <label htmlFor={`${baseId}-season`} className={formStyles.label}>
+              Season / Edition
+            </label>
+            <input
+              id={`${baseId}-season`}
+              type="text"
+              value={season}
+              onChange={(e) => setSeason(e.target.value)}
+              placeholder="e.g. 2026/2027, 2025/2026, or 2026"
+              className={formStyles.input}
+            />
           </div>
         </div>
 
@@ -472,7 +569,7 @@ export default function EventEditPage() {
           </div>
         </div>
 
-        <div className={formStyles.gridThree}>
+        <div className={formStyles.gridTwo}>
           <div className={formStyles.fieldGroup}>
             <label htmlFor={`${baseId}-tier`} className={formStyles.label}>
               Tier / League Label
@@ -482,55 +579,67 @@ export default function EventEditPage() {
               type="text"
               value={tierLabel}
               onChange={(e) => setTierLabel(e.target.value)}
-              placeholder="e.g. NB I, NB I. A, EHF Champions League"
+              placeholder="e.g. EHF Champions League, NB I, NB I. A"
               className={formStyles.input}
             />
           </div>
           <div className={formStyles.fieldGroup}>
             <label htmlFor={`${baseId}-sponsor`} className={formStyles.label}>
-              Title Sponsor
+              Commercial Title Sponsor Label
             </label>
             <input
               id={`${baseId}-sponsor`}
               type="text"
               value={sponsorTitle}
               onChange={(e) => setSponsorTitle(e.target.value)}
-              placeholder="e.g. Tippmix, OTP Bank, MOL"
-              className={formStyles.input}
-            />
-          </div>
-          <div className={formStyles.fieldGroup}>
-            <label htmlFor={`${baseId}-season`} className={formStyles.label}>
-              Season
-            </label>
-            <input
-              id={`${baseId}-season`}
-              type="text"
-              value={season}
-              onChange={(e) => setSeason(e.target.value)}
-              placeholder="e.g. 2025/2026"
+              placeholder="e.g. Machineseeker, Tippmix, OTP Bank, MOL"
               className={formStyles.input}
             />
           </div>
         </div>
 
-        {organizations.length > 0 && (
+        {organizations.some((o) => (o.orgType || o.metadata?.orgType) === 'sponsor') && (
           <div className={formStyles.fieldGroup}>
-            <span className={formStyles.label}>Co-Owning / Sponsoring Organizations</span>
+            <span className={formStyles.label}>Commercial Sponsors (Shown in Sponsor Reports)</span>
             <p className={formStyles.hint}>
-              Select any additional sponsor or federation rollups that include this event.
+              Select every commercial sponsor that activates at this event (e.g. MOL, Szerencsejáték Zrt. / Tippmix).
             </p>
             <div className={formStyles.checkboxGrid}>
-              {organizations.map((org) => (
-                <label key={org._id} className={formStyles.checkboxRow}>
-                  <input
-                    type="checkbox"
-                    checked={organizationIds.includes(org._id) || organizationId === org._id}
-                    onChange={() => toggleCoOrg(org._id)}
-                  />
-                  <span>{org.name}</span>
-                </label>
-              ))}
+              {organizations
+                .filter((o) => (o.orgType || o.metadata?.orgType) === 'sponsor')
+                .map((org) => (
+                  <label key={org._id} className={formStyles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      checked={organizationIds.includes(org._id)}
+                      onChange={() => toggleCoOrg(org._id)}
+                    />
+                    <span>{org.name}</span>
+                  </label>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {organizations.some((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor') && (
+          <div className={formStyles.fieldGroup}>
+            <span className={formStyles.label}>Co-Organising Federations / Bodies (Optional)</span>
+            <p className={formStyles.hint}>
+              Use when an event has multiple organisers (e.g. FIBA + MKOSZ on FIBA 3x3 Hungary).
+            </p>
+            <div className={formStyles.checkboxGrid}>
+              {organizations
+                .filter((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor')
+                .map((org) => (
+                  <label key={org._id} className={formStyles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      checked={organizationIds.includes(org._id) || organizationId === org._id}
+                      onChange={() => toggleCoOrg(org._id)}
+                    />
+                    <span>{org.name}</span>
+                  </label>
+                ))}
             </div>
           </div>
         )}
