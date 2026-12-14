@@ -7,6 +7,12 @@ import { useRouter } from 'next/navigation';
 import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch';
 import ColoredCard from '@/components/ColoredCard';
 import PartnerSelector from '@/components/PartnerSelector';
+import EventHierarchyPicker, {
+  EMPTY_EVENT_HIERARCHY,
+  buildEventHierarchyPayload,
+  type EventHierarchyValue,
+  type HierarchyOrgOption,
+} from '@/components/admin/EventHierarchyPicker';
 import type { PartnerResponse } from '@/lib/partner.types';
 import styles from '@/app/admin/events/PartnerLogos.module.css';
 import { apiPost } from '@/lib/apiClient';
@@ -184,6 +190,7 @@ export default function QuickAddPage() {
   const [partner1Id, setPartner1Id] = useState<string>('');
   const [partner2Id, setPartner2Id] = useState<string>('');
   const [matchDate, setMatchDate] = useState<string>('');
+  const [matchHierarchy, setMatchHierarchy] = useState<EventHierarchyValue>({ ...EMPTY_EVENT_HIERARCHY });
   const [matchPreview, setMatchPreview] = useState<any>(null);
   // Suggested Fixtures state
   const [suggestHomePartnerId, setSuggestHomePartnerId] = useState<string>('');
@@ -195,6 +202,8 @@ export default function QuickAddPage() {
   const [partnerId, setPartnerId] = useState<string>('');
   const [eventName, setEventName] = useState<string>('');
   const [eventDate, setEventDate] = useState<string>('');
+  const [partnerHierarchy, setPartnerHierarchy] = useState<EventHierarchyValue>({ ...EMPTY_EVENT_HIERARCHY, sport: 'other' });
+  const [hierarchyOrgs, setHierarchyOrgs] = useState<HierarchyOrgOption[]>([]);
   const [partnerEventPreview, setPartnerEventPreview] = useState<any>(null);
   
   // WHAT: Load partners for sports match builder
@@ -340,6 +349,7 @@ export default function QuickAddPage() {
     
     try {
       // WHAT: Use apiPost() for automatic CSRF token handling
+      const hierarchyPayload = buildEventHierarchyPayload(matchHierarchy, hierarchyOrgs);
       const data = await apiPost('/api/projects', {
         eventName: matchPreview.eventName,
         eventDate: matchPreview.eventDate,
@@ -347,6 +357,8 @@ export default function QuickAddPage() {
         categorizedHashtags: matchPreview.categorizedHashtags,
         partner1Id: matchPreview.partner1._id,  // WHAT: Home team reference
         partner2Id: matchPreview.partner2._id,  // WHAT: Away team reference
+        eventKind: 'match',
+        ...hierarchyPayload,
         stats: EMPTY_MATCH_STATS,
       });
 
@@ -436,12 +448,14 @@ export default function QuickAddPage() {
     setSuccess('');
     
     try {
+      const hierarchyPayload = buildEventHierarchyPayload(partnerHierarchy, hierarchyOrgs);
       const data = await apiPost('/api/projects', {
         eventName: partnerEventPreview.eventName,
         eventDate: partnerEventPreview.eventDate,
         hashtags: partnerEventPreview.hashtags,
         categorizedHashtags: partnerEventPreview.categorizedHashtags,
-        partner1Id: partnerEventPreview.partner._id,  // WHAT: Organizer reference
+        partner1Id: partnerEventPreview.partner._id,  // WHAT: Host partner reference
+        ...hierarchyPayload,
         // Step 3 (PLAN.md): new events start empty instead of seeding synthetic 0s.
         stats: {},
       });
@@ -563,6 +577,15 @@ export default function QuickAddPage() {
                 className="form-input"
                 value={matchDate}
                 onChange={(e) => setMatchDate(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group mb-4">
+              <EventHierarchyPicker
+                value={matchHierarchy}
+                onChange={setMatchHierarchy}
+                eventDate={matchDate}
+                onLoadedOptions={(orgs) => setHierarchyOrgs(orgs)}
               />
             </div>
             
@@ -703,14 +726,14 @@ export default function QuickAddPage() {
           {/* Instructions */}
           <ColoredCard accentColor="var(--mm-warning)" hoverable={false} className="mb-6 border-left-accent">
             <h3 className="section-subtitle mb-4">
-              🎯 Partner Event Builder
+              🎯 Single-Partner Event Builder
             </h3>
             <p className="text-sm text-gray-600 mb-2">
-              Create an event organized by a single partner (concerts, festivals, exhibitions, etc.).
+              Create an event hosted by a single partner (tournament day, fan zone, concert, festival, or brand activation).
             </p>
             <ul className="text-sm text-gray-600 list-disc-padded">
-              <li className="mb-2"><strong>Partner (Organizer):</strong> The organization hosting the event</li>
-              <li className="mb-2"><strong>Event Name:</strong> Custom name for the event</li>
+              <li className="mb-2"><strong>Partner (Host / Club / Venue):</strong> The partner hosting the event (distinct from the Governing Federation and Commercial Sponsors)</li>
+              <li className="mb-2"><strong>Competition, Federation &amp; Sponsors:</strong> Select a Competition to auto-fill Governing Federation, Season, and default Commercial Sponsors (e.g. MOL, Tippmix)</li>
               <li><strong>Inherits:</strong> Hashtags and Bitly links from the selected partner</li>
             </ul>
           </ColoredCard>
@@ -719,7 +742,7 @@ export default function QuickAddPage() {
           <ColoredCard accentColor="var(--mm-chart-indigo)" hoverable={false} className="mb-6">
             <div className="form-group mb-4">
               <label htmlFor="partnerEventPartner" className="form-label">
-                Partner (Organizer): *
+                Partner (Host / Club / Venue): *
               </label>
               <PartnerSelector
                 selectedPartnerId={partnerId}
@@ -740,7 +763,7 @@ export default function QuickAddPage() {
                 className="form-input"
                 value={eventName}
                 onChange={(e) => setEventName(e.target.value)}
-                placeholder="e.g., Summer Music Festival 2025"
+                placeholder="e.g., Women's EHF EURO 2026 Katowice - 05 December"
               />
             </div>
             
@@ -754,6 +777,15 @@ export default function QuickAddPage() {
                 className="form-input"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group mb-4">
+              <EventHierarchyPicker
+                value={partnerHierarchy}
+                onChange={setPartnerHierarchy}
+                eventDate={eventDate}
+                onLoadedOptions={(orgs) => setHierarchyOrgs(orgs)}
               />
             </div>
             

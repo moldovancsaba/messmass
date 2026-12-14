@@ -53,4 +53,15 @@ describe('Phase 1 Competition Hierarchy & Event Edit Upgrade', () => {
       expect(src).toContain('requireAdmin');
     }
   });
+
+  it('Quick Add and Events Create modal both wire EventHierarchyPicker', () => {
+    for (const rel of [
+      'app/admin/quick-add/page.tsx',
+      'app/admin/events/page.tsx',
+    ]) {
+      const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      expect(src).toContain('EventHierarchyPicker');
+      expect(src).toContain('buildEventHierarchyPayload');
+    }
+  });
 });

@@ -131,17 +131,26 @@ export async function insertEvent(
     project.partner2Id = new ObjectId(partner2Id);
   }
 
-  // WHAT: Add organizationIds / organizationId if provided
+  // WHAT: Add organizationIds / organizationId if provided (explicit organizationId takes priority as primary)
+  const explicitPrimaryOrgId =
+    organizationId && organizationId !== '' && organizationId !== 'null' && ObjectId.isValid(organizationId)
+      ? String(organizationId)
+      : null;
   if (Array.isArray(organizationIds) && organizationIds.length > 0) {
-    const validIds = Array.from(new Set(organizationIds.filter((id) => typeof id === 'string' && ObjectId.isValid(id))));
+    const validIds = Array.from(
+      new Set([
+        ...(explicitPrimaryOrgId ? [explicitPrimaryOrgId] : []),
+        ...organizationIds.filter((id) => typeof id === 'string' && ObjectId.isValid(id)),
+      ])
+    );
     if (validIds.length > 0) {
       project.organizationIds = validIds;
-      project.organizationId = new ObjectId(validIds[0]);
+      project.organizationId = new ObjectId(explicitPrimaryOrgId || validIds[0]);
     }
-  } else if (organizationId && organizationId !== '' && organizationId !== 'null' && ObjectId.isValid(organizationId)) {
-    project.organizationId = new ObjectId(organizationId);
-    project.organizationIds = [String(organizationId)];
-    logDebug('Setting organizationId', { context: 'projects', organizationId, method: 'POST' });
+  } else if (explicitPrimaryOrgId) {
+    project.organizationId = new ObjectId(explicitPrimaryOrgId);
+    project.organizationIds = [explicitPrimaryOrgId];
+    logDebug('Setting organizationId', { context: 'projects', organizationId: explicitPrimaryOrgId, method: 'POST' });
   }
 
   // WHAT: Add competition metadata if provided

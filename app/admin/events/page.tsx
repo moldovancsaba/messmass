@@ -8,6 +8,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import EventHierarchyPicker, {
+  EMPTY_EVENT_HIERARCHY,
+  buildEventHierarchyPayload,
+  type EventHierarchyValue,
+  type HierarchyOrgOption,
+} from '@/components/admin/EventHierarchyPicker';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { projectsAdapter, projectsEntityConfig } from '@/lib/adapters/projectsAdapter';
 import { ProjectDTO } from '@/lib/types/api';
@@ -77,6 +83,8 @@ export default function ProjectsPageUnified() {
     competitionType: '' as string | null,
     competition: { ...DEFAULT_COMPETITION },
   });
+  const [createHierarchy, setCreateHierarchy] = useState<EventHierarchyValue>({ ...EMPTY_EVENT_HIERARCHY });
+  const [createHierarchyOrgs, setCreateHierarchyOrgs] = useState<HierarchyOrgOption[]>([]);
   const [isCreatingProject, setIsCreatingProject] = useState(false);
   const [createResult, setCreateResult] = useState<{
     eventName: string;
@@ -384,6 +392,7 @@ export default function ProjectsPageUnified() {
       // Step 3 (PLAN.md): new events start with empty stats so an unrecorded figure is never stored as 0.
       const defaultStats: Record<string, number> = {};
       
+      const hierarchyPayload = buildEventHierarchyPayload(createHierarchy, createHierarchyOrgs);
       const payload = {
         eventName: newProjectData.eventName.trim(),
         eventDate: newProjectData.eventDate,
@@ -392,10 +401,8 @@ export default function ProjectsPageUnified() {
         stats: defaultStats,
         styleId: newProjectData.styleId || null,
         reportTemplateId: newProjectData.reportTemplateId || null,
-        organizationId: newProjectData.organizationIds[0] || newProjectData.organizationId || null,
-        organizationIds: newProjectData.organizationIds,
         competitionType: newProjectData.competitionType || null,
-        competition: newProjectData.competition,
+        ...hierarchyPayload,
       };
       
       console.log('📤 [CREATE EVENT] Sending payload:', {
@@ -422,7 +429,7 @@ export default function ProjectsPageUnified() {
     } finally {
       setIsCreatingProject(false);
     }
-  }, [newProjectData, resetCreateProjectForm]);
+  }, [createHierarchy, createHierarchyOrgs, newProjectData, resetCreateProjectForm]);
 
   const handleCreateProjectSubmit = useCallback(async () => {
     if (createProjectStep === 1) {
@@ -946,90 +953,11 @@ export default function ProjectsPageUnified() {
             </div>
 
             <div className="form-group mb-4">
-              <label className="form-label-block">Organizations (Multi-Parent Ownership)</label>
-              <div className="multi-org-list">
-                {availableOrganizations.map((o) => {
-                  const checked = newProjectData.organizationIds.includes(o._id);
-                  return (
-                    <label key={o._id} className="multi-org-option">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          const next = e.target.checked
-                            ? [...newProjectData.organizationIds, o._id]
-                            : newProjectData.organizationIds.filter((id) => id !== o._id);
-                          setNewProjectData((prev) => ({
-                            ...prev,
-                            organizationIds: next,
-                            organizationId: next[0] || null,
-                          }));
-                        }}
-                      />
-                      <span>🏆 {o.name}</span>
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="form-hint">
-                💡 Select all governing federations and title sponsors (e.g. MKOSZ + Tippmix).
-              </p>
-            </div>
-
-            <div className="form-group mb-4">
-              <label className="form-label-block">Competition Classification</label>
-              <div className="competition-grid">
-                <select
-                  className="form-input"
-                  value={newProjectData.competition.sport}
-                  onChange={(e) => setNewProjectData((prev) => ({ ...prev, competition: { ...prev.competition, sport: e.target.value } }))}
-                >
-                  <option value="football">Football</option>
-                  <option value="basketball">Basketball</option>
-                  <option value="handball">Handball</option>
-                  <option value="ice_hockey">Ice Hockey</option>
-                  <option value="volleyball">Volleyball</option>
-                  <option value="aquatics">Aquatics</option>
-                  <option value="motorsport">Motorsport</option>
-                  <option value="other">Other</option>
-                </select>
-                <select
-                  className="form-input"
-                  value={newProjectData.competition.format}
-                  onChange={(e) => setNewProjectData((prev) => ({ ...prev, competition: { ...prev.competition, format: e.target.value } }))}
-                >
-                  <option value="league">League / Championship</option>
-                  <option value="cup">Cup</option>
-                  <option value="super_cup">Super Cup</option>
-                  <option value="qualifier">Qualifier</option>
-                  <option value="tournament">Tournament</option>
-                  <option value="friendly">Friendly</option>
-                </select>
-                <select
-                  className="form-input"
-                  value={newProjectData.competition.division}
-                  onChange={(e) => setNewProjectData((prev) => ({ ...prev, competition: { ...prev.competition, division: e.target.value } }))}
-                >
-                  <option value="men">Men</option>
-                  <option value="women">Women</option>
-                  <option value="mixed">Mixed</option>
-                  <option value="youth_u20">Youth U20</option>
-                  <option value="youth_u21">Youth U21</option>
-                </select>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="Tier (e.g. NB I. A, Serie A)"
-                  value={newProjectData.competition.tierLabel}
-                  onChange={(e) => setNewProjectData((prev) => ({ ...prev, competition: { ...prev.competition, tierLabel: e.target.value } }))}
-                />
-              </div>
-              <input
-                type="text"
-                className="form-input competition-season-input"
-                placeholder="Season (e.g. 2025/2026)"
-                value={newProjectData.competition.season}
-                onChange={(e) => setNewProjectData((prev) => ({ ...prev, competition: { ...prev.competition, season: e.target.value } }))}
+              <EventHierarchyPicker
+                value={createHierarchy}
+                onChange={setCreateHierarchy}
+                eventDate={newProjectData.eventDate}
+                onLoadedOptions={(orgs) => setCreateHierarchyOrgs(orgs)}
               />
             </div>
             
