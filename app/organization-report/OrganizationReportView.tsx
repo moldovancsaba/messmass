@@ -9,7 +9,6 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import ReportHero from '@/app/report/[slug]/ReportHero';
 import ReportContent from '@/app/report/[slug]/ReportContent';
-import OrganizationEntityList from './OrganizationEntityList';
 import OrganizationActivitiesList from './OrganizationActivitiesList';
 import entityStyles from './OrganizationEntityList.module.css';
 import { useOrganizationReportData } from '@/hooks/useReportData';
@@ -23,7 +22,6 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
   const { data: orgData, activities, loading: dataLoading, error: dataError } = useOrganizationReportData(id, variant);
   
   const organization = orgData?.organization;
-  const entities = orgData?.entities || [];
   const stats = orgData?.aggregatedStats || null;
   const charts = useMemo(() => orgData?.charts || [], [orgData?.charts]);
   const reportConfig = orgData?.report;
@@ -155,13 +153,6 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
         <div id="report-content">
           <ReportContent blocks={blocks} chartResults={chartResults} gridSettings={gridSettings} />
         </div>
-        
-        {organization.metadata?.showMembersList !== false && entities.length > 0 && (
-          <OrganizationEntityList
-            entities={entities}
-            organizationName={organization.name}
-          />
-        )}
 
         {organization.metadata?.showEventsList !== false && activities.length > 0 && (
           <OrganizationActivitiesList 
