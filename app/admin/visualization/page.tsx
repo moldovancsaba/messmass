@@ -970,19 +970,53 @@ export default function VisualizationPage() {
     });
     if (!ok) return;
 
-    try {
-      const data = await apiDelete(`/api/data-blocks?id=${blockId}`);
+    const previousBlocks = dataBlocks;
+    const updatedBlocks = dataBlocks.filter(b => b._id !== blockId);
 
-      if (data.success) {
-        const updatedBlocks = dataBlocks.filter(b => b._id !== blockId);
+    try {
+      // WHAT: Detach the block from the active template BEFORE deleting the block record.
+      // WHY: DELETE /api/data-blocks enforces a 409 guard while any template still references the block.
+      if (selectedTemplateId) {
         setDataBlocks(updatedBlocks);
-        await saveTemplateConfig(updatedBlocks);
-        showMessage('success', 'Block deleted successfully!');
-      } else {
-        showMessage('error', 'Failed to delete block: ' + data.error);
+        const saved = await saveTemplateConfig(updatedBlocks);
+        if (!saved) {
+          setDataBlocks(previousBlocks);
+          showMessage('error', 'Failed to remove block from template');
+          return;
+        }
+      }
+
+      try {
+        const data = await apiDelete(`/api/data-blocks?id=${encodeURIComponent(blockId)}`);
+        if (data.success) {
+          if (!selectedTemplateId) {
+            setDataBlocks(updatedBlocks);
+          }
+          showMessage('success', 'Block deleted successfully!');
+        } else if (selectedTemplateId && Array.isArray((data as { usedBy?: unknown[] }).usedBy)) {
+          showMessage('success', 'Block removed from this template (kept because another template uses it).');
+        } else {
+          if (selectedTemplateId) {
+            setDataBlocks(previousBlocks);
+            await saveTemplateConfig(previousBlocks);
+          }
+          showMessage('error', 'Failed to delete block: ' + (data.error || 'Unknown error'));
+        }
+      } catch (deleteError) {
+        const errMsg = deleteError instanceof Error ? deleteError.message : '';
+        if (selectedTemplateId && /used by \d+ report template|409/i.test(errMsg)) {
+          showMessage('success', 'Block removed from this template (kept because another template uses it).');
+        } else if (selectedTemplateId) {
+          // Block was already cleanly detached from this template; surface warning without rolling back
+          console.warn('Block detached from template but could not delete underlying record:', deleteError);
+          showMessage('success', 'Block removed from this template.');
+        } else {
+          throw deleteError;
+        }
       }
     } catch (error) {
       console.error('Failed to delete block:', error);
+      setDataBlocks(previousBlocks);
       showMessage('error', 'Failed to delete block');
     }
   };
