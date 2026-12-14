@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { apiPut } from '@/lib/apiClient';
@@ -314,6 +315,11 @@ export default function EventEditPage() {
           title={eventName || 'Edit Event'}
           subtitle="Manage matchup clubs, governing federations, competition metadata, report templates, and slugs."
           emoji="🏟️"
+          secondaryActions={
+            <Link href={`/admin/events/${id}/camera`} className="btn btn-secondary">
+              📷 Camera Setup
+            </Link>
+          }
         />
       }
       onSave={handleSave}
@@ -621,7 +627,9 @@ export default function EventEditPage() {
           </div>
         )}
 
-        {organizations.some((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor') && (
+        {organizations.some(
+          (o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor' && o._id !== organizationId
+        ) && (
           <div className={formStyles.fieldGroup}>
             <span className={formStyles.label}>Co-Organising Federations / Bodies (Optional)</span>
             <p className={formStyles.hint}>
@@ -629,12 +637,16 @@ export default function EventEditPage() {
             </p>
             <div className={formStyles.checkboxGrid}>
               {organizations
-                .filter((o) => (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor')
+                .filter(
+                  (o) =>
+                    (o.orgType || o.metadata?.orgType || 'federation') !== 'sponsor' &&
+                    o._id !== organizationId
+                )
                 .map((org) => (
                   <label key={org._id} className={formStyles.checkboxRow}>
                     <input
                       type="checkbox"
-                      checked={organizationIds.includes(org._id) || organizationId === org._id}
+                      checked={organizationIds.includes(org._id)}
                       onChange={() => toggleCoOrg(org._id)}
                     />
                     <span>{org.name}</span>

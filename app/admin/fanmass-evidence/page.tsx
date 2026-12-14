@@ -177,6 +177,16 @@ export default function SzrtEvidenceReviewPage() {
   const [name, setName] = useState('');
   const [origin, setOrigin] = useState('');
   const [offset, setOffset] = useState(0);
+
+  // Hydrate initial origin/eventId filter from URL query params (e.g. from an Event's AI Photo Proof tab)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const initialOrigin = params.get('origin') || params.get('eventId') || '';
+    if (initialOrigin) {
+      setOrigin(initialOrigin);
+    }
+  }, []);
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);

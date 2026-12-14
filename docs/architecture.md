@@ -140,7 +140,7 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 151 | `components/` |
+| **UI Components** | 153 | `components/` |
 | **Utility Modules** | 306 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
@@ -161,7 +161,7 @@ largest, and the ones to read first:
 | `lib/db.ts` | 60 | 17 |
 | `lib/fanmassIntegration.ts` | 53 | 331 |
 | `lib/apiClient.ts` | 51 | 258 |
-| `components/MaterialIcon.tsx` | 44 | 119 |
+| `components/MaterialIcon.tsx` | 46 | 119 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |

@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ActionIcon, Avatar, Badge, Box, Button, Group, Paper, Stack, Text } from '@mantine/core';
-import { IconBell, IconDoorExit } from '@tabler/icons-react';
+import { IconBell, IconDoorExit, IconPlus } from '@tabler/icons-react';
 import type { WorkspaceHeaderProps as GdsWorkspaceHeaderContract } from '@sovereignsquad/gds-admin';
 import NotificationPanel from './NotificationPanel';
 import TourMenu from './tour/TourMenu';
+import GlobalAdminSearchBar from './admin/GlobalAdminSearchBar';
 import styles from './TopHeader.module.css';
 
 /* What: Top header component for admin layout
@@ -102,12 +104,19 @@ export default function TopHeader({ user }: TopHeaderProps) {
     <header className={styles.topHeader}>
       <Group className={styles.headerContent} justify="space-between" gap="md" wrap="nowrap">
         <Box className={styles.headerLeft}>
-          <Text className={styles.welcomeText} fw={500}>
-            Welcome back{user?.name ? `, ${user.name}` : ''}! <span aria-hidden="true">👋</span>
-          </Text>
+          <GlobalAdminSearchBar />
         </Box>
         
         <Group className={styles.headerRight} gap="md" justify="flex-end" wrap="wrap">
+          <Button
+            component={Link}
+            href="/admin/quick-add"
+            size="xs"
+            variant="light"
+            leftSection={<IconPlus size={14} />}
+          >
+            Quick Add Event
+          </Button>
           <TourMenu />
 
           <div className={styles.notificationsBell}>

@@ -137,9 +137,6 @@
   
   .mainContent {
     padding: var(--mm-space-4);
-    /* What: Account for mobile hamburger button
-       Why: Prevent content from hiding behind button */
-    padding-top: calc(var(--mm-space-16) + var(--mm-space-4));
   }
   
   .footer {
@@ -158,6 +155,5 @@
 @media (max-width: 479px) {
   .mainContent {
     padding: var(--mm-space-3);
-    padding-top: calc(var(--mm-space-16) + var(--mm-space-3));
   }
 }

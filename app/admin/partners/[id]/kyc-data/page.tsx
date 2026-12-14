@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MaterialIcon from '@/components/MaterialIcon';
+import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import styles from '@/app/styles/kyc-data.module.css';
 
 interface VariableMetadata {
@@ -162,8 +163,23 @@ export default function PartnerKYCDataPage() {
     return acc;
   }, {} as Record<string, VariableMetadata[]>);
   
+  const partnerId = String(id || '');
+
   return (
     <div className="page-container">
+      <EntityWorkspaceTabs
+        ariaLabel="Partner workspace navigation"
+        backHref="/admin/partners"
+        backLabel="Partners"
+        tabs={[
+          { label: 'Overview', href: `/admin/partners/${partnerId}`, icon: 'groups' },
+          { label: 'Setup & Edit', href: `/admin/partners/${partnerId}/edit`, icon: 'settings' },
+          { label: 'Reports & Variants', href: `/admin/partners/${partnerId}/reports`, icon: 'view_list' },
+          { label: 'Analytics', href: `/admin/partners/${partnerId}/analytics`, icon: 'insert_chart' },
+          { label: 'KYC Data', href: `/admin/partners/${partnerId}/kyc-data`, icon: 'table_chart' },
+          { label: 'Lifecycle', href: `/admin/partners/${partnerId}/lifecycle`, icon: 'autorenew' },
+        ]}
+      />
       {/* Header */}
       <div className={styles.headerSection}>
         <button

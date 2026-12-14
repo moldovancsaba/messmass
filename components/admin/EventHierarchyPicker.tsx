@@ -282,20 +282,22 @@ export default function EventHierarchyPicker({
         </div>
       )}
 
-      {federations.length > 0 && (
+      {federations.filter((fed) => fed._id !== value.organizationId).length > 0 && (
         <div className={formStyles.fieldGroup}>
           <span className={formStyles.label}>Co-Organising Federations (Optional)</span>
           <div className={formStyles.checkboxGrid}>
-            {federations.map((fed) => (
-              <label key={fed._id} className={formStyles.checkboxRow}>
-                <input
-                  type="checkbox"
-                  checked={value.organizationIds.includes(fed._id) || value.organizationId === fed._id}
-                  onChange={() => toggleOrg(fed._id)}
-                />
-                <span>{fed.name}</span>
-              </label>
-            ))}
+            {federations
+              .filter((fed) => fed._id !== value.organizationId)
+              .map((fed) => (
+                <label key={fed._id} className={formStyles.checkboxRow}>
+                  <input
+                    type="checkbox"
+                    checked={value.organizationIds.includes(fed._id)}
+                    onChange={() => toggleOrg(fed._id)}
+                  />
+                  <span>{fed.name}</span>
+                </label>
+              ))}
           </div>
         </div>
       )}

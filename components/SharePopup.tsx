@@ -178,6 +178,8 @@ export default function SharePopup({ isOpen, onClose, pageId, pageType, customTi
         return 'Partner Report';
       case 'organization-report':
         return 'Organization Report';
+      case 'competition-report':
+        return 'Competition Report';
       case 'edit':
         return 'Edit Page';
       case 'partner-edit':
@@ -365,10 +367,21 @@ export default function SharePopup({ isOpen, onClose, pageId, pageType, customTi
                   <>
                     <li className={styles.instructionItem}>Provide them with the password separately (for security)</li>
                     <li className={styles.instructionItem}>Generating a new password immediately revokes the previous one</li>
-                    <li>They can use this password to access the page; signed-in admins bypass the prompt</li>
+                    <li>
+                      They can use this password to access the page
+                      {['event-report', 'partner-report', 'organization-report', 'competition-report'].includes(pageType)
+                        ? ' (covers both Classic Report and AI Report)'
+                        : ''}
+                      ; signed-in admins bypass the prompt
+                    </li>
                   </>
                 ) : (
-                  <li>No password is needed — the URL alone is enough for anyone to view this page</li>
+                  <li>
+                    No password is needed — the URL alone is enough for anyone to view this page
+                    {['event-report', 'partner-report', 'organization-report', 'competition-report'].includes(pageType)
+                      ? ' (both Classic Report and AI Report are public)'
+                      : ''}
+                  </li>
                 )}
               </ol>
             </div>

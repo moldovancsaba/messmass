@@ -130,7 +130,7 @@ function hasRequiredPermissions(
       return true;
     }
 
-    if (permission === 'admin') {
+    if (permission === 'admin' || permission === 'superadmin') {
       return user.role === 'admin' || user.role === 'superadmin';
     }
 

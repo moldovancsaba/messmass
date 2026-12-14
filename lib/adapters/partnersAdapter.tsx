@@ -33,7 +33,7 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       variant: 'primary',
       priority: 'primary',
       requiredCapabilities: ['report'],
-      requiredPermissions: ['admin'],
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (partner) => `/partner-report/${partner.viewSlug || partner._id}`,
@@ -48,7 +48,7 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       variant: 'secondary',
       priority: 'secondary',
       requiredCapabilities: ['report'],
-      requiredPermissions: ['admin'],
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (partner) => `/interactive-report/partner/${partner.viewSlug || partner._id}`,
@@ -75,7 +75,7 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       icon: 'open_in_new',
       variant: 'secondary',
       priority: 'overflow',
-      requiredPermissions: ['admin'],
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (partner) => `/admin/partners/${partner._id}`,

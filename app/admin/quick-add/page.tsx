@@ -365,12 +365,13 @@ export default function QuickAddPage() {
       if (!data.success) {
         throw new Error(data.error || 'Failed to create project');
       }
+      const createdId = data.project?._id || data.projectId || '';
       setSuccess(`Match created successfully! ${matchPreview.eventName}`);
       
-      // Reset form after 2 seconds and redirect
+      // Redirect directly to the new Event Workspace (instead of losing context on the events list)
       setTimeout(() => {
-        router.push('/admin/events');
-      }, 2000);
+        router.push(createdId ? `/admin/events/${createdId}` : '/admin/events');
+      }, 1500);
       
     } catch (err: any) {
       setError(err.message || 'Failed to create match');
@@ -463,12 +464,13 @@ export default function QuickAddPage() {
       if (!data.success) {
         throw new Error(data.error || 'Failed to create project');
       }
+      const createdId = data.project?._id || data.projectId || '';
       setSuccess(`Event created successfully! ${partnerEventPreview.eventName}`);
       
-      // Reset form after 2 seconds and redirect
+      // Redirect directly to the new Event Workspace (instead of losing context on the events list)
       setTimeout(() => {
-        router.push('/admin/events');
-      }, 2000);
+        router.push(createdId ? `/admin/events/${createdId}` : '/admin/events');
+      }, 1500);
       
     } catch (err: any) {
       setError(err.message || 'Failed to create event');

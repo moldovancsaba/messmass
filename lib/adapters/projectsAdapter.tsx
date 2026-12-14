@@ -43,7 +43,7 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       variant: 'primary',
       priority: 'primary',
       requiredCapabilities: ['report'],
-      requiredPermissions: ['admin'],
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (project) => `/report/${project.viewSlug || project._id}`,
@@ -56,8 +56,8 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       title: 'Open Event Workspace Overview',
       icon: 'open_in_new',
       variant: 'secondary',
-      priority: 'overflow',
-      requiredPermissions: ['admin'],
+      priority: 'secondary',
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (project) => `/admin/events/${project._id}`,
@@ -86,7 +86,7 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       variant: 'secondary',
       priority: 'overflow',
       requiredCapabilities: ['report'],
-      requiredPermissions: ['admin'],
+      requiredPermissions: ['authenticated'],
       execution: {
         kind: 'route',
         getHref: (project) => `/interactive-report/event/${project.viewSlug || project._id}`,
@@ -96,9 +96,9 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       id: 'project-open-editor',
       label: 'Open Editor',
       mobileLabel: 'Editor',
-      icon: 'bar_chart',
-      variant: 'primary',
-      priority: 'primary',
+      icon: 'tune',
+      variant: 'secondary',
+      priority: 'secondary',
       requiredCapabilities: ['edit-content'],
       requiredPermissions: ['admin'],
       execution: {

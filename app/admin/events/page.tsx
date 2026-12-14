@@ -78,6 +78,8 @@ export default function ProjectsPageUnified() {
     categorizedHashtags: {} as { [categoryName: string]: string[] },
     styleId: '' as string | null,
     reportTemplateId: '' as string | null,
+    partner1Id: '' as string | null,
+    partner2Id: '' as string | null,
     organizationId: '' as string | null,
     organizationIds: [] as string[],
     competitionType: '' as string | null,
@@ -126,6 +128,8 @@ export default function ProjectsPageUnified() {
       categorizedHashtags: {},
       styleId: '',
       reportTemplateId: '',
+      partner1Id: '',
+      partner2Id: '',
       organizationId: '',
       organizationIds: [],
       competitionType: '',
@@ -401,6 +405,8 @@ export default function ProjectsPageUnified() {
         stats: defaultStats,
         styleId: newProjectData.styleId || null,
         reportTemplateId: newProjectData.reportTemplateId || null,
+        partner1Id: newProjectData.partner1Id || null,
+        partner2Id: newProjectData.partner2Id || null,
         competitionType: newProjectData.competitionType || null,
         ...hierarchyPayload,
       };
@@ -950,6 +956,56 @@ export default function ProjectsPageUnified() {
                 value={newProjectData.eventDate}
                 onChange={(e) => setNewProjectData(prev => ({ ...prev, eventDate: e.target.value }))}
               />
+            </div>
+
+            <div className="form-group mb-4">
+              <label className="form-label-block">Home Team / Host Partner (Optional)</label>
+              <select
+                className="form-input"
+                value={newProjectData.partner1Id || ''}
+                onChange={(e) => {
+                  const nextP1 = e.target.value || '';
+                  setNewProjectData((prev) => {
+                    const p1Name = availablePartners.find((p) => p._id === nextP1)?.name || '';
+                    const p2Name = availablePartners.find((p) => p._id === prev.partner2Id)?.name || '';
+                    const autoName = !prev.eventName.trim() && p1Name && p2Name ? `${p1Name} x ${p2Name}` : prev.eventName;
+                    return { ...prev, partner1Id: nextP1 || null, eventName: autoName };
+                  });
+                }}
+              >
+                <option value="">— None / Standalone —</option>
+                {availablePartners.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group mb-4">
+              <label className="form-label-block">Away Team / Opponent (Optional)</label>
+              <select
+                className="form-input"
+                value={newProjectData.partner2Id || ''}
+                onChange={(e) => {
+                  const nextP2 = e.target.value || '';
+                  setNewProjectData((prev) => {
+                    const p1Name = availablePartners.find((p) => p._id === prev.partner1Id)?.name || '';
+                    const p2Name = availablePartners.find((p) => p._id === nextP2)?.name || '';
+                    const autoName = !prev.eventName.trim() && p1Name && p2Name ? `${p1Name} x ${p2Name}` : prev.eventName;
+                    return { ...prev, partner2Id: nextP2 || null, eventName: autoName };
+                  });
+                }}
+              >
+                <option value="">— None (Single-Partner Event) —</option>
+                {availablePartners
+                  .filter((p) => p._id !== newProjectData.partner1Id)
+                  .map((p) => (
+                    <option key={p._id} value={p._id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </select>
             </div>
 
             <div className="form-group mb-4">

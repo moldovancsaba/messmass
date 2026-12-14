@@ -368,8 +368,8 @@ export default function AiAnalyticsView() {
                   <Link className={styles.eventReportLink} href={`/interactive-report/event/${encodeURIComponent(event.viewSlug || event.eventId)}`}>
                     ⚡ Interactive Report
                   </Link>
-                  <Link className={styles.eventReportLink} href={`/admin/events/${event.eventId}/reports`}>
-                    📄 Reports Workspace
+                  <Link className={styles.eventReportLink} href={`/admin/events/${event.eventId}`}>
+                    📋 Event Workspace
                   </Link>
                   <Link className={styles.eventReportLink} href={`/admin/analytics/ai/${event.eventId}`}>
                     📊 Photo Results

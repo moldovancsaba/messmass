@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AdminUser } from '@/lib/auth';
 import ColoredCard from './ColoredCard';
@@ -28,7 +28,40 @@ interface AdminDashboardProps {
   };
 }
 
+interface RecentEventRow {
+  _id: string;
+  eventName: string;
+  eventDate?: string;
+  viewSlug?: string;
+}
+
 export default function AdminDashboard({ user, permissions }: AdminDashboardProps) {
+  const [recentEvents, setRecentEvents] = useState<RecentEventRow[]>([]);
+  const [pendingProofCount, setPendingProofCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch('/api/projects?limit=5&sortField=eventDate&sortOrder=desc', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      fetch('/api/admin/fanmass-evidence?status=needs_review&limit=1', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ]).then(([projRes, proofRes]) => {
+      if (!active) return;
+      if (Array.isArray(projRes?.projects)) {
+        setRecentEvents(projRes.projects.slice(0, 5));
+      }
+      if (typeof proofRes?.total === 'number') {
+        setPendingProofCount(proofRes.total);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const adminWorkspaceSections = getAdminWorkspaceSections()
     .map((section) => ({
       ...section,
@@ -38,6 +71,68 @@ export default function AdminDashboard({ user, permissions }: AdminDashboardProp
 
   return (
     <>
+      <section className={styles.commandCenter} aria-label="Operational command center">
+        <div className={styles.commandCard}>
+          <div className={styles.commandHeader}>
+            <h2 className={styles.commandTitle}>Recent Events</h2>
+            <Link href="/admin/events" className={styles.pillLink}>
+              All Events →
+            </Link>
+          </div>
+          {recentEvents.length === 0 ? (
+            <p className={styles.sectionDescription}>Loading recent events…</p>
+          ) : (
+            <div className={styles.recentList}>
+              {recentEvents.map((ev) => (
+                <div key={ev._id} className={styles.recentRow}>
+                  <Link href={`/admin/events/${ev._id}`} className={styles.recentMain}>
+                    <div className={styles.recentName}>{ev.eventName}</div>
+                    <div className={styles.recentDate}>{ev.eventDate || 'No date'}</div>
+                  </Link>
+                  <div className={styles.recentLinks}>
+                    <Link href={`/admin/events/${ev._id}`} className={styles.pillLink}>
+                      Workspace
+                    </Link>
+                    <Link href={`/report/${ev.viewSlug || ev._id}`} className={styles.pillLink}>
+                      Classic
+                    </Link>
+                    <Link href={`/interactive-report/event/${ev.viewSlug || ev._id}`} className={styles.pillLink}>
+                      AI
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className={styles.commandCard}>
+          <div className={styles.commandHeader}>
+            <h2 className={styles.commandTitle}>Action Queues</h2>
+          </div>
+          <div className={styles.queueStack}>
+            <Link href="/admin/fanmass-evidence" className={styles.queueItem}>
+              <span>Brand &amp; Club Proof Review</span>
+              <span className={styles.queueBadge}>
+                {pendingProofCount === null ? '…' : pendingProofCount}
+              </span>
+            </Link>
+            <Link href="/admin/quick-add" className={styles.queueItem}>
+              <span>+ Quick Add Sports Match / Event</span>
+              <span>→</span>
+            </Link>
+            <Link href="/admin/reports" className={styles.queueItem}>
+              <span>Reports Hub (Classic &amp; AI)</span>
+              <span>→</span>
+            </Link>
+            <Link href="/admin/competitions" className={styles.queueItem}>
+              <span>Competitions &amp; Leagues</span>
+              <span>→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {adminWorkspaceSections.map((section) => (
         <section key={section.key} className={styles.section}>
           <div className={styles.sectionHeader}>

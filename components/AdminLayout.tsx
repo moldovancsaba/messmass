@@ -9,6 +9,7 @@ import Sidebar from './Sidebar';
 import TopHeader from './TopHeader';
 import styles from './AdminLayout.module.css';
 import { useSidebar } from '@/contexts/SidebarContext';
+import type { UserRole } from '@/lib/users';
 
 const PUBLIC_AUTH_PATHS = new Set([
   '/admin/login',
@@ -46,7 +47,7 @@ export default function AdminLayout({ children, user }: AdminLayoutProps) {
         <a href="#main-content" className={styles.skipToContent}>
           Skip to main content
         </a>
-        <Sidebar />
+        <Sidebar initialUserRole={user?.role as UserRole | undefined} />
 
         <Box className={`${styles.mainWrapper} ${isCollapsed ? styles.collapsed : ''}`}>
           <TopHeader user={user} />

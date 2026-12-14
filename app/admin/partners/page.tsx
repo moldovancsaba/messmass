@@ -78,8 +78,10 @@ export default function PartnersAdminPageUnified() {
     clickerSetId: '' as string | null,
     sportsDb: undefined as any,
     logoUrl: undefined as string | undefined,
+    organizationId: '' as string,
     autoProvisionGoogleSheet: false
   });
+  const [availableOrganizations, setAvailableOrganizations] = useState<Array<{ _id: string; name: string; orgType?: string }>>([]);
   const [isCreatingPartner, setIsCreatingPartner] = useState(false);
   const [createPartnerResult, setCreatePartnerResult] = useState<{
     partnerId: string;
@@ -144,6 +146,7 @@ export default function PartnersAdminPageUnified() {
       clickerSetId: '',
       sportsDb: undefined,
       logoUrl: undefined,
+      organizationId: '',
       autoProvisionGoogleSheet: false,
     });
   }, []);
@@ -187,6 +190,19 @@ export default function PartnersAdminPageUnified() {
     if (sf && allowedFields.includes(sf)) setSortField(sf);
     if (so && allowedOrders.includes(so)) setSortOrder(so);
   }, [searchParams]);
+
+  // Load governing federations for "+ Add Partner"
+  useEffect(() => {
+    if (!user) return;
+    fetch('/api/organizations', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data?.organizations)) {
+          setAvailableOrganizations(data.organizations);
+        }
+      })
+      .catch(() => {});
+  }, [user]);
   
   // WHAT: Load partners with server-side search/sort/pagination
   // WHY: Match events page pattern with database-only logic
@@ -998,6 +1014,49 @@ export default function PartnersAdminPageUnified() {
               </p>
             </div>
             
+            <div className="form-group mb-4">
+              <label className="form-label-block">Governing Federation / Organization (optional)</label>
+              <select
+                className="form-input"
+                value={newPartnerData.organizationId || ''}
+                onChange={(e) => setNewPartnerData(prev => ({ ...prev, organizationId: e.target.value }))}
+              >
+                <option value="">— None / Standalone —</option>
+                {availableOrganizations
+                  .filter((o) => (o.orgType || 'federation') !== 'sponsor')
+                  .map((org) => (
+                    <option key={org._id} value={org._id}>
+                      {org.name}
+                    </option>
+                  ))}
+              </select>
+              <p className="form-hint">
+                💡 Assign the club&apos;s primary federation directly on creation (e.g. MLSZ, MKSZ, MKOSZ, EHF)
+              </p>
+            </div>
+
+            <div className="form-group mb-4">
+              <label className="form-label-block">Club / Partner Logo URL (optional)</label>
+              <input
+                type="url"
+                className="form-input"
+                value={newPartnerData.logoUrl || ''}
+                onChange={(e) => setNewPartnerData(prev => ({ ...prev, logoUrl: e.target.value || undefined }))}
+                placeholder="https://... (auto-filled if linked via TheSportsDB below)"
+              />
+              {newPartnerData.logoUrl && (
+                <div className="mt-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={newPartnerData.logoUrl}
+                    alt="Partner logo preview"
+                    width={48}
+                    height={48}
+                  />
+                </div>
+              )}
+            </div>
+
             <div className="form-group mb-4">
               <label className="form-label-block">TheSportsDB</label>
               <TheSportsDBSearch

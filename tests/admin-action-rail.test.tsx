@@ -77,7 +77,12 @@ describe('AdminActionRail', () => {
 });
 
 describe('admin entity mobile action contract', () => {
-  it('keeps organization actions role-gated and available on cards for superadmins', () => {
+  it('keeps organization actions role-gated for non-admins and available on cards for admin/superadmin', () => {
+    const userActions = getAdminEntitySurfaceActions(
+      organizationsEntityConfig,
+      { user: { role: 'user' } },
+      'card'
+    );
     const adminActions = getAdminEntitySurfaceActions(
       organizationsEntityConfig,
       { user: { role: 'admin' } },
@@ -89,7 +94,15 @@ describe('admin entity mobile action contract', () => {
       'card'
     );
 
-    expect(adminActions).toHaveLength(0);
+    expect(userActions).toHaveLength(0);
+    expect(adminActions.map((action) => action.label)).toEqual([
+      'Classic Report',
+      'AI Report',
+      'Reports & Variants',
+      'Edit',
+      'Manage Members',
+      'Delete',
+    ]);
     expect(superAdminActions.map((action) => action.label)).toEqual([
       'Classic Report',
       'AI Report',

@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MaterialIcon from '@/components/MaterialIcon';
+import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import styles from '@/app/styles/kyc-data.module.css';
 
 interface VariableMetadata {
@@ -123,8 +124,22 @@ export default function EventKYCDataPage() {
     return acc;
   }, {} as Record<string, VariableMetadata[]>);
   
+  const eventId = String(id || '');
+
   return (
     <div className="page-container">
+      <EntityWorkspaceTabs
+        ariaLabel="Event workspace navigation"
+        backHref="/admin/events"
+        backLabel="Events"
+        tabs={[
+          { label: 'Overview', href: `/admin/events/${eventId}`, icon: 'event' },
+          { label: 'Setup & Edit', href: `/admin/events/${eventId}/edit`, icon: 'settings' },
+          { label: 'Camera', href: `/admin/events/${eventId}/camera`, icon: 'photo_camera' },
+          { label: 'Metrics Table', href: `/admin/events/${eventId}/kyc-data`, icon: 'table_chart' },
+          { label: 'AI Photo Proof', href: `/admin/analytics/ai/${eventId}`, icon: 'smart_toy' },
+        ]}
+      />
       {/* Header */}
       <div className={styles.headerSection}>
         <button

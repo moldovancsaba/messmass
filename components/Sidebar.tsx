@@ -16,16 +16,25 @@ import { adminNavSections, getSidebarNavGroups } from '@/lib/adminNavigation';
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function Sidebar() {
+interface SidebarProps {
+  initialUserRole?: UserRole;
+}
+
+export default function Sidebar({ initialUserRole }: SidebarProps) {
   const pathname = usePathname();
   const { isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen } = useSidebar();
 
-  const [userRole, setUserRole] = useState<UserRole | undefined>(undefined);
-  const [loadingRole, setLoadingRole] = useState(true);
+  const [userRole, setUserRole] = useState<UserRole | undefined>(initialUserRole);
+  const [loadingRole, setLoadingRole] = useState(!initialUserRole);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const currentYear = new Date().getFullYear();
 
   useEffect(() => {
+    if (initialUserRole) {
+      setUserRole(initialUserRole);
+      setLoadingRole(false);
+      return;
+    }
     const fetchUserRole = async () => {
       try {
         const response = await fetch('/api/admin/auth', { cache: 'no-store' });
@@ -43,7 +52,7 @@ export default function Sidebar() {
     };
 
     void fetchUserRole();
-  }, []);
+  }, [initialUserRole]);
 
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
 

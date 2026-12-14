@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import EditorDashboard from '../../../components/EditorDashboard';
+import AdminReturnBar from '@/components/reports/AdminReturnBar';
 import PagePasswordLogin, { clearAuthentication } from '@/components/PagePasswordLogin';
 import { useReportStyle } from '@/hooks/useReportStyle';
 import { createResponseOrder, type AccessCheckResult, type ResponseOrder } from '@/lib/editorSaveQueue';
@@ -359,6 +360,12 @@ export default function EditPage() {
     return (
       <>
         <div className="page-bg-gray" hidden={needsPassword} ref={editorShellRef}>
+          <AdminReturnBar
+            workspaceHref={`/admin/events/${loaded.project._id}`}
+            workspaceLabel="Back to Event Workspace"
+            editHref={`/admin/events/${loaded.project._id}/edit`}
+            editLabel="Event Setup"
+          />
           <EditorDashboard
             project={loaded.project}
             fetchStartedAt={loaded.fetchStartedAt}

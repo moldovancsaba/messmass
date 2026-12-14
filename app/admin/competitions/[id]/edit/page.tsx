@@ -159,7 +159,8 @@ export default function CompetitionEditPage() {
             { label: 'Overview', href: `/admin/competitions/${id}`, icon: 'emoji_events' },
             { label: 'Setup & Edit', href: `/admin/competitions/${id}/edit`, icon: 'settings' },
             { label: 'Reports & Variants', href: `/admin/competitions/${id}/reports`, icon: 'view_list' },
-            { label: 'Public Report', href: `/competition-report/${encodeURIComponent(slug || id)}`, icon: 'bar_chart' },
+            { label: 'Classic Report', href: `/competition-report/${encodeURIComponent(slug || id)}`, icon: 'bar_chart' },
+            { label: 'AI Report', href: `/interactive-report/competition/${encodeURIComponent(slug || id)}`, icon: 'insights' },
           ]}
         />
       }

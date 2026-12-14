@@ -84,3 +84,10 @@
     flex-shrink: 0;
   }
 }
+
+@media (pointer: coarse) {
+  .backLink,
+  .tab {
+    min-height: 44px;
+  }
+}

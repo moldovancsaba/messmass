@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
+import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import type { PhotoUpload } from '@/lib/photoUploads';
 import styles from './AiEventReport.module.css';
 import FlaggedPhotos from '../FlaggedPhotos';
@@ -216,15 +217,45 @@ export default function AiEventReportView() {
   if (loading) return <AnalyticsStatePanel variant="loading" title="Loading photo results" description="Reading this event’s saved photo analysis rollups." />;
   if (unauthenticated) return <AnalyticsStatePanel variant="empty" title="Sign in to view these results" description="Photo analysis is available to administrators." />;
   if (error) return <AnalyticsStatePanel variant="error" title="Could not load the photo results" description={error} action={<button type="button" className="btn btn-secondary" onClick={() => void load()}>Retry</button>} />;
+  const eventTabs = (
+    <EntityWorkspaceTabs
+      ariaLabel="Event workspace navigation"
+      backHref="/admin/events"
+      backLabel="Events"
+      tabs={[
+        { label: 'Overview', href: `/admin/events/${eventId}`, icon: 'event' },
+        { label: 'Setup & Edit', href: `/admin/events/${eventId}/edit`, icon: 'settings' },
+        { label: 'Camera', href: `/admin/events/${eventId}/camera`, icon: 'photo_camera' },
+        { label: 'Metrics Table', href: `/admin/events/${eventId}/kyc-data`, icon: 'table_chart' },
+        { label: 'AI Photo Proof', href: `/admin/analytics/ai/${eventId}`, icon: 'smart_toy' },
+      ]}
+    />
+  );
+
   if (notFound || !summaryDoc) {
-    return <div className={styles.wrapper}><Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link><UploadCoverage uploads={uploads} />{!uploads.some((u) => u.status === 'transferred') && <AnalyticsStatePanel variant="empty" title="No photo results stored" description="Messmass has not received a completed Fanmass photo analysis for this event." />}</div>;
+    return (
+      <div className={styles.wrapper}>
+        {eventTabs}
+        <Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link>
+        <UploadCoverage uploads={uploads} />
+        {!uploads.some((u) => u.status === 'transferred') && (
+          <AnalyticsStatePanel
+            variant="empty"
+            title="No photo results stored"
+            description="Messmass has not received a completed Fanmass photo analysis for this event."
+          />
+        )}
+      </div>
+    );
   }
 
   const summary = summaryDoc.summary;
   const resultCount = summary.photoResultsReceived ?? 0;
+  const proofOrigin = summaryDoc.cameraEvent?.eventId || eventId;
 
   return (
     <div className={styles.wrapper}>
+      {eventTabs}
       <Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link>
       <UploadCoverage uploads={uploads} />
       <AnalyticsSectionCard title="Photo analysis results" subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
@@ -266,26 +297,32 @@ export default function AiEventReportView() {
 
       <AnalyticsSectionCard
         title="Per-photo results and human review"
-        subtitle="Individual photo inspection, bounding boxes, processing progress, and human review are managed directly in the Camera workspace."
+        subtitle="Confirm, correct, or reject brand and club proof directly in Messmass, or inspect individual bounding boxes in Camera."
       >
         <div className={styles.cameraLinkSection}>
           <p className={styles.shareNote}>
-            Messmass aggregates and retains event-level rollups from durable photo results. To inspect one-photo cards, verify detection boxes, or confirm human reviews, open this event in Camera.
+            Every brand or club confirmation you save in Brand &amp; Club Proof Review immediately trains Fanmass for future events.
           </p>
           <div className={styles.actionRow}>
+            <Link
+              href={`/admin/fanmass-evidence?origin=${encodeURIComponent(proofOrigin)}`}
+              className="btn btn-primary"
+            >
+              Review Brand &amp; Club Proof →
+            </Link>
             {summaryDoc.cameraEvent?.analysisUrl ? (
               <a
                 href={summaryDoc.cameraEvent.analysisUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary"
+                className="btn btn-secondary"
               >
                 Open Camera Fanmass workspace ↗
               </a>
             ) : (
-              <p className={styles.unlinkedNote}>
-                This Messmass event is not linked to a Camera event workspace.
-              </p>
+              <Link href={`/admin/events/${eventId}/camera`} className="btn btn-secondary">
+                Configure Camera Link
+              </Link>
             )}
           </div>
         </div>
