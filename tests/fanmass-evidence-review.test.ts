@@ -67,11 +67,11 @@ function memory(rows: BrandEvidenceDoc[]) {
 }
 
 describe('review: read', () => {
-  it('lists the weakest unreviewed proof first by default, skips 100% text / >=80% reads into auto_verified, and can filter by decision, kind and name', async () => {
+  it('lists the weakest unreviewed proof first by default, skips >=90% text / >=80% reads into auto_verified, and can filter by decision, kind and name', async () => {
     const { db } = memory([
       doc({ confidence: 0.72 }),
-      doc({ _id: 'Football/b.jpg#ocr_001', fileKey: 'Football/b.jpg', name: 'Veolia', nameKey: 'veolia', entityKind: 'brand', ocrConfidence: 0.95, confidence: 0.78, score: 0.75 }),
-      doc({ _id: 'Basketball/high.jpg#ocr_001', fileKey: 'Basketball/high.jpg', name: 'Spalding', nameKey: 'spalding', entityKind: 'brand', ocrConfidence: 1, confidence: 0.8, score: 0.8 }),
+      doc({ _id: 'Football/b.jpg#ocr_001', fileKey: 'Football/b.jpg', name: 'Veolia', nameKey: 'veolia', entityKind: 'brand', ocrConfidence: 0.85, confidence: 0.78, score: 0.75 }),
+      doc({ _id: 'Basketball/high.jpg#ocr_001', fileKey: 'Basketball/high.jpg', name: 'Spalding', nameKey: 'spalding', entityKind: 'brand', ocrConfidence: 0.92, confidence: 0.8, score: 0.8 }),
       doc({ _id: 'x#1', fileKey: 'x', review: { status: 'rejected', by: 'a', at: now(), note: '' } }),
     ]);
     expect((await listEvidenceForReview(db, {})).rows.map((r) => r.id)).toEqual(['Basketball/a.jpg#ocr_001', 'Football/b.jpg#ocr_001']);

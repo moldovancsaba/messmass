@@ -122,7 +122,7 @@ function PredictiveEntityInput({
 
 const FILTERS: Array<[string, string]> = [
   ['needs_review', 'Needs review (weakest first)'],
-  ['auto_verified', 'Auto-verified (100% text, ≥80%)'],
+  ['auto_verified', 'Auto-verified (≥90% text, ≥80% overall)'],
   ['unnamed', 'Unnamed (no brand or club yet)'],
   ['needs_investigation', 'Needs investigation'],
   ['confirmed', 'Confirmed'],

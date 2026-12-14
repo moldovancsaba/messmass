@@ -71,7 +71,7 @@ export async function listEvidenceForReview(
   const status = (REVIEW_FILTERS.has(input.status ?? '') ? input.status : 'needs_review') as ReviewFilter;
   const filter: Record<string, unknown> = {};
   // Unnamed finds have their own list: there is nothing to confirm in them, and they would bury the named ones.
-  // High-confidence text reads (100% OCR text confidence AND >= 80% overall confidence) are auto-verified and
+  // High-confidence text reads (>= 90% OCR text confidence AND >= 80% overall confidence) are auto-verified and
   // skipped from `needs_review` so reviewers only spend time on uncertain crops (still visible under `auto_verified` and `all`).
   if (status === 'needs_review') {
     Object.assign(filter, {
@@ -80,7 +80,7 @@ export async function listEvidenceForReview(
       unnamed: { $ne: true },
       $or: [
         { tier: { $ne: 'text_read' } },
-        { ocrConfidence: { $lt: 0.999 } },
+        { ocrConfidence: { $lt: 0.9 } },
         { ocrConfidence: null },
         { confidence: { $lt: 0.8 } },
       ],
@@ -91,7 +91,7 @@ export async function listEvidenceForReview(
       source: { $ne: 'human' },
       unnamed: { $ne: true },
       tier: 'text_read',
-      ocrConfidence: { $gte: 0.999 },
+      ocrConfidence: { $gte: 0.9 },
       confidence: { $gte: 0.8 },
     });
   } else if (status === 'unnamed') Object.assign(filter, { review: { $exists: false }, unnamed: true });
