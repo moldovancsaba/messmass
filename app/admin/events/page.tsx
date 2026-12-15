@@ -438,18 +438,12 @@ export default function ProjectsPageUnified() {
   }, [createHierarchy, createHierarchyOrgs, newProjectData, resetCreateProjectForm]);
 
   const handleCreateProjectSubmit = useCallback(async () => {
-    if (createProjectStep === 1) {
-      if (!newProjectData.eventName.trim() || !newProjectData.eventDate) {
-        alert('Please fill in both Event Name and Event Date.');
-        return;
-      }
-
-      setCreateProjectStep(2);
+    if (!newProjectData.eventName.trim() || !newProjectData.eventDate) {
+      alert('Please fill in both Event Name and Event Date.');
       return;
     }
-
     await createNewProject();
-  }, [createNewProject, createProjectStep, newProjectData.eventDate, newProjectData.eventName]);
+  }, [createNewProject, newProjectData.eventDate, newProjectData.eventName]);
   
   // Edit project
   const editProject = useCallback((project: ProjectDTO) => {
@@ -920,24 +914,19 @@ export default function ProjectsPageUnified() {
         </div>
       )}
       
-      {/* Create Event Modal */}
+      {/* Create Event Modal (single scrollable screen — no hidden multi-step wizard) */}
       <FormModal
         isOpen={showNewProjectForm}
         onClose={resetCreateProjectForm}
         onSubmit={handleCreateProjectSubmit}
-        title={createProjectStep === 1 ? '➕ Create Event: Basics' : '➕ Create Event: Reporting Setup'}
-        submitText={createProjectStep === 1 ? 'Continue to Reporting' : 'Create Event'}
+        title="➕ Create Event"
+        submitText="Create Event"
         isSubmitting={isCreatingProject}
         size="lg"
-        subtitle={createProjectStep === 1 ? 'Define the event itself first. Reporting defaults come next.' : 'Assign optional reporting defaults and tags before creating the event.'}
+        subtitle="Fill in event basics, matchup & hierarchy, and optional reporting defaults on one screen."
         showStatusIndicator={false}
-        customFooter={createProjectFooter}
       >
-        {renderProjectStepHeader(createProjectStep, ['Event Basics', 'Reporting Defaults'])}
-
-        {createProjectStep === 1 ? (
-          <>
-            <div className="form-group mb-4">
+        <div className="form-group mb-4">
               <label className="form-label-block">Event Name *</label>
               <input
                 type="text"
@@ -1031,9 +1020,9 @@ export default function ProjectsPageUnified() {
                 placeholder="Search or add hashtags..."
               />
             </div>
-          </>
-        ) : (
-          <>
+
+            <hr className="my-4" />
+
             <div className="form-group mb-4">
               <label className="form-label-block">Report Visual Style</label>
               <select 
@@ -1067,8 +1056,6 @@ export default function ProjectsPageUnified() {
                 💡 If not set, this event will use its partner&apos;s template or the default template
               </p>
             </div>
-          </>
-        )}
       </FormModal>
       
       {/* Edit Event Modal */}

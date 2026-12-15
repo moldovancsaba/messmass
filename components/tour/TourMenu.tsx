@@ -142,6 +142,7 @@ export default function TourMenu() {
           size="lg"
           radius="md"
           color="gray"
+          onMouseDown={(e) => e.stopPropagation()}
           onClick={() => setIsOpen((prev) => !prev)}
           title="Help, guides & release notes"
           aria-label="Help, guides & release notes"

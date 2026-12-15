@@ -523,9 +523,16 @@ export default function VisualizationPage() {
         setIsTemplateMenuOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsTemplateMenuOpen(false);
+    };
 
     document.addEventListener('mousedown', handlePointerDown);
-    return () => document.removeEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isTemplateMenuOpen]);
 
   // WHAT: Load user preferences (last selected template)

@@ -469,17 +469,12 @@ export default function PartnersAdminPageUnified() {
 
   const handleAddPartnerSubmit = useCallback(async () => {
     setError('');
-    if (createPartnerStep === 1) {
-      if (!newPartnerData.name.trim()) {
-        setError('Name is required');
-        return;
-      }
-      setCreatePartnerStep(2);
+    if (!newPartnerData.name.trim()) {
+      setError('Name is required');
       return;
     }
-
     await handleAddPartner();
-  }, [createPartnerStep, handleAddPartner, newPartnerData.name]);
+  }, [handleAddPartner, newPartnerData.name]);
   
   // WHAT: Handle updating an existing partner
   // WHY: Allows editing partner details
@@ -817,7 +812,7 @@ export default function PartnersAdminPageUnified() {
       user,
       openModal: (modalKey, partner) => {
         if (modalKey === 'edit-partner') {
-          openEditForm(partner);
+          router.push(`/admin/partners/${partner._id}/edit`);
         }
       },
       openShare: (shareKey, resourceId) => {
@@ -832,7 +827,7 @@ export default function PartnersAdminPageUnified() {
         }
       },
     }
-  ), [handleDeletePartner, openEditForm, user]);
+  ), [handleDeletePartner, router, user]);
   
   // Loading state
   if (authLoading || loading) {
@@ -961,24 +956,19 @@ export default function PartnersAdminPageUnified() {
         </div>
       )}
       
-      {/* Add Partner Modal */}
+      {/* Add Partner Modal (single scrollable screen — no hidden multi-step wizard) */}
       <FormModal
         isOpen={showAddForm}
         onClose={resetCreatePartnerForm}
         onSubmit={handleAddPartnerSubmit}
-        title={createPartnerStep === 1 ? '+ Add Partner: Basics' : '+ Add Partner: Reporting Setup'}
-        submitText={createPartnerStep === 1 ? 'Continue to Reporting' : 'Create Partner'}
+        title="+ Add Partner"
+        submitText="Create Partner"
         isSubmitting={isCreatingPartner}
         size="lg"
-        subtitle={createPartnerStep === 1 ? 'Define the partner entity first.' : 'Assign default reporting and integration behavior.'}
+        subtitle="Configure partner basics, sports enrichment, and optional reporting defaults on one screen."
         showStatusIndicator={false}
-        customFooter={createPartnerFooter}
       >
-        {renderPartnerStepHeader(createPartnerStep, ['Partner Basics', 'Reporting & Integrations'])}
-
-        {createPartnerStep === 1 ? (
-          <>
-            <div className="form-group mb-4">
+        <div className="form-group mb-4">
               <label className="form-label-block">Partner Name *</label>
               <input
                 type="text"
@@ -1091,9 +1081,9 @@ export default function PartnersAdminPageUnified() {
                 placeholder="Search or add hashtags..."
               />
             </div>
-          </>
-        ) : (
-          <>
+
+            <hr className="my-4" />
+
             <div className="form-group mb-4">
               <label className="form-label-block">Bitly Links (optional)</label>
               <BitlyLinksSelector
@@ -1172,8 +1162,6 @@ export default function PartnersAdminPageUnified() {
                 💡 Phase 2.5: Creates a new sheet, writes headers, and connects it automatically. You still need to share the sheet with the partner&apos;s editors.
               </p>
             </div>
-          </>
-        )}
       </FormModal>
       
       {/* Share Partner Report Modal */}
@@ -1546,7 +1534,6 @@ export default function PartnersAdminPageUnified() {
         submitText="Save Manual Data"
         isSubmitting={sportsDbLinking}
         size="lg"
-        closeOnClickOutside={false}
       >
         <div className="form-group mb-4">
           <label className="form-label-block">Venue Name</label>

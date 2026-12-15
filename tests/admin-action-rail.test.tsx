@@ -14,6 +14,26 @@ jest.mock('@/components/ColoredHashtagBubble', () => ({
   default: () => null,
 }));
 
+jest.mock('@mantine/core', () => {
+  const actual = jest.requireActual('@mantine/core');
+  function MenuTarget({ children }: { children?: React.ReactNode }) {
+    return React.createElement(React.Fragment, null, children);
+  }
+  function MenuDropdown({ children }: { children?: React.ReactNode }) {
+    return React.createElement('div', { 'data-menu-dropdown': 'true' }, children);
+  }
+  function MenuItem({ children, ...rest }: any) {
+    return React.createElement('button', { type: 'button', ...rest }, children);
+  }
+  function MenuComponent({ children }: { children?: React.ReactNode }) {
+    return React.createElement('div', { 'data-menu': 'true' }, children);
+  }
+  MenuComponent.Target = MenuTarget;
+  MenuComponent.Dropdown = MenuDropdown;
+  MenuComponent.Item = MenuItem;
+  return { ...actual, Menu: MenuComponent };
+});
+
 import AdminActionRail from '@/components/admin/AdminActionRail';
 import { getAdminEntitySurfaceActions } from '@/lib/adminEntitySystem';
 import { organizationsEntityConfig } from '@/lib/adapters/organizationsAdapter';

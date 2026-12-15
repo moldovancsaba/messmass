@@ -79,11 +79,16 @@ export default function RoleDropdown({
     if (!isOpen) return;
     placeMenu();
     const onMove = () => placeMenu();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
     window.addEventListener('scroll', onMove, true);
     window.addEventListener('resize', onMove);
+    document.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('scroll', onMove, true);
       window.removeEventListener('resize', onMove);
+      document.removeEventListener('keydown', onKeyDown);
     };
   }, [isOpen, placeMenu]);
   

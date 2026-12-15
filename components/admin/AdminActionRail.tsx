@@ -5,6 +5,7 @@
 'use client';
 
 import React from 'react';
+import { Menu } from '@mantine/core';
 import type { ActionBarProps as GdsActionBarContract } from '@sovereignsquad/gds-core';
 import type { AdminSurfaceAction } from '@/lib/adminDataAdapters';
 import MaterialIcon from '@/components/MaterialIcon';
@@ -171,15 +172,77 @@ export default function AdminActionRail<T>({
       </div>
 
       {fallbackOverflowActions.length > 0 && (
-        <details className={styles.overflow}>
-          <summary className={styles.overflowSummary} aria-label="Show more actions">
-            <MaterialIcon name="more_horiz" variant="outlined" className={styles.icon} />
-            <span>More</span>
-          </summary>
-          <div className={styles.overflowMenu}>
-            {fallbackOverflowActions.map((action) => renderButton(action, 'overflow'))}
-          </div>
-        </details>
+        <Menu
+          withinPortal
+          shadow="md"
+          position="bottom-end"
+          closeOnClickOutside
+          closeOnEscape
+          closeOnItemClick
+          zIndex={1200}
+        >
+          <Menu.Target>
+            <button
+              type="button"
+              className={styles.overflowSummary}
+              aria-label="Show more actions"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <MaterialIcon name="more_horiz" variant="outlined" className={styles.icon} />
+              <span>More</span>
+            </button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {fallbackOverflowActions.map((action) => {
+              const label = resolveValue(action.label, item) || 'Action';
+              const title = resolveValue(action.title, item);
+              const disabled = Boolean(resolveValue(action.disabled, item));
+              const href = disabled ? undefined : resolveValue(action.href, item);
+              const variant = resolveValue(action.variant, item) || 'secondary';
+              const isDanger = variant === 'danger';
+              const icon = renderIcon(resolveValue(action.icon, item));
+
+              if (href) {
+                return (
+                  <Menu.Item
+                    key={`overflow-${label}`}
+                    component="a"
+                    href={href}
+                    leftSection={icon}
+                    color={isDanger ? 'red' : undefined}
+                    title={title || label}
+                    onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+                      event.stopPropagation();
+                      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      action.handler(item);
+                    }}
+                  >
+                    {label}
+                  </Menu.Item>
+                );
+              }
+
+              return (
+                <Menu.Item
+                  key={`overflow-${label}`}
+                  leftSection={icon}
+                  color={isDanger ? 'red' : undefined}
+                  disabled={disabled}
+                  title={title || label}
+                  onClick={(event: React.MouseEvent) => {
+                    event.stopPropagation();
+                    if (!disabled) {
+                      action.handler(item);
+                    }
+                  }}
+                >
+                  {label}
+                </Menu.Item>
+              );
+            })}
+          </Menu.Dropdown>
+        </Menu>
       )}
     </div>
   );

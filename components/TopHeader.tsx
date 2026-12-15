@@ -129,6 +129,7 @@ export default function TopHeader({ user }: TopHeaderProps) {
             />
             <div
               className={styles.notificationButton}
+              onMouseDown={(e) => e.stopPropagation()}
             >
               <ActionIcon
                 variant="default"

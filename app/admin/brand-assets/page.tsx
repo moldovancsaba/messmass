@@ -97,6 +97,18 @@ export default function BrandAssetsAdminPage() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen && !mergeModalOpen && !clubModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || saving) return;
+      if (clubModalOpen) setClubModalOpen(false);
+      else if (mergeModalOpen) setMergeModalOpen(false);
+      else if (modalOpen) setModalOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen, mergeModalOpen, clubModalOpen, saving]);
+
   const allAvailableBrands = useMemo(() => {
     const list: string[] = [];
     for (const a of assets) {
@@ -750,8 +762,13 @@ export default function BrandAssetsAdminPage() {
 
       {/* 1. Upload / Edit Brand Modal */}
       {modalOpen && editingBrand && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+        <div
+          className={styles.modalOverlay}
+          onClick={() => {
+            if (!saving) setModalOpen(false);
+          }}
+        >
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
                 {editingBrand.canonicalSlug ? `Configure Logo: ${editingBrand.name}` : 'Register New Brand Asset'}
@@ -875,8 +892,13 @@ export default function BrandAssetsAdminPage() {
 
       {/* 2. Merge Duplicate Brands Modal */}
       {mergeModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+        <div
+          className={styles.modalOverlay}
+          onClick={() => {
+            if (!saving) setMergeModalOpen(false);
+          }}
+        >
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>🔗 Merge Duplicate Brand Records</h2>
               <button onClick={() => setMergeModalOpen(false)} className={styles.closeModalBtn}>
@@ -1043,8 +1065,13 @@ export default function BrandAssetsAdminPage() {
 
       {/* 3. Reclassify / Move Brand to Club Modal */}
       {clubModalOpen && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
+        <div
+          className={styles.modalOverlay}
+          onClick={() => {
+            if (!saving) setClubModalOpen(false);
+          }}
+        >
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>🏟️ Move Entity to Sports Clubs</h2>
               <button onClick={() => setClubModalOpen(false)} className={styles.closeModalBtn}>

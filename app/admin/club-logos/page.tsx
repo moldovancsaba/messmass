@@ -80,6 +80,18 @@ export default function ClubLogosAdminPage() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (!modalOpen && !mergeModalOpen && !brandModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || saving) return;
+      if (brandModalOpen) setBrandModalOpen(false);
+      else if (mergeModalOpen) setMergeModalOpen(false);
+      else if (modalOpen) setModalOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen, mergeModalOpen, brandModalOpen, saving]);
+
   const allItems = useMemo(() => [...assets, ...unconfigured], [assets, unconfigured]);
 
   const normalizeSportLabel = (raw?: string | null): string => {
