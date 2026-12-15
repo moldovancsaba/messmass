@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (270 endpoints, including the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (272 endpoints, including the unified Layout Studio and 1-click quick-create metric routes, the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 270 of 270 routes documented, enforced by
+Coverage: 272 of 272 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -40,6 +40,8 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/competitions/[id] | GET, PUT | requireAdmin | PUT `{name?,sport?,division?,format?,governingOrgId?,parentCompetitionId?,defaultSponsorIds?,aliases?,status?}` | `{success,competition}` | reads/updates `competitions` via field-scoped `$set` |
 | /api/admin/events/[id]/camera | GET, POST | requireAdmin | POST `{action:'provision'\|'sync'}` | `{success,cameraConfigured,event,link,frameContext,cameraStats}` / `{success,provisioned,cameraEventId,link}` | GET reads `projects`, `partners`, `report_templates`, `report_styles`; POST provisions/syncs event in Camera and stamps `externalRefs.camera` |
 | /api/admin/kyc-groupings | GET, POST, DELETE | requireAdmin | GET `?partnerId=`; POST preset body; DELETE `?id=&scope=&partnerId=` | `{success,presets[],defaults[]}` / `{success,preset}` | reads/upserts/deletes configurable KYC report grouping presets in `kyc_grouping_presets` |
+| /api/admin/layout-studio | GET, PUT | requireAdmin | PUT `{editorLayout?,reportLayout?}` | `{success,editorLayout,reportLayout,usageByVar,variables[],kycPresets[]}` | reads/updates unified Editor & Report Layout config in `layout_studio_config` |
+| /api/admin/metrics/quick-create | POST | requireAdmin | `{label,name?,type,sectionId,reportMode,existingBlockId?}` | `{success,variable,placedInSection,createdBlock}` | atomically creates variable in `variables_metadata` and wires it into `layout_studio_config` |
 | /api/admin/reports-directory | GET | requireAdmin | `?q=&scope=all\|event\|partner\|organization\|competition\|global&limit=` | `{success,entries[],total}` | read-only unified live Classic + AI reports directory across all scopes |
 | /api/admin/search | GET | requireAdmin | `?q=&limit=` | `{success,query,events[],partners[],organizations[],competitions[],hashtags[]}` | read-only bounded search across 5 collections returning workspace + report links |
 | /api/admin/variables/merge | POST | getAdminUser + admin/superadmin role | `{sourceId,targetId}` | `{success,merged}` | rewrites variable references, deletes the source |
@@ -410,7 +412,7 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **233** |
+| Fully guarded (every method) | **235** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
 | **Total** | **264** |

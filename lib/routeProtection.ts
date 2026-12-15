@@ -29,6 +29,7 @@ export const ROUTE_PROTECTION: Record<string, UserRole> = {
   '/admin/analytics/combined-insights': 'superadmin',
   '/admin/reports': 'admin',
   '/admin/kyc': 'admin',
+  '/admin/layout-studio': 'admin',
   '/admin/charts': 'admin',
   '/admin/clicker-manager': 'admin',
   '/admin/bitly': 'admin',

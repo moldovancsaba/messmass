@@ -54,6 +54,7 @@ export const MENU_PERMISSIONS: Record<string, UserRole[]> = {
   // WHAT: Data
   'KYC Variables': ['admin', 'superadmin'],
   'Metrics & Fields': ['admin', 'superadmin'],
+  'Layout Studio': ['admin', 'superadmin'],
   'Clicker Sets': ['admin', 'superadmin'],
   'Live Counter Layouts': ['admin', 'superadmin'],
   'Bitly Links': ['admin', 'superadmin'],

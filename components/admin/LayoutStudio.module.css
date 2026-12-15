@@ -1,0 +1,209 @@
+/* components/admin/LayoutStudio.module.css */
+/* WHAT: GDS#81 token-only styles for the Unified Metric & Layout Studio (/admin/layout-studio). */
+
+.wrapper {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--mm-space-5);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--mm-space-3);
+  margin-bottom: var(--mm-space-5);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--mm-font-size-2xl);
+  font-weight: var(--mm-font-weight-bold);
+  color: var(--mm-gray-900);
+}
+
+.subtitle {
+  margin: var(--mm-space-1) 0 0;
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-600);
+}
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
+}
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
+  border-bottom: 1px solid var(--mm-gray-200);
+  padding-bottom: var(--mm-space-3);
+  margin-bottom: var(--mm-space-4);
+}
+
+.sectionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-4);
+}
+
+.sectionCard {
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-lg);
+  background-color: var(--mm-white);
+  padding: var(--mm-space-4);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--mm-space-2);
+  border-bottom: 1px solid var(--mm-gray-100);
+  padding-bottom: var(--mm-space-3);
+  margin-bottom: var(--mm-space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--mm-font-size-base);
+  font-weight: var(--mm-font-weight-bold);
+  color: var(--mm-gray-900);
+}
+
+.sectionDesc {
+  margin: var(--mm-space-1) 0 0;
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
+}
+
+.sectionControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mm-space-2);
+}
+
+.varList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-2);
+}
+
+.varRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--mm-space-2);
+  padding: var(--mm-space-2) var(--mm-space-3);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  background-color: var(--mm-gray-50);
+  cursor: grab;
+}
+
+.varRowMain {
+  display: flex;
+  align-items: center;
+  gap: var(--mm-space-2);
+}
+
+.dragHandle {
+  color: var(--mm-gray-400);
+  font-weight: var(--mm-font-weight-bold);
+  user-select: none;
+}
+
+.varLabel {
+  font-weight: var(--mm-font-weight-semibold);
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-900);
+}
+
+.varKey {
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-500);
+  font-family: monospace;
+}
+
+.varRowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mm-space-2);
+}
+
+.select {
+  padding: var(--mm-space-1) var(--mm-space-2);
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-sm);
+  font-size: var(--mm-font-size-xs);
+  background-color: var(--mm-white);
+  color: var(--mm-gray-900);
+}
+
+.input {
+  width: 100%;
+  padding: var(--mm-space-2);
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-sm);
+  font-size: var(--mm-font-size-sm);
+  background-color: var(--mm-white);
+  color: var(--mm-gray-900);
+}
+
+.blockCard {
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  background-color: var(--mm-white);
+  padding: var(--mm-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-2);
+  cursor: grab;
+}
+
+.blockHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--mm-space-2);
+}
+
+.blockMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mm-space-2);
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
+}
+
+.drawerCard {
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-lg);
+  background-color: var(--mm-gray-50);
+  padding: var(--mm-space-4);
+  margin-bottom: var(--mm-space-4);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--mm-space-3);
+  margin-bottom: var(--mm-space-3);
+}
+
+.fieldLabel {
+  display: block;
+  font-size: var(--mm-font-size-xs);
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-700);
+  margin-bottom: var(--mm-space-1);
+}

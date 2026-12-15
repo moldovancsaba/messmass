@@ -221,6 +221,15 @@ export const adminNavSections: AdminNavSection[] = [
     description: 'Control tracked metrics, live counter layouts, tags, and short links.',
     items: [
       {
+        navKey: 'layout-studio',
+        label: 'Layout Studio',
+        path: '/admin/layout-studio',
+        icon: 'dashboard_customize',
+        description: 'Single drag-and-drop studio for Editor input layout, 1-click Add Metric, and unified Classic + AI Report blocks.',
+        tourDescription: 'Arrange the universal clicker/manual editor layout by real usage, add new metrics in 1 click, and order Classic + AI report blocks together.',
+        accentColor: navAccent.primary,
+      },
+      {
         navKey: 'metrics-fields',
         label: 'Metrics & Fields',
         path: '/admin/kyc',
@@ -498,7 +507,7 @@ export function getSidebarNavGroups(section: AdminNavSection): SidebarNavGroup[]
       ]);
     case 'data':
       return buildGroupedItems(section.items, [
-        { parentPath: '/admin/kyc', childPaths: ['/admin/clicker-manager'] },
+        { parentPath: '/admin/kyc', childPaths: ['/admin/layout-studio', '/admin/clicker-manager'] },
         { parentPath: '/admin/filter', childPaths: ['/admin/hashtags', '/admin/categories', '/admin/bitly'] },
       ]);
     case 'analytics':

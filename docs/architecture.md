@@ -149,13 +149,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 157 | `components/` |
-| **Utility Modules** | 306 | `lib/` |
+| **UI Components** | 158 | `components/` |
+| **Utility Modules** | 307 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
-| **App routes (pages)** | 95 | `app/**/page.tsx` |
-| **API routes** | 270 | `app/api/**/route.ts` |
+| **App routes (pages)** | 96 | `app/**/page.tsx` |
+| **API routes** | 272 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -164,11 +164,11 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 128 | 185 |
 | `lib/mongodb.ts` | 111 | 112 |
-| `lib/apiGuards.ts` | 108 | 433 |
+| `lib/apiGuards.ts` | 110 | 433 |
 | `lib/logger.ts` | 105 | 392 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 66 | 17 |
-| `lib/apiClient.ts` | 55 | 258 |
+| `lib/db.ts` | 68 | 17 |
+| `lib/apiClient.ts` | 56 | 258 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
 | `components/ColoredCard.tsx` | 39 | 52 |
@@ -1035,7 +1035,7 @@ shows up here on the next regeneration, which is the point.
 
 <!-- GENERATED:routes -->
 
-### Pages (95)
+### Pages (96)
 
 | Route | File |
 |-------|------|
@@ -1082,6 +1082,7 @@ shows up here on the next regeneration, which is the point.
 | `/admin/help/guides` | `app/admin/help/guides/page.tsx` |
 | `/admin/help/guides/[slug]` | `app/admin/help/guides/[slug]/page.tsx` |
 | `/admin/kyc` | `app/admin/kyc/page.tsx` |
+| `/admin/layout-studio` | `app/admin/layout-studio/page.tsx` |
 | `/admin/login` | `app/admin/login/page.tsx` |
 | `/admin/mainpage` | `app/admin/mainpage/page.tsx` |
 | `/admin/messages` | `app/admin/messages/page.tsx` |
@@ -1135,7 +1136,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (270)
+### API routes (272)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1173,11 +1174,13 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/landing-projects` | GET | `getAdminUser` |
 | `/api/admin/landing-settings` | GET, PUT | `getAdminUser` |
 | `/api/admin/landing-static-generate` | POST | `getAdminUser` |
+| `/api/admin/layout-studio` | GET, PUT | `requireAdmin` |
 | `/api/admin/local-users` | GET, POST | `getAdminUser` |
 | `/api/admin/local-users/[id]` | PUT, DELETE | `getAdminUser` |
 | `/api/admin/local-users/[id]/api-access` | POST, PUT | `getAdminUser` |
 | `/api/admin/local-users/[id]/send-email` | POST | `getAdminUser` |
 | `/api/admin/login` | POST, DELETE | — |
+| `/api/admin/metrics/quick-create` | POST | `requireAdmin` |
 | `/api/admin/organizations` | GET, POST | `getAdminUser` |
 | `/api/admin/organizations/[id]` | GET, PUT, PATCH, DELETE | `getAdminUser` |
 | `/api/admin/organizations/[id]/members` | GET, PUT | `getAdminUser` |
