@@ -31,6 +31,8 @@ See [Authentication, roles & SSO](guides-tutorial-authentication-sso.md) for det
 
 The left sidebar on `/admin` is organized into **6 workspaces**:
 
+![Admin Workspace and 6-section sidebar on /admin](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/01-admin-workspace.webp)
+
 | Workspace | Pages & Routes | What you do here |
 |---|---|---|
 | **Operations** | **Events** (`/admin/events`), **Quick Add** (`/admin/quick-add`), **Partner Activation** (`/admin/analytics/sponsorship/activation`), **Messages** (`/admin/messages`) | Create & edit events, quick-add matches, track sponsor activations |

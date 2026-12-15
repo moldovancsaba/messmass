@@ -32,6 +32,8 @@ Use this when you have a folder of event photos on your computer (photographer e
 
 > **Tip:** You do **not** need to click `Save Changes` at the top of `/admin/events/[id]/edit` — the ZIP uploader saves and queues immediately on its own.
 
+![Photos for Fanmass analysis section on /admin/events/[id]/edit showing Drive Folders and Upload photos (.zip)](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/05-event-fanmass-upload.webp)
+
 ---
 
 ## Use Case 2: Connect a Google Drive Photo Folder for Fanmass
@@ -69,6 +71,8 @@ To see what the Fanmass worker is doing right now across the whole platform:
    - **Queue counters**: `Camera reread left (1st)`, `Vegas reread left (2nd)`, `Uploads left (3rd)`, `Folder queue left (4th)`, `Completed this run`, `Live Camera / jobs waiting`, `Unreadable / skipped`, and `Last completed photo`.
 3. Click **Refresh** at any time to pull the latest heartbeat without reloading the page.
 
+![Live Fanmass Worker & Rescan Status card on /admin/analytics/ai](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/06-ai-analytics-worker.webp)
+
 Below the status card, filter events by name/partner/organization (uncheck **Hide 0-photo reports** if you want to see events without photos yet) and click:
 - **⚡ Interactive Report** — open the public/admin AI report (`/interactive-report/event/[id]`).
 - **📋 Event Workspace** — open `/admin/events/[id]`.
@@ -100,6 +104,8 @@ The Proof Review console is designed for fast, zero-reload verification:
    - Click **Confirm selected (N)** or **Reject selected (N)** in the sticky bar to process the whole selection in one batch.
 5. **Add a manual training sample:**
    - Click **+ Add Sample** in the header, upload a JPEG/PNG crop (≤1.4 MB), pick `Name`, `Kind`, `Origin`, `Sport`, and optional `Text visible` / `Note`, then click **Save Sample**.
+
+![Fanmass Proof Review console at /admin/fanmass-evidence with filter bar, 100/page selector, and bulk actions](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/07-fanmass-proof-review.webp)
 
 ---
 

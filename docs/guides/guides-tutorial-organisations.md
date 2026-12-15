@@ -35,6 +35,8 @@ In `{messmass}`, **Organisations** (`/admin/organizations`) cover two distinct r
 3. When you create or edit an event and pick that **Competition / League**, `{messmass}` automatically fills the governing federation, sport, gender/division, season, and default commercial sponsors.
 4. Click **Reports** on a competition (`/admin/competitions/[id]/reports`) to manage its report template, theme, password (`🔒 Password & Share`), and optional AI switcher.
 
+![Competitions directory at /admin/competitions showing leagues, governing federations, and season editions](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/10-competitions.webp)
+
 ---
 
 ## Use Case 3: Multi-Organiser Events (e.g. FIBA + MKOSZ) & Sponsor Inclusion

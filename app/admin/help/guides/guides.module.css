@@ -88,6 +88,16 @@
   background: var(--mm-gray-50, var(--mm-gray-50));
 }
 
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--mm-space-4, 1rem) 0;
+  border-radius: var(--mm-radius-md, 8px);
+  border: 1px solid var(--mm-border-color-default, var(--mm-gray-200));
+  box-shadow: var(--mm-shadow-sm);
+}
+
 /* Tables (tutorials use GFM tables) — must scroll, never break the page width */
 .prose table {
   display: block;

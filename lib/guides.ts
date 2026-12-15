@@ -27,10 +27,10 @@ function stripHeaderMeta(md: string): string {
 // Rewrite in-repo markdown links to the online routes; drop links to docs we don't serve.
 function rewriteLinks(md: string): string {
   return md
-    .replace(/\]\(guides-tutorials-index\.md\)/g, '](/admin/help/guides)')
-    .replace(/\]\(guides-tutorial-([a-z0-9-]+)\.md\)/g, '](/admin/help/guides/$1)')
+    .replace(/\]\(guides-tutorials-index\.md(#[a-z0-9-]+)?\)/gi, '](/admin/help/guides$1)')
+    .replace(/\]\(guides-tutorial-([a-z0-9-]+)\.md(#[a-z0-9-]+)?\)/gi, '](/admin/help/guides/$1$2)')
     // Any remaining *.md link points at a repo doc not served online — keep the text, drop the link.
-    .replace(/\[([^\]]+)\]\((?:\.\.\/)?[^)]*\.md\)/g, '$1');
+    .replace(/\[([^\]]+)\]\((?:\.\.\/)?[^)]*\.md(?:#[^)]*)?\)/g, '$1');
 }
 
 function extractTitle(md: string): string {

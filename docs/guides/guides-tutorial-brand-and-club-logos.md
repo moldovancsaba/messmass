@@ -26,6 +26,8 @@ Owner: Documentation
    - **Missing Logo (N)** — both registered brands without a logo file **and** discovered brands (`Pending Logo`) waiting for an official logo.
 4. Use the search box (`Search brands or aliases...`) to find any brand or alias immediately.
 
+![Brand Logos registry at /admin/brand-assets with All, Vector SVG, Pixel, and Missing Logo filters](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/08-brand-logos.webp)
+
 ---
 
 ## Use Case 2: Upload or Replace an Official Brand Logo
@@ -66,6 +68,8 @@ If Fanmass detected two spellings of the same brand (for example, `Kappa Sport` 
    - **Sport**: filter by Football, Handball, Basketball, Ice Hockey, Volleyball, Water Polo, Motorsport, etc.
 3. Click **✏️ Edit** (or **➕ Register Club / Nation**) to upload an official SVG/PNG crest (stored in Cloudflare R2) and click **Save & Sync Everywhere**.
 4. To consolidate duplicate club names detected across AI reports, click **🔗 Club Clusters** (`/admin/club-clusters`) and merge clusters into their canonical club.
+
+![Club Logos & Sports Crest Registry at /admin/club-logos with Entity Type, Format, and Sport filters](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/09-club-logos.webp)
 
 ---
 

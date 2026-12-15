@@ -15,6 +15,8 @@ An **Event** (stored as a project in MongoDB) represents one concrete match, tou
 
 > **Important:** Multi-event summaries or monthly rollups are classified as **Period Reports** (`period_report`), not regular events, so they never double-count into federation or sponsor totals.
 
+![Events console at /admin/events with search, quick actions, and report links](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/02-events-list.webp)
+
 ---
 
 ## Use Case 1: Create a Sports Match
@@ -30,6 +32,8 @@ An **Event** (stored as a project in MongoDB) represents one concrete match, tou
    - If the match has a second governing body (for example, *FIBA* + *MKOSZ* on a FIBA 3×3 event in Hungary), tick the extra federation under **Co-Organising Federations (Optional)**.
 5. Click **👀 Preview Match**, verify the auto-generated name (`Home x Away`), federation, sponsors, and hashtags, then click **✅ Create Match Event**.
 6. You are redirected straight to the new **Event Workspace** (`/admin/events/[id]`).
+
+![Quick Add Sports Match form at /admin/quick-add](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/03-quick-add-match.webp)
 
 > **Tip:** To create a match from cached fixture schedules, use the **⚽ Suggested Fixtures** tab on `/admin/quick-add`, choose **Home Partner**, click **🔄 Load Fixtures**, and click **✅ Create Draft** on the fixture you want.
 
@@ -62,6 +66,8 @@ Whenever a match is rescheduled, moved to a different venue, or needs sponsor/fe
    - **Competition / League**, **Primary Governing Federation / Body**, **Competition Classification**, **Season / Edition**, **Sport**, **Format**, **Division**
    - **Commercial Sponsors (Shown in Sponsor Reports)** and **Co-Organising Federations / Bodies (Optional)**
 6. Click **Save Changes** at the bottom of the form. Only modified fields are sent (`PUT /api/projects/[id]`), so existing stats, images, and passwords are never overwritten.
+
+![Full-page Event Setup & Edit screen at /admin/events/[id]/edit showing Event Date and Hierarchy](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/04-event-edit-date.webp)
 
 ---
 

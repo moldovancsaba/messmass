@@ -57,6 +57,8 @@ By default, public reports show **only the Classic Report** without a `[Classic 
    - **Content Library** (`/admin/content-library`) — store reusable images and text snippets.
 2. Assign the template and theme at the Organisation, Competition, Partner, or Event level (more specific levels override broader defaults).
 
+![Reporting Workspace hub at /admin/reports](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/11-reporting-workspace.webp)
+
 ---
 
 ## Use Case 4: Use the Global Report
