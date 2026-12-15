@@ -1,4 +1,4 @@
-import { estimateLine, isEuroChart, formatShare, orderBars, pieCenter, rowHeightNeeded, singleSlice } from '@/lib/reportChartRules';
+import { estimateLine, isEuroChart, formatShare, orderBars, pieCenter, pieShares, rowHeightNeeded, singleSlice } from '@/lib/reportChartRules';
 
 describe('report chart rules (report layout audit, phase 1)', () => {
   it('writes shares one way: whole percent from 10 up, one decimal below', () => {
@@ -91,5 +91,23 @@ describe('euro figures are labelled estimates (owner answer 555-1)', () => {
   it('gives a KPI with an estimate line room for it', () => {
     expect(rowHeightNeeded([{ type: 'kpi', title: 'Potential Merch Database Value', subtitle: 'Estimate · Marketing opt-ins × €15', cellWidth: 250 }])).toBeGreaterThan(150);
     expect(rowHeightNeeded([{ type: 'kpi', title: 'Fans', cellWidth: 250 }])).toBe(0);
+  });
+});
+
+describe('pie share rounding', () => {
+  const slices = (...counts: number[]) => counts.map(value => ({ value, label: String(value) }));
+
+  it('keeps the FTC brand protection legend and centre consistent', () => {
+    const ftc = slices(927, 98);
+    expect(pieShares(ftc)).toEqual(['90.4%', '9.6%']);
+    expect(pieCenter(ftc)?.share).toBe('90.4%');
+    expect(pieShares(slices(98, 927))).toEqual(['9.6%', '90.4%']);
+  });
+
+  it('allocates ties once and leaves empty charts empty', () => {
+    expect(pieShares(slices(1, 1, 1))).toEqual(['34%', '33%', '33%']);
+    expect(pieShares(slices(0, 0))).toEqual(['0%', '0%']);
+    expect(pieShares(slices(100, 0))).toEqual(['100%', '0%']);
+    expect(pieShares(slices(10, 90))).toEqual(['10%', '90%']);
   });
 });

@@ -18,11 +18,29 @@ export function formatShare(pct: number): string {
   return `${rounded}%`;
 }
 
+/** Round a distribution together. A small slice needs tenths on both sides.
+ * Allocate leftover units by largest remainder so even ties add up to 100%. */
+export function pieShares(elements: RuleElement[]): string[] {
+  const values = elements.map(el => Math.max(0, asNumber(el.value)));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (!total) return values.map(() => '0%');
+
+  const scale = values.some(value => value > 0 && value < total / 10) ? 10 : 1;
+  const units = 100 * scale;
+  const exact = values.map(value => value / total * units);
+  const rounded = exact.map(Math.floor);
+  const remaining = units - rounded.reduce((sum, value) => sum + value, 0);
+  const ranked = exact.map((value, i) => ({ i, remainder: value - rounded[i] }))
+    .sort((a, b) => b.remainder - a.remainder);
+  for (const { i } of ranked.slice(0, remaining)) rounded[i]++;
+  return rounded.map(value => `${value / scale}%`);
+}
+
 /** The donut centre shows the share of the FIRST element (the one the title is about), with its label. */
-export function pieCenter(elements: RuleElement[]): { share: string; label: string } | null {
+export function pieCenter(elements: RuleElement[], shares = pieShares(elements)): { share: string; label: string } | null {
   const total = elements.reduce((sum, el) => sum + asNumber(el.value), 0);
   if (total <= 0 || elements.length === 0) return null;
-  return { share: formatShare((asNumber(elements[0].value) / total) * 100), label: elements[0].label };
+  return { share: shares[0], label: elements[0].label };
 }
 
 /** A donut with only one non-zero slice says nothing as a chart: it is shown as one number and its label. */

@@ -4,7 +4,7 @@
 
 'use client';
 
-import { formatChartValue, decimalsFor } from '@/lib/formatChartValue';
+import { formatChartValue } from '@/lib/formatChartValue';
 import { computeInnerBodyHeight, readExplicitBlockHeightToken } from '@/lib/chartInnerBodyHeight';
 import React, { useRef, useState, useEffect } from 'react';
 import { Doughnut } from 'react-chartjs-2';
@@ -30,7 +30,7 @@ import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } fro
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
-import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieFormFor, singleSlice, isEuroChart } from '@/lib/reportChartRules';
+import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieShares, pieFormFor, singleSlice, isEuroChart } from '@/lib/reportChartRules';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -47,7 +47,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 //     used `toLocaleString`, so the same value rendered differently to the author
 //     and to the partner. One implementation, one result.
 const formatValue = formatChartValue;
-const getDecimalsFromFormatting = decimalsFor;
+
 
 /**
  * Props for ReportChart component
@@ -464,6 +464,8 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
   const elements = positivePieElements.length > 0 ? positivePieElements : rawElements;
   const total = elements.reduce((sum, el) => sum + (typeof el.value === 'number' ? el.value : 0), 0);
   
+  const shares = pieShares(elements);
+
   // WHAT: Read pie slice colors with accessible multi-slice palette support
   // WHY: Granular style control for 2 to 6 slices, preventing color collision
   const getPieColors = () => {
@@ -571,10 +573,8 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
           label: (context) => {
             const label = context.label || '';
             const value = context.parsed as number;
-            const decimals = getDecimalsFromFormatting(result.formatting);
-            const percentage = total > 0 ? ((value / total) * 100).toFixed(decimals) : '0';
             return showPercentages 
-              ? `${label}: ${value.toLocaleString()} (${percentage}%)`
+              ? `${label}: ${value.toLocaleString()} (${shares[context.dataIndex]})`
               : `${label}: ${value.toLocaleString()}`;
           }
         }
@@ -584,7 +584,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
 
   // WHAT: Centre = the first element's share with its label (the metric the title is about), not the biggest slice.
   // WHY: "Merch Penetration Ratio" showed 60% (fans WITHOUT merch) under a 40% KPI (report layout audit, answer 579).
-  const center = pieCenter(elements);
+  const center = pieCenter(elements, shares);
   const single = singleSlice(elements);
 
   // WHAT: One non-zero slice is shown as one number and its label, never as a full ring ("100% Event").
@@ -617,7 +617,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
               <span className={styles.pieSingleLabel}>{center.label}</span>
             </div>
           )}
-          <div className={styles.pieSplitBar} role="img" aria-label={elements.map((el) => `${el.label} ${formatShare(total > 0 ? ((typeof el.value === 'number' ? el.value : 0) / total) * 100 : 0)}`).join(', ')}>
+          <div className={styles.pieSplitBar} role="img" aria-label={elements.map((el, idx) => `${el.label} ${shares[idx]}`).join(', ')}>
             {elements.map((el, idx) => (
               <span
                 key={idx}
@@ -640,7 +640,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
               >
                 <span className={styles.pieLegendDot} />
                 <span>{el.label}</span>
-                <b>{formatShare(total > 0 ? ((typeof el.value === 'number' ? el.value : 0) / total) * 100 : 0)}</b>
+                <b>{shares[idx]}</b>
               </span>
             ))}
           </div>
@@ -671,7 +671,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
         <div ref={pieLegendRef} className={styles.pieLegend}>
           {elements.map((element, idx) => {
             const numValue = typeof element.value === 'number' ? element.value : 0;
-            const share = formatShare(total > 0 ? (numValue / total) * 100 : 0);
+            const share = shares[idx];
             const protectedLabel = preventPhraseBreaks(element.label);
             const pieColorVar = pieColors[idx % pieColors.length];
             return (
