@@ -9,17 +9,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { requireAdmin } from '@/lib/apiGuards';
-import { escapeRegex } from '@/lib/regex';
+import { adminSearchPattern, searchResults, type UnifiedSearchHit } from '@/lib/adminSearch';
 
 export const dynamic = 'force-dynamic';
-
-export interface UnifiedSearchHit {
-  id: string;
-  name: string;
-  detail?: string;
-  href: string;
-  reportHref?: string;
-}
 
 export async function GET(request: NextRequest) {
   const denied = await requireAdmin();
@@ -34,6 +26,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         success: true,
         query: rawQ,
+        results: [],
         events: [],
         partners: [],
         organizations: [],
@@ -43,7 +36,7 @@ export async function GET(request: NextRequest) {
     }
 
     const db = await getDb();
-    const rx = new RegExp(escapeRegex(rawQ), 'i');
+    const rx = adminSearchPattern(rawQ);
 
     const [eventDocs, partnerDocs, orgDocs, compDocs, hashtagDocs] = await Promise.all([
       db
@@ -191,7 +184,7 @@ export async function GET(request: NextRequest) {
         id: String(h._id),
         name: `#${tag}`,
         detail: typeof h.count === 'number' ? `${h.count} events` : undefined,
-        href: `/admin/hashtags`,
+        href: `/admin/hashtags/${encodeURIComponent(tag)}/reports`,
         reportHref: `/filter/${encodeURIComponent(tag)}`,
       };
     });
@@ -199,6 +192,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       query: rawQ,
+      results: searchResults({ events, partners, organizations, competitions, hashtags }),
       events,
       partners,
       organizations,

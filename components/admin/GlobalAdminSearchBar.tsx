@@ -5,20 +5,13 @@ import Link from 'next/link';
 import MaterialIcon from '@/components/MaterialIcon';
 import styles from './GlobalAdminSearchBar.module.css';
 
-interface SearchResultItem {
-  id: string;
-  type: 'event' | 'partner' | 'organization' | 'competition' | 'hashtag';
-  title: string;
-  subtitle?: string;
-  adminHref: string;
-  classicReportHref?: string | null;
-  aiReportHref?: string | null;
-}
+import type { SearchResultItem } from '@/lib/adminSearch';
 
 export default function GlobalAdminSearchBar() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,31 +46,33 @@ export default function GlobalAdminSearchBar() {
   // Debounced search against /api/admin/search
   useEffect(() => {
     const q = query.trim();
+    setError('');
     if (q.length < 2) {
       setResults([]);
       setLoading(false);
       return;
     }
+    setLoading(true);
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setLoading(true);
       try {
         const res = await fetch(`/api/admin/search?q=${encodeURIComponent(q)}&limit=5`, {
           cache: 'no-store',
           signal: controller.signal,
         });
         const data = await res.json().catch(() => null);
-        if (data?.success && Array.isArray(data.results)) {
+        if (controller.signal.aborted) return;
+        if (res.ok && data?.success && Array.isArray(data.results)) {
           setResults(data.results);
         } else {
-          setResults([]);
+          setError(res.status === 401 ? 'Please sign in again to search.'
+            : res.status === 403 ? 'Admin access is required to search.'
+            : 'Search failed. Please try again.');
         }
-      } catch (err) {
-        if ((err as Error)?.name !== 'AbortError') {
-          setResults([]);
-        }
+      } catch {
+        if (!controller.signal.aborted) setError('Search failed. Please try again.');
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 220);
 
@@ -117,6 +112,8 @@ export default function GlobalAdminSearchBar() {
         <div className={styles.dropdown} role="region" aria-label="Search results">
           {loading ? (
             <div className={styles.status}>Searching…</div>
+          ) : error ? (
+            <div className={styles.status} role="alert">{error}</div>
           ) : results.length === 0 ? (
             <div className={styles.status}>No matches for “{query.trim()}”</div>
           ) : (
