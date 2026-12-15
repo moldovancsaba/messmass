@@ -169,7 +169,7 @@ largest, and the ones to read first:
 | `lib/auth.ts` | 96 | 118 |
 | `lib/db.ts` | 63 | 17 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
-| `lib/apiClient.ts` | 51 | 258 |
+| `lib/apiClient.ts` | 53 | 258 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |

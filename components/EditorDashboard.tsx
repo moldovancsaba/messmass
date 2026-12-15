@@ -12,6 +12,7 @@ import BuilderMode from './BuilderMode';
 import UnifiedTextInput from './UnifiedTextInput';
 import UnifiedNumberInput from './UnifiedNumberInput';
 import AiCopyModal from './AiCopyModal';
+import { ensureCsrfToken } from '@/lib/apiClient';
 import type { LastAiCopyRecord } from '@/lib/aiClassicCopy';
 import { 
   mergeHashtagSystems, 
@@ -2168,8 +2169,20 @@ export default function EditorDashboard({
       return;
     }
     try {
-      const res = await fetch(`/api/projects/${project._id}/ai-copy-undo`, { method: 'POST' });
-      const data = await res.json().catch(() => null);
+      const postUndo = async () => {
+        const csrfToken = await ensureCsrfToken();
+        return fetch(`/api/projects/${project._id}/ai-copy-undo`, {
+          method: 'POST',
+          headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : undefined,
+        });
+      };
+      let res = await postUndo();
+      let data = await res.json().catch(() => null);
+      if (res.status === 403 && data?.code === 'CSRF_TOKEN_INVALID') {
+        document.cookie = 'csrf-token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        res = await postUndo();
+        data = await res.json().catch(() => null);
+      }
       if (!res.ok || !data?.success) {
         setAiCopyBanner({ message: data?.error || 'Could not undo the last AI copy.', canUndo: false });
         return;

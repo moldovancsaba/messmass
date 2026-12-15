@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ensureCsrfToken } from '@/lib/apiClient';
 import type { AiCopyFieldDiff, LastAiCopyRecord } from '@/lib/aiClassicCopy';
 import styles from './AiCopyModal.module.css';
 
@@ -132,19 +133,33 @@ export default function AiCopyModal({
     }
 
     try {
-      const res = await fetch(`/api/projects/${projectId}/ai-copy-apply`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          aiSnapshotAt: preview?.summaryMeta?.aiSnapshotAt ?? null,
-          selections: selectedItems.map((item) => ({
-            targetVar: item.targetVar,
-            value: item.aiValue,
-            expectedCurrent: item.currentValue,
-          })),
-        }),
+      const payload = JSON.stringify({
+        aiSnapshotAt: preview?.summaryMeta?.aiSnapshotAt ?? null,
+        selections: selectedItems.map((item) => ({
+          targetVar: item.targetVar,
+          value: item.aiValue,
+          expectedCurrent: item.currentValue,
+        })),
       });
-      const data = await res.json().catch(() => null);
+      const postApply = async () => {
+        const csrfToken = await ensureCsrfToken();
+        return fetch(`/api/projects/${projectId}/ai-copy-apply`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
+          },
+          body: payload,
+        });
+      };
+
+      let res = await postApply();
+      let data = await res.json().catch(() => null);
+      if (res.status === 403 && data?.code === 'CSRF_TOKEN_INVALID') {
+        document.cookie = 'csrf-token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        res = await postApply();
+        data = await res.json().catch(() => null);
+      }
 
       if (res.status === 409 && data?.code === 'STALE_DATA') {
         holdResult.release?.();
