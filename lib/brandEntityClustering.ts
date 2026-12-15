@@ -1138,3 +1138,53 @@ export function getSupporterGroupInfo(name: string): SupporterGroupInfo | undefi
   const norm = name.toLowerCase().trim();
   return SUPPORTER_GROUPS_DIRECTORY[norm];
 }
+
+// 5. Non-brand noise filter: garments, accessories, props, costumes, food/drinks, generic objects, and OCR fragments
+const NON_BRAND_EXACT = new Set<string>([
+  // Garments, footwear & accessories
+  'beanie', 'hat', 'hats', 'cap', 'caps', 'jacket', 'jackets', 'sweater', 'sweaters',
+  'sweatshirt', 'sweatshirts', 'shirt', 'shirts', 't-shirt', 'tshirt', 'hoodie', 'hoodies',
+  'jersey', 'jerseys', 'kit', 'kits', 'top', 'tops', 'vest', 'coat', 'pants', 'jeans',
+  'shorts', 'scarf', 'gloves', 'socks', 'shoes', 'sneakers', 'boots',
+  'glasses', 'sunglasses', 'eyewear', 'watch', 'watches', 'headphones', 'earphones',
+  'helmet', 'helmets', 'necklace', 'beads', 'mask', 'costume', 'costumes', 'wig',
+  'animal print', 'pink hair', 'mustache', 'black', 'parrothat', 'dartboardhat', 'pokerchiphat',
+  'hawiarian shirt', 'hawaiian shirt', 'indian headdress',
+  // Food, drinks, venue objects & sports props
+  'beer', 'beer!', 'beer cup', 'beverage', 'bottle', 'coffee cup', 'chips', 'poker chips',
+  'banana', 'banana army', 'dartboard', 'dart', 'darts', 'glass', 'lamp', 'exit sign',
+  'clapboard', 'logos', 'logo', 'mascot', 'cat', 'duck', 'rabbit', 'bear', 'tiger', 'snowman',
+  'six fingers', 'rugby', 'one', 'first', 'premium', 'superior', 'pure', 'heritage', 'deploy',
+  'style selection', 'professional corporati', 'merkantilizing', 'amsterdam', 'bilston', 'usa',
+  // Characters / memes / non-brand slogans
+  'superman', 'captain america', 'hulk', 'ironman', 'x men', 'xmen', 'minions',
+  'waldo', 'wally', 'hufflepuff', 'lechonk', 'dwayne johnson', 'oscar', 'mrs lucy little',
+  'gerwyn', 'd:load', 'fancam.me/esztergom',
+  // Known 2-3 char OCR fragments & wrong scans from legacy VLM summaries
+  'bb', 'pc', 'wat', 'b16', 'db', 'fbl', 'knt', 'mrv', 'pac', 'sh', 'at', 'bd', 'bh',
+  'ca', 'dk', 'dnl', 'gk', 'kc', 'lsc', 'mcl', 'mki', 'nckl', 'nfr', 'ps', 'pt', 'rc',
+  'ruy', 'scp', 'sf', 'som', 'tv', 'tvm', 'wbrd', 'abished', 'abisheed', 'albird', 'ambre',
+  'beau', 'beni gbr', 'chauss', 'expor', 'gander', 'gosta', 'gowaz', 'grimking', 'merr',
+  'michiga', 'oppes', 'prestice', 'sipson', 'suvda', 'ukika', 'wingnut', 'ranzit-food',
+]);
+
+const NON_BRAND_ALLOWED_SHORT = new Set<string>(['h&m', 'lg', 'ea', 'on', 'hp', 'vw', 'bp']);
+
+const NON_BRAND_SUFFIX_RE = /\b(hat|cap|beanie|jacket|shirt|sweatshirt|sweater|hoodie|glasses|sunglasses|costume|headdress|cup|sign|hair|fingers)\b/i;
+
+export function isNonBrandNoise(raw: string): boolean {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  const low = s.toLowerCase();
+  if (NON_BRAND_ALLOWED_SHORT.has(low)) return false;
+  if (NON_BRAND_EXACT.has(low)) return true;
+  // Pure numbers or decimal scores (e.g. "180", "80", "810", "108.5")
+  if (/^\d+(?:[.,]\d+)?$/.test(low)) return true;
+  // 1-2 character fragments unless explicitly whitelisted
+  if (low.replace(/[^a-z0-9]/g, '').length <= 2) return true;
+  // Slogans / sentences / URLs
+  if (low.includes('!') || low.includes('no returns') || low.includes("i'm ") || low.includes("i can't") || low.includes('/')) return true;
+  // Compound garment / prop descriptions (e.g. "Yellow Jacket", "Parrot Hat", "Flamingo Glasses", "Banana Costume")
+  if (NON_BRAND_SUFFIX_RE.test(low)) return true;
+  return false;
+}

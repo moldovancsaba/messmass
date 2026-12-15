@@ -9,7 +9,7 @@ import { info as logInfo, error as logError } from '@/lib/logger';
 import { ObjectId } from 'mongodb';
 import { requireSession } from '@/lib/apiGuards';
 import { CHART_COLOR } from '@/lib/theme/chartPalette';
-import { isSportFranchise, canonicalizeClub, isVenue } from '@/lib/brandEntityClustering';
+import { isSportFranchise, canonicalizeClub, isVenue, isNonBrandNoise } from '@/lib/brandEntityClustering';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,6 +140,7 @@ export async function GET() {
         registeredSlugMap.has(bLow) ||
         mappedAliases.has(bLow) ||
         reclassifiedSet.has(bLow) ||
+        isNonBrandNoise(brand) ||
         isSportFranchise(brand) ||
         isVenue(brand) ||
         canonicalizeClub(brand)
