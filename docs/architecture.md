@@ -150,7 +150,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 158 | `components/` |
-| **Utility Modules** | 307 | `lib/` |
+| **Utility Modules** | 308 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -175,8 +175,8 @@ largest, and the ones to read first:
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
 | `components/theme/interactive-report/types.ts` | 24 | 271 |
+| `lib/report-calculator.ts` | 22 | 1023 |
 | `lib/pageAccess.ts` | 22 | 542 |
-| `components/LogoImage.tsx` | 21 | 36 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing

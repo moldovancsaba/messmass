@@ -10,6 +10,8 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import { reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
+import { loadUploadVetting } from '@/lib/photoUploads';
+import { optInCoverage, reportPhotoStats } from '@/lib/organizationReportMetrics';
 import { inferEventKind } from '@/lib/sportStructure';
 
 type OrganizationRecord = {
@@ -135,9 +137,12 @@ export async function GET(
       // summaries) stay accessible as period reports but are left out of event totals.
       const realEvents = projects.filter((project) => inferEventKind(project) !== 'period_report');
 
-      countedOnce(realEvents).forEach((project) => {
-        aggregateNumericStats(aggregatedStats, (project.stats || {}) as Record<string, unknown>);
-      });
+      const events = countedOnce(realEvents);
+      const uploads = await loadUploadVetting(db, events.map(event => String(event._id)));
+      const coverage = optInCoverage(events.map(event => event.stats || {}));
+      for (const event of events) {
+        aggregateNumericStats(aggregatedStats, reportPhotoStats(event.stats || {}, uploads.get(String(event._id))));
+      }
 
       return NextResponse.json({
         success: true,
@@ -182,6 +187,7 @@ export async function GET(
           eventScope: v.eventScope,
         })),
         aggregatedStats,
+        optInCoverage: coverage,
         totalEntities: assignedPartners.length,
         totalEvents: realEvents.length,
       });

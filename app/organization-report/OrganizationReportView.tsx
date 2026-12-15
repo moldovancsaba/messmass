@@ -14,6 +14,7 @@ import entityStyles from './OrganizationEntityList.module.css';
 import { useOrganizationReportData } from '@/hooks/useReportData';
 import { useReportStyle } from '@/hooks/useReportStyle';
 import { useReportExport } from '@/hooks/useReportExport';
+import { withOptInCoverage } from '@/lib/organizationReportMetrics';
 import { ReportCalculator } from '@/lib/report-calculator';
 import { PublicReportShell, PublicReportState } from '@/components/reports/PublicReportShell';
 import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
@@ -60,10 +61,13 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
     const results = new Map();
     for (const chart of chartsArray) {
       const result = calculator.calculateChart(chart.chartId);
-      if (result) results.set(chart.chartId, result);
+      if (result) {
+        const formula = chart.formula || chart.elements?.[0]?.formula;
+        results.set(chart.chartId, withOptInCoverage(result, formula, orgData?.optInCoverage));
+      }
     }
     return results;
-  }, [charts, stats]);
+  }, [charts, stats, orgData?.optInCoverage]);
 
   const { handleCSVExport, handlePDFExport } = useReportExport({
     entity: organization ? { 
