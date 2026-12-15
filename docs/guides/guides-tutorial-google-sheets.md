@@ -18,6 +18,9 @@ The mechanism is simple and robust:
 - A fixed **42-column layout (A–AP)** maps each cell to a messmass field. A few columns are computed and read-only (event name, All Images, Total Fans, sync status).
 - Authentication is via a Google **service account**, not a personal Google login, so sync runs unattended.
 
+
+![Partner Setup & Edit screen at /admin/partners/[id]/edit where Google Sheets sync is configured](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/26-partner-edit-sheets.webp)
+
 ## Before you start
 
 1. **Sign in as an admin.** All `/api/partners/[id]/google-sheet/*` routes are admin-only.

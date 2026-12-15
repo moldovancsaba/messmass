@@ -39,6 +39,9 @@ Because the link-to-event relationship is a junction and not a single `projectId
 | Export | 📄 | Download this link's cached analytics as a sectioned CSV |
 | Archive | 🗑️ | Soft-archive the link (hidden from the list, data preserved) |
 
+
+![Bitly Links console at /admin/bitly](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/23-bitly-links.webp)
+
 ## Before you start
 
 1. **Sign in as an admin.** The whole Bitly surface and every `/api/bitly/*` route is admin-only.

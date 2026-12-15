@@ -10,6 +10,9 @@ Owner: Documentation
 
 A **Live Counter Layout** (`/admin/clicker-manager`) groups tracked metrics into clean, tap-friendly sections for the **Clicker** tab of the Matchday Stats Recorder (`/edit/[slug]`). Assign a layout to a Partner once, and every event for that partner inherits the exact same live data-entry screen.
 
+
+![Live Counter Layouts (Clicker Manager) at /admin/clicker-manager](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/18-live-counter-layouts.webp)
+
 ---
 
 ## Use Case 1: Create or Customize a Live Counter Layout

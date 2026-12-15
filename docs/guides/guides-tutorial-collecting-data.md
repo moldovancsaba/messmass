@@ -12,6 +12,9 @@ Every event has a dedicated data-entry page at `/edit/[editSlug]`. Open it from 
 
 > **Security:** Always share the event's private `editSlug` link via **Share Editor** (`SharePopup`). Opening `/edit/[id]` by raw MongoDB ID without an admin session or valid edit-link grant is blocked (`403 EDIT_LINK_REQUIRED`).
 
+
+![Matchday Stats Recorder at /edit/[slug] showing Clicker, Manual, and Builder modes](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/14-matchday-recorder.webp)
+
 ---
 
 ## Use Case 1: Count Live During an Event (**Clicker** Mode)

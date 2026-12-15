@@ -23,6 +23,9 @@ job now is to present the "Sign in with DoneIsBetter" button.
 
 Why it matters: these layers are the difference between "a partner can see their own event report" and "anyone can edit anyone's data." The role attached to each user, and the flags on their account, decide the blast radius.
 
+
+![Users & Roles management console at /admin/users](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/24-users-roles.webp)
+
 ## Before you start
 
 - **To manage users or sign in to the console** you need an admin account already present in the `users` collection.

@@ -26,6 +26,9 @@ A single theme actually carries two sets of colours:
 
 Together that is 35 colour fields, plus the font family and the optional dimension/surface values. You can safely ignore the landing colours if a theme is only ever used for reports.
 
+
+![Report Themes & Styles console at /admin/styles](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/15-report-themes.webp)
+
 ## Before you start
 
 - Be signed in to the admin area with access to the Reporting workspace. See [guides-tutorial-authentication-sso.md](guides-tutorial-authentication-sso.md).

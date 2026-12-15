@@ -34,6 +34,9 @@ Every variant belongs to an **owner**. In the model an owner is an organisation,
 
 Both screens work the same way; the examples below apply to either.
 
+
+![Global Report & Report Variants console at /admin/global/reports](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/16-global-report-variants.webp)
+
 ## Before you start
 
 - The owner needs a working report already — a resolved template and (usually) a style. If the partner or organisation report does not render on its own yet, sort that first via [guides-tutorial-reports.md](guides-tutorial-reports.md).

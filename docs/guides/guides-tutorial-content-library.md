@@ -10,6 +10,9 @@ Owner: Documentation
 
 **Reporting → Content Library** (`/admin/content-library`) stores reusable **images** and **text blocks** (such as sponsor boilerplate, legal disclaimers, campaign headers, and shared banners) that can be referenced across multiple report templates without re-uploading per event.
 
+
+![Content Library console at /admin/content-library](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/20-content-library.webp)
+
 ---
 
 ## Use Case 1: Add a Reusable Text Block or Image Asset

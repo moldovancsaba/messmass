@@ -35,6 +35,9 @@ The three providers overlap deliberately. Pick based on the sport and what you n
 
 Nothing stops you using more than one: each provider writes into a different part of the partner record, so they coexist. A common pattern is Football-Data.org for fixtures and hashtags on major football clubs, with TheSportsDB filling gaps for smaller clubs.
 
+
+![Suggested Fixtures tab on /admin/quick-add powered by sport database sync](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/25-suggested-fixtures.webp)
+
 ## Before you start
 
 1. **Sign in as an admin.** Every sport-data route is admin-only.

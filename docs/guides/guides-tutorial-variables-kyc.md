@@ -15,6 +15,9 @@ Define a variable once here and it becomes available in:
 - **Live Counter Layouts** (`/admin/clicker-manager`)
 - **Charts & KPI Formulas** (`/admin/charts`)
 
+
+![Metrics & Fields (KYC Variables) console at /admin/kyc](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/17-metrics-fields-kyc.webp)
+
 ---
 
 ## Use Case 1: Add a New Tracked Metric

@@ -15,6 +15,9 @@ Owner: Documentation
 - **Table Chart** — structured multi-row table
 - **Image & Text Charts** — aspect-ratio-aware media (`9:16`, `1:1`, `16:9`) and Markdown text presets
 
+
+![Charts & KPI Formulas console at /admin/charts](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/19-charts-kpi-formulas.webp)
+
 ---
 
 ## Use Case 1: Create a KPI or Chart Using `[variable]` Formulas

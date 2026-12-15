@@ -28,6 +28,11 @@ Report destinations:
 - **Clicker report:** `/hashtag/{hashtag}` (one tag) and `/filter/{slug}` (several tags) — the hand-entered stats, shareable and password-protectable.
 - **Fanmass report:** `/report/hashtag/{hashtag}` (one tag) and `/report/filter/{slug}` (several tags); `/report/global` holds every event together (admin or page password).
 
+
+![Hashtags console at /admin/hashtags](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/21-hashtags.webp)
+
+![Cross-Event Filters console at /admin/filter](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/22-filters.webp)
+
 ## Before you start
 - Sign in as an admin. The Hashtag Manager and these surfaces are **admin-only** — non-admins see "Access Denied".
 - Have events or partners already tagged. You attach hashtags on the event and partner forms (see [Events](guides-tutorial-events.md) and [Partners](guides-tutorial-partners.md)); this tutorial covers organising and reporting on those tags, not the initial tagging UI.

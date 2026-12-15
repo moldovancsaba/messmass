@@ -14,6 +14,9 @@ Owner: Documentation
 
 > **Rule:** A report created without a password stays open by link unless an operator explicitly adds one. Existing passwords are never modified automatically.
 
+
+![Event Workspace Reports & Sharing card showing Password & Share controls](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/13-event-workspace-share.webp)
+
 ---
 
 ## Use Case 1: Share a Report Link & Add / Rotate / Remove a Password

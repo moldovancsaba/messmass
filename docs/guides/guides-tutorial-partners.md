@@ -10,6 +10,11 @@ Owner: Documentation
 
 A **Partner** (`/admin/partners`) is a club, national team, venue, festival, or event host (for example, *Industria Kielce*, *DVTK HUNTHERM*, *Sopron Basket*, or *Halott Pénz*). Partners own events as **Partner 1 (Home / Host)** or **Partner 2 (Away / Opponent)** and inherit default hashtags, Bitly links, Live Counter Layouts, themes, and report templates.
 
+
+![Partners console at /admin/partners](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/12-partners-list.webp)
+
+![Full-page Partner Setup & Edit screen at /admin/partners/[id]/edit](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/26-partner-edit-sheets.webp)
+
 ---
 
 ## Use Case 1: Create a New Partner
