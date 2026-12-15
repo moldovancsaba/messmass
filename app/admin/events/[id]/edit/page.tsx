@@ -164,7 +164,10 @@ export default function EventEditPage() {
       if (compsData?.success && Array.isArray(compsData.competitions)) {
         setCompetitionsList(compsData.competitions);
       }
-      if (Array.isArray(stylesData?.styles)) setStylesList(stylesData.styles);
+      if (Array.isArray(stylesData?.styles)) {
+        const byName = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+        setStylesList([...stylesData.styles].sort((a, b) => byName.compare(a.name.trim(), b.name.trim())));
+      }
       if (Array.isArray(tplData?.templates)) setTemplatesList(tplData.templates);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load event');
