@@ -188,7 +188,7 @@ export default function OrganizationDetailPage() {
             key: 'org-editor',
             label: 'Organization Report Editor',
             description: 'Edit organization-level report content and overrides.',
-            href: `/organization-edit/${organization.slug || organization._id}`,
+            href: `/organization-edit/${organization._id}`,
             icon: 'edit',
           },
           {

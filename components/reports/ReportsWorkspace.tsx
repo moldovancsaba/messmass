@@ -308,7 +308,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           const reportHref = config.reportHref(publicSlug, slug);
           const variantAiHref = config.interactiveReportHref?.(publicSlug, slug) ?? null;
           const editorHref = config.editorHref
-            ? config.editorHref(publicSlug, variant.slug === 'default' ? undefined : variant.slug)
+            ? config.editorHref(config.ownerType === 'organization' ? id : publicSlug, variant.slug === 'default' ? undefined : variant.slug)
             : null;
           return (
             <ColoredCard

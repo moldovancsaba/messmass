@@ -37,6 +37,10 @@ export default function OrganizationEditPage() {
       const data = await response.json();
 
       if (response.status === 401 && data?.code === 'PAGE_PASSWORD_REQUIRED') {
+        if (data.organizationId && data.organizationId !== id) {
+          window.location.replace(`/organization-edit/${encodeURIComponent(data.organizationId)}${query}`);
+          return;
+        }
         clearAuthentication(variant ? `${id}::variant=${variant}` : id, 'organization-edit');
         setIsAuthorized(false);
         setLoading(false);

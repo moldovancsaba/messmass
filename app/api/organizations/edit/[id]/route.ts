@@ -37,7 +37,7 @@ async function requireOrgEditPageAccess(
   if (await getAdminUser()) return null;
 
   return NextResponse.json(
-    { success: false, error: 'This page is password protected.', code: 'PAGE_PASSWORD_REQUIRED' },
+    { success: false, error: 'This page is password protected.', code: 'PAGE_PASSWORD_REQUIRED', organizationId: id },
     { status: 401 }
   );
 }
@@ -134,15 +134,24 @@ function mergeMetadata(
   };
 }
 
+// Older shared links used the public slug. Resolve it before checking grants
+// so reads, writes and variant passwords always use the same organization key.
+async function editorId(value: string): Promise<string | undefined> {
+  if (ObjectId.isValid(value)) return new ObjectId(value).toHexString();
+  const db = await getDb();
+  const match = await db.collection('organizations').findOne({ slug: value }, { projection: { _id: 1 } });
+  return match?._id.toHexString();
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const id = await editorId((await params).id);
     const variantSlug = new URL(request.url).searchParams.get('variant');
 
-    if (!ObjectId.isValid(id)) {
+    if (!id) {
       return NextResponse.json({ success: false, error: 'Invalid organization id' }, { status: 400 });
     }
 
@@ -230,10 +239,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const id = await editorId((await params).id);
     const variantSlug = new URL(request.url).searchParams.get('variant');
 
-    if (!ObjectId.isValid(id)) {
+    if (!id) {
       return NextResponse.json({ success: false, error: 'Invalid organization id' }, { status: 400 });
     }
 
