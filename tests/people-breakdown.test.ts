@@ -61,7 +61,7 @@ describe('people breakdowns', () => {
       { summary: { peopleCounts: { measured: 3 }, genderProjection: { female: 3 }, ages: { '70': 2 }, ageGroups: { adults: 9 },
         smiling: { yes: 1, no: 2 }, accessories: { withoutCap: 3 }, accessoryProjection: { withoutCap: 9 } }, boxes: {} },
     ]);
-    expect(camera).toMatchObject({ ageProjection: { adults: 1, seniors: 2 }, smileProjection: { yes: 2, no: 2 }, accessoryProjection: { withCap: 1, withoutCap: 3 } });
+    expect(camera).toMatchObject({ ageProjection: { adults: 1, boomer: 2 }, smileProjection: { yes: 2, no: 2 }, accessoryProjection: { withCap: 1, withoutCap: 3 } });
     stored = camera;
     driveRows = [{ eventId: EVENT, analysis: parsed(oldRow) }];
     const summary = (await getAnalysisSummary(EVENT))!.summary;

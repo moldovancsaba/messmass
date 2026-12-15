@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { getDb } from './fanmassIntegration';
-import { rebuildFanmassPhotoEventSummary } from './fanmassPhotoAnalyses';
+import { generationsFromAges, rebuildFanmassPhotoEventSummary } from './fanmassPhotoAnalyses';
 import { driveSummaryPipeline, readDriveSummary } from './hashtagReport/measured';
 import config from './config';
 import { uploadPhotoFindings } from './uploadPhotoFindings';
@@ -133,13 +133,20 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
 
     const prevPeople = Number(((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured) ?? 0);
     const details = await uploadPhotoFindings(db, eventId);
+    const driveAgeHistogram = drive.ages && Object.keys(drive.ages).length > 0 ? drive.ages : {};
+    const hasExactDriveAges = Object.keys(driveAgeHistogram).length > 0;
+    const driveAgeProjection = hasExactDriveAges
+      ? addCounts(generationsFromAges(driveAgeHistogram), drive.legacyAgeGroups ?? {})
+      : drive.ageGroups;
+
     combinedSummary = {
       ...combinedSummary,
       photoResultsReceived: Number(combinedSummary.photoResultsReceived ?? 0) + drive.analysed,
       optInPhotos: Number(combinedSummary.optInPhotos ?? 0) + drive.withOptIn,
       peopleCounts: { measured: prevPeople + drive.people },
       genderProjection: addCounts(combinedSummary.genderProjection, drive.genders),
-      ageProjection: addCounts(combinedSummary.ageProjection, drive.ageGroups),
+      ageProjection: addCounts(combinedSummary.ageProjection, driveAgeProjection),
+      ...(hasExactDriveAges ? { ageHistogram: addCounts(combinedSummary.ageHistogram, driveAgeHistogram) } : {}),
       personBoxes: Number(combinedSummary.personBoxes ?? 0) + details.personBoxes,
       faceBoxes: Number(combinedSummary.faceBoxes ?? 0) + details.faceBoxes,
       accessoryProjection: addCounts(addCounts(combinedSummary.accessoryProjection, details.accessories), drive.accessories ?? {}),

@@ -978,7 +978,7 @@ export async function getScopedInteractiveReportData(
               detectedMerchandise: addMap(drive.merchandiseCounts ?? {}, photos.merchandise),
               fansWithMerch: (drive.fansWithMerch ?? 0) + (photos.fansWithMerch ?? 0),
               ageGroups: {
-                children: (rawAges.children ?? 0) + (rawAges.genAlpha ?? 0),
+                children: (rawAges.children ?? 0) + (rawAges.genAlpha ?? 0) + (rawAges.genBeta ?? 0),
                 teens: (rawAges.teens ?? 0) + (rawAges.genZ ?? 0),
                 adults: (rawAges.adults ?? 0) + (rawAges.millennial ?? 0) + (rawAges.genX ?? 0),
                 seniors: (rawAges.seniors ?? 0) + (rawAges.boomer ?? 0) + (rawAges.silent ?? 0),

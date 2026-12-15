@@ -142,7 +142,12 @@ export function visionFromReport(report: HashtagReport): VisionProgressData | nu
       detectedMerchandise: add(drive.merchandiseCounts ?? {}, photos.merchandise),
       fansWithMerch: (drive.fansWithMerch ?? 0) + (photos.fansWithMerch ?? 0),
       genders: { male, female, malePct: pct(male), femalePct: pct(female) },
-      ageGroups: { children: ages.children ?? 0, teens: ages.teens ?? 0, adults: ages.adults ?? 0, seniors: ages.seniors ?? 0 },
+      ageGroups: {
+        children: (ages.children ?? 0) + (ages.genAlpha ?? 0) + (ages.genBeta ?? 0),
+        teens: (ages.teens ?? 0) + (ages.genZ ?? 0),
+        adults: (ages.adults ?? 0) + (ages.millennial ?? 0) + (ages.genX ?? 0),
+        seniors: (ages.seniors ?? 0) + (ages.boomer ?? 0) + (ages.silent ?? 0),
+      },
       topBrands: mergeNames(drive.brands.map((row) => ({ brand: row.name, count: row.count })), photos.brands, (row) => row.brand, (row) => ({ brand: row.name, count: row.count })),
       topClubs: mergeNames(drive.clubs.map((row) => ({ club: row.name, count: row.count })), photos.clubs, (row) => row.club, (row) => ({ club: row.name, count: row.count })),
       topEmotions: top(add(drive.emotions, photos.emotions), 'emotion'),

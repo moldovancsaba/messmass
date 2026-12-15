@@ -446,6 +446,32 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
       } }],
       genders: breakdown('genders'),
       ageGroups: breakdown('ageGroups'),
+      ages: breakdown('ages'),
+      legacyAgeGroups: [
+        {
+          $match: {
+            'analysis.ageGroups': { $type: 'object' },
+            $expr: {
+              $eq: [
+                {
+                  $size: {
+                    $ifNull: [
+                      { $objectToArray: { $cond: [{ $eq: [{ $type: '$analysis.ages' }, 'object'] }, '$analysis.ages', {}] } },
+                      [],
+                    ],
+                  },
+                },
+                0,
+              ],
+            },
+          },
+        },
+        { $project: { kv: { $objectToArray: '$analysis.ageGroups' } } },
+        { $unwind: '$kv' },
+        { $project: { k: '$kv.k', n: wholeExpr('$kv.v') } },
+        { $match: { n: { $gt: 0 } } },
+        { $group: { _id: '$k', count: { $sum: '$n' } } },
+      ],
       emotions: breakdown('emotions'),
       smiling: breakdown('smiling'),
       safety: breakdown('safety'),
@@ -462,7 +488,7 @@ export function driveSummaryPipeline(match: Record<string, unknown>): Array<Reco
 }
 
 type Row = { _id: unknown; count: number; people?: number };
-type DriveFacet = { totals?: Array<Record<string, number>>; genders?: Row[]; ageGroups?: Row[]; emotions?: Row[]; smiling?: Row[]; safety?: Row[]; accessories?: Row[]; referenceMarks?: Row[]; countryMarks?: Row[]; merchandiseCounts?: Row[]; brandAppearanceTypes?: Row[]; brands?: Row[]; clubs?: Row[]; events?: Row[] };
+type DriveFacet = { totals?: Array<Record<string, number>>; genders?: Row[]; ageGroups?: Row[]; ages?: Row[]; legacyAgeGroups?: Row[]; emotions?: Row[]; smiling?: Row[]; safety?: Row[]; accessories?: Row[]; referenceMarks?: Row[]; countryMarks?: Row[]; merchandiseCounts?: Row[]; brandAppearanceTypes?: Row[]; brands?: Row[]; clubs?: Row[]; events?: Row[] };
 
 /** The result of driveSummaryPipeline as the measured drive block, plus the photo count of every event (key: event id). */
 export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): { drive: MeasuredDrivePhotos; byEvent: Map<string, number>; peopleByEvent: Map<string, number> } {
@@ -474,7 +500,10 @@ export function readDriveSummary(facet?: DriveFacet | Record<string, unknown>): 
     drive: {
       photos: t.photos ?? 0, placed: t.placed ?? 0, placedOverHalf: t.placedOverHalf ?? 0, analysed: t.analysed ?? 0,
       withOptIn: t.withOptIn ?? 0, people: t.people ?? 0, fansWithMerch: t.fansWithMerch ?? 0,
-      genders: map(f.genders), ageGroups: map(f.ageGroups), emotions: map(f.emotions),
+      genders: map(f.genders), ageGroups: map(f.ageGroups),
+      ...(f.ages?.length ? { ages: map(f.ages) } : {}),
+      ...(f.legacyAgeGroups?.length ? { legacyAgeGroups: map(f.legacyAgeGroups) } : {}),
+      emotions: map(f.emotions),
       smiling: map(f.smiling), accessories: map(f.accessories), safety: map(f.safety),
       ...(f.referenceMarks?.length ? { referenceMarks: map(f.referenceMarks) } : {}),
       ...(f.countryMarks?.length ? { countryMarks: map(f.countryMarks) } : {}),

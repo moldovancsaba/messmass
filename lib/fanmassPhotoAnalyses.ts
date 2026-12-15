@@ -315,7 +315,7 @@ function namedCounts(value: Map<string, number>): Array<{ name: string; count: n
     .slice(0, 100);
 }
 
-function generationForAge(rawAge: string, now = new Date()): string {
+export function generationForAge(rawAge: string, now = new Date()): string {
   if (rawAge === 'unknown') return 'unknown';
   const age = Number(rawAge);
   if (!Number.isInteger(age) || age < 0 || age > 120) return 'unknown';
@@ -328,6 +328,17 @@ function generationForAge(rawAge: string, now = new Date()): string {
   if (birthYear >= 2013 && birthYear <= 2024) return 'genAlpha';
   if (birthYear >= 2025 && birthYear <= 2039) return 'genBeta';
   return 'unknown';
+}
+
+export function generationsFromAges(ages: Record<string, number>, now = new Date()): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [age, raw] of Object.entries(ages || {})) {
+    const count = typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw) : 0;
+    if (count <= 0) continue;
+    const gen = generationForAge(age, now);
+    out[gen] = (out[gen] || 0) + count;
+  }
+  return out;
 }
 
 /** The fields of a stored photo result the event rollup reads. */
@@ -465,16 +476,20 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     if (rawScene === 'stadium' || rawScene === 'outdoor' || rawScene === 'indoor') {
       sceneContext[rawScene] += 1;
     }
-    const ageGroups = byYear ? ageGroupsFromAges(byYear) : record(summary.ageGroups);
-    if (ageGroups) {
-      countMapAdd(generations, ageGroups);
+    if (byYear && Object.keys(byYear).length > 0) {
+      countMapAdd(generations, generationsFromAges(byYear as Record<string, number>));
     } else {
-      const ageHistogram = record(summary.ageHistogram) || {};
-      for (const [age, raw] of Object.entries(ageHistogram)) {
-        const count = typeof raw === 'number' ? raw : number(record(raw)?.count);
-        if (count > 0) {
-          const generation = generationForAge(age);
-          generations[generation] = (generations[generation] || 0) + Math.round(count);
+      const ageGroups = record(summary.ageGroups);
+      if (ageGroups) {
+        countMapAdd(generations, ageGroups);
+      } else {
+        const ageHistogram = record(summary.ageHistogram) || {};
+        for (const [age, raw] of Object.entries(ageHistogram)) {
+          const count = typeof raw === 'number' ? raw : number(record(raw)?.count);
+          if (count > 0) {
+            const generation = generationForAge(age);
+            generations[generation] = (generations[generation] || 0) + Math.round(count);
+          }
         }
       }
     }

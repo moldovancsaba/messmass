@@ -29,6 +29,10 @@ export interface MeasuredPhotos {
   people: { measured: number; boxes: number; faceBoxes: number };
   genders: Record<string, number>;
   ageGroups: Record<string, number>;
+  /** Exact age-in-years histogram from v2 photos (used to derive birth-year generations accurately). */
+  ages?: Record<string, number>;
+  /** Coarse ageGroups only from legacy photos that lack exact `analysis.ages`. */
+  legacyAgeGroups?: Record<string, number>;
   emotions: Record<string, number>;
   accessories: Record<string, number>;
   merchandise: Record<string, number>;
@@ -91,6 +95,10 @@ export interface MeasuredDrivePhotos {
   people: number;
   genders: Record<string, number>;
   ageGroups: Record<string, number>;
+  /** Exact age-in-years histogram from v2 photos (used to derive birth-year generations accurately). */
+  ages?: Record<string, number>;
+  /** Coarse ageGroups only from legacy photos that lack exact `analysis.ages`. */
+  legacyAgeGroups?: Record<string, number>;
   emotions: Record<string, number>;
   smiling?: Record<string, number>;
   accessories?: Record<string, number>;
