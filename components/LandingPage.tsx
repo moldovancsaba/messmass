@@ -154,7 +154,7 @@ function LandingPageStatic({
             Unify live event telemetry, opted-in fan photography, AI brand &amp; club logo detection, and shareable sponsor reports across every match, partner, and league.
           </p>
           <div className={styles.heroCtas}>
-            <Link href="/admin/login" className="btn btn-primary">Go to Dashboard</Link>
+            <Link href="/admin" prefetch={false} className="btn btn-primary">Go to Dashboard</Link>
             <a href="#how-it-works" className={`btn ${styles['btn-outline-light']}`}>See live report</a>
           </div>
           <p className={styles.heroMicrocopy}>
@@ -428,7 +428,7 @@ function LandingPageLive({ slug, version }: { slug: string; version?: string | n
           <p className={reportPageStyles.errorText}>
             Set NEXT_PUBLIC_LANDING_REPORT_SLUG to a project viewSlug. Current: <code>{slug}</code>
           </p>
-          <Link href="/admin/login" className="btn btn-primary">Go to Dashboard</Link>
+          <Link href="/admin" prefetch={false} className="btn btn-primary">Go to Dashboard</Link>
         </div>
       );
     }
@@ -454,7 +454,7 @@ function LandingPageLive({ slug, version }: { slug: string; version?: string | n
           <h1 className={styles.heroTitle}>{heroTitle}</h1>
           <p className={styles.heroSub}>{heroSub}</p>
           <div className={styles.heroCtas}>
-            <Link href="/admin/login" className="btn btn-primary">Go to Dashboard</Link>
+            <Link href="/admin" prefetch={false} className="btn btn-primary">Go to Dashboard</Link>
             <a href="#report-content" className={`btn ${styles['btn-outline-light']}`}>See how it works</a>
           </div>
         </div>

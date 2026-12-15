@@ -7,7 +7,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { AuthShell } from '@sovereignsquad/gds-core/client'
 import { Button, Stack, Text } from '@mantine/core'
 
@@ -27,7 +26,6 @@ const ERROR_MESSAGES = new Map<string, string>([
 const SSO_LOGIN_URL = '/api/auth/sso/login'
 
 function AdminLoginContent() {
-  const router = useRouter()
   const [error, setError] = useState('')
   const [ssoNotConfigured, setSsoNotConfigured] = useState(false)
   const [redirecting, setRedirecting] = useState(true)
@@ -44,12 +42,12 @@ function AdminLoginContent() {
     const checkAuth = async () => {
       try {
         const [authRes, ssoRes] = await Promise.all([
-          fetch('/api/admin/auth'),
-          fetch('/api/auth/sso/config'),
+          fetch('/api/admin/auth', { cache: 'no-store' }),
+          fetch('/api/auth/sso/config', { cache: 'no-store' }),
         ])
         const authData = await authRes.json()
         if (authRes.ok && authData.user) {
-          router.push('/admin')
+          window.location.replace('/admin')
           return
         }
         const ssoData = await ssoRes.json().catch(() => ({}))
@@ -73,7 +71,7 @@ function AdminLoginContent() {
       }
     }
     checkAuth()
-  }, [router])
+  }, [])
 
   if (redirecting) return null
 
