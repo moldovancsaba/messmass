@@ -44,8 +44,8 @@ describe('lib/kycGroupings', () => {
     const ageRes = evaluateKycGroupingPreset(legal, { ageHistogram: { '16': 4, '19': 6, '25': 30 } }, 2026);
     expect(ageRes.rows.map((r) => [r.key, r.count])).toEqual([
       ['minor', 4],
-      ['young_adult_18_20', 6],
-      ['adult_21_plus', 30],
+      ['age_18_20', 6],
+      ['age_21_plus', 30],
     ]);
 
     const valence = DEFAULT_KYC_GROUPING_PRESETS.find((p) => p.id === 'emotion_valence_3')!;

@@ -132,8 +132,8 @@ export const DEFAULT_KYC_GROUPING_PRESETS: readonly KycGroupingPreset[] = [
     enabled: true,
     buckets: [
       { key: 'minor', label: 'Under 18 (Minor — Restricted)', min: 0, max: 17 },
-      { key: 'young_adult_18_20', label: '18–20 (Legal EU/HU)', min: 18, max: 20 },
-      { key: 'adult_21_plus', label: '21+ (Full Adult)', min: 21, max: 120 },
+      { key: 'age_18_20', label: '18–20 (Legal EU/HU)', min: 18, max: 20 },
+      { key: 'age_21_plus', label: '21+ (Full Adult)', min: 21, max: 120 },
     ],
   },
   // 5. AGE — Life-Stage
