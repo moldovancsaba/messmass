@@ -12,6 +12,7 @@ import BuilderMode from './BuilderMode';
 import UnifiedTextInput from './UnifiedTextInput';
 import UnifiedNumberInput from './UnifiedNumberInput';
 import AiCopyModal from './AiCopyModal';
+import EventEnrichModal from './EventEnrichModal';
 import { ensureCsrfToken } from '@/lib/apiClient';
 import type { LastAiCopyRecord } from '@/lib/aiClassicCopy';
 import { 
@@ -1310,6 +1311,7 @@ export default function EditorDashboard({
   const [editMode, setEditMode] = useState<'clicker' | 'manual' | 'builder'>('clicker'); // Edit mode: clicker, manual, or builder
   const [hasAdminSession, setHasAdminSession] = useState<boolean>(false);
   const [showAiCopyModal, setShowAiCopyModal] = useState<boolean>(false);
+  const [showEnrichModal, setShowEnrichModal] = useState<boolean>(false);
   const [aiCopyBanner, setAiCopyBanner] = useState<{ message: string; canUndo: boolean } | null>(null);
   const [aiCopyUndoing, setAiCopyUndoing] = useState<boolean>(false);
 
@@ -2737,6 +2739,15 @@ export default function EditorDashboard({
                   >
                     ✨ Use AI Data
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowEnrichModal(true)}
+                    disabled={readOnly}
+                    className="btn btn-small btn-secondary btn-full mt-1"
+                    title="Fill verified venue capacity, official attendance, and final score from linked sports records"
+                  >
+                    🏟️ Enrich Event Data
+                  </button>
                 </div>
               )}
 
@@ -3276,6 +3287,21 @@ export default function EditorDashboard({
         onClose={() => setShowAiCopyModal(false)}
         onFlushAndHold={handleFlushAndHoldForAiCopy}
         onApplyComplete={handleAiCopyComplete}
+      />
+
+      <EventEnrichModal
+        projectId={project._id}
+        isOpen={showEnrichModal}
+        onClose={() => setShowEnrichModal(false)}
+        onFlushAndHold={handleFlushAndHoldForAiCopy}
+        onApplyComplete={async (appliedCount) => {
+          const copy = await reloadAfterPull();
+          if (copy) applyServerCopy(copy.project, copy.fetchStartedAt, copy.canSave);
+          setAiCopyBanner({
+            message: `Enriched ${appliedCount} verified event field${appliedCount === 1 ? '' : 's'} from official records.`,
+            canUndo: false,
+          });
+        }}
       />
     </div>
   );

@@ -1,0 +1,146 @@
+/* components/admin/KycGroupingsManager.module.css */
+/* WHAT: GDS#81 token-only styles for the /admin/kyc Report Groupings manager. */
+
+.card {
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-lg);
+  background-color: var(--mm-white);
+  padding: var(--mm-space-5);
+  margin: var(--mm-space-4) 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--mm-space-3);
+  margin-bottom: var(--mm-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--mm-font-size-lg);
+  font-weight: var(--mm-font-weight-bold);
+  color: var(--mm-gray-900);
+}
+
+.subtitle {
+  margin: var(--mm-space-1) 0 0;
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-600);
+}
+
+.dimensionBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
+  margin-bottom: var(--mm-space-4);
+}
+
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--mm-space-3);
+}
+
+.presetCard {
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  padding: var(--mm-space-4);
+  background-color: var(--mm-gray-50);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-2);
+}
+
+.presetHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--mm-space-2);
+}
+
+.presetName {
+  margin: 0;
+  font-size: var(--mm-font-size-base);
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-900);
+}
+
+.presetDesc {
+  margin: 0;
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
+}
+
+.bucketList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-1);
+}
+
+.bucketChip {
+  font-size: var(--mm-font-size-xs);
+  padding: var(--mm-space-1) var(--mm-space-2);
+  border-radius: var(--mm-radius-sm);
+  background-color: var(--mm-white);
+  border: 1px solid var(--mm-gray-200);
+  color: var(--mm-gray-800);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
+  margin-top: auto;
+  padding-top: var(--mm-space-2);
+}
+
+.editorBox {
+  margin-top: var(--mm-space-4);
+  padding: var(--mm-space-4);
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-md);
+  background-color: var(--mm-white);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--mm-space-3);
+  margin-bottom: var(--mm-space-3);
+}
+
+.fieldLabel {
+  display: block;
+  font-size: var(--mm-font-size-xs);
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-700);
+  margin-bottom: var(--mm-space-1);
+}
+
+.input {
+  width: 100%;
+  padding: var(--mm-space-2);
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-sm);
+  font-size: var(--mm-font-size-sm);
+  background-color: var(--mm-white);
+  color: var(--mm-gray-900);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: var(--mm-space-2);
+  border: 1px solid var(--mm-gray-300);
+  border-radius: var(--mm-radius-sm);
+  font-size: var(--mm-font-size-xs);
+  font-family: monospace;
+  background-color: var(--mm-white);
+  color: var(--mm-gray-900);
+}

@@ -337,6 +337,8 @@ export const PHOTO_ROLLUP_PROJECTION = { _id: 0, summary: 1, boxes: 1, analyzedA
 export function aggregatePhotos(eventId: string, photos: Array<Record<string, unknown>>) {
   const genders: Record<string, number> = {};
   const generations: Record<string, number> = {};
+  const ageHistogramOut: Record<string, number> = {};
+  const sceneContext: Record<string, number> = { stadium: 0, outdoor: 0, indoor: 0 };
   const emotions: Record<string, number> = {};
   const accessories: Record<string, number> = {};
   const merchandise: Record<string, number> = {};
@@ -452,6 +454,17 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     // back to estimated years (fanmass 2026-12-05); its local model gives years for only ~2% of people. A photo
     // without them (delivered before) still counts its years by generation; never both, so nobody counts twice.
     const byYear = record(summary.ages);
+    const rawAgeHist = byYear ?? record(summary.ageHistogram) ?? {};
+    for (const [ageKey, raw] of Object.entries(rawAgeHist)) {
+      const count = typeof raw === 'number' ? raw : number(record(raw)?.count);
+      if (count > 0) {
+        ageHistogramOut[ageKey] = (ageHistogramOut[ageKey] || 0) + Math.round(count);
+      }
+    }
+    const rawScene = typeof summary.sceneContext === 'string' ? summary.sceneContext.trim().toLowerCase() : '';
+    if (rawScene === 'stadium' || rawScene === 'outdoor' || rawScene === 'indoor') {
+      sceneContext[rawScene] += 1;
+    }
     const ageGroups = byYear ? ageGroupsFromAges(byYear) : record(summary.ageGroups);
     if (ageGroups) {
       countMapAdd(generations, ageGroups);
@@ -497,6 +510,8 @@ export function aggregatePhotos(eventId: string, photos: Array<Record<string, un
     peopleCounts: { measured: measuredPeople },
     genderProjection: genders,
     ageProjection: generations,
+    ageHistogram: ageHistogramOut,
+    sceneContext,
     emotionProjection: emotions,
     accessoryProjection: accessories,
     smilingCount,

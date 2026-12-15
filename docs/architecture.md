@@ -149,13 +149,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 154 | `components/` |
-| **Utility Modules** | 304 | `lib/` |
+| **UI Components** | 157 | `components/` |
+| **Utility Modules** | 306 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 95 | `app/**/page.tsx` |
-| **API routes** | 267 | `app/api/**/route.ts` |
+| **API routes** | 270 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -164,12 +164,12 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 128 | 185 |
 | `lib/mongodb.ts` | 111 | 112 |
-| `lib/apiGuards.ts` | 105 | 433 |
+| `lib/apiGuards.ts` | 108 | 433 |
 | `lib/logger.ts` | 105 | 392 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 63 | 17 |
+| `lib/db.ts` | 66 | 17 |
+| `lib/apiClient.ts` | 55 | 258 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
-| `lib/apiClient.ts` | 53 | 258 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
@@ -1135,7 +1135,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (267)
+### API routes (270)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1169,6 +1169,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/fanmass/snapshot` | GET | `getAdminUser` |
 | `/api/admin/filter-style` | GET, POST | `requireAdmin` |
 | `/api/admin/fix-mojibake-text` | GET | `getAdminUser` |
+| `/api/admin/kyc-groupings` | GET, POST, DELETE | `requireAdmin` |
 | `/api/admin/landing-projects` | GET | `getAdminUser` |
 | `/api/admin/landing-settings` | GET, PUT | `getAdminUser` |
 | `/api/admin/landing-static-generate` | POST | `getAdminUser` |
@@ -1623,6 +1624,8 @@ means the route calls none — public by construction, or a gap.
 | `/api/projects/[id]/ai-copy-apply` | POST | `requireProjectWrite` |
 | `/api/projects/[id]/ai-copy-preview` | GET | `requireProjectWrite` |
 | `/api/projects/[id]/ai-copy-undo` | POST | `requireProjectWrite` |
+| `/api/projects/[id]/enrich-apply` | POST | `requireProjectWrite` |
+| `/api/projects/[id]/enrich-preview` | GET | `requireProjectWrite` |
 | `/api/projects/edit/[slug]` | GET | `getAdminUser, requirePageAccess, requireProjectWrite` |
 | `/api/projects/stats/[slug]` | GET | `gateScope` |
 

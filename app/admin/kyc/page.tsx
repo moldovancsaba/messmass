@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import ReportingWorkspaceNav from "@/components/ReportingWorkspaceNav";
 import UnifiedAdminHeroWithSearch from "@/components/UnifiedAdminHeroWithSearch";
 import VariableMergeConsole from "@/components/VariableMergeConsole";
+import KycGroupingsManager from "@/components/admin/KycGroupingsManager";
 import ColoredCard from "@/components/ColoredCard";
 import { apiPost, apiPut, apiDelete } from "@/lib/apiClient";
 import { FormModal } from "@/components/modals";
@@ -139,6 +140,7 @@ export default function KycVariablesPage() {
       {/* WHAT: Variable-merge console (dedupe/normalize event variables).
           WHY: Operator reviews audit-detected merge candidates and applies them. */}
       <VariableMergeConsole />
+      <KycGroupingsManager />
 
       {loading && (
         <ColoredCard accentColor="var(--mm-chart-indigo)" hoverable={false} className="text-center">

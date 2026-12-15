@@ -249,6 +249,8 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
     peopleCounts: { measured: allPeople },
     genderProjection: withUnknown(sumMaps(normalizedApproved.genderProjection, normalizedRejected.genderProjection), allPeople),
     ageProjection: withUnknown(sumMaps(normalizedApproved.ageProjection, normalizedRejected.ageProjection), allPeople),
+    ageHistogram: sumMaps(normalizedApproved.ageHistogram, normalizedRejected.ageHistogram),
+    sceneContext: sumMaps(normalizedApproved.sceneContext, normalizedRejected.sceneContext),
     emotionProjection: withUnknown(sumMaps(normalizedApproved.emotionProjection, normalizedRejected.emotionProjection), allPeople),
     smileProjection: withUnknown(sumMaps(normalizedApproved.smileProjection, normalizedRejected.smileProjection), allPeople),
     accessoryProjection: accessoriesWithUnknown(sumMaps(normalizedApproved.accessoryProjection, normalizedRejected.accessoryProjection), allPeople),

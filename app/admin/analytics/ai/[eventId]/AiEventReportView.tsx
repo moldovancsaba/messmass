@@ -6,6 +6,7 @@ import Link from 'next/link';
 import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
 import BrandSafetyReportSection from '@/components/analytics/BrandSafetyReportSection';
+import KycGroupedBreakdowns from '@/components/analytics/KycGroupedBreakdowns';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import type { BrandSafetySummary } from '@/lib/brandSafetyAnalytics';
 import type { PhotoUpload } from '@/lib/photoUploads';
@@ -308,6 +309,8 @@ export default function AiEventReportView() {
           rejectedCohort={cohorts?.rejected}
         />
       )}
+
+      <KycGroupedBreakdowns summary={summary as Record<string, unknown>} />
 
       <AnalyticsSectionCard title={`Photo analysis results (${cohort === 'approved' ? 'Approved' : cohort === 'rejected' ? 'Rejected' : 'All'})`} subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
         <dl className={styles.metricsGrid}>

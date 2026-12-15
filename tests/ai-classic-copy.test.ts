@@ -88,9 +88,6 @@ describe('lib/aiClassicCopy — pure domain logic', () => {
       'selfies',
       'approvedImages',
       'rejectedImages',
-      'indoor',
-      'outdoor',
-      'stadium',
       'fanmassGenderFemaleCount',
       'camera_gender_female',
       'nested.field',
@@ -139,7 +136,7 @@ describe('lib/aiClassicCopy — pure domain logic', () => {
 
     const preview = computeAiCopyPreview(currentStats, SAMPLE_SUMMARY, DEFAULT_AI_TO_CLASSIC_MAPPINGS);
 
-    expect(preview.unchanged.map((f) => f.targetVar)).toEqual(['female']);
+    expect(preview.unchanged.map((f) => f.targetVar)).toEqual(['female', 'stadium', 'outdoor', 'indoor']);
     expect(preview.conflicts.map((f) => f.targetVar)).toEqual(['male', 'merched']);
 
     const byTarget = new Map(

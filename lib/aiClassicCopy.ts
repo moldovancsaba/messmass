@@ -13,7 +13,7 @@
 import type { Db } from 'mongodb';
 import { countableNumber, isWritableEventStatKey } from './eventSaveRules';
 
-export type AiMappingCategory = 'gender' | 'age' | 'merchandise';
+export type AiMappingCategory = 'gender' | 'age' | 'merchandise' | 'location';
 
 export interface AiToClassicMappingRule {
   id: string;
@@ -76,16 +76,13 @@ const PROTECTED_EXACT_VARS = new Set<string>([
   'visitX',
   'visitTrustpilot',
   'socialVisit',
-  // Unobserved photo source / location splits (Zero Synthetic Data Rule)
+  // Unobserved photo source splits (Zero Synthetic Data Rule)
   'remoteImages',
   'hostessImages',
   'selfies',
   'approvedImages',
   'rejectedImages',
   'allImages',
-  'indoor',
-  'outdoor',
-  'stadium',
   'remoteFans',
   'totalFans',
   // Event metadata & attendance
@@ -242,6 +239,34 @@ export const DEFAULT_AI_TO_CLASSIC_MAPPINGS: readonly AiToClassicMappingRule[] =
     enabled: true,
     description: 'Other merchandise items + standalone logos.',
   },
+  // Visual Location Context (populated ONLY when Fanmass scene_context has observed counts > 0)
+  {
+    id: 'loc_stadium',
+    targetVar: 'stadium',
+    category: 'location',
+    label: 'Stadium (Visual Scene)',
+    sourcePaths: ['sceneContext.stadium'],
+    enabled: true,
+    description: 'Photos visually classified inside stadium stands/bowl.',
+  },
+  {
+    id: 'loc_outdoor',
+    targetVar: 'outdoor',
+    category: 'location',
+    label: 'Outdoor (Visual Scene)',
+    sourcePaths: ['sceneContext.outdoor'],
+    enabled: true,
+    description: 'Photos visually classified in outdoor fanzones or streets.',
+  },
+  {
+    id: 'loc_indoor',
+    targetVar: 'indoor',
+    category: 'location',
+    label: 'Indoor (Visual Scene)',
+    sourcePaths: ['sceneContext.indoor'],
+    enabled: true,
+    description: 'Photos visually classified in indoor arenas, halls, or concourses.',
+  },
 ];
 
 export const AI_CLASSIC_MAPPING_COLLECTION = 'ai_classic_mapping_config';
@@ -252,7 +277,7 @@ function isValidRule(raw: unknown): raw is AiToClassicMappingRule {
   return (
     typeof r.id === 'string' && r.id.trim().length > 0 &&
     typeof r.targetVar === 'string' && !isProtectedNonAiTarget(r.targetVar) &&
-    (r.category === 'gender' || r.category === 'age' || r.category === 'merchandise') &&
+    (r.category === 'gender' || r.category === 'age' || r.category === 'merchandise' || r.category === 'location') &&
     typeof r.label === 'string' && r.label.trim().length > 0 &&
     Array.isArray(r.sourcePaths) && r.sourcePaths.length > 0 &&
     r.sourcePaths.every((p) => typeof p === 'string' && p.trim().length > 0) &&
