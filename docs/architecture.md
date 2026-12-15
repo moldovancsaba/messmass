@@ -149,13 +149,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 152 | `components/` |
-| **Utility Modules** | 302 | `lib/` |
+| **UI Components** | 154 | `components/` |
+| **Utility Modules** | 304 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 95 | `app/**/page.tsx` |
-| **API routes** | 264 | `app/api/**/route.ts` |
+| **API routes** | 267 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -164,10 +164,10 @@ largest, and the ones to read first:
 |--------|-----------|-------|
 | `lib/config.ts` | 128 | 185 |
 | `lib/mongodb.ts` | 111 | 112 |
+| `lib/apiGuards.ts` | 105 | 433 |
 | `lib/logger.ts` | 105 | 392 |
-| `lib/apiGuards.ts` | 102 | 433 |
 | `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 60 | 17 |
+| `lib/db.ts` | 63 | 17 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `lib/apiClient.ts` | 51 | 258 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
@@ -1135,7 +1135,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (264)
+### API routes (267)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1620,6 +1620,9 @@ means the route calls none — public by construction, or a gap.
 |-------|---------|------|
 | `/api/projects` | GET, POST, PUT, DELETE | `requireAdmin, requireProjectWrite` |
 | `/api/projects/[id]` | GET, PUT, DELETE | `requireAdmin` |
+| `/api/projects/[id]/ai-copy-apply` | POST | `requireProjectWrite` |
+| `/api/projects/[id]/ai-copy-preview` | GET | `requireProjectWrite` |
+| `/api/projects/[id]/ai-copy-undo` | POST | `requireProjectWrite` |
 | `/api/projects/edit/[slug]` | GET | `getAdminUser, requirePageAccess, requireProjectWrite` |
 | `/api/projects/stats/[slug]` | GET | `gateScope` |
 

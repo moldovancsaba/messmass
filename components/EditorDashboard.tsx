@@ -2032,7 +2032,7 @@ export default function EditorDashboard({
 
   // WHAT: Load the event again through the page after a sheet pull, retrying a
   //     couple of times. null when it could not be loaded.
-  const reloadAfterPull = async (): Promise<ReloadedProject | null> => {
+  const reloadAfterPull = useCallback(async (): Promise<ReloadedProject | null> => {
     const reload = onReloadRef.current;
     if (!reload) return null;
     for (const wait of [0, 1000, 3000]) {
@@ -2045,7 +2045,7 @@ export default function EditorDashboard({
       }
     }
     return null;
-  };
+  }, []);
 
   // WHAT: Pull the event's values from the partner's sheet, then show them.
   // WHY: The pull writes the stored event directly. A change from this page
@@ -2134,7 +2134,7 @@ export default function EditorDashboard({
 
   // WHAT: Flush any pending clicker/manual saves and pause the queue while an
   //     AI copy or undo writes to the server (same concurrency lock as Sheet Pull).
-  const handleFlushAndHoldForAiCopy = useCallback(async (): Promise<{ ok: boolean; release?: () => void; error?: string }> => {
+  const handleFlushAndHoldForAiCopy = async (): Promise<{ ok: boolean; release?: () => void; error?: string }> => {
     if (readOnlyRef.current) return { ok: false, error: 'This page is read-only.' };
     const queue = queueRef.current;
     if (queue && !(await whenAllSaved(queue))) {
@@ -2145,23 +2145,20 @@ export default function EditorDashboard({
     }
     const release = queue ? queue.hold() : undefined;
     return { ok: true, release };
-  }, []);
+  };
 
-  const handleAiCopyComplete = useCallback(
-    async (result: { appliedCount: number; lastAiCopy: LastAiCopyRecord | null }) => {
-      const copy = await reloadAfterPull();
-      if (copy) applyServerCopy(copy.project, copy.fetchStartedAt, copy.canSave);
-      setAiCopyBanner({
-        message: copy
-          ? `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report.`
-          : `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report, but the updated values could not be reloaded. Refresh the page before making changes.`,
-        canUndo: result.appliedCount > 0 && Boolean(result.lastAiCopy),
-      });
-    },
-    [reloadAfterPull, applyServerCopy],
-  );
+  const handleAiCopyComplete = async (result: { appliedCount: number; lastAiCopy: LastAiCopyRecord | null }) => {
+    const copy = await reloadAfterPull();
+    if (copy) applyServerCopy(copy.project, copy.fetchStartedAt, copy.canSave);
+    setAiCopyBanner({
+      message: copy
+        ? `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report.`
+        : `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report, but the updated values could not be reloaded. Refresh the page before making changes.`,
+      canUndo: result.appliedCount > 0 && Boolean(result.lastAiCopy),
+    });
+  };
 
-  const handleAiCopyUndo = useCallback(async () => {
+  const handleAiCopyUndo = async () => {
     if (!project._id || aiCopyUndoing || readOnlyRef.current) return;
     setAiCopyUndoing(true);
     const hold = await handleFlushAndHoldForAiCopy();
@@ -2196,7 +2193,7 @@ export default function EditorDashboard({
       hold.release?.();
       setAiCopyUndoing(false);
     }
-  }, [project._id, aiCopyUndoing, handleFlushAndHoldForAiCopy, reloadAfterPull, applyServerCopy]);
+  };
 
   // WHAT: Record a local change: keep it on this device, then queue the save
   //     of exactly what it changed (the queue merges it with what is waiting).
