@@ -11,6 +11,8 @@ import ReportContentManager from './ReportContentManager';
 import BuilderMode from './BuilderMode';
 import UnifiedTextInput from './UnifiedTextInput';
 import UnifiedNumberInput from './UnifiedNumberInput';
+import AiCopyModal from './AiCopyModal';
+import type { LastAiCopyRecord } from '@/lib/aiClassicCopy';
 import { 
   mergeHashtagSystems, 
   getAllHashtagRepresentations,
@@ -92,6 +94,7 @@ interface Project {
   partnerId?: string;
   /** Stats fields stored without a source, with the reason (owner answer 556). Display only. */
   unverifiedStats?: Record<string, string>;
+  lastAiCopy?: LastAiCopyRecord;
   stats: {
     remoteImages: number;
     hostessImages: number;
@@ -1305,6 +1308,9 @@ export default function EditorDashboard({
   const [saveQueue, setSaveQueue] = useState<SaveQueue<EditorSavePayload> | null>(null);
   const [editMode, setEditMode] = useState<'clicker' | 'manual' | 'builder'>('clicker'); // Edit mode: clicker, manual, or builder
   const [hasAdminSession, setHasAdminSession] = useState<boolean>(false);
+  const [showAiCopyModal, setShowAiCopyModal] = useState<boolean>(false);
+  const [aiCopyBanner, setAiCopyBanner] = useState<{ message: string; canUndo: boolean } | null>(null);
+  const [aiCopyUndoing, setAiCopyUndoing] = useState<boolean>(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -2126,6 +2132,72 @@ export default function EditorDashboard({
     }
   };
 
+  // WHAT: Flush any pending clicker/manual saves and pause the queue while an
+  //     AI copy or undo writes to the server (same concurrency lock as Sheet Pull).
+  const handleFlushAndHoldForAiCopy = useCallback(async (): Promise<{ ok: boolean; release?: () => void; error?: string }> => {
+    if (readOnlyRef.current) return { ok: false, error: 'This page is read-only.' };
+    const queue = queueRef.current;
+    if (queue && !(await whenAllSaved(queue))) {
+      return {
+        ok: false,
+        error: 'Unsaved changes on this page are not saved yet. Wait until saving finishes and try again.',
+      };
+    }
+    const release = queue ? queue.hold() : undefined;
+    return { ok: true, release };
+  }, []);
+
+  const handleAiCopyComplete = useCallback(
+    async (result: { appliedCount: number; lastAiCopy: LastAiCopyRecord | null }) => {
+      const copy = await reloadAfterPull();
+      if (copy) applyServerCopy(copy.project, copy.fetchStartedAt, copy.canSave);
+      setAiCopyBanner({
+        message: copy
+          ? `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report.`
+          : `Copied ${result.appliedCount} field${result.appliedCount === 1 ? '' : 's'} from AI report, but the updated values could not be reloaded. Refresh the page before making changes.`,
+        canUndo: result.appliedCount > 0 && Boolean(result.lastAiCopy),
+      });
+    },
+    [reloadAfterPull, applyServerCopy],
+  );
+
+  const handleAiCopyUndo = useCallback(async () => {
+    if (!project._id || aiCopyUndoing || readOnlyRef.current) return;
+    setAiCopyUndoing(true);
+    const hold = await handleFlushAndHoldForAiCopy();
+    if (!hold.ok) {
+      setAiCopyBanner({ message: hold.error || 'Wait for pending saves before undoing.', canUndo: true });
+      setAiCopyUndoing(false);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/projects/${project._id}/ai-copy-undo`, { method: 'POST' });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setAiCopyBanner({ message: data?.error || 'Could not undo the last AI copy.', canUndo: false });
+        return;
+      }
+      const copy = await reloadAfterPull();
+      if (copy) applyServerCopy(copy.project, copy.fetchStartedAt, copy.canSave);
+      const restored = Number(data.restoredCount ?? 0);
+      const skippedCount = Array.isArray(data.skipped) ? data.skipped.length : 0;
+      const skippedNote =
+        skippedCount > 0 ? ` (${skippedCount} field${skippedCount === 1 ? '' : 's'} kept because edited manually since).` : '';
+      setAiCopyBanner({
+        message: `Undid AI copy: restored ${restored} field${restored === 1 ? '' : 's'}${skippedNote}`,
+        canUndo: false,
+      });
+    } catch (err) {
+      setAiCopyBanner({
+        message: err instanceof Error ? err.message : 'Could not undo the last AI copy.',
+        canUndo: false,
+      });
+    } finally {
+      hold.release?.();
+      setAiCopyUndoing(false);
+    }
+  }, [project._id, aiCopyUndoing, handleFlushAndHoldForAiCopy, reloadAfterPull, applyServerCopy]);
+
   // WHAT: Record a local change: keep it on this device, then queue the save
   //     of exactly what it changed (the queue merges it with what is waiting).
   // WHY: The draft is written before the request, so a refused or lost save can
@@ -2643,6 +2715,21 @@ export default function EditorDashboard({
                 </div>
               )}
 
+              {/* Use AI Report Data button - available in Clicker & Manual modes */}
+              {(editMode === 'clicker' || editMode === 'manual') && (
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAiCopyModal(true)}
+                    disabled={readOnly}
+                    className="btn btn-small btn-secondary btn-full"
+                    title="Copy analysed demographics and merchandise counts from this event's AI report"
+                  >
+                    ✨ Use AI Data
+                  </button>
+                </div>
+              )}
+
               {/* Save Button - visible for Manual & Builder modes */}
               {(editMode === 'manual' || editMode === 'builder') && (
                 <EditorSaveButton queue={saveQueue} disabled={readOnly} onSaveNow={saveNow} />
@@ -2651,6 +2738,31 @@ export default function EditorDashboard({
           </div>
         </div>
       </div>
+
+      {aiCopyBanner && (
+        <div className={`alert alert-info mt-3 ${styles.noticeRow}`} role="status">
+          <p className={styles.bannerText}>{aiCopyBanner.message}</p>
+          <div className={styles.noticeActions}>
+            {aiCopyBanner.canUndo && !readOnly && (
+              <button
+                type="button"
+                className="btn btn-small btn-secondary"
+                onClick={handleAiCopyUndo}
+                disabled={aiCopyUndoing}
+              >
+                {aiCopyUndoing ? 'Undoing…' : 'Undo AI Copy'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-small btn-secondary"
+              onClick={() => setAiCopyBanner(null)}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {restoredDraftAt !== null && (
         <div className={`alert alert-info mt-3 ${styles.noticeRow}`} role="status">
@@ -3147,6 +3259,14 @@ export default function EditorDashboard({
           </div>
         </div>
       )}
+
+      <AiCopyModal
+        projectId={project._id}
+        isOpen={showAiCopyModal}
+        onClose={() => setShowAiCopyModal(false)}
+        onFlushAndHold={handleFlushAndHoldForAiCopy}
+        onApplyComplete={handleAiCopyComplete}
+      />
     </div>
   );
 }

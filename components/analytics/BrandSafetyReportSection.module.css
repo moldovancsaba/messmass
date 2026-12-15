@@ -1,0 +1,113 @@
+/* components/analytics/BrandSafetyReportSection.module.css */
+/* WHAT: GDS#81 token-only styles for Brand & Club Reputation Protection & 3-cohort comparison charts. */
+/* WHY: Zero hex or rgb literals per INV-005 and .stylelintrc.json. */
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--mm-space-3);
+  margin: 0 0 var(--mm-space-4);
+}
+
+.kpiCard {
+  padding: var(--mm-space-3);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  background-color: var(--mm-gray-50);
+}
+
+.kpiLabel {
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
+  margin: 0 0 var(--mm-space-1);
+}
+
+.kpiValue {
+  font-size: var(--mm-font-size-xl);
+  font-weight: var(--mm-font-weight-bold);
+  color: var(--mm-gray-900);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiSub {
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-500);
+  margin: var(--mm-space-1) 0 0;
+}
+
+.tierBars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mm-space-2);
+  margin-bottom: var(--mm-space-4);
+}
+
+.tierRow {
+  display: grid;
+  grid-template-columns: 180px 1fr 72px;
+  align-items: center;
+  gap: var(--mm-space-3);
+  font-size: var(--mm-font-size-sm);
+}
+
+.tierProgressCritical,
+.tierProgressCommercial,
+.tierProgressQuality {
+  width: 100%;
+  height: 10px;
+}
+
+.tierProgressCritical {
+  accent-color: var(--mm-color-danger-600, var(--mm-gray-800));
+}
+
+.tierProgressCommercial {
+  accent-color: var(--mm-color-warning-600, var(--mm-gray-600));
+}
+
+.tierProgressQuality {
+  accent-color: var(--mm-gray-500);
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  margin-bottom: var(--mm-space-4);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mm-font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--mm-space-2) var(--mm-space-3);
+  border-bottom: 1px solid var(--mm-gray-100);
+  text-align: left;
+}
+
+.table th {
+  background-color: var(--mm-gray-50);
+  color: var(--mm-gray-700);
+  font-weight: var(--mm-font-weight-semibold);
+}
+
+.subHeading {
+  font-size: var(--mm-font-size-sm);
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-800);
+  margin: var(--mm-space-4) 0 var(--mm-space-2);
+}
+
+.note {
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-500);
+  margin: var(--mm-space-2) 0 0;
+}

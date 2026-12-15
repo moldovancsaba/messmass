@@ -89,6 +89,7 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
         emotionProjection: {},
         accessoryProjection: {},
         merchandiseCounts: {},
+        fansWithMerch: 0,
         brandMentions: [],
         clubMentions: [],
         brandAppearanceTypes: {},
@@ -153,6 +154,7 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
       uploadReferenceMarks: details.referenceMarks,
       uploadCountryMarks: details.countryMarks,
       merchandiseCounts: addCounts(combinedSummary.merchandiseCounts, drive.merchandiseCounts ?? {}),
+      fansWithMerch: Number(combinedSummary.fansWithMerch ?? 0) + Number(drive.fansWithMerch ?? 0),
       brandAppearanceTypes: addCounts(combinedSummary.brandAppearanceTypes, drive.brandAppearanceTypes ?? {}),
       emotionProjection: addCounts(combinedSummary.emotionProjection, drive.emotions),
       brandMentions: mergeMentions(combinedSummary.brandMentions, drive.brands),
@@ -163,7 +165,12 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
   // Every people breakdown of the event, both sources together, adds up to its people (lib/peopleBreakdown.ts)
   const people = Number((combinedSummary.peopleCounts as Record<string, unknown> | undefined)?.measured ?? 0);
   const counts = (key: string) => (combinedSummary[key] ?? {}) as Record<string, number>;
-  combinedSummary = {
+  const existingCohorts =
+    combinedSummary.cohorts && typeof combinedSummary.cohorts === 'object' && !Array.isArray(combinedSummary.cohorts)
+      ? (combinedSummary.cohorts as Record<string, Record<string, unknown>>)
+      : null;
+
+  const normalizedApproved: Record<string, unknown> = {
     ...combinedSummary,
     moderationPhotosUnchecked: Math.max(0, cameraReceived + drive.photos - Number(combinedSummary.moderationPhotosReviewed ?? 0)),
     genderProjection: withUnknown(counts('genderProjection'), people),
@@ -171,6 +178,117 @@ export async function getAnalysisSummary(rawEventId: string): Promise<AiAnalysis
     emotionProjection: withUnknown(counts('emotionProjection'), people),
     smileProjection: withUnknown(counts('smileProjection'), people),
     accessoryProjection: accessoriesWithUnknown(counts('accessoryProjection'), people),
+  };
+  delete normalizedApproved.cohorts;
+  delete normalizedApproved.brandSafety;
+
+  const rejectedCohort: Record<string, unknown> = existingCohorts?.rejected
+    ? { ...existingCohorts.rejected }
+    : {
+        photoResultsReceived: 0,
+        peopleCounts: { measured: 0 },
+        genderProjection: {},
+        ageProjection: {},
+        emotionProjection: {},
+        smileProjection: {},
+        accessoryProjection: {},
+        merchandiseCounts: {},
+        fansWithMerch: 0,
+        brandMentions: [],
+        clubMentions: [],
+        moderationPhotosReviewed: 0,
+        moderationFlaggedPhotos: 0,
+        prohibitedContentCounts: {},
+      };
+
+  const rejPeople = Number(((rejectedCohort.peopleCounts as Record<string, unknown> | undefined)?.measured) ?? 0);
+  const rejCounts = (key: string) => (rejectedCohort[key] ?? {}) as Record<string, number>;
+  const normalizedRejected: Record<string, unknown> = {
+    ...rejectedCohort,
+    genderProjection: withUnknown(rejCounts('genderProjection'), rejPeople),
+    ageProjection: withUnknown(rejCounts('ageProjection'), rejPeople),
+    emotionProjection: withUnknown(rejCounts('emotionProjection'), rejPeople),
+    smileProjection: withUnknown(rejCounts('smileProjection'), rejPeople),
+    accessoryProjection: accessoriesWithUnknown(rejCounts('accessoryProjection'), rejPeople),
+  };
+
+  // Build `all` cohort as Approved (incl. Drive) + Rejected
+  const sumMaps = (a: unknown, b: unknown): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (const src of [a, b]) {
+      if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+      for (const [k, v] of Object.entries(src as Record<string, unknown>)) {
+        if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = (out[k] || 0) + v;
+      }
+    }
+    return out;
+  };
+  const sumNamed = (a: unknown, b: unknown): Array<{ name: string; count: number }> => {
+    const map = new Map<string, { name: string; count: number }>();
+    for (const list of [a, b]) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const row = item as Record<string, unknown>;
+        const name = typeof row.name === 'string' ? row.name : '';
+        const count = typeof row.count === 'number' ? row.count : 0;
+        if (!name || count <= 0) continue;
+        const key = name.toLowerCase();
+        const prev = map.get(key);
+        if (prev) prev.count += count;
+        else map.set(key, { name, count });
+      }
+    }
+    return [...map.values()].sort((x, y) => y.count - x.count || x.name.localeCompare(y.name));
+  };
+
+  const allPeople = people + rejPeople;
+  const normalizedAll: Record<string, unknown> = {
+    ...normalizedApproved,
+    photoResultsReceived: Number(normalizedApproved.photoResultsReceived ?? 0) + Number(normalizedRejected.photoResultsReceived ?? 0),
+    peopleCounts: { measured: allPeople },
+    genderProjection: withUnknown(sumMaps(normalizedApproved.genderProjection, normalizedRejected.genderProjection), allPeople),
+    ageProjection: withUnknown(sumMaps(normalizedApproved.ageProjection, normalizedRejected.ageProjection), allPeople),
+    emotionProjection: withUnknown(sumMaps(normalizedApproved.emotionProjection, normalizedRejected.emotionProjection), allPeople),
+    smileProjection: withUnknown(sumMaps(normalizedApproved.smileProjection, normalizedRejected.smileProjection), allPeople),
+    accessoryProjection: accessoriesWithUnknown(sumMaps(normalizedApproved.accessoryProjection, normalizedRejected.accessoryProjection), allPeople),
+    merchandiseCounts: sumMaps(normalizedApproved.merchandiseCounts, normalizedRejected.merchandiseCounts),
+    fansWithMerch: Number(normalizedApproved.fansWithMerch ?? 0) + Number(normalizedRejected.fansWithMerch ?? 0),
+    brandMentions: sumNamed(normalizedApproved.brandMentions, normalizedRejected.brandMentions),
+    clubMentions: sumNamed(normalizedApproved.clubMentions, normalizedRejected.clubMentions),
+    moderationPhotosReviewed: Number(normalizedApproved.moderationPhotosReviewed ?? 0) + Number(normalizedRejected.moderationPhotosReviewed ?? 0),
+    moderationFlaggedPhotos: Number(normalizedApproved.moderationFlaggedPhotos ?? 0) + Number(normalizedRejected.moderationFlaggedPhotos ?? 0),
+    prohibitedContentCounts: sumMaps(normalizedApproved.prohibitedContentCounts, normalizedRejected.prohibitedContentCounts),
+  };
+
+  const defaultBrandSafety = {
+    totalAnalysed: Number(normalizedAll.photoResultsReceived ?? 0),
+    approvedPhotos: Number(normalizedApproved.photoResultsReceived ?? 0),
+    rejectedPhotos: Number(normalizedRejected.photoResultsReceived ?? 0),
+    publishedSafePhotos: Math.max(0, Number(normalizedApproved.photoResultsReceived ?? 0) - Number(normalizedApproved.moderationFlaggedPhotos ?? 0)),
+    publishedFlaggedPhotos: Number(normalizedApproved.moderationFlaggedPhotos ?? 0),
+    publishedSafetyPct:
+      Number(normalizedApproved.photoResultsReceived ?? 0) > 0
+        ? Math.round((Math.max(0, Number(normalizedApproved.photoResultsReceived ?? 0) - Number(normalizedApproved.moderationFlaggedPhotos ?? 0)) / Number(normalizedApproved.photoResultsReceived ?? 0)) * 1000) / 10
+        : 100,
+    reputationThreatsIntercepted: 0,
+    reputationThreatsTotal: Number(normalizedApproved.moderationFlaggedPhotos ?? 0),
+    threatInterceptionPct: null,
+    riskTiers: { critical: 0, commercial: 0, quality: 0 },
+    reasonCounts: {},
+    brandProtection: [],
+    clubProtection: [],
+    competitorIntercepts: { photos: 0, brands: [] },
+  };
+
+  combinedSummary = {
+    ...normalizedApproved,
+    cohorts: {
+      approved: normalizedApproved,
+      rejected: normalizedRejected,
+      all: normalizedAll,
+    },
+    brandSafety: combinedSummary.brandSafety ?? defaultBrandSafety,
   };
 
   const project = await db.collection('projects').findOne(

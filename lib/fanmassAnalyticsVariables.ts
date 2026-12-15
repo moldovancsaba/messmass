@@ -77,6 +77,21 @@ for (const [key, label] of [
   add(`fanmassBrandAppearance${variablePart(key)}Count`, `Brand appearances: ${label}`, 'count', `${label} item detections in commercial brand appearances across the received photo analyses.`);
 }
 
+// Brand & Club Safety / Reputation Protection + 3-Cohort (Approved / All / Rejected) KPIs
+add('fanmassBrandSafetyPublishedPct', 'Brand safety: Published gallery safety rate', 'percentage', 'Share of approved photos with zero reputation or commercial safety flags.', '%');
+add('fanmassBrandSafetyThreatInterceptionPct', 'Brand safety: Reputation threat interception rate', 'percentage', 'Share of safety/reputation-flagged submissions intercepted before publication.', '%');
+add('fanmassBrandSafetyInterceptedCount', 'Brand safety: Reputation threats intercepted', 'count', 'Rejected photos carrying a critical reputation or commercial/sponsor safety risk.');
+add('fanmassBrandSafetyCriticalCount', 'Brand safety: Critical reputation rejections', 'count', 'Rejected photos with critical reputation risks (nudity, hate, violence, offensive gestures).');
+add('fanmassBrandSafetyCommercialCount', 'Brand safety: Commercial/sponsor risk rejections', 'count', 'Rejected photos with commercial or sponsor risks (competitor brand, alcohol, drugs, political, forbidden).');
+add('fanmassBrandSafetyQualityRejectedCount', 'Brand safety: Quality/operational rejections', 'count', 'Rejected photos declined for quality or spam reasons with zero safety flags.');
+add('fanmassBrandSafetyBrandIncidentsProtected', 'Brand safety: Brand appearances protected', 'count', 'Sponsor/brand appearances intercepted inside unsafe rejected photos before publication.');
+add('fanmassBrandSafetyClubIncidentsProtected', 'Brand safety: Club appearances protected', 'count', 'Club/federation appearances intercepted inside unsafe rejected photos before publication.');
+add('fanmassBrandSafetyCompetitorBlockedCount', 'Brand safety: Competitor ambush photos blocked', 'count', 'Rejected photos flagged for competitor or unwanted brand exposure.');
+add('fanmassRejectedPhotosCount', 'Rejected photos analysed (consented)', 'count', 'Declined photos with recorded opt-in consent analysed for Brand Safety and cohort insights.');
+add('fanmassRejectedPeopleDetections', 'Rejected photos: People detections', 'count', 'Person detections summed across analysed rejected photos.');
+add('fanmassAllPhotosCount', 'All photos analysed (Approved + Rejected)', 'count', 'Combined approved and consented rejected photo analyses for total event footprint.');
+add('fanmassAllPeopleDetections', 'All photos: People detections (Approved + Rejected)', 'count', 'Total person detections across both approved and consented rejected photos.');
+
 const byName = new Map(definitions.map((definition) => [definition.name, definition]));
 
 /** Keep the active report catalogue aligned with the per-photo result contract. */

@@ -1,0 +1,195 @@
+/* components/AiCopyModal.module.css */
+/* WHAT: GDS#81 token-only styles for the AI-to-Classic copy preview and conflict modal. */
+/* WHY: Complies with INV-005 and .stylelintrc.json (zero hex or rgb literals). */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--mm-overlay-bg, var(--mm-gray-900));
+  padding: var(--mm-space-4);
+}
+
+.modal {
+  background-color: var(--mm-white);
+  border-radius: var(--mm-radius-lg);
+  padding: var(--mm-space-6);
+  max-width: 720px;
+  width: 100%;
+  color: var(--mm-gray-900);
+  box-shadow: var(--mm-shadow-xl);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--mm-gray-200);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--mm-space-3);
+  border-bottom: 1px solid var(--mm-gray-200);
+  padding-bottom: var(--mm-space-3);
+  margin-bottom: var(--mm-space-4);
+}
+
+.title {
+  font-size: var(--mm-font-size-lg);
+  font-weight: var(--mm-font-weight-bold);
+  margin: 0;
+  color: var(--mm-gray-900);
+}
+
+.subtitle {
+  margin: var(--mm-space-1) 0 0;
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-600);
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  font-size: var(--mm-font-size-xl);
+  cursor: pointer;
+  color: var(--mm-gray-500);
+  line-height: 1;
+  padding: var(--mm-space-1);
+}
+
+.closeButton:hover {
+  color: var(--mm-gray-900);
+}
+
+.metaBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
+  align-items: center;
+  padding: var(--mm-space-3);
+  background-color: var(--mm-gray-50);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  margin-bottom: var(--mm-space-4);
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-700);
+}
+
+.section {
+  margin-bottom: var(--mm-space-5);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--mm-space-2);
+  margin-bottom: var(--mm-space-2);
+}
+
+.sectionTitle {
+  font-size: var(--mm-font-size-base);
+  font-weight: var(--mm-font-weight-semibold);
+  margin: 0;
+  color: var(--mm-gray-900);
+}
+
+.bulkActions {
+  display: flex;
+  gap: var(--mm-space-2);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mm-font-size-sm);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  overflow: hidden;
+}
+
+.table th {
+  text-align: left;
+  padding: var(--mm-space-2) var(--mm-space-3);
+  background-color: var(--mm-gray-50);
+  color: var(--mm-gray-700);
+  font-weight: var(--mm-font-weight-semibold);
+  border-bottom: 1px solid var(--mm-gray-200);
+}
+
+.table td {
+  padding: var(--mm-space-2) var(--mm-space-3);
+  border-bottom: 1px solid var(--mm-gray-100);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.fieldName {
+  font-weight: var(--mm-font-weight-semibold);
+  color: var(--mm-gray-900);
+}
+
+.fieldMeta {
+  display: block;
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-500);
+  margin-top: var(--mm-space-1);
+}
+
+.zeroWarning {
+  display: block;
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-color-warning-700, var(--mm-gray-700));
+  margin-top: var(--mm-space-1);
+}
+
+.numericCell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.choiceGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-1);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--mm-space-2);
+  cursor: pointer;
+}
+
+.detailsSummary {
+  cursor: pointer;
+  font-size: var(--mm-font-size-sm);
+  color: var(--mm-gray-600);
+  font-weight: var(--mm-font-weight-medium);
+  padding: var(--mm-space-2) 0;
+}
+
+.safetyNotice {
+  padding: var(--mm-space-3);
+  background-color: var(--mm-gray-50);
+  border: 1px solid var(--mm-gray-200);
+  border-radius: var(--mm-radius-md);
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
+  margin-bottom: var(--mm-space-4);
+  line-height: 1.45;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mm-space-2);
+  border-top: 1px solid var(--mm-gray-200);
+  padding-top: var(--mm-space-4);
+}

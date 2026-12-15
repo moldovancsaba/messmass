@@ -134,6 +134,8 @@ export async function GET(
       partner2: proj.partner2 || undefined,
       googleSheetUuid: proj.googleSheetUuid || undefined,
       unverifiedStats: proj.unverifiedStats || undefined, // owner answer 556: figures stored without a source
+      lastAiCopy: proj.lastAiCopy || undefined,
+      aiCopyAttribution: proj.aiCopyAttribution || undefined,
       partnerId: proj.partnerContext?.partnerId?.toString?.() || proj.partner1Id?.toString?.() || proj.partner1?._id || undefined,
     };
 

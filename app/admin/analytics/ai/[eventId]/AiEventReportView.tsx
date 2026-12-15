@@ -5,7 +5,9 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import AnalyticsSectionCard from '@/components/analytics/AnalyticsSectionCard';
 import AnalyticsStatePanel from '@/components/analytics/AnalyticsStatePanel';
+import BrandSafetyReportSection from '@/components/analytics/BrandSafetyReportSection';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
+import type { BrandSafetySummary } from '@/lib/brandSafetyAnalytics';
 import type { PhotoUpload } from '@/lib/photoUploads';
 import styles from './AiEventReport.module.css';
 import FlaggedPhotos from '../FlaggedPhotos';
@@ -46,6 +48,12 @@ interface SummaryDoc {
     moderationPhotosUnchecked?: number;
     moderationSeverityCounts?: Counts;
     prohibitedContentCounts?: Counts;
+    cohorts?: {
+      approved?: SummaryDoc['summary'];
+      rejected?: SummaryDoc['summary'];
+      all?: SummaryDoc['summary'];
+    };
+    brandSafety?: BrandSafetySummary;
   };
 }
 
@@ -178,6 +186,7 @@ export default function AiEventReportView() {
   const [summaryDoc, setSummaryDoc] = useState<SummaryDoc | null>(null);
   const [uploads, setUploads] = useState<PhotoUpload[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cohort, setCohort] = useState<'approved' | 'all' | 'rejected'>('approved');
   const [unauthenticated, setUnauthenticated] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState('');
@@ -249,7 +258,17 @@ export default function AiEventReportView() {
     );
   }
 
-  const summary = summaryDoc.summary;
+  const rootSummary = summaryDoc.summary;
+  const cohorts = rootSummary.cohorts;
+  const summary =
+    cohort === 'rejected'
+      ? (cohorts?.rejected ?? rootSummary)
+      : cohort === 'all'
+        ? (cohorts?.all ?? rootSummary)
+        : (cohorts?.approved ?? rootSummary);
+  const approvedCount = cohorts?.approved?.photoResultsReceived ?? rootSummary.photoResultsReceived ?? 0;
+  const rejectedCount = cohorts?.rejected?.photoResultsReceived ?? 0;
+  const allCount = cohorts?.all?.photoResultsReceived ?? approvedCount + rejectedCount;
   const resultCount = summary.photoResultsReceived ?? 0;
   const proofOrigin = summaryDoc.cameraEvent?.eventId || eventId;
 
@@ -258,7 +277,39 @@ export default function AiEventReportView() {
       {eventTabs}
       <Link className={styles.backLink} href="/admin/analytics/ai">← AI analytics</Link>
       <UploadCoverage uploads={uploads} />
-      <AnalyticsSectionCard title="Photo analysis results" subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
+
+      <AnalyticsSectionCard
+        title="Photo cohort view"
+        subtitle="Switch between Approved (published), All (total event footprint), and Rejected (consented declined photos) to inspect every demographic, emotion, merchandise, brand, and club breakdown."
+      >
+        <div className={styles.actionRow} role="group" aria-label="Photo analysis cohort">
+          {([
+            { key: 'approved', label: `Approved (${approvedCount.toLocaleString()})` },
+            { key: 'all', label: `All (${allCount.toLocaleString()})` },
+            { key: 'rejected', label: `Rejected (${rejectedCount.toLocaleString()})` },
+          ] as const).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              aria-pressed={cohort === tab.key}
+              onClick={() => setCohort(tab.key)}
+              className={`btn btn-small ${cohort === tab.key ? 'btn-primary' : 'btn-secondary'}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </AnalyticsSectionCard>
+
+      {rootSummary.brandSafety && (
+        <BrandSafetyReportSection
+          brandSafety={rootSummary.brandSafety}
+          approvedCohort={cohorts?.approved}
+          rejectedCohort={cohorts?.rejected}
+        />
+      )}
+
+      <AnalyticsSectionCard title={`Photo analysis results (${cohort === 'approved' ? 'Approved' : cohort === 'rejected' ? 'Rejected' : 'All'})`} subtitle="Messmass combines the stored results from individual Camera, Drive, and uploaded photos. No event-wide completion or audience projection is inferred.">
         <dl className={styles.metricsGrid}>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Photo results received</dt><dd className={styles.metricValue}>{resultCount}</dd></div>
           <div className={styles.metricItem}><dt className={styles.metricLabel}>Person appearances</dt><dd className={styles.metricValue}>{summary.peopleCounts?.measured ?? 0}</dd></div>

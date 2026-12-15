@@ -5,6 +5,13 @@ import { fansWithMerch } from './fanMerch';
 import { createHash, randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { deriveCompleteFanmassReportStats } from './aiDemographicStats';
+import {
+  computeBrandSafetySummary,
+  deriveBrandSafetyReportStats,
+  normalizeRejectReasons,
+  normalizeVettingStatus,
+  type VettingStatus,
+} from './brandSafetyAnalytics';
 import { ensureFanmassAnalyticsVariables } from './fanmassAnalyticsVariables';
 import { getDb, nowIso } from './fanmassIntegration';
 import { pushEventStats } from './fanmassMapping';
@@ -60,6 +67,10 @@ type PhotoInput = {
   optIn: PhotoOptIn;
   /** Fanmass's hashtags of the photo (lib/photoHashtags.ts); the event's are added when stored. */
   hashtags: string[];
+  /** Vetting decision from Camera ('approved' by default for legacy rows and non-vetted events). */
+  vettingStatus: VettingStatus;
+  /** Structured rejection reason keys from Camera's reject_reason vocabulary (only for rejected photos). */
+  rejectReasons: string[];
 };
 
 /**
@@ -211,6 +222,8 @@ function parseInput(body: Record<string, unknown>, expectedMessmassEventId: stri
 
   const optIn = parsePhotoOptIn(body.optIn);
   const hashtags = parsePhotoHashtags(body.hashtags, (message) => invalid(400, 'INVALID_HASHTAGS', message));
+  const vettingStatus = normalizeVettingStatus(body.vettingStatus);
+  const rejectReasons = vettingStatus === 'rejected' ? normalizeRejectReasons(body.rejectReasons) : [];
 
   const size = Buffer.byteLength(JSON.stringify(body), 'utf8');
   if (size > MAX_PHOTO_ANALYSIS_BYTES) {
@@ -234,6 +247,8 @@ function parseInput(body: Record<string, unknown>, expectedMessmassEventId: stri
     humanReview,
     optIn,
     hashtags,
+    vettingStatus,
+    rejectReasons,
   };
 }
 
@@ -316,7 +331,7 @@ function generationForAge(rawAge: string, now = new Date()): string {
 }
 
 /** The fields of a stored photo result the event rollup reads. */
-export const PHOTO_ROLLUP_PROJECTION = { _id: 0, summary: 1, boxes: 1, analyzedAt: 1, sourceRevision: 1, analysisGeneration: 1, humanReview: 1, optIn: 1 } as const;
+export const PHOTO_ROLLUP_PROJECTION = { _id: 0, summary: 1, boxes: 1, analyzedAt: 1, sourceRevision: 1, analysisGeneration: 1, humanReview: 1, optIn: 1, vettingStatus: 1, rejectReasons: 1 } as const;
 
 /** One event's rollup from its stored photo results (also rebuilt in memory by lib/hashtagReport/measured.ts). */
 export function aggregatePhotos(eventId: string, photos: Array<Record<string, unknown>>) {
@@ -548,7 +563,23 @@ export async function rebuildFanmassPhotoEventSummary(
       projection: PHOTO_ROLLUP_PROJECTION,
     })
     .toArray() as Array<Record<string, unknown>>;
-  const summary = aggregatePhotos(eventId, photos);
+  const approvedPhotos = photos.filter((photo) => normalizeVettingStatus(photo.vettingStatus) !== 'rejected');
+  const rejectedPhotos = photos.filter((photo) => normalizeVettingStatus(photo.vettingStatus) === 'rejected');
+  const approvedSummary = aggregatePhotos(eventId, approvedPhotos);
+  const rejectedSummary = aggregatePhotos(eventId, rejectedPhotos);
+  const allSummary = aggregatePhotos(eventId, photos);
+  const brandSafety = computeBrandSafetySummary(photos);
+  // Top-level summary stays scoped to `approved` for 100% backward compatibility (INV-002);
+  // 3-cohort breakdowns and Brand Safety KPIs sit in additive `cohorts` and `brandSafety` blocks.
+  const summary = {
+    ...approvedSummary,
+    cohorts: {
+      approved: approvedSummary,
+      rejected: rejectedSummary,
+      all: allSummary,
+    },
+    brandSafety,
+  };
   const project = await db.collection('projects').findOne(
     { _id: new ObjectId(eventId) },
     { projection: { stats: 1, slug: 1 } },
@@ -628,11 +659,14 @@ export async function rebuildFanmassPhotoEventSummary(
   // Only names read from the picture reach the report figures; the summary's own names are model guesses (owner answer 773).
   const proof = readCameraProof(await readCameraProofRows(db, withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' }), [eventId]), () => '');
   const named = (kind: 'brand' | 'club') => proof.filter((entry) => entry.kind === kind).map((entry) => ({ name: entry.name, count: entry.appearances ?? entry.photos }));
-  const stats: Record<string, unknown> = { ...deriveCompleteFanmassReportStats({ ...summary, brandMentions: named('brand'), clubMentions: named('club') }) };
-  stats.fanmassPhotoResultsReceived = photos.length;
-  stats.fanmassOptInPhotos = Number(summary.optInPhotos || 0);
-  stats.fanmassHumanConfirmedPhotos = Number(summary.humanConfirmedPhotos || 0);
-  stats.fanmassHumanCorrectedPhotos = Number(summary.humanCorrectedPhotos || 0);
+  const stats: Record<string, unknown> = {
+    ...deriveCompleteFanmassReportStats({ ...approvedSummary, brandMentions: named('brand'), clubMentions: named('club') }),
+    ...deriveBrandSafetyReportStats(brandSafety, { rejected: rejectedSummary, all: allSummary }),
+  };
+  stats.fanmassPhotoResultsReceived = approvedPhotos.length;
+  stats.fanmassOptInPhotos = Number(approvedSummary.optInPhotos || 0);
+  stats.fanmassHumanConfirmedPhotos = Number(approvedSummary.humanConfirmedPhotos || 0);
+  stats.fanmassHumanCorrectedPhotos = Number(approvedSummary.humanCorrectedPhotos || 0);
   const currentStats = record(project?.stats) || {};
   const obsoleteStats = Object.keys(currentStats).filter(
     (name) => name.startsWith('fanmass') && !Object.prototype.hasOwnProperty.call(stats, name),
@@ -704,6 +738,8 @@ export async function storeFanmassPhotoAnalysis(
     humanReview: input.humanReview,
     optIn: input.optIn,
     hashtags: withEventHashtags(input.hashtags, tagsOfEvent),
+    vettingStatus: input.vettingStatus,
+    rejectReasons: input.rejectReasons,
   };
   const filter = {
     _id: id,
