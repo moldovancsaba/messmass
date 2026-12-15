@@ -1,6 +1,6 @@
-# Tutorial: Report variants
+# Report variants
 Status: Active
-Last Updated: 2026-11-18T13:30:00.000Z
+Last Updated: 2026-12-15T10:15:00.000Z
 Canonical: Yes
 Owner: Documentation
 

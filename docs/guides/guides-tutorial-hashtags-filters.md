@@ -1,6 +1,6 @@
-# Tutorial: Hashtags, categories & filters
+# Hashtags, categories & filters
 Status: Active
-Last Updated: 2026-11-15T19:00:00.000Z
+Last Updated: 2026-12-15T10:15:00.000Z
 Canonical: Yes
 Owner: Documentation
 

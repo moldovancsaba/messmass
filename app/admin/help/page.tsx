@@ -109,12 +109,52 @@ export default function HelpPage() {
             to enter the product by job, not by old internal route names.
           </p>
           <ul>
-            <li><strong>Operations:</strong> Events (<code>/admin/events</code>), Quick Add (<code>/admin/quick-add</code>), Partner Activation (<code>/admin/analytics/sponsorship/activation</code>), Messages (<code>/admin/messages</code>)</li>
-            <li><strong>Directory &amp; Assets:</strong> Partners (<code>/admin/partners</code>), Matchup Assignments (<code>/admin/project-partners</code>), Club Clusters (<code>/admin/club-clusters</code>), Organizations (<code>/admin/organizations</code>), Competitions (<code>/admin/competitions</code>), Club Logos (<code>/admin/club-logos</code>), Brand Logos (<code>/admin/brand-assets</code>)</li>
-            <li><strong>Reporting:</strong> Reporting Workspace (<code>/admin/reports</code>), Report Builder, Report Themes, Report Preview, Charts &amp; KPI Formulas, Content Library, Global Report (<code>/admin/global/reports</code>)</li>
-            <li><strong>Data &amp; Tagging:</strong> Metrics &amp; Fields (<code>/admin/kyc</code>), Live Counter Layouts (<code>/admin/clicker-manager</code>), Filters, Hashtags, Categories, Bitly Links</li>
-            <li><strong>Intelligence:</strong> Analytics Hub (<code>/admin/analytics</code>), Sponsorship Hub, Executive, Marketing, Operations, Automated Insights (<code>/admin/analytics/combined-insights</code>), AI Analytics (<code>/admin/analytics/ai</code>), Fanmass Proof Review (<code>/admin/fanmass-evidence</code>)</li>
-            <li><strong>System:</strong> Users, Main Page (<code>/admin/mainpage</code>), Cache, Help &amp; User Guides</li>
+            <li>
+              <strong>Operations:</strong>{' '}
+              <Link href="/admin/help/guides/events">Events</Link> (<code>/admin/events</code>),{' '}
+              <Link href="/admin/help/guides/events#use-case-1-create-a-sports-match">Quick Add</Link> (<code>/admin/quick-add</code>),{' '}
+              <Link href="/admin/help/guides/organisations">Partner Activation</Link> (<code>/admin/analytics/sponsorship/activation</code>),{' '}
+              <Link href="/admin/help/guides/getting-started">Messages</Link> (<code>/admin/messages</code>)
+            </li>
+            <li>
+              <strong>Directory &amp; Assets:</strong>{' '}
+              <Link href="/admin/help/guides/partners">Partners</Link> (<code>/admin/partners</code>),{' '}
+              <Link href="/admin/help/guides/events">Matchup Assignments</Link> (<code>/admin/project-partners</code>),{' '}
+              <Link href="/admin/help/guides/brand-and-club-logos#use-case-5-audit--update-club-national-team--federation-logos">Club Clusters</Link> (<code>/admin/club-clusters</code>),{' '}
+              <Link href="/admin/help/guides/organisations">Organizations</Link> (<code>/admin/organizations</code>),{' '}
+              <Link href="/admin/help/guides/organisations#use-case-2-manage-competitions--season-editions">Competitions</Link> (<code>/admin/competitions</code>),{' '}
+              <Link href="/admin/help/guides/brand-and-club-logos">Club Logos</Link> (<code>/admin/club-logos</code>),{' '}
+              <Link href="/admin/help/guides/brand-and-club-logos">Brand Logos</Link> (<code>/admin/brand-assets</code>)
+            </li>
+            <li>
+              <strong>Reporting:</strong>{' '}
+              <Link href="/admin/help/guides/reports">Reporting Workspace</Link> (<code>/admin/reports</code>),{' '}
+              <Link href="/admin/help/guides/reports#use-case-3-customize-a-reports-layout-blocks-and-theme">Report Builder</Link> (<code>/admin/visualization</code>),{' '}
+              <Link href="/admin/help/guides/report-themes">Report Themes</Link> (<code>/admin/styles</code>),{' '}
+              <Link href="/admin/help/guides/reports#use-case-3-customize-a-reports-layout-blocks-and-theme">Report Preview</Link> (<code>/admin/report-preview</code>),{' '}
+              <Link href="/admin/help/guides/charts-formulas">Charts &amp; KPI Formulas</Link> (<code>/admin/charts</code>),{' '}
+              <Link href="/admin/help/guides/content-library">Content Library</Link> (<code>/admin/content-library</code>),{' '}
+              <Link href="/admin/help/guides/reports#use-case-4-use-the-global-report">Global Report</Link> (<code>/admin/global/reports</code>)
+            </li>
+            <li>
+              <strong>Data &amp; Tagging:</strong>{' '}
+              <Link href="/admin/help/guides/variables-kyc">Metrics &amp; Fields</Link> (<code>/admin/kyc</code>),{' '}
+              <Link href="/admin/help/guides/clicker-sets">Live Counter Layouts</Link> (<code>/admin/clicker-manager</code>),{' '}
+              <Link href="/admin/help/guides/hashtags-filters">Filters, Hashtags &amp; Categories</Link> (<code>/admin/filter</code>, <code>/admin/hashtags</code>, <code>/admin/categories</code>),{' '}
+              <Link href="/admin/help/guides/bitly">Bitly Links</Link> (<code>/admin/bitly</code>)
+            </li>
+            <li>
+              <strong>Intelligence:</strong>{' '}
+              <Link href="/admin/help/guides/organisations">Analytics Hub &amp; Sponsorship Hub</Link> (<code>/admin/analytics</code>),{' '}
+              <Link href="/admin/help/guides/fanmass">AI Analytics</Link> (<code>/admin/analytics/ai</code>),{' '}
+              <Link href="/admin/help/guides/fanmass#use-case-5-review-and-confirm-brand--club-proofs-at-high-speed">Fanmass Proof Review</Link> (<code>/admin/fanmass-evidence</code>)
+            </li>
+            <li>
+              <strong>System:</strong>{' '}
+              <Link href="/admin/help/guides/authentication-sso">Users &amp; Roles</Link> (<code>/admin/users</code>),{' '}
+              <Link href="/admin/help/guides/getting-started">Main Page &amp; Cache</Link> (<code>/admin/mainpage</code>, <code>/admin/cache</code>),{' '}
+              <Link href="/admin/help/guides">All User Guides</Link> (<code>/admin/help/guides</code>)
+            </li>
           </ul>
 
           <h3>Canonical Workspace Rules</h3>

@@ -1,6 +1,6 @@
-# Tutorial: Google Sheets sync
+# Google Sheets sync
 Status: Active
-Last Updated: 2026-07-20T00:00:00.000Z
+Last Updated: 2026-12-15T10:15:00.000Z
 Canonical: Yes
 Owner: Documentation
 

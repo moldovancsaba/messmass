@@ -1,6 +1,6 @@
-# Tutorial: Camera app integration
+# Camera app integration
 Status: Active
-Last Updated: 2026-10-11T00:00:00.000Z
+Last Updated: 2026-12-15T10:15:00.000Z
 Canonical: Yes
 Owner: Documentation
 Integration flow verified against code @ 8271614b (messmass#349); the numbers and look-change endpoints re-checked on 2026-10-11 against messmass and the Camera app (camera 12.3.41)
