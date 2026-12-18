@@ -149,8 +149,8 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 158 | `components/` |
-| **Utility Modules** | 309 | `lib/` |
+| **UI Components** | 159 | `components/` |
+| **Utility Modules** | 310 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |

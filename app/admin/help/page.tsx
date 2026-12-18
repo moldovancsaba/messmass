@@ -73,7 +73,7 @@ export default function HelpPage() {
                     <li>
                       <strong>Admin:</strong> User access plus Reporting Workspace, Intelligence
                       (AI Analytics &amp; Proof Review), Directory &amp; Assets (Competitions,
-                      Club Logos, Brand Logos), Metrics &amp; Fields, and Live Counter Layouts
+                      Club Logos, Brand Logos), Metrics &amp; Fields, and Stats Recorder Layouts
                     </li>
                     <li>
                       <strong>Superadmin:</strong> Full system access, user management, and
@@ -139,7 +139,7 @@ export default function HelpPage() {
             <li>
               <strong>Data &amp; Tagging:</strong>{' '}
               <Link href="/admin/help/guides/variables-kyc">Metrics &amp; Fields</Link> (<code>/admin/kyc</code>),{' '}
-              <Link href="/admin/help/guides/clicker-sets">Live Counter Layouts</Link> (<code>/admin/clicker-manager</code>),{' '}
+              <Link href="/admin/help/guides/clicker-sets">Stats Recorder Layouts</Link> (<code>/admin/clicker-manager</code>),{' '}
               <Link href="/admin/help/guides/hashtags-filters">Filters, Hashtags &amp; Categories</Link> (<code>/admin/filter</code>, <code>/admin/hashtags</code>, <code>/admin/categories</code>),{' '}
               <Link href="/admin/help/guides/bitly">Bitly Links</Link> (<code>/admin/bitly</code>)
             </li>
@@ -208,7 +208,7 @@ export default function HelpPage() {
           <h3>Building blocks</h3>
           <ul>
             <li><Link href="/admin/help/guides/variables-kyc"><strong>Metrics &amp; Fields (KYC)</strong></Link>: the single source of truth for every stat — <code>/admin/kyc</code></li>
-            <li><Link href="/admin/help/guides/clicker-sets"><strong>Live Counter Layouts</strong></Link>: the live capture layout — <code>/admin/clicker-manager</code></li>
+            <li><Link href="/admin/help/guides/clicker-sets"><strong>Stats Recorder Layouts</strong></Link>: the live capture layout — <code>/admin/clicker-manager</code></li>
             <li><Link href="/admin/help/guides/charts-formulas"><strong>Charts &amp; KPI formulas</strong></Link>: chart types and the <code>[variable]</code> language — <code>/admin/charts</code></li>
             <li><Link href="/admin/help/guides/content-library"><strong>Content Library</strong></Link>: reusable image/text assets — <code>/admin/content-library</code></li>
             <li><Link href="/admin/help/guides/hashtags-filters"><strong>Hashtags &amp; filters</strong></Link>: tagging and cross-event filter reports — <code>/admin/hashtags</code>, <code>/admin/filter</code></li>
@@ -264,7 +264,7 @@ export default function HelpPage() {
 
           <h3>Data Dependencies</h3>
           <p>
-            <strong>Metrics &amp; Fields</strong> (<code>/admin/kyc</code>) and <strong>Live Counter Layouts</strong> (<code>/admin/clicker-manager</code>) live under <strong>Data &amp; Tagging</strong> and define the schema and live inputs feeding every report.
+            <strong>Metrics &amp; Fields</strong> (<code>/admin/kyc</code>) and <strong>Stats Recorder Layouts</strong> (<code>/admin/clicker-manager</code>) live under <strong>Data &amp; Tagging</strong> and define the schema and live inputs feeding every report.
           </p>
 
           <h3>Common Reporting Path</h3>

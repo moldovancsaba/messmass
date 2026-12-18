@@ -50,6 +50,13 @@ export function buildProjectUpdate(existing: Record<string, any>, body: Record<s
     else $set.styleIdEnhanced = String(body.styleId);
   }
 
+  if (body.clickerSetId !== undefined) {
+    if (isEmpty(body.clickerSetId)) unset('clickerSetId');
+    else if (typeof body.clickerSetId === 'string' && ObjectId.isValid(body.clickerSetId)) {
+      $set.clickerSetId = new ObjectId(body.clickerSetId);
+    }
+  }
+
   if (body.reportTemplateId !== undefined) {
     if (isEmpty(body.reportTemplateId)) unset('reportTemplateId');
     else if (ObjectId.isValid(String(body.reportTemplateId))) $set.reportTemplateId = new ObjectId(String(body.reportTemplateId));

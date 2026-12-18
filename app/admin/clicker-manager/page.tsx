@@ -90,7 +90,7 @@ export default function ClickerManagerPage() {
         }
       }
     } catch (e) {
-      console.error('❌ Failed to load clicker sets:', e);
+      console.error('❌ Failed to load recorder layouts:', e);
     } finally {
       setLoadingSets(false);
     }
@@ -101,7 +101,7 @@ export default function ClickerManagerPage() {
     setLoading(true);
     try {
       const activeSetId = targetSetId || selectedSetId;
-      // Load variable groups scoped to clicker set
+      // Load variable groups scoped to recorder layout
       const groupsUrl = activeSetId ? `/api/variables-groups?clickerSetId=${activeSetId}` : '/api/variables-groups';
       const groupsRes = await fetch(groupsUrl, { cache: 'no-store' });
       const groupsData = await groupsRes.json();
@@ -183,8 +183,8 @@ export default function ClickerManagerPage() {
   return (
     <div className="page-container">
       <UnifiedAdminHeroWithSearch
-        title="↔️ Clicker Sets"
-        subtitle="Configure reusable clicker layouts, variable groups, and editor ordering"
+        title="↔️ Stats Recorder Layouts"
+        subtitle="Configure reusable Clicker and Manual layouts, variable groups, and editor ordering"
         backLink="/admin"
         actionButtons={[
           { label: 'New Group', onClick: () => setCreateOpen(true), variant: 'primary', icon: '➕', disabled: !selectedSetId },
@@ -212,23 +212,23 @@ export default function ClickerManagerPage() {
             const setName = clickerSets.find((s) => s._id === selectedSetId)?.name || 'this set';
             const ok = await confirm({
               title: 'Delete All Groups',
-              message: `Delete all groups in the clicker set ${setName}? The layout of this set is reset; other sets are not touched.`,
+              message: `Delete all groups in the recorder layout ${setName}? The layout of this set is reset; other sets are not touched.`,
               danger: true,
             });
             if (ok) await deleteAllGroups();
-          }, variant: 'danger', disabled: saving || !selectedSetId, title: selectedSetId ? undefined : 'Select a clicker set first.' },
+          }, variant: 'danger', disabled: saving || !selectedSetId, title: selectedSetId ? undefined : 'Select a recorder layout first.' },
         ]}
       />
 
       <ReportingWorkspaceNav />
 
-      {/* Clicker Set Selector (mirrors report template selector UX) */}
+      {/* Stats Recorder Layout Selector (mirrors report template selector UX) */}
       <ColoredCard accentColor="var(--mm-color-primary-500)" hoverable={false}>
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 className="mt-0 mb-1">🎮 Clicker Set</h3>
-              <p className="text-sm text-gray-600 mb-0">Select which clicker layout to edit (partner-assignable)</p>
+              <h3 className="mt-0 mb-1">🎮 Stats Recorder Layout</h3>
+              <p className="text-sm text-gray-600 mb-0">Choose a layout to edit. Make Default sets the global fallback. Assign overrides in partner or event settings.</p>
             </div>
             <div className="flex gap-2 flex-wrap">
               <button
@@ -239,7 +239,7 @@ export default function ClickerManagerPage() {
                   setNewSetModalOpen(true);
                 }}
               >
-                ➕ New Set
+                ➕ New Layout
               </button>
               <button
                 className="btn btn-small btn-secondary"
@@ -275,7 +275,7 @@ export default function ClickerManagerPage() {
               onClick={async () => {
                 if (!selectedSetId) return;
                 const name = clickerSets.find(s => s._id === selectedSetId)?.name || 'this set';
-                const ok = await confirm({ title: 'Delete Clicker Set', message: `Delete ${name}? This cannot be undone.`, danger: true });
+                const ok = await confirm({ title: 'Delete Stats Recorder Layout', message: `Delete ${name}? This cannot be undone.`, danger: true });
                 if (!ok) return;
                 setSaving(true);
                 try {
@@ -445,7 +445,7 @@ export default function ClickerManagerPage() {
                     onClick={async () => {
                       const ok = await confirm({
                         title: 'Delete Group',
-                        message: `Delete group ${group.groupOrder} from this clicker set? This cannot be undone.`,
+                        message: `Delete group ${group.groupOrder} from this recorder layout? This cannot be undone.`,
                         danger: true,
                       });
                       if (ok) await deleteGroup(group.groupOrder);
@@ -520,7 +520,7 @@ export default function ClickerManagerPage() {
         </FormModal>
       )}
 
-      {/* New Clicker Set Modal */}
+      {/* New Stats Recorder Layout Modal */}
       <FormModal
         isOpen={newSetModalOpen}
         onClose={() => {
@@ -546,7 +546,7 @@ export default function ClickerManagerPage() {
             setSaving(false);
           }
         }}
-        title="New Live Counter Layout"
+        title="New Stats Recorder Layout"
         submitText="Create Layout"
         cancelText="Cancel"
         size="md"
@@ -580,7 +580,7 @@ export default function ClickerManagerPage() {
         <p className="form-hint mt-2">New layouts start empty by default. Check to copy groups from the currently selected layout.</p>
       </FormModal>
 
-      {/* Rename Clicker Set Modal */}
+      {/* Rename Stats Recorder Layout Modal */}
       <FormModal
         isOpen={renameSetModalOpen}
         onClose={() => setRenameSetModalOpen(false)}
@@ -598,7 +598,7 @@ export default function ClickerManagerPage() {
             setSaving(false);
           }
         }}
-        title="Rename Live Counter Layout"
+        title="Rename Stats Recorder Layout"
         submitText="Rename"
         cancelText="Cancel"
         size="md"
@@ -754,7 +754,7 @@ function GroupForm({
 
   const handleSave = async () => {
     if (!clickerSetId) {
-      setForm((prev) => ({ ...prev, error: 'Select a clicker set before saving.' }));
+      setForm((prev) => ({ ...prev, error: 'Select a recorder layout before saving.' }));
       return;
     }
     if (!form.specialType && form.variables.length === 0) {

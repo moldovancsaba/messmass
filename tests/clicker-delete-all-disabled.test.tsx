@@ -62,7 +62,7 @@ const deleteAll = (setId: string | null) => {
 
 describe('Clicker Manager "Delete All"', () => {
   it('is disabled with its reason while no clicker set is selected', () => {
-    expect(deleteAll(null)).toMatchObject({ disabled: true, title: 'Select a clicker set first.' });
+    expect(deleteAll(null)).toMatchObject({ disabled: true, title: 'Select a recorder layout first.' });
   });
 
   it('is enabled once a set is selected', () => {
@@ -74,12 +74,12 @@ describe('Clicker Manager "Delete All"', () => {
   it('gives the disabled reason to screen readers', () => {
     const html = renderToStaticMarkup(
       <MantineProvider>
-        <UnifiedAdminHeroWithSearch title="Clicker Manager" actionButtons={[{ label: 'Delete All', onClick: () => undefined, disabled: true, title: 'Select a clicker set first.' }, { label: 'Refresh', onClick: () => undefined }]} />
+        <UnifiedAdminHeroWithSearch title="Clicker Manager" actionButtons={[{ label: 'Delete All', onClick: () => undefined, disabled: true, title: 'Select a recorder layout first.' }, { label: 'Refresh', onClick: () => undefined }]} />
       </MantineProvider>,
     );
     const describedBy = html.match(/aria-describedby="([^"]+)"/)?.[1];
     expect(describedBy).toBeTruthy();
-    expect(html).toContain(`<span id="${describedBy}" class="sr-only">Select a clicker set first.</span>`);
+    expect(html).toContain(`<span id="${describedBy}" class="sr-only">Select a recorder layout first.</span>`);
     expect(html.match(/aria-describedby=/g)).toHaveLength(1); // the enabled button has none
   });
 });

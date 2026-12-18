@@ -57,6 +57,7 @@ export const MENU_PERMISSIONS: Record<string, UserRole[]> = {
   'Layout Studio': ['admin', 'superadmin'],
   'Clicker Sets': ['admin', 'superadmin'],
   'Live Counter Layouts': ['admin', 'superadmin'],
+  'Stats Recorder Layouts': ['admin', 'superadmin'],
   'Bitly Links': ['admin', 'superadmin'],
   'Filters': ['user', 'admin', 'superadmin'],
   'Hashtags': ['superadmin'],

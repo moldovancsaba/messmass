@@ -326,7 +326,7 @@ export default function PartnersAdminPageUnified() {
         }
       })();
 
-      // Load clicker sets
+      // Load recorder layouts
       (async () => {
         try {
           const res = await fetch('/api/clicker-sets');
@@ -335,7 +335,7 @@ export default function PartnersAdminPageUnified() {
             setAvailableClickerSets(data.sets);
           }
         } catch (e) {
-          console.error('Failed to load clicker sets', e);
+          console.error('Failed to load recorder layouts', e);
         }
       })();
     }
@@ -1132,13 +1132,13 @@ export default function PartnersAdminPageUnified() {
             </div>
 
             <div className="form-group mb-4">
-              <label className="form-label-block">Clicker Set</label>
+              <label className="form-label-block">Stats Recorder Layout</label>
               <select
                 className="form-input"
                 value={newPartnerData.clickerSetId || ''}
                 onChange={(e) => setNewPartnerData(prev => ({ ...prev, clickerSetId: e.target.value || null }))}
               >
-                <option value="">— Use Default Clicker —</option>
+                <option value="">— Use global default —</option>
                 {availableClickerSets.map(set => (
                   <option key={set._id} value={set._id}>
                     {set.isDefault ? '⭐ ' : ''}{set.name}
@@ -1350,13 +1350,13 @@ export default function PartnersAdminPageUnified() {
         </div>
 
         <div className="form-group mb-4">
-          <label className="form-label-block">Clicker Set</label>
+          <label className="form-label-block">Stats Recorder Layout</label>
           <select
             className="form-input"
             value={editPartnerData.clickerSetId || ''}
             onChange={(e) => setEditPartnerData(prev => ({ ...prev, clickerSetId: e.target.value || null }))}
           >
-            <option value="">— Use Default Clicker —</option>
+            <option value="">— Use global default —</option>
             {availableClickerSets.map(set => (
               <option key={set._id} value={set._id}>
                 {set.isDefault ? '⭐ ' : ''}{set.name}

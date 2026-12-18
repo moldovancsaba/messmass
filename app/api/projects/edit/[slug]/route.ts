@@ -130,6 +130,7 @@ export async function GET(
       editSlug: project.editSlug,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
+      clickerSetId: proj.clickerSetId?.toString(),
       partner1: proj.partner1 || undefined,
       partner2: proj.partner2 || undefined,
       googleSheetUuid: proj.googleSheetUuid || undefined,

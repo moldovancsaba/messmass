@@ -124,7 +124,7 @@ describe('sources', () => {
 
   it('Delete All is disabled without a selected set and says why', () => {
     const page = read('app/admin/clicker-manager/page.tsx');
-    expect(page).toContain("disabled: saving || !selectedSetId, title: selectedSetId ? undefined : 'Select a clicker set first.'");
+    expect(page).toContain("disabled: saving || !selectedSetId, title: selectedSetId ? undefined : 'Select a recorder layout first.'");
     expect(page).not.toContain('apiDelete(url)'); // the old Delete All that fell back to the unscoped URL
   });
 });

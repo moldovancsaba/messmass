@@ -16,7 +16,11 @@ import PhotoUploadsEditor from '@/components/PhotoUploadsEditor';
 import BitlyLinksEditor from '@/components/BitlyLinksEditor';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
+import RecorderLayoutPreview from '@/components/admin/RecorderLayoutPreview';
+import { recorderLayout } from '@/lib/recorderLayout';
+
 interface PartnerOption {
+  clickerSetId?: string;
   _id: string;
   name: string;
   emoji?: string;
@@ -88,6 +92,14 @@ export default function EventEditPage() {
   const [sponsorTitle, setSponsorTitle] = useState('');
   const [season, setSeason] = useState('2025/2026');
   const [styleId, setStyleId] = useState('');
+  const [layouts, setLayouts] = useState<(NamedOption & { isDefault?: boolean })[]>([]);
+  const [layoutId, setLayoutId] = useState('');
+  const [preview, setPreview] = useState(false);
+  const inherited = recorderLayout('', partners.find(p => p._id === partner1Id)?.clickerSetId,
+    partners.find(p => p._id === partner2Id)?.clickerSetId);
+  const globalLayout = layouts.find(l => l.isDefault);
+  const inheritedLayout = layouts.find(l => l._id === inherited.id) || globalLayout;
+  const previewId = layoutId || inheritedLayout?._id;
   const [reportTemplateId, setReportTemplateId] = useState('');
   const [shareAiReport, setShareAiReport] = useState(false);
   const [hashtags, setHashtags] = useState<string[]>([]);
@@ -153,6 +165,7 @@ export default function EventEditPage() {
         setSeason(p.competition.season || '2025/2026');
       }
       setStyleId(String(p.styleIdEnhanced || p.styleId || ''));
+      setLayoutId(p.clickerSetId || '');
       setReportTemplateId(p.reportTemplateId ? String(p.reportTemplateId) : '');
       setShareAiReport(Boolean(p.shareAiReport));
       setHashtags(Array.isArray(p.hashtags) ? p.hashtags : []);
@@ -182,6 +195,9 @@ export default function EventEditPage() {
       return;
     }
     if (user) {
+      void fetch('/api/clicker-sets', { cache: 'no-store' }).then(res => res.json()).then(data => {
+        if (Array.isArray(data.sets)) setLayouts(data.sets);
+      }).catch(() => setLayouts([]));
       void loadData();
     }
   }, [authLoading, loadData, router, user]);
@@ -246,6 +262,7 @@ export default function EventEditPage() {
         season: season.trim() || '2025/2026',
       },
       styleId: styleId || null,
+      clickerSetId: layoutId || null,
       reportTemplateId: reportTemplateId || null,
       shareAiReport,
       hashtags,
@@ -705,6 +722,23 @@ export default function EventEditPage() {
               ))}
             </select>
           </div>
+        </div>
+
+        <div className={formStyles.fieldGroup}>
+          <label htmlFor={`${baseId}-layout`} className={formStyles.label}>Stats Recorder Layout</label>
+          <select id={`${baseId}-layout`} className={formStyles.select} value={layoutId}
+            disabled={!layouts.length} onChange={e => setLayoutId(e.target.value)}>
+            <option value="">Inherit from {inherited.source} — {inheritedLayout?.name || 'Layout unavailable'}</option>
+            {layoutId && !layouts.some(l => l._id === layoutId) && <option value={layoutId}>Assigned layout unavailable</option>}
+            {layouts.map(l => <option key={l._id} value={l._id}>{l.name}{l.isDefault ? ' (default)' : ''}</option>)}
+          </select>
+          <p>Applies to Clicker and Manual for this event only. Builder follows the report template.</p>
+          <div>
+            <button type="button" className="btn btn-secondary" aria-expanded={preview} disabled={!previewId}
+              onClick={() => setPreview(!preview)}>{preview ? 'Close Preview' : 'Preview Layout'}</button>{' '}
+            <Link href="/admin/clicker-manager">Manage Layouts</Link>
+          </div>
+          {preview && previewId && <RecorderLayoutPreview key={previewId} id={previewId} defaultId={globalLayout?._id} />}
         </div>
 
         <label className={formStyles.checkboxRow}>

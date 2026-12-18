@@ -322,7 +322,7 @@ export default function PartnerEditPage() {
       </FormSection>
 
       <FormSection
-        title="Style, Templates &amp; Live Counter Defaults"
+        title="Style, Templates &amp; Stats Recorder Defaults"
         description="Inherited automatically by home events assigned to this club."
       >
         <div className={formStyles.gridThree}>
@@ -366,7 +366,7 @@ export default function PartnerEditPage() {
 
           <div className={formStyles.fieldGroup}>
             <label htmlFor={`${baseId}-clicker`} className={formStyles.label}>
-              Live Counter Layout
+              Stats Recorder Layout
             </label>
             <select
               id={`${baseId}-clicker`}
@@ -374,7 +374,7 @@ export default function PartnerEditPage() {
               onChange={(e) => setClickerSetId(e.target.value)}
               className={formStyles.select}
             >
-              <option value="">Default Counter Layout</option>
+              <option value="">Use global default</option>
               {clickerSets.map((cs) => (
                 <option key={cs._id} value={cs._id}>
                   {cs.name}

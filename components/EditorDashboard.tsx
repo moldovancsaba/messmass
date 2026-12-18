@@ -66,6 +66,8 @@ import relStyles from './EditorRelationshipModal.module.css';
 
 // WHAT: Variable config type loaded from /api/variables-config to control Editor UI visibility.
 // WHY: Admin decides which variables appear in clicker vs. manual; we respect flags at render-time.
+import { recorderLayout, recorderFields } from '@/lib/recorderLayout';
+
 interface VariableWithFlags {
   name: string;
   label: string;
@@ -85,6 +87,7 @@ interface Project {
   eventDate: string;
   hashtags?: string[];
   categorizedHashtags?: { [categoryName: string]: string[] };
+  clickerSetId?: string;
   partner1?: { _id: string; name: string; emoji: string; logoUrl?: string; clickerSetId?: string };
   partner2?: { _id: string; name: string; emoji: string; logoUrl?: string; clickerSetId?: string };
   partner1Id?: string | null;
@@ -2501,8 +2504,8 @@ export default function EditorDashboard({
   useEffect(() => {
     (async () => {
       try {
-        const partnerClickerSetId = project.partner1?.clickerSetId || project.partner2?.clickerSetId;
-        const url = partnerClickerSetId ? `/api/variables-groups?clickerSetId=${partnerClickerSetId}` : '/api/variables-groups';
+        const { id: layoutId } = recorderLayout(project.clickerSetId, project.partner1?.clickerSetId, project.partner2?.clickerSetId);
+        const url = layoutId ? `/api/variables-groups?clickerSetId=${layoutId}` : '/api/variables-groups';
         const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
         if (data?.success && Array.isArray(data.groups)) {
@@ -2510,7 +2513,7 @@ export default function EditorDashboard({
           if (data.groups.length > 0) {
             console.log('Sample group variables:', data.groups[0].variables?.slice(0, 5));
           }
-          if (partnerClickerSetId && data.groups.length === 0) {
+          if (layoutId && data.groups.length === 0) {
             // Fallback to default set
             const resDefault = await fetch('/api/variables-groups', { cache: 'no-store' });
             const defaultData = await resDefault.json();
@@ -2535,7 +2538,7 @@ export default function EditorDashboard({
         if (data2?.success && Array.isArray(data2.configurations)) setCharts(data2.configurations)
       } catch {}
     })()
-  }, [project.partner1?.clickerSetId, project.partner2?.clickerSetId])
+  }, [project.clickerSetId, project.partner1?.clickerSetId, project.partner2?.clickerSetId])
   // WHAT: Derived totals computed from the data-driven config (no hardcoded
   //     variable names). WHY: a rename/merge in /admin/kyc updates these formulas.
   const rawEvalNum = (formula: string, stats: Record<string, unknown>): number => {
@@ -2823,7 +2826,7 @@ export default function EditorDashboard({
 
       {clickerSetFallback && (
         <div className="alert alert-warning mt-3">
-          Using default clicker layout because the partner’s assigned clicker set is missing. Please update the partner’s clicker set in Admin.
+          Using the default Stats Recorder layout because the assigned layout has no groups.
         </div>
       )}
 
@@ -2893,32 +2896,7 @@ export default function EditorDashboard({
           const kpi = computeKpiValue(chart)
           const title = g.chartId && chart ? chart.title : (g.titleOverride || undefined)
           
-          // WHAT: Flexible variable lookup - handle both 'female' and 'stats.female' formats
-          // WHY: Groups may have old names (female) but varsConfig has new names (stats.female)
-          // HOW: Try exact match first, then try with stats. prefix, then try without prefix
-          const items = (g.variables || [])
-            .map(name => {
-              // Try exact match
-              let found = varsConfig.find(v => v.name === name);
-              if (found) return found;
-              
-              // Try adding stats. prefix
-              found = varsConfig.find(v => v.name === `stats.${name}`);
-              if (found) return found;
-              
-              // Try removing stats. prefix
-              const withoutStats = name.startsWith('stats.') ? name.slice(6) : null;
-              if (withoutStats) {
-                found = varsConfig.find(v => v.name === withoutStats);
-                if (found) return found;
-              }
-              
-              return null;
-            })
-            .filter((v): v is VariableWithFlags => !!v && !v.derived && !!v.flags)
-          const filtered = editMode === 'clicker'
-            ? items.filter(v => v.flags?.visibleInClicker)
-            : items.filter(v => v.flags?.editableInManual)
+          const filtered = recorderFields(g.variables || [], varsConfig, editMode === 'clicker')
           // WHAT: Hide group block if no variables are visible in current mode
           // WHY: Prevents empty "Success Manager" or other titled blocks from appearing
           if (filtered.length === 0) return null

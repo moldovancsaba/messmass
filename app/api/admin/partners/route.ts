@@ -37,6 +37,7 @@ export async function GET() {
           name: p.name,
           fallbackUrl: p.logoUrl || null,
         }) || null,
+        clickerSetId: p.clickerSetId?.toString(),
         reportTemplateId: p.reportTemplateId?.toString()
       }))
     });

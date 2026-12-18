@@ -240,11 +240,11 @@ export const adminNavSections: AdminNavSection[] = [
       },
       {
         navKey: 'live-counter-layouts',
-        label: 'Live Counter Layouts',
+        label: 'Stats Recorder Layouts',
         path: '/admin/clicker-manager',
         icon: 'swap_horiz',
         description: 'Manage live event counter groupings and partner-level layout assignment.',
-        tourDescription: 'A Live Counter Layout is a reusable layout for fast, tap-to-count data entry at live events. Assign a layout to a partner and every one of their events uses that same counter layout.',
+        tourDescription: 'A Stats Recorder Layout is a reusable layout for fast, tap-to-count data entry at live events. Events inherit the home partner, away partner or global default unless an event layout is selected.',
         accentColor: navAccent.secondary,
       },
       {

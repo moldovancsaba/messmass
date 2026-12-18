@@ -108,6 +108,14 @@ export async function PUT(
       )
     }
 
+    const layout = updateData.clickerSetId;
+    if (layout !== undefined && layout !== null && layout !== '') {
+      if (typeof layout !== 'string' || !ObjectId.isValid(layout) ||
+          !(await db.collection('clickerSets').findOne({ _id: new ObjectId(layout) }, { projection: { _id: 1 } }))) {
+        return NextResponse.json({ success: false, error: 'Select an existing Stats Recorder layout.' }, { status: 400 });
+      }
+    }
+
     const updateOps = buildProjectUpdate(existingProject, updateData)
 
     const result = await collection.updateOne(

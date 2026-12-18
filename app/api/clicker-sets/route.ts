@@ -154,6 +154,9 @@ export async function DELETE(req: NextRequest) {
     if (usage.partnerCount > 0) {
       return NextResponse.json({ success: false, error: 'Cannot delete a clicker set in use by partners' }, { status: 400 });
     }
+    if (await db.collection('projects').findOne({ clickerSetId: { $in: [id, id.toString()] } }, { projection: { _id: 1 } })) {
+      return NextResponse.json({ success: false, error: 'This Stats Recorder layout is assigned to an event.' }, { status: 409 });
+    }
     await db.collection(SETS_COLLECTION).deleteOne({ _id: id });
     // Optionally also delete groups for this set
     await db.collection(GROUPS_COLLECTION).deleteMany({
