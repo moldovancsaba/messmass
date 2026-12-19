@@ -7,7 +7,7 @@
 
 import type { Db } from 'mongodb';
 import { insertEvent } from './createEvent';
-import { buildMatchEvent, EMPTY_MATCH_STATS } from './matchEvent';
+import { buildMatchEvent } from './matchEvent';
 
 export const MATCH_EVENT_CONTRACT = 'fanmass.messmass.match-event.v1';
 
@@ -58,7 +58,7 @@ export async function createMatchEvent(db: Db, request: MatchEventRequest): Prom
   const { insertedId, project } = await insertEvent(db, {
     ...match,
     eventDate: request.eventDate,
-    stats: EMPTY_MATCH_STATS,
+    stats: {}, // nothing counted yet: no zeros
     partner1Id: String(home._id),
     partner2Id: String(away._id),
   });

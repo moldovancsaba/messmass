@@ -4,7 +4,7 @@ Last Updated: 2026-01-11T22:28:38.000Z
 Canonical: No
 Owner: Architecture
 
-**Version:** 12.11.3
+**Version:** 12.11.4
 **Created:** 2026-01-09T10:21:28.300Z  
 **Status:** Canonical (Single Source of Truth)  
 **Maintained By:** Chappie (Architect)
@@ -361,6 +361,7 @@ The event, partner, organisation, hashtag filter and competition reports read ea
 - A figure stored only under an old name is read under its current name (`FIGURE_ALIASES`).
 - Totals are worked out from their parts: `allImages` (the largest of the stored views) and `totalFans` (female + male).
 - A campaign's own figure is not added to an event that never had it.
+- A new event starts with no figures, however it is made (the create form, quick add, Fanmass match events, fixture imports). A stored 0 then means someone counted none. Formulas and analytics read a missing count as 0; a two-part comparison stays hidden while one part was never counted.
 
 ### Formula Examples
 

@@ -1,7 +1,7 @@
 // tests/analytics-calculator-fans.test.ts
 // WHAT: Fans are the people counted, and a missing number never turns into a huge rate.
 
-import { calculateFanMetrics, calculateMerchMetrics } from '@/lib/analyticsCalculator';
+import { aggregateEventMetrics, calculateFanMetrics, calculateMerchMetrics, isProjectAggregatable } from '@/lib/analyticsCalculator';
 import { benchmarkMetric } from '@/lib/benchmarkEngine';
 import { isEuroChart, oneSideMissing } from '@/lib/reportChartRules';
 
@@ -35,4 +35,20 @@ test('an event ranks among the others and itself, never past the end', () => {
   const result = benchmarkMetric(1, [5], 'fans');
   expect(result.rank).toBe(2);
   expect(result.totalInCategory).toBe(2);
+});
+
+describe('an event that started with no counts (register 854)', () => {
+  const project = { _id: '000000000000000000000001', eventName: 'x', eventDate: '2026-12-19', stats: { selfies: 4, eventAttendees: 100 } };
+
+  it('is aggregated once one photo count is recorded, with the others read as zero', () => {
+    expect(isProjectAggregatable(project as never)).toBe(true);
+    const aggregate = aggregateEventMetrics(project as never);
+    expect(aggregate.demographicMetrics.ageGroups.genYZ).toBe(0);
+    expect(aggregate.merchMetrics.totalMerched).toBe(0);
+    expect(aggregate.rawStats).toMatchObject({ remoteImages: 0, hostessImages: 0, selfies: 4 });
+  });
+
+  it('is left out while nothing is counted', () => {
+    expect(isProjectAggregatable({ ...project, stats: { eventAttendees: 100 } } as never)).toBe(false);
+  });
 });

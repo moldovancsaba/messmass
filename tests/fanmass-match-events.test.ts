@@ -2,7 +2,7 @@
 // WHAT: Fanmass creates a match event only for two known partners, named exactly (case and accents aside), once.
 
 import { foldName, MATCH_EVENT_CONTRACT, parseMatchEventRequest, pickPartner } from '@/lib/fanmassMatchEvents';
-import { buildMatchEvent, EMPTY_MATCH_STATS } from '@/lib/matchEvent';
+import { buildMatchEvent } from '@/lib/matchEvent';
 
 const body = (over: Record<string, unknown> = {}) => ({ contractVersion: MATCH_EVENT_CONTRACT, home: 'Paksi FC', away: 'NYÍREGYHÁZA SPARTACUS FC', eventDate: '2025-12-20', ...over });
 const partners = [
@@ -41,6 +41,5 @@ describe('the Fanmass match event', () => {
     expect(event.eventName).toBe('Paksi FC x Nyíregyháza Spartacus FC');
     expect(event.hashtags).toEqual(['paks', 'football', 'nyiregyhaza']);
     expect(event.categorizedHashtags).toEqual({ location: ['paks'], sport: ['football'] });
-    expect(EMPTY_MATCH_STATS.selfies).toBe(0);
   });
 });

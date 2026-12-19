@@ -4,6 +4,12 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.4] — 2026-12-19 — New events start empty
+
+- **Quick add, Fanmass match events and fixture imports** no longer start an event with every count at 0, so a 0 no longer stands for "nobody recorded it". The create form already did this. Existing events are not changed.
+- **Comparison charts** (for example gender) on such an event stay hidden until both sides have been counted, instead of showing 100% and 0%.
+- **Nightly analytics** now take an event once one photo count is recorded (before: only with all three), reading the others as 0. An older event left out until now is taken in the next time it is saved.
+
 ## [v12.11.3] — 2026-12-19 — Old figures are read the new way
 
 **No number on any screen changes** (1,768 reports compared, old code against new). CSV downloads list the figures as they are read, so these differ:

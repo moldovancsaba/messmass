@@ -426,7 +426,13 @@ export function aggregateEventMetrics(
   project: AnalyticsProjectInput,
   aggregationType: 'event' | 'daily' | 'weekly' | 'monthly' | 'yearly' = 'event'
 ): AnalyticsAggregate {
-  const stats = project.stats;
+  // A count nobody recorded adds nothing: new events start with no counts at all.
+  const recorded: Partial<typeof project.stats> = project.stats;
+  const stats = {
+    remoteImages: 0, hostessImages: 0, selfies: 0, female: 0, male: 0, genAlpha: 0, genYZ: 0, genX: 0, boomer: 0,
+    indoor: 0, outdoor: 0, stadium: 0, merched: 0, jersey: 0, scarf: 0, flags: 0, baseballCap: 0, other: 0,
+    ...recorded,
+  } as typeof project.stats;
   
   // Calculate all metric groups
   const fanMetrics = calculateFanMetrics(stats);
@@ -482,9 +488,7 @@ export function isProjectAggregatable(project: Partial<AnalyticsProjectInput> | 
   // Minimum required fields
   const hasEventAttendees = typeof stats.eventAttendees === 'number' && stats.eventAttendees > 0;
   const hasEventDate = !!project.eventDate;
-  const hasBasicStats = typeof stats.remoteImages === 'number' &&
-                       typeof stats.hostessImages === 'number' &&
-                       typeof stats.selfies === 'number';
+  const hasBasicStats = [stats.remoteImages, stats.hostessImages, stats.selfies].some((n) => typeof n === 'number');
   
   return hasEventAttendees && hasEventDate && hasBasicStats;
 }

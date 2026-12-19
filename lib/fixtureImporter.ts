@@ -210,12 +210,7 @@ export async function createDraftProjectFromFixture(fixId: number) {
     eventDate,
     hashtags: Array.from(new Set(all)),
     categorizedHashtags: categorized,
-    stats: {
-      remoteImages: 0, hostessImages: 0, selfies: 0,
-      female: 0, male: 0, genAlpha: 0, genYZ: 0, genX: 0, boomer: 0,
-      indoor: 0, outdoor: 0, stadium: 0,
-      merched: 0, jersey: 0, scarf: 0, flags: 0, baseballCap: 0, other: 0,
-    },
+    stats: {}, // nothing counted yet: no zeros
     partner1Id: homePartnerId,
     partner2Id: awayPartnerId,
     createdAt: now,

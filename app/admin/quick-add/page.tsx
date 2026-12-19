@@ -1,6 +1,6 @@
 'use client';
 
-import { buildMatchEvent, EMPTY_MATCH_STATS } from '@/lib/matchEvent';
+import { buildMatchEvent } from '@/lib/matchEvent';
 import React, { useEffect, useState, useMemo } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -134,7 +134,7 @@ export default function QuickAddPage() {
         partner2Id: matchPreview.partner2._id,  // WHAT: Away team reference
         eventKind: 'match',
         ...hierarchyPayload,
-        stats: EMPTY_MATCH_STATS,
+        stats: {},
       });
 
       if (!data.success) {
