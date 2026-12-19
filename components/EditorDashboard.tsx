@@ -152,7 +152,10 @@ interface Project {
 type ProjectStats = Project['stats'];
 type CategorizedHashtags = { [categoryName: string]: string[] };
 
-const UNVERIFIED_LABELS: Record<string, string> = { eventAttendees: 'Attendance', stadiumCapacity: 'Stadium capacity' };
+const UNVERIFIED_LABELS: Record<string, string> = {
+  eventAttendees: 'Attendance', stadiumCapacity: 'Stadium capacity', eventResultHome: 'Home score', eventResultVisitor: 'Away score',
+  szerencsejatekAllRegistered: 'Campaign registrations', szerencsejatekMarketingOptInNumber: 'Campaign opt-ins',
+};
 
 interface EditorDashboardProps {
   project: Project;

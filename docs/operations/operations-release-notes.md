@@ -4,6 +4,15 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.5] — 2026-12-20 — Unsourced scores marked, three unused buttons, six pictures
+
+**No report number changes.** Each database write was backed up first and checked afterwards.
+
+- **98 match scores** typed by hand in the November 2026 import script are marked unverified, as their attendance already was. AI reports still count them as results.
+- **Event editor:** the unused Google Play, iOS and Android buttons are gone from the button groups; stored values stay.
+- **Fan selfie pictures:** six links on two events are copied into free picture slots; the old fields stay. Neither event's report layout shows the new slots.
+- **Unverified card:** marked figures have readable names.
+
 ## [v12.11.4] — 2026-12-19 — New events start empty
 
 - **Quick add, Fanmass match events and fixture imports** no longer start an event with every count at 0, so a 0 no longer stands for "nobody recorded it". The create form already did this. Existing events are not changed.
