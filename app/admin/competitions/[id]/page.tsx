@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MaterialIcon from '@/components/MaterialIcon';
+import { submittedPhotos } from '@/lib/eventTotals';
+import { fansCounted } from '@/lib/totalFans';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
@@ -94,11 +96,8 @@ export default function CompetitionDetailPage() {
   }
 
   const publicSlug = competition.slug || competition._id;
-  const totalPhotos = aggregatedStats.images ?? aggregatedStats.allImages ?? 0;
-  const totalFans =
-    (aggregatedStats.remoteFans ?? 0) + (aggregatedStats.stadium ?? 0) ||
-    aggregatedStats.totalFans ||
-    0;
+  const totalPhotos = submittedPhotos(aggregatedStats);
+  const totalFans = fansCounted(aggregatedStats);
 
   const reportLinks: EntityReportLinkItem[] = [
     {

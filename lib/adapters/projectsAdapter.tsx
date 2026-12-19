@@ -11,7 +11,7 @@ import { ProjectDTO } from '../types/api';
 import type { AdminEntityConfig } from '@/lib/adminEntitySystem';
 import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
-import { photoParts } from '@/lib/eventTotals';
+import { submittedPhotos } from '@/lib/eventTotals';
 import LogoImage from '@/components/LogoImage';
 import SportIcon from '@/components/SportIcon';
 import { findSportIdentity } from '@/lib/sportIdentity';
@@ -322,7 +322,7 @@ export const projectsAdapter: AdminPageAdapter<ProjectDTO> = {
         sortable: true,
         mobile: { behavior: 'hidden' },
         render: (project) => {
-          return <span>{photoParts(project.stats).toLocaleString()}</span>;
+          return <span>{submittedPhotos(project.stats).toLocaleString()}</span>;
         },
       },
       {
@@ -364,7 +364,7 @@ export const projectsAdapter: AdminPageAdapter<ProjectDTO> = {
         label: 'Total Images',
         icon: '📷',
         render: (project) => {
-          return photoParts(project.stats).toLocaleString();
+          return submittedPhotos(project.stats).toLocaleString();
         },
       },
       {

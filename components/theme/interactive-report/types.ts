@@ -226,8 +226,11 @@ export interface InteractiveReportData {
     totalOptIns: number;
     /** Average photos captured per registered fan (totalPhotos / totalRegistered), null when registrations = 0. */
     avgPhotosPerUser?: number | null;
-    /** Opt-ins / registered, null when there are no registrations to divide by. */
+    /** Opted in / unique users (else registrations), null when there is nothing to divide by. */
     optInRate: number | null;
+    /** The two counts behind optInRate, over the events that have both. */
+    optInMatched?: number;
+    optInBase?: number;
     /** Approved / submitted in photo vetting, null when nothing was submitted. Not a brand-safety measure. */
     vettingApprovalRate: number | null;
     totalCtaClicks: number;

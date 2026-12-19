@@ -150,7 +150,8 @@ export async function exportReportToCSV(
       const statsEntries = Object.entries(stats)
         .filter(([key]) => {
           // WHAT: Exclude report content from this section (handled separately)
-          return !key.startsWith('reportText') && !key.startsWith('reportImage');
+          // optInMatched / optInBase are working sums for the opt-in rate, not recorded figures
+          return !key.startsWith('reportText') && !key.startsWith('reportImage') && key !== 'optInMatched' && key !== 'optInBase';
         })
         .sort(([a], [b]) => a.localeCompare(b)); // Sort alphabetically
 
@@ -355,7 +356,7 @@ export function exportInteractiveReportToCSV(
   }
   const optInShare = fanmass?.calculated?.photoOptInShare;
   if (optInShare && typeof optInShare.value === 'number') {
-    rows.push(['Overview', 'Photo Opt-In Share', `${Math.round(optInShare.value * 100)}%`]);
+    rows.push(['Overview', 'Photo Opt-In Share', `${optInShare.value}%`]);
   }
   if (data.summary?.totalOptIns) {
     rows.push(['Overview', 'Total Opt-Ins', String(data.summary.totalOptIns)]);

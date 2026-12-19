@@ -11,6 +11,7 @@ import type { ContentAsset } from './contentAssetTypes';
 import type { ChartConfiguration } from './chartConfigTypes';
 import { ensureDerivedMetrics } from './dataValidator';
 import { isContentSlot, resolveContentSlot } from './contentSlots';
+import { isOptInRateFormula, optInRateOf } from './organizationReportMetrics';
 
 /**
  * WHAT: Chart configuration from database
@@ -434,6 +435,9 @@ export class ReportCalculator {
       value = typeof evalResult === 'number' ? evalResult : 'NA';
     }
     
+    // The opt-in rate has one rule for every report, wherever its chart is placed (register 850)
+    if (isOptInRateFormula(formula)) value = optInRateOf(this.stats as unknown as Record<string, unknown>) ?? 'NA';
+
     return {
       chartId: chart.chartId,
       type: 'kpi',

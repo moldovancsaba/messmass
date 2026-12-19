@@ -15,6 +15,7 @@ import { inferEventKind } from '@/lib/sportStructure';
 import { partnerAliasIds, reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
+import { withOptInParts } from '@/lib/organizationReportMetrics';
 
 export const dynamic = 'force-dynamic';
 
@@ -132,7 +133,7 @@ const db = client.db(config.dbName);
       : { ...((resolvedVariant.variant.statsOverrides || {}) as Record<string, number | string>) };
 
     countedOnce(events).forEach(event => {
-      const eventStats = event.stats || {};
+      const eventStats = withOptInParts(event.stats || {});
       Object.entries(eventStats).forEach(([key, value]) => {
         if (typeof value === 'number' && isAdditiveStat(key)) {
           const currentValue = aggregatedStats[key];

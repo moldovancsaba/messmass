@@ -116,8 +116,8 @@ export default function D3FunnelFlow({ funnel, summary }: D3FunnelFlowProps) {
           <div className={styles.highlightValGreen}>{totalOptIns.toLocaleString()}</div>
           <div className={styles.highlightLabelGreen}>
             {optInRate !== null
-              ? `${optInRate}% of registrations`
-              : totalRegistered > 0
+              ? `${optInRate}% of users`
+              : totalRegistered > 0 && totalOptIns > totalRegistered
                 ? `Rate not shown: more opt-ins (${totalOptIns.toLocaleString()}) than registrations (${totalRegistered.toLocaleString()}) are stored`
                 : null}
           </div>

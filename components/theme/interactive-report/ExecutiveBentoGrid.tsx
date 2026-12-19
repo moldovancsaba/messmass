@@ -1,10 +1,10 @@
 'use client';
 
-import { consistentRate } from '@/lib/consistentRate';
 import React, { useState } from 'react';
 import { CommercialBrandStat, ClubPodiumStat } from './ExecutivePodiumGrid';
 import styles from './interactive-report.module.css';
 import LogoImage from '@/components/LogoImage';
+import { consistentRate } from '@/lib/consistentRate';
 
 export interface ExecutiveBentoGridProps {
   scopeName: string;
@@ -136,8 +136,9 @@ export default function ExecutiveBentoGrid({
   // Brand Protection / Consent calculations
   const hasVetting = vettingApprovalRate !== null;
   const refusedPct = hasVetting ? Math.max(0, Math.round((100 - vettingApprovalRate) * 10) / 10) : 0;
-  const consentShare = resolvedOptIns > 0 ? consistentRate(resolvedOptIns, resolvedRegistered) : null;
-  const consentPct = consentShare === null ? null : Math.round(consentShare * 10) / 10;
+  // the report's one opt-in rate where it has one; else the two counts named under it
+  const consentShare = resolvedOptIns > 0 && optInRate === null ? consistentRate(resolvedOptIns, resolvedRegistered) : null;
+  const consentPct = resolvedOptIns > 0 ? optInRate ?? (consentShare === null ? null : Math.round(consentShare * 10) / 10) : null;
 
   // Rankings (Brands / Clubs)
   const sortedBrands = [...brands].sort((a, b) => b.count - a.count);

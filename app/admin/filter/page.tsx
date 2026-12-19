@@ -11,7 +11,7 @@ import ColoredCard from '@/components/ColoredCard';
 import { apiPost } from '@/lib/apiClient';
 import HashtagReportView from '@/components/hashtagReport/HashtagReportView';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
-import { photoParts } from '@/lib/eventTotals';
+import { submittedPhotos } from '@/lib/eventTotals';
 import type { HashtagReport } from '@/lib/hashtagReport/types';
 
 interface ProjectStats {
@@ -340,7 +340,7 @@ function HashtagFilterPageContent() {
 
 
   // Calculate totals for display
-  const totalImages = photoParts(project?.stats);
+  const totalImages = submittedPhotos(project?.stats);
   const totalFans = project ? getStoredOrDerivedTotalFans(project.stats) : 0;
   const totalGender = project ? project.stats.female + project.stats.male : 0;
   const totalUnder40 = project ? project.stats.genAlpha + project.stats.genYZ : 0;

@@ -520,11 +520,19 @@ export async function GET(request: NextRequest) {
       pipeline.push({
         $addFields: {
           _sortEventDate: { $convert: { input: "$eventDate", to: "date", onError: null, onNull: null } },
+          // Sorted by the count the list shows: the largest of the three stored views (see submittedPhotos)
           _images: {
-            $add: [
-              { $ifNull: ["$stats.remoteImages", 0] },
-              { $ifNull: ["$stats.hostessImages", 0] },
-              { $ifNull: ["$stats.selfies", 0] }
+            $max: [
+              { $convert: { input: "$stats.allImages", to: "double", onError: 0, onNull: 0 } },
+              { $add: [
+                { $convert: { input: "$stats.approvedImages", to: "double", onError: 0, onNull: 0 } },
+                { $convert: { input: "$stats.rejectedImages", to: "double", onError: 0, onNull: 0 } }
+              ] },
+              { $add: [
+                { $convert: { input: "$stats.remoteImages", to: "double", onError: 0, onNull: 0 } },
+                { $convert: { input: "$stats.hostessImages", to: "double", onError: 0, onNull: 0 } },
+                { $convert: { input: "$stats.selfies", to: "double", onError: 0, onNull: 0 } }
+              ] }
             ]
           },
           // Fans = the people counted, female + male (the same number the lists show); stadium and remote do not decide it

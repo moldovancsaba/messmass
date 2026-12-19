@@ -1,6 +1,7 @@
 import clientPromise from '@/lib/mongodb';
 import { leagueEventsFilter } from './partnerEvents';
 import { per100Attendees } from '@/lib/attendanceRate';
+import { optInCoverage, optInPair } from '@/lib/organizationReportMetrics';
 import { submittedPhotos } from '@/lib/eventTotals';
 import { sharePct } from '@/lib/reportChartRules';
 import { escapeRegex } from './regex';
@@ -810,9 +811,12 @@ export async function getScopedInteractiveReportData(
   // Approved / checked (approved + refused) in photo vetting; null when no match recorded both counts
   const vettingApprovalRate = consistentRate(vettedApproved, vettedSubmitted);
 
-  // Opt-ins / registered, the same two counts that are printed next to it;
-  // null when nobody registered or the stored opt-ins exceed the registrations
-  const weightedOptInRate = consistentRate(totalOptIns, totalRegistered);
+  // Opted in / unique users, else registrations: the classic reports' rule too (register 850). A campaign month stores registrations only.
+  const optInPairs = optInCoverage([
+    ...otherEvents.map((p) => p.stats || {}),
+    ...cyclePeriods.map((c) => ({ userRegistration: c.registered, marketingOptin: c.optIns })),
+  ]);
+  const weightedOptInRate = consistentRate(optInPairs.optIns, optInPairs.users);
   const avgPhotosPerUser =
     totalPhotos > 0 && totalRegistered > 0
       ? Number((totalPhotos / totalRegistered).toFixed(2))
@@ -1426,6 +1430,8 @@ export async function getScopedInteractiveReportData(
       totalOptIns,
       avgPhotosPerUser,
       optInRate: weightedOptInRate !== null ? Number(weightedOptInRate.toFixed(1)) : null,
+      optInMatched: optInPairs.optIns,
+      optInBase: optInPairs.users,
       vettingApprovalRate:
         vettingApprovalRate !== null ? Number(vettingApprovalRate.toFixed(1)) : null,
       totalCtaClicks,
@@ -1494,8 +1500,17 @@ export function eventMonths(matches: MatchItem[], otherEvents: Array<{ eventDate
     row.registered += registered;
     row.optIns += optIns;
   }
-  for (const row of months.values()) {
-    const rate = consistentRate(row.optIns, row.registered);
+  // the month's rate divides by the same base as the headline rate
+  const pairs = new Map<string, { optIns: number; base: number }>();
+  for (const event of otherEvents) {
+    const key = monthKey(event.eventDate);
+    const pair = optInPair(event.stats || {});
+    if (!key || !pair) continue;
+    const sum = pairs.get(key) ?? { optIns: 0, base: 0 };
+    pairs.set(key, { optIns: sum.optIns + pair.optIns, base: sum.base + pair.base });
+  }
+  for (const [key, row] of months) {
+    const rate = consistentRate(pairs.get(key)?.optIns ?? 0, pairs.get(key)?.base ?? 0);
     row.optInRate = rate !== null ? Math.round(rate) : null;
   }
   return [...months.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -1597,8 +1612,10 @@ const REPORT_PROJECT_FIELDS = Object.fromEntries(
   [
     'eventName', 'eventDate', 'viewSlug', 'slug', 'partner1Id', 'partner2Id', 'organizationId', 'organizationIds', 'competition', 'categorizedHashtags', 'hashtags',
     'venue', 'match', 'weather', 'footballDataFixture.utcDate',
+    // what tells a merged duplicate and a period report apart, so the totals leave them out
+    'status', 'eventKind', 'isSyntheticRollup', 'competitionType',
     ...[
-      'userRegistration', 'marketingOptin', 'camera_consents_accepted',
+      'userRegistration', 'marketingOptin', 'camera_consents_accepted', 'uniqueUsers',
       'allImages', 'approvedImages', 'rejectedImages', 'remoteImages', 'hostessImages', 'totalFans',
       'male', 'female', 'genAlpha', 'genYZ', 'genX', 'boomer',
       'szerencsejatekTop10', 'szerencsejatekHostessAllphotos', 'szerencsejatekAllusersAllphotos',

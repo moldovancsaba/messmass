@@ -258,8 +258,8 @@ export default function InteractiveReportHeader({
                 cards.push({
                   label: 'Marketing Opt-In',
                   valueText: summary.optInRate !== null ? `${summary.optInRate}%` : summary.totalOptIns.toLocaleString(),
-                  subtext: summary.totalRegistered > 0 && summary.totalOptIns <= summary.totalRegistered
-                    ? `${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()} registered`
+                  subtext: summary.optInRate !== null
+                    ? `${(summary.optInMatched ?? 0).toLocaleString()} of ${(summary.optInBase ?? 0).toLocaleString()} users`
                     : null,
                 });
               }
@@ -311,7 +311,7 @@ export default function InteractiveReportHeader({
               {summary.totalOptIns.toLocaleString()}
             </span>
             {summary.optInRate !== null ? (
-              <span className={styles.kpiSubtext}>{summary.optInRate}% of registrations</span>
+              <span className={styles.kpiSubtext}>{summary.optInRate}% of users</span>
             ) : summary.totalOptIns > summary.totalRegistered && summary.totalRegistered > 0 ? (
               <span className={styles.kpiSubtext}>
                 Rate not shown: more opt-ins than registrations ({summary.totalRegistered.toLocaleString()}) are stored

@@ -7,7 +7,7 @@
 import React from 'react';
 import Link from 'next/link';
 import styles from './PartnerEventsList.module.css';
-import { photoParts } from '@/lib/eventTotals';
+import { submittedPhotos } from '@/lib/eventTotals';
 import { fansCounted } from '@/lib/totalFans';
 
 /**
@@ -93,7 +93,7 @@ export default function PartnerEventsList({ events, partnerName, showEventsList 
  * Single event card
  */
 function EventCard({ event, showDetails = true }: { event: Event; showDetails?: boolean }) {
-  const totalImages = photoParts(event.stats);
+  const totalImages = submittedPhotos(event.stats);
   const totalFans = fansCounted(event.stats);
   
   // Format date

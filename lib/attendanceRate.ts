@@ -17,3 +17,10 @@ export function per100Attendees<M extends { attendance?: number }>(matches: M[],
   const attendance = both.reduce((sum, m) => sum + (m.attendance as number), 0);
   return { per100: Math.round((people / attendance) * 1000) / 10, people, attendance, events: both.length };
 }
+
+/** Seat occupancy in percent over the matches that have both an attendance and a capacity; 0 when none has both. */
+export function seatFillPct(matches: Array<{ attendance?: number | null; venueCapacity?: number | null }>): number {
+  const both = matches.filter((m) => (m.attendance ?? 0) > 0 && (m.venueCapacity ?? 0) > 0);
+  const capacity = both.reduce((sum, m) => sum + (m.venueCapacity as number), 0);
+  return capacity > 0 ? Math.round((both.reduce((sum, m) => sum + (m.attendance as number), 0) / capacity) * 1000) / 10 : 0;
+}

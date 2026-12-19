@@ -289,7 +289,7 @@ export default function OverviewTab({
   if (summary.optInRate !== null) {
     takeaways.push({
       title: 'Opt-In Conversion',
-      text: `${summary.optInRate}% of registered fans opted in to marketing (${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()}).`,
+      text: `${summary.optInRate}% of users opted in to marketing (${(summary.optInMatched ?? 0).toLocaleString()} of ${(summary.optInBase ?? 0).toLocaleString()}).`,
     });
   }
   if (summary.avgPhotosPerUser !== null && summary.avgPhotosPerUser !== undefined) {
@@ -433,7 +433,7 @@ export default function OverviewTab({
               ? Math.round((topMatch.submitted / summary.totalPhotos) * 1000) / 10
               : null;
 
-          const hasOptInRate = summary.optInRate !== null && summary.totalRegistered > 0;
+          const hasOptInRate = summary.optInRate !== null;
           const benchmark = topEvents.length > 1 ? topMatch : null;
           if (!topBrand && !benchmark && !hasOptInRate) return null;
 
@@ -473,7 +473,7 @@ export default function OverviewTab({
                     <div className={styles.gdsEyebrow}>CONVERSION · OPT-IN FUNNEL</div>
                     <div className={styles.gdsCardTitle}>{summary.optInRate}% marketing opt-in</div>
                     <div className={styles.gdsCaption}>
-                      {`${summary.totalOptIns.toLocaleString()} of ${summary.totalRegistered.toLocaleString()} registered fans opted in${summary.avgPhotosPerUser ? ` (${summary.avgPhotosPerUser} photos/fan avg)` : ''}. Review the Conversion Funnel tab to isolate drop-off stages.`}
+                      {`${(summary.optInMatched ?? 0).toLocaleString()} of ${(summary.optInBase ?? 0).toLocaleString()} users opted in${summary.avgPhotosPerUser ? ` (${summary.avgPhotosPerUser} photos/fan avg)` : ''}. Review the Conversion Funnel tab to isolate drop-off stages.`}
                     </div>
                   </div>
                 )}

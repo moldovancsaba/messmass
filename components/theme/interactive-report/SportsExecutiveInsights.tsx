@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable react/forbid-dom-props */
 
-import { per100Attendees } from '@/lib/attendanceRate';
+import { per100Attendees, seatFillPct } from '@/lib/attendanceRate';
 import React, { useMemo } from 'react';
 import { MatchItem } from './types';
 import styles from './interactive-report.module.css';
@@ -50,16 +50,17 @@ export default function SportsExecutiveInsights({
     let awayPhotos = 0;
     let homeAttSum = 0;
     let homeAttMatches = 0;
-    let homeCapSum = 0;
     let awayAttSum = 0;
     let awayAttMatches = 0;
-    let awayCapSum = 0;
     let homeW = 0;
     let homeD = 0;
     let homeL = 0;
     let awayW = 0;
     let awayD = 0;
     let awayL = 0;
+
+    const homeMatches: MatchItem[] = [];
+    const awayMatches: MatchItem[] = [];
 
     for (const m of matches) {
       const parts = (m.cleanName || m.matchName || '').split(/\s+(?:x|vs\.?)\s+|\s*#\s*/i);
@@ -73,12 +74,13 @@ export default function SportsExecutiveInsights({
         : false;
 
       const att = m.attendance && m.attendance > 0 ? m.attendance : 0;
-      const cap = m.venueCapacity && m.venueCapacity > 0 ? m.venueCapacity : 0;
       const outcome = m.outcome ?? (
         m.homeScore !== null && m.homeScore !== undefined && m.visitorScore !== null && m.visitorScore !== undefined
           ? (m.homeScore > m.visitorScore ? 'home_win' : m.homeScore < m.visitorScore ? 'away_win' : 'draw')
           : undefined
       );
+
+      (isAway ? awayMatches : homeMatches).push(m);
 
       if (isAway) {
         awayCount++;
@@ -86,7 +88,6 @@ export default function SportsExecutiveInsights({
         if (att > 0) {
           awayAttSum += att;
           awayAttMatches++;
-          if (cap > 0) awayCapSum += cap;
         }
         if (outcome === 'away_win') awayW++;
         else if (outcome === 'draw') awayD++;
@@ -97,7 +98,6 @@ export default function SportsExecutiveInsights({
         if (att > 0) {
           homeAttSum += att;
           homeAttMatches++;
-          if (cap > 0) homeCapSum += cap;
         }
         if (outcome === 'home_win') homeW++;
         else if (outcome === 'draw') homeD++;
@@ -111,7 +111,6 @@ export default function SportsExecutiveInsights({
     const fansPerPhoto = totalPhotosProcessed > 0 ? (totalPeopleDetected / totalPhotosProcessed).toFixed(1) : '0.0';
     const totalAtt = homeAttSum + awayAttSum;
     const allAttMatches = homeAttMatches + awayAttMatches;
-    const allCapSum = homeCapSum + awayCapSum;
     const sightings = per100Attendees(matches, (m) => m.peopleDetected ?? 0);
 
     return {
@@ -123,11 +122,11 @@ export default function SportsExecutiveInsights({
       homeAvgPhotos: homeCount > 0 ? Math.round(homePhotos / homeCount) : 0,
       allAvgPhotos: totalEvents > 0 ? Math.round((homePhotos + awayPhotos) / totalEvents) : 0,
       homeAvgAtt: homeAttMatches > 0 ? Math.round(homeAttSum / homeAttMatches) : 0,
-      homeFillPct: homeCapSum > 0 ? Math.round((homeAttSum / homeCapSum) * 1000) / 10 : 0,
+      homeFillPct: seatFillPct(homeMatches),
       allAvgAtt: allAttMatches > 0 ? Math.round(totalAtt / allAttMatches) : 0,
-      allFillPct: allCapSum > 0 ? Math.round((totalAtt / allCapSum) * 1000) / 10 : 0,
+      allFillPct: seatFillPct(matches),
       awayAvgAtt: awayAttMatches > 0 ? Math.round(awayAttSum / awayAttMatches) : 0,
-      awayFillPct: awayCapSum > 0 ? Math.round((awayAttSum / awayCapSum) * 1000) / 10 : 0,
+      awayFillPct: seatFillPct(awayMatches),
       homeRecord: record(homeW, homeD, homeL),
       allRecord: record(homeW + awayW, homeD + awayD, homeL + awayL),
       awayRecord: record(awayW, awayD, awayL),

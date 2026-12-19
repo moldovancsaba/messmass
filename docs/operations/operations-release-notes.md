@@ -4,6 +4,19 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.2] — 2026-12-19 — Wrong numbers fixed, one photo count, one opt-in rate
+
+**This release changes numbers.** Compared report by report, old code against new, on a private copy (1,768 reports, none left out).
+
+- **Stadium occupancy (AI partner reports):** attendance was divided by the capacity of fewer matches. 31 reports change, 16 were over 100%.
+- **Merged duplicate matches** were still counted in 4 AI reports (global and 3 partners).
+- **AI report CSV:** the photo opt-in share was 100 times too big.
+- **Admin competition page:** fans are counted as everywhere else (female + male); 25 of 32 competitions change.
+- **One photo count:** every event list and admin page shows the count of the event's report (193 events change in lists).
+- **One opt-in rate:** opted in ÷ unique users, or ÷ registrations where there are no unique users, counted over events that have both figures. 24 classic reports change (6 events and 5 partners had no opt-in figure and showed 0%; they now show no rate). AI reports now show a rate where unique users exist and registrations do not. The AI report words it "% of users".
+
+The note on v12.11.1 says 1,733 reports were identical; 4 of them could not be opened by that comparison, so 1,729 were compared.
+
 ## [v12.11.1] — 2026-12-19 — One calculation, first part
 
 **No report number changes: all 1,733 report payloads of a private copy were identical before and after.**

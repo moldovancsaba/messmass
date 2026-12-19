@@ -1,7 +1,7 @@
 'use client';
 
 import { fansCounted } from '@/lib/totalFans';
-import { storedPhotos } from '@/lib/eventTotals';
+import { submittedPhotos } from '@/lib/eventTotals';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -133,7 +133,7 @@ export default function EventDetailPage() {
 
   const stats = project.stats || {};
   const totalFans = fansCounted(stats);
-  const totalPhotos = storedPhotos(stats);
+  const totalPhotos = submittedPhotos(stats);
   const female = stats.female ?? 0;
   const male = stats.male ?? 0;
 

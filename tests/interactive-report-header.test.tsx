@@ -32,7 +32,7 @@ describe('the opt-in figure of the report header', () => {
   it('shows the rate next to the count when the stored counts agree', () => {
     const html = header({ totalOptIns: 9000, optInRate: 66 });
     expect(html).toContain('9,000');
-    expect(html).toContain('66% of registrations');
+    expect(html).toContain('66% of users');
   });
 
   it('is hidden when nothing is stored', () => {

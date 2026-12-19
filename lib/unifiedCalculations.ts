@@ -8,6 +8,7 @@
 
 import { AD_MODEL_CONSTANTS, MEDIA_VALUE_NOTE } from './adModel';
 import { countedOnce, isAdditiveStat, submittedPhotos } from './eventTotals';
+import { withOptInParts } from './organizationReportMetrics';
 import { fansCounted, toFiniteNumber } from './totalFans';
 import { per100Attendees } from './attendanceRate';
 import { readEventFigures } from './figureRegister';
@@ -124,7 +125,7 @@ export function aggregateEventStats(
 ): Record<string, number> {
   const totals: Record<string, number> = {};
   for (const ev of countedOnce(events)) {
-    const figures = readEventFigures(ev.stats);
+    const figures = withOptInParts(readEventFigures(ev.stats) as Record<string, unknown>);
     for (const [key, value] of Object.entries(figures)) {
       if (typeof value !== 'number' || !Number.isFinite(value) || !isAdditiveStat(key)) continue;
       totals[key] = (totals[key] ?? 0) + value;

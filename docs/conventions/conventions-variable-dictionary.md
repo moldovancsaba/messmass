@@ -4,7 +4,7 @@ Last Updated: 2026-01-11T22:28:38.000Z
 Canonical: No
 Owner: Architecture
 
-**Version:** 12.11.1
+**Version:** 12.11.2
 **Created:** 2026-01-09T10:21:28.300Z  
 **Status:** Canonical (Single Source of Truth)  
 **Maintained By:** Chappie (Architect)
@@ -344,6 +344,15 @@ const remoteImagesVar = variable.find(v => v.name === 'remoteImages');
 // If [unknownField] doesn't exist in stats, it evaluates to 0
 // Formula: [remoteImages] + [unknownField] → [remoteImages] + 0
 ```
+
+### Opt-in Rate (one rule for every report, 2026-12-19)
+
+`[marketingOptin] / [uniqueUsers] * 100` is not evaluated as plain arithmetic (`lib/organizationReportMetrics.ts`):
+
+- **Divided by** `uniqueUsers`, or by `userRegistration` where an event has no unique users.
+- **An event counts only when it has both figures.** No opt-in figure, nothing to divide by, or more opt-ins than the base: the event is left out, and a report with no such event shows no rate (not 0%).
+- **Totals** add up the matched pairs (`withOptInParts`), never all opt-ins over all users.
+- Campaign fields of their own (`szerencsejatekMarketingOptInNumber`) are not added to this figure.
 
 ### Formula Examples
 

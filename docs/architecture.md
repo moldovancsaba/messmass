@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.1
+Version: 12.11.2
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -174,8 +174,8 @@ largest, and the ones to read first:
 | `components/ColoredCard.tsx` | 39 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
-| `components/theme/interactive-report/types.ts` | 24 | 271 |
-| `lib/report-calculator.ts` | 22 | 1023 |
+| `components/theme/interactive-report/types.ts` | 24 | 274 |
+| `lib/report-calculator.ts` | 22 | 1027 |
 | `lib/pageAccess.ts` | 22 | 542 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
@@ -4181,5 +4181,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.1*
+*Version: 12.11.2*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*
