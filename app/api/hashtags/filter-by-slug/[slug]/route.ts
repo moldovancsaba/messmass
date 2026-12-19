@@ -9,6 +9,7 @@ import { isEventDateInPeriod } from '@/lib/reportPeriods';
 import config from '@/lib/config';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 import { withOptInParts } from '@/lib/organizationReportMetrics';
+import { readEventFigures } from '@/lib/figureRegister';
 const MONGODB_DB = config.dbName;
 
 async function connectToDatabase() {
@@ -132,7 +133,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // Aggregate statistics from all matching projects (reuse existing logic)
     const aggregatedStats = countedOnce(projects).reduce((acc, project) => {
-      const stats: Record<string, unknown> = withOptInParts(project.stats || {});
+      const stats: Record<string, unknown> = withOptInParts(readEventFigures(project.stats));
       
       // Sum up all numeric stats
       Object.keys(stats).forEach(key => {

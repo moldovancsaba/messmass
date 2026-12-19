@@ -137,9 +137,6 @@ export function readEventFigures(
   const hasGender = result.female !== undefined || result.male !== undefined;
   if (hasGender) {
     result.totalFans = fansCounted(result);
-    if (result.szerencsejatekAllPerson === undefined) {
-      result.szerencsejatekAllPerson = result.totalFans;
-    }
   }
 
   const hasPhotoParts =

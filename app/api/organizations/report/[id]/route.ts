@@ -11,6 +11,7 @@ import { reportApiDenied } from '@/lib/reportAccessIds';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 import { loadUploadVetting } from '@/lib/photoUploads';
+import { readEventFigures } from '@/lib/figureRegister';
 import { optInCoverage, reportPhotoStats, withOptInParts } from '@/lib/organizationReportMetrics';
 import { inferEventKind } from '@/lib/sportStructure';
 
@@ -141,7 +142,7 @@ export async function GET(
       const uploads = await loadUploadVetting(db, events.map(event => String(event._id)));
       const coverage = optInCoverage(events.map(event => event.stats || {}));
       for (const event of events) {
-        aggregateNumericStats(aggregatedStats, withOptInParts(reportPhotoStats(event.stats || {}, uploads.get(String(event._id)))));
+        aggregateNumericStats(aggregatedStats, withOptInParts(readEventFigures(reportPhotoStats(event.stats || {}, uploads.get(String(event._id))))));
       }
 
       return NextResponse.json({

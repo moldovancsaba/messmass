@@ -4,6 +4,7 @@ import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import { findProjectByViewSlug } from '@/lib/slugUtils';
 import { getAllHashtagRepresentations } from '@/lib/hashtagCategoryUtils';
 import { getDb } from '@/lib/db';
+import { readEventFigures } from '@/lib/figureRegister';
 import { kpiReferencesFor } from '@/lib/reportComparisonServer';
 
 // GET /api/projects/stats/[slug] - Fetch project by view slug (read-only access)
@@ -57,7 +58,7 @@ export async function GET(
       hashtags: project.hashtags || [], // Keep original hashtags
       categorizedHashtags: project.categorizedHashtags || {}, // Include categorized structure
       allHashtagRepresentations: allHashtags, // Include all representations for search
-      stats: project.stats,
+      stats: readEventFigures(project.stats),
       partner1: project.partner1 || null, // Include partner 1 data (home team)
       partner2: project.partner2 || null, // Include partner 2 data (away team)
       styleIdEnhanced: (project as any).styleIdEnhanced ? (project as any).styleIdEnhanced.toString() : null, // Page style for report

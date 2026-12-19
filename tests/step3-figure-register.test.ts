@@ -39,7 +39,8 @@ describe('Step 3: Figure register and read-time resolution', () => {
     });
     expect(out.allImages).toBe(175);
     expect(out.totalFans).toBe(100);
-    expect(out.szerencsejatekAllPerson).toBe(100);
+    // a campaign's figure is not added to an event that never had it (register 852)
+    expect(out.szerencsejatekAllPerson).toBeUndefined();
   });
 
   it('keeps an empty event empty without inventing zeros', () => {

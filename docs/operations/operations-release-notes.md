@@ -4,6 +4,17 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.3] — 2026-12-19 — Old figures are read the new way
+
+**No number on any screen changes** (1,768 reports compared, old code against new). CSV downloads list the figures as they are read, so these differ:
+
+- **Photo total:** worked out from its parts; only goes up, and most affected downloads showed 0 or nothing although photos exist.
+- **Fan total:** female + male, as on screen; 23 go slightly down.
+- **Competition downloads:** the campaign fan total is gone; it added up every event's fans, campaign or not.
+- **Occupancy:** second decimal only.
+
+The event, partner, organisation and hashtag filter reports now read each event through the figure register, as the competition report did. No event stores a figure only under an old name today.
+
 ## [v12.11.2] — 2026-12-19 — Wrong numbers fixed, one photo count, one opt-in rate
 
 **This release changes numbers.** Compared report by report, old code against new, on a private copy (1,768 reports, none left out).
