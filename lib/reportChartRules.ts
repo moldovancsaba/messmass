@@ -12,6 +12,11 @@ export type RuleElement = { label: string; value: unknown };
 const asNumber = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
 /** One way to write a share everywhere: whole percent from 10 up, one decimal below ("40%", "3.3%", "0.9%"). */
+/** A part of a whole in percent with one decimal; 0 when there is no whole. */
+export function sharePct(part: number, total: number): number {
+  return total > 0 ? Math.round((part / total) * 1000) / 10 : 0;
+}
+
 export function formatShare(pct: number): string {
   if (!Number.isFinite(pct)) return '0%';
   const rounded = Math.abs(pct) >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10;

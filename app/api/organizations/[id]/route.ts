@@ -9,6 +9,7 @@ import {
   syncClubAssetAcrossEntities,
 } from '@/lib/clubLogoResolver';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
+import { storedPhotos } from '@/lib/eventTotals';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -98,7 +99,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const sanctionedMatches = matchDocs.map((project) => {
       const stats = project.stats || {};
       const fans = getStoredOrDerivedTotalFans(stats);
-      const photos = Number(stats.images ?? stats.allImages ?? stats.photoResultsReceived ?? 0) || 0;
+      const photos = storedPhotos(stats);
       totalFansSum += fans;
       totalPhotosSum += photos;
       return {

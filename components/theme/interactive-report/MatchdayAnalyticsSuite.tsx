@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { MatchItem, VisionProgressData } from './types';
 import styles from './interactive-report.module.css';
-import { comparableSports } from '@/lib/reportChartRules';
+import { comparableSports, sharePct } from '@/lib/reportChartRules';
 
 interface MatchdayAnalyticsSuiteProps {
   matches: MatchItem[];
@@ -297,8 +297,8 @@ export default function MatchdayAnalyticsSuite({ matches, vision }: MatchdayAnal
         const total = male + female;
         return {
           sport,
-          malePct: Math.round((male / total) * 1000) / 10,
-          femalePct: Math.round((female / total) * 1000) / 10,
+          malePct: sharePct(male, total),
+          femalePct: sharePct(female, total),
           peoplePerPhoto: Math.round((b.people / b.images) * 10) / 10,
         };
       });

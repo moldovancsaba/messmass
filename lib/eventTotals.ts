@@ -42,3 +42,13 @@ export function submittedPhotos(stats: Record<string, unknown>): number {
     count(stats.remoteImages) + count(stats.hostessImages) + count(stats.selfies),
   );
 }
+
+/** The photo count the admin hubs show: the first of the three stored totals that is recorded. A recorded 0 stays 0. */
+export function storedPhotos(stats: { images?: unknown; allImages?: unknown; photoResultsReceived?: unknown }): number {
+  return Number(stats.images ?? stats.allImages ?? stats.photoResultsReceived ?? 0) || 0;
+}
+
+/** Remote + hostess + selfie only, as the event lists count photos. A report counts them with `submittedPhotos`. */
+export function photoParts(stats?: { remoteImages?: unknown; hostessImages?: unknown; selfies?: unknown } | null): number {
+  return (Number(stats?.remoteImages) || 0) + (Number(stats?.hostessImages) || 0) + (Number(stats?.selfies) || 0);
+}

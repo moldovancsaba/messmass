@@ -1,6 +1,7 @@
 'use client';
 
 import { fansCounted } from '@/lib/totalFans';
+import { storedPhotos } from '@/lib/eventTotals';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -132,9 +133,9 @@ export default function EventDetailPage() {
 
   const stats = project.stats || {};
   const totalFans = fansCounted(stats);
-  const totalPhotos = stats.images ?? stats.allImages ?? stats.photoResultsReceived ?? 0;
-  const femalePct = stats.female ?? 0;
-  const malePct = stats.male ?? 0;
+  const totalPhotos = storedPhotos(stats);
+  const female = stats.female ?? 0;
+  const male = stats.male ?? 0;
 
   return (
     <div className={styles.container}>
@@ -203,8 +204,8 @@ export default function EventDetailPage() {
         items={[
           { label: 'Total Fans', value: Number(totalFans) || 0, icon: 'groups' },
           { label: 'Total Photos', value: Number(totalPhotos) || 0, icon: 'photo_library' },
-          { label: 'Female Ratio', value: `${femalePct}%`, icon: 'pie_chart' },
-          { label: 'Male Ratio', value: `${malePct}%`, icon: 'pie_chart' },
+          { label: 'Female Fans', value: female, icon: 'pie_chart' },
+          { label: 'Male Fans', value: male, icon: 'pie_chart' },
         ]}
       />
 

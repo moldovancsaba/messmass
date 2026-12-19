@@ -29,7 +29,7 @@ import { REPORT_CHART_PALETTE } from '@/lib/theme/interactiveReportPalette';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import SportIcon from '@/components/SportIcon';
 import styles from './interactive-report.module.css';
-import { comparableSports } from '@/lib/reportChartRules';
+import { comparableSports, sharePct } from '@/lib/reportChartRules';
 import { mappedVenues } from './TerritoryMapCanvas';
 
 const SPORT_COLORS: Record<string, string> = {
@@ -262,8 +262,8 @@ export default function OverviewTab({
     return {
       male: source.male,
       female: source.female,
-      malePct: source.malePct ?? Math.round((source.male / total) * 1000) / 10,
-      femalePct: source.femalePct ?? Math.round((source.female / total) * 1000) / 10,
+      malePct: source.malePct ?? sharePct(source.male, total),
+      femalePct: source.femalePct ?? sharePct(source.female, total),
     };
   }, [activeSportBreakdown, vision?.aggregates?.genders]);
 

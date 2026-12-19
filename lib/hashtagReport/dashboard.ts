@@ -7,6 +7,7 @@
 //     proofs) and feeds the header, the events and the map from the measured layer of the unified report.
 
 import { buildDemographicsFromVision, computeMatchdayAnalytics, detectSport } from '../interactiveReportAggregator';
+import { sharePct } from '@/lib/reportChartRules';
 import type { InteractiveReportData, MatchItem, VisionProgressData } from '../../components/theme/interactive-report/types';
 import { proofNameKey } from './cameraProof';
 import type { HashtagReport, NamedCount } from './types';
@@ -79,7 +80,7 @@ export function withCameraVision(vision: VisionProgressData, report: HashtagRepo
   const { aggregates } = vision;
   const male = aggregates.genders.male + (photos.genders.male ?? 0);
   const female = aggregates.genders.female + (photos.genders.female ?? 0);
-  const pct = (n: number) => (male + female > 0 ? Math.round((n / (male + female)) * 1000) / 10 : 0);
+  const pct = (n: number) => sharePct(n, male + female);
   const totalImages = vision.totalImages + photos.analysed;
   const processedCount = vision.processedCount + photos.analysed;
   return {
@@ -117,7 +118,7 @@ export function visionFromReport(report: HashtagReport): VisionProgressData | nu
   const ages = add(drive.ageGroups, photos.ageGroups);
   const male = genders.male ?? 0;
   const female = genders.female ?? 0;
-  const pct = (n: number) => (male + female > 0 ? Math.round((n / (male + female)) * 1000) / 10 : 0);
+  const pct = (n: number) => sharePct(n, male + female);
   const optInImages = drive.withOptIn + (photos.withOptIn ?? 0);
   // Only Camera results record a marketing opt-in; a drive photo's opt-in is the image-rights consent, not marketing
   const marketingOptInImages = photos.withMarketingOptIn !== undefined && photos.withMarketingOptIn !== null

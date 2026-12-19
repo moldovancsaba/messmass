@@ -4,6 +4,14 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.1] — 2026-12-19 — One calculation, first part
+
+**No report number changes: all 1,733 report payloads of a private copy were identical before and after.**
+
+- **Shared forms for calculations several screens made on their own:** the stored photo count of the admin hubs (`storedPhotos`), the remote + hostess + selfie count of the event lists (`photoParts`), the one-decimal share of the measured reports (`sharePct`). The partner report's event list counts fans with `fansCounted`.
+- **Fixed (admin event page):** "Female Ratio" and "Male Ratio" showed head counts with a % sign. They now read "Female Fans" and "Male Fans".
+- **Not yet one rule:** event membership, occupancy, opt-in rate, approval rate and euro value are still calculated differently from report to report. Changing them moves numbers and waits for the owner.
+
 ## [v12.11.0] — 2026-12-14 — Unified Reporting Exports, High-Speed Fanmass Proof Review, Brand/Club SVG Registry & Full Documentation Overhaul
 
 - **Unified PDF, CSV & Share on Classic and AI Reports**: Replaced `window.print()` on Interactive/AI reports with the shared server-rendered PDF pipeline (`/api/export/pdf`), added unified CSV export (`exportInteractiveReportToCSV`) and safe clipboard sharing (`lib/clipboard.ts`), wired Filter Report CSV export, fixed Competition Report password/share (`ALLOWED_PAGE_TYPES`), and added `/report/competition/:slug*` rewrite.

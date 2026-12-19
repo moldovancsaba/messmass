@@ -7,6 +7,8 @@
 import React from 'react';
 import Link from 'next/link';
 import styles from './PartnerEventsList.module.css';
+import { photoParts } from '@/lib/eventTotals';
+import { fansCounted } from '@/lib/totalFans';
 
 /**
  * Event data structure
@@ -91,8 +93,8 @@ export default function PartnerEventsList({ events, partnerName, showEventsList 
  * Single event card
  */
 function EventCard({ event, showDetails = true }: { event: Event; showDetails?: boolean }) {
-  const totalImages = getTotalImages(event.stats);
-  const totalFans = getTotalFans(event.stats);
+  const totalImages = photoParts(event.stats);
+  const totalFans = fansCounted(event.stats);
   
   // Format date
   const formattedDate = formatDate(event.eventDate);
@@ -161,30 +163,3 @@ function formatDate(isoDate: string): string {
   }
 }
 
-function getTotalImages(stats?: Event['stats']): number {
-  if (!stats) {
-    return 0;
-  }
-
-  return Number(stats.remoteImages || 0) +
-    Number(stats.hostessImages || 0) +
-    Number(stats.selfies || 0);
-}
-
-function getTotalFans(stats?: Event['stats']): number {
-  // Fans are the people counted, the same rule as the report's own total (owner answer 775)
-  return (toFiniteNumber(stats?.female) ?? 0) + (toFiniteNumber(stats?.male) ?? 0);
-}
-
-function toFiniteNumber(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return value;
-  }
-
-  if (typeof value === 'string' && value.trim() !== '') {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-
-  return null;
-}

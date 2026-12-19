@@ -11,6 +11,7 @@ import {
 import { syncPartnerToV3Entity } from '@/lib/v3/syncEngine';
 import { notifyCameraPartnerChanged } from '@/lib/cameraThemeNotify';
 import { getStoredOrDerivedTotalFans } from '@/lib/totalFans';
+import { storedPhotos } from '@/lib/eventTotals';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -89,7 +90,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const events = rawProjects.map((project) => {
       const stats = project.stats || {};
       const fans = getStoredOrDerivedTotalFans(stats);
-      const photos = Number(stats.images ?? stats.allImages ?? stats.photoResultsReceived ?? 0) || 0;
+      const photos = storedPhotos(stats);
       totalFansSum += fans;
       totalPhotosSum += photos;
       const isHome =

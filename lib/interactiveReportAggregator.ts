@@ -2,6 +2,7 @@ import clientPromise from '@/lib/mongodb';
 import { leagueEventsFilter } from './partnerEvents';
 import { per100Attendees } from '@/lib/attendanceRate';
 import { submittedPhotos } from '@/lib/eventTotals';
+import { sharePct } from '@/lib/reportChartRules';
 import { escapeRegex } from './regex';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
@@ -935,7 +936,7 @@ export async function getScopedInteractiveReportData(
           const emotions = addMap(drive.emotions, photos.emotions);
           const male = genders.male ?? 0;
           const female = genders.female ?? 0;
-          const pct = (n: number) => (male + female > 0 ? Math.round((n / (male + female)) * 1000) / 10 : 0);
+          const pct = (n: number) => sharePct(n, male + female);
           // Owner answer 681: every uploaded photo counts in the total, also before Fanmass has sent its result.
           let uploadedNotYetSent = 0;
           for (const v of uploadVetting.values()) uploadedNotYetSent += Math.max(0, v.photos - v.delivered);
