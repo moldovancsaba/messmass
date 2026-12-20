@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Security / Privacy
-Version: 12.11.6
+Version: 12.11.7
 
 ## 1. System Invariant: `INV-004` (GDPR Right to Erasure & Zero-Trace KYC)
 

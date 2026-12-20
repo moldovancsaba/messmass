@@ -1,6 +1,6 @@
 # Project Management & SSOT Guidelines
 
-**Current Active Milestone (2026-11-20):** Milestone 16 (`Dedicated Admin Workspaces & Setup Architecture`) tracking issues `#565`–`#574` on [Project 8](https://github.com/users/moldovancsaba/projects/8). Record all state transitions, verification evidence, and discrepancies in [the movement journal](operations/project-board-movement-log.md). All delivery items must strictly follow GDS#81.
+**Current open work:** [HANDOVER.md](../HANDOVER.md), section 4. Milestone 16 of 2026-11-20 is history.
 
 **Purpose:** This document defines how {messmass} delivery work is tracked and how SSOT updates must happen.
 **Audience:** Product Owner, agents, and developers working in this repo.
@@ -33,6 +33,8 @@ Use this process for every {messmass} delivery:
 5. After each meaningful milestone, post a progress note with evidence.
 6. If blocked, set status to `Blocked` and post the blocker plus next attempt.
 7. When done, post acceptance and validation evidence, move status to `Done`, and close the issue if that is the project convention.
+
+Code lands without pull requests (sole developer, owner 2026-11-30): run `publish-gate.sh --prepare`, commit, push to `main`, then `publish-gate.sh --verify-remote`. See [HANDOVER.md](../HANDOVER.md), section 3.
 
 ## 4. Issue Structure
 An issue is execution-ready only when it includes:

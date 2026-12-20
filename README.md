@@ -1,6 +1,6 @@
 # {messmass}
 Status: Active
-Last Updated: 2026-12-14T22:10:00.000Z
+Last Updated: 2026-12-20T09:00:00.000Z
 Canonical: No
 Owner: Product
 
@@ -12,7 +12,7 @@ Owner: Product
 <p align="center"><strong>Enterprise event analytics, partner reporting, AI photo intelligence, and admin workflow tooling for sports organizations, competitions, venues, and commercial brands.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v12.11.0-2563EB?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-v12.11.7-2563EB?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/platform-Web%20App-0F172A?style=for-the-badge" alt="Platform">
   <img src="https://img.shields.io/badge/stack-Next.js%20%7C%20MongoDB%20%7C%20Mantine-0EA5E9?style=for-the-badge" alt="Stack">
 </p>
@@ -24,6 +24,8 @@ Owner: Product
   <a href="#operations-and-validation">Operations & Validation</a> •
   <a href="#documentation-map">Documentation Map</a>
 </p>
+
+**Taking over development?** Start with [HANDOVER.md](HANDOVER.md): current state, working rules and every open item with its issue.
 
 ## Product Overview
 
@@ -137,7 +139,7 @@ Important repo note:
 - If `npm run type-check` fails on missing `.next/types`, run `npm run build` first and rerun the type check.
 
 Current release version:
-- `v12.11.0`
+- `v12.11.7`
 
 ## Fleet
 
@@ -208,7 +210,7 @@ Current Mantine migration note:
 Canonical entrypoints:
 - [docs/index.md](docs/index.md) — curated documentation entrypoint
 - [docs/PROJECT_MANAGEMENT.md](docs/PROJECT_MANAGEMENT.md) — SSOT and GitHub Project workflow
-- [HANDOVER.md](HANDOVER.md) — current repo truth and latest delivery state
+- [HANDOVER.md](HANDOVER.md) — start here: current state, working rules and open work for the whole fleet
 - [docs/architecture.md](docs/architecture.md) — technical architecture
 - [docs/low-level-design.md](docs/low-level-design.md) — implementation-level contracts for current high-risk flows
 - [docs/coding-standards.md](docs/coding-standards.md) — code and styling rules

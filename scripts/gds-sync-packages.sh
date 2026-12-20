@@ -2,7 +2,7 @@
 # Verify Messmass resolves the GDS packages required by the current SSOT.
 # package.json currently pins these to vendored GitHub Release tarballs
 # (file:vendor/gds/*.tgz), not a live registry install -- a prior registry
-# install attempt was abandoned (see HANDOVER.md section 2 history). This
+# install attempt was abandoned (see docs/archive/handover/handover-history-until-2026-12-05.md section 2). This
 # drift-guard exists because that exact gap (package.json declaring one
 # version while node_modules resolved a stale, unrelated one) went
 # undetected for three majors before an audit caught it.

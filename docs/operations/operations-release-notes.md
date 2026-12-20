@@ -4,6 +4,10 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.7] — 2026-12-20 — Handover rewritten
+
+Documentation only. `HANDOVER.md` is now one current entry point for the whole fleet: state, working rules and every open item with its issue. The older text moved unchanged to `docs/archive/handover/`.
+
 ## [v12.11.6] — 2026-12-20 — A shared link counts once
 
 **Some report numbers change.** The two database writes were backed up first and checked afterwards.
