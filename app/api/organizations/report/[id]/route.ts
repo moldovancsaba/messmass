@@ -14,6 +14,7 @@ import { loadUploadVetting } from '@/lib/photoUploads';
 import { readEventFigures } from '@/lib/figureRegister';
 import { optInCoverage, reportPhotoStats, withOptInParts } from '@/lib/organizationReportMetrics';
 import { inferEventKind } from '@/lib/sportStructure';
+import { applyLinkClickTotals } from '@/lib/linkClicks';
 
 type OrganizationRecord = {
   _id: ObjectId;
@@ -144,6 +145,7 @@ export async function GET(
       for (const event of events) {
         aggregateNumericStats(aggregatedStats, withOptInParts(readEventFigures(reportPhotoStats(event.stats || {}, uploads.get(String(event._id))))));
       }
+      await applyLinkClickTotals(db, events, aggregatedStats);
 
       return NextResponse.json({
         success: true,

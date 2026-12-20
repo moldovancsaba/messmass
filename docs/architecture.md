@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.5
+Version: 12.11.6
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -150,7 +150,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 159 | `components/` |
-| **Utility Modules** | 310 | `lib/` |
+| **Utility Modules** | 311 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 422 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -175,8 +175,8 @@ largest, and the ones to read first:
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
 | `components/theme/interactive-report/types.ts` | 24 | 274 |
+| `lib/eventTotals.ts` | 22 | 46 |
 | `lib/report-calculator.ts` | 22 | 1027 |
-| `lib/pageAccess.ts` | 22 | 542 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -4181,5 +4181,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.5*
+*Version: 12.11.6*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

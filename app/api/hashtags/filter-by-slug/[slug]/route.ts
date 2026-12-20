@@ -10,6 +10,7 @@ import config from '@/lib/config';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 import { withOptInParts } from '@/lib/organizationReportMetrics';
 import { readEventFigures } from '@/lib/figureRegister';
+import { applyLinkClickTotals } from '@/lib/linkClicks';
 const MONGODB_DB = config.dbName;
 
 async function connectToDatabase() {
@@ -145,6 +146,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       
       return acc;
     }, { ...((resolvedVariant.variant.statsOverrides || {}) as Record<string, number | string>) } as Record<string, number | string>);
+    await applyLinkClickTotals(db, countedOnce(projects), aggregatedStats);
 
     // Get date range
     const dates = projects

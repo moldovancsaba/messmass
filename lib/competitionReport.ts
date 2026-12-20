@@ -6,6 +6,8 @@
 //     and support standard page-password protection.
 
 import { ObjectId, type Db, type Document } from 'mongodb';
+import { countedOnce } from '@/lib/eventTotals';
+import { applyLinkClickTotals } from '@/lib/linkClicks';
 import { inferEventKind } from './sportStructure';
 import { aggregateEventStats } from './unifiedCalculations';
 
@@ -194,6 +196,7 @@ export async function resolveCompetitionReportScope(
   const aggregatedStats = aggregateEventStats(
     events as Array<{ eventName?: string; stats?: Record<string, unknown> | null }>
   );
+  await applyLinkClickTotals(db, countedOnce(events), aggregatedStats);
 
   return {
     allEvents,

@@ -4,6 +4,14 @@ Last Updated: 2026-12-14T22:10:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.6] — 2026-12-20 — A shared link counts once
+
+**Some report numbers change.** The two database writes were backed up first and checked afterwards.
+
+- **Link clicks:** where events share a link, partner, organisation, hashtag and competition reports count its clicks once. Measured on all reports: 20 partner, 14 organisation, 10 competition and 22 hashtag reports show lower figures; none goes up. Event reports are unchanged.
+- **Link chart:** the "Unique Users" bar is removed; on event reports it repeated "Total Clicks". Stored figures stay.
+- **Five events** with exactly 100 registrations and 100 opt-ins are marked unverified: 30 partner-average comparisons on 15 event reports change. Stored figures and totals stay.
+
 ## [v12.11.5] — 2026-12-20 — Unsourced scores marked, three unused buttons, six pictures
 
 **No report number changes.** Each database write was backed up first and checked afterwards.

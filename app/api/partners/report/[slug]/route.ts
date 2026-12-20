@@ -17,6 +17,7 @@ import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 import { countedOnce, isAdditiveStat } from '@/lib/eventTotals';
 import { withOptInParts } from '@/lib/organizationReportMetrics';
 import { readEventFigures } from '@/lib/figureRegister';
+import { applyLinkClickTotals } from '@/lib/linkClicks';
 
 export const dynamic = 'force-dynamic';
 
@@ -148,6 +149,7 @@ const db = client.db(config.dbName);
         }
       });
     });
+    await applyLinkClickTotals(db, countedOnce(events), aggregatedStats);
 
     return NextResponse.json({
       success: true,

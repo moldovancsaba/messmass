@@ -4,7 +4,7 @@ Last Updated: 2026-01-11T22:28:38.000Z
 Canonical: No
 Owner: Architecture
 
-**Version:** 12.11.5
+**Version:** 12.11.6
 **Created:** 2026-01-09T10:21:28.300Z  
 **Status:** Canonical (Single Source of Truth)  
 **Maintained By:** Chappie (Architect)
@@ -362,6 +362,7 @@ The event, partner, organisation, hashtag filter and competition reports read ea
 - Totals are worked out from their parts: `allImages` (the largest of the stored views) and `totalFans` (female + male).
 - A campaign's own figure is not added to an event that never had it.
 - A new event starts with no figures, however it is made (the create form, quick add, Fanmass match events, fixture imports). A stored 0 then means someone counted none. Formulas and analytics read a missing count as 0; a two-part comparison stays hidden while one part was never counted.
+- **A link shared by several events counts once** on partner, organisation, hashtag filter and competition reports (`lib/linkClicks.ts`, 2026-12-20): an event's stored link clicks are the all-time total of every link it uses, so they are not added up across events that share a link. QR clicks have no per-link count, so an event's figure is counted only when none of its links is already counted. An event report shows its own stored figure.
 
 ### Formula Examples
 
