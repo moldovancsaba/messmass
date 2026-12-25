@@ -1,13 +1,17 @@
 # Project board review and manual movement / Scrum journal
 Status: Reference
-Last Updated: 2026-11-20T16:02:00.000Z
+Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Product
-Version: 12.11.7
+Version: 12.11.8
 
 Reviewed: 2026-11-20 UTC. Repository: moldovancsaba/messmass.
 
 Canonical board: [Project 8 ({messmass} - From IDEA to LIVE)](https://github.com/users/moldovancsaba/projects/8).
+
+## 2026-12-25 Private reporting
+
+Project 8 tracks [#655](https://github.com/moldovancsaba/messmass/issues/655) for the offline validator and [#656](https://github.com/moldovancsaba/messmass/issues/656) for the remaining pilot evidence. Both entered In Progress. Live assignment remains separate under [#637](https://github.com/moldovancsaba/messmass/issues/637).
 
 ## 2026-11-20 Fleet Rebaselining & Milestone 16 Activation
 

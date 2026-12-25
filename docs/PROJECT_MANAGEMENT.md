@@ -5,6 +5,8 @@
 **Purpose:** This document defines how {messmass} delivery work is tracked and how SSOT updates must happen.
 **Audience:** Product Owner, agents, and developers working in this repo.
 
+[Private report readiness](operations/private-report-pilot.md) is tracked in [#656](https://github.com/moldovancsaba/messmass/issues/656). Keep private artifacts and participant names outside public issues.
+
 ## 1. Safety & Hallucination Controls
 - Never guess board state, issue state, or deployment state. If it is not visible in the board or repo, ask.
 - Read the active card and the canonical docs before changing code or docs.

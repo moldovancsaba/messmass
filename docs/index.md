@@ -1,10 +1,11 @@
 # Documentation Index
 Status: Active
-Last Updated: 2026-12-14T22:20:00.000Z
+Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Documentation
 
 ## Core Resources
+- [Private report pilot](operations/private-report-pilot.md) — offline reconciliation, approval and withdrawal checks.
 - [DEVELOPER-CONDUCT.md](DEVELOPER-CONDUCT.md) — Product Owner mandate: AI developer conduct, documentation = code, stack discipline, build quality. Non-negotiable.
 - [PROJECT_MANAGEMENT.md](PROJECT_MANAGEMENT.md) — SSOT board rules, required cadence, and delivery tracking process.
 - [HANDOVER.md](HANDOVER.md) — Current repo handover, active context, and dated agent log.

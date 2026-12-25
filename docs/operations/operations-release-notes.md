@@ -1,8 +1,12 @@
 # {messmass} Release Notes
 Status: Active
-Last Updated: 2026-12-14T22:10:00.000Z
+Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
+
+## [v12.11.8] — 2026-12-25 — Offline report decision comparison
+
+Added a [local CSV validator and pilot checklist](private-report-pilot.md) for private moderation review. Equal totals can hide changed decisions. The comparison checks IDs, timestamps, labels and scope without uploading any rows. No changes to report routing, data, template assignment or access.
 
 ## [v12.11.7] — 2026-12-20 — Handover rewritten
 

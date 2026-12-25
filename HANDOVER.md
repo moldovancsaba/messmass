@@ -1,6 +1,6 @@
 # Session Handover — messmass
 
-Last verified: 2026-12-20 (code as of v12.11.6, `1f1b2309`; v12.11.7 is this documentation). This is the entry point for the whole fleet (messmass, camera, fanmass, sso, planetbrain).
+Reporting update 2026-12-25. Earlier fleet verification 2026-12-20. This is the entry point for the whole fleet (messmass, camera, fanmass, sso, planetbrain).
 
 Older history, unchanged: [handover history up to 2026-12-05](docs/archive/handover/handover-history-until-2026-12-05.md). Every shipped version: [release notes](docs/operations/operations-release-notes.md).
 
@@ -22,7 +22,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.7 (last code change `1f1b2309`) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.8 (offline tooling and docs) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `a8d413b` (2026-12-19) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left |
 | camera | `422a9eb6` (2026-12-15), v12.3.51 | Vercel | Not changed by the December refactor |
 | sso | `ee7c8595` (2026-12-11), v5.46.2 | Vercel | Strict redirect rule live since 2026-12-11 |
@@ -47,7 +47,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 - Fanmass: no hand-run fills or re-sends. Build the step into a scheduled lane so it covers old and new photos by itself. Do not propose manual accuracy checks of the AI.
 
 **Talking with the owner**
-- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 867.**
+- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 869.**
 - State each question in plain words with a recommended answer.
 - Say "user", never "guest". Report true status and where to use results.
 - No AI tool names or attribution lines in commits, code or documents.
@@ -55,6 +55,8 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 ## 4. Open work
 
 Board: [messmass 8](https://github.com/users/moldovancsaba/projects/8), camera 24, fanmass 27, sso 13, planetbrain 79.
+
+**Private report pilot.** [867 · offline tool](https://github.com/moldovancsaba/messmass/issues/655) and [868 · remaining release evidence](https://github.com/moldovancsaba/messmass/issues/656). Scope approved for preparation only. Keep the pilot disabled. Follow the [six gates](docs/operations/private-report-pilot.md). Live template assignment remains separate.
 
 ### 4.1 Waiting for the owner
 

@@ -4,7 +4,7 @@ Last Updated: 2026-01-11T22:28:38.000Z
 Canonical: Yes
 Owner: Architecture
 
-**Version:** 12.11.7
+**Version:** 12.11.8
 **Last Updated: 2026-01-11T22:28:38.000Z
 **Status:** ✅ Complete
 
