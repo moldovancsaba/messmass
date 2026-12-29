@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.10] — 2026-12-29 — Handover brought up to date
+
+Documentation only. `HANDOVER.md` now shows the Fanmass head and the repaired queued analysis runs, lists the Darts report decision (870, [#657](https://github.com/moldovancsaba/messmass/issues/657)) and the next free register number (871). No code, data or report change.
+
 ## [v12.11.9] — 2026-12-29 — Darts report revision
 
 The existing Grand Slam of Darts report link now renders the approved Seyu design from the event's recorded moderation, display and promotion figures. See the [event report rollout and rollback procedure](private-report-pilot.md#darts-event-report-revision).

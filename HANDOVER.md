@@ -1,6 +1,6 @@
 # Session Handover — messmass
 
-Reporting update 2026-12-25. Earlier fleet verification 2026-12-20. This is the entry point for the whole fleet (messmass, camera, fanmass, sso, planetbrain).
+Updated 2026-12-29 (state, open items, next number). Earlier fleet verification 2026-12-20. This is the entry point for the whole fleet (messmass, camera, fanmass, sso, planetbrain).
 
 Older history, unchanged: [handover history up to 2026-12-05](docs/archive/handover/handover-history-until-2026-12-05.md). Every shipped version: [release notes](docs/operations/operations-release-notes.md).
 
@@ -23,7 +23,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
 | messmass | v12.11.9 (Darts report revision) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
-| fanmass | `a8d413b` (2026-12-19) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left |
+| fanmass | `573104b` (2026-12-22) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left. 2026-12-22: a failed analysis job now fails its run; the 43 old "queued" runs were repaired (backup kept) |
 | camera | `422a9eb6` (2026-12-15), v12.3.51 | Vercel | Not changed by the December refactor |
 | sso | `ee7c8595` (2026-12-11), v5.46.2 | Vercel | Strict redirect rule live since 2026-12-11 |
 | planetbrain | private | Documents and specs only | [`resources/`](https://github.com/moldovancsaba/planetbrain/tree/main/resources) holds the plans, audits and lists the issues point to |
@@ -47,7 +47,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 - Fanmass: no hand-run fills or re-sends. Build the step into a scheduled lane so it covers old and new photos by itself. Do not propose manual accuracy checks of the AI.
 
 **Talking with the owner**
-- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 869.**
+- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 871.**
 - State each question in plain words with a recommended answer.
 - Say "user", never "guest". Report true status and where to use results.
 - No AI tool names or attribution lines in commits, code or documents.
@@ -68,6 +68,7 @@ Board: [messmass 8](https://github.com/users/moldovancsaba/projects/8), camera 2
 | 758 | Name or reject one entry under "Unnamed" in Proof Review | [fanmass#217](https://github.com/moldovancsaba/fanmass/issues/217) |
 | 766 | Look once at the live sso admin screens (optional) | [security-embargo#2](https://github.com/moldovancsaba/security-embargo/issues/2) |
 | 576 | Name the first event or partner for the SEYU report template | [messmass#637](https://github.com/moldovancsaba/messmass/issues/637) |
+| 870 | Darts report is drawn by code tied to one event id: name the moment to move the approved design into the template flow (recommended: together with 576) | [messmass#657](https://github.com/moldovancsaba/messmass/issues/657) |
 | 636, 646 | Atlas point-in-time restore and a project for restore drills | [messmass#604](https://github.com/moldovancsaba/messmass/issues/604) |
 | 643 | Uptime monitor | [messmass#602](https://github.com/moldovancsaba/messmass/issues/602) |
 | 644 | Own domain for logo delivery | [messmass#610](https://github.com/moldovancsaba/messmass/issues/610) |
@@ -88,7 +89,6 @@ Reporting audit of 2026-12-11 (181 findings; [status on 2026-12-13](https://gith
 
 Fanmass:
 - Check the finished re-read and close: [fanmass#215](https://github.com/moldovancsaba/fanmass/issues/215).
-- Failed analysis runs left "queued" (owner decides what happens to the old ones): [fanmass#233](https://github.com/moldovancsaba/fanmass/issues/233).
 - Analysis programme [fanmass#211](https://github.com/moldovancsaba/fanmass/issues/211): [#214](https://github.com/moldovancsaba/fanmass/issues/214) counting, [#216](https://github.com/moldovancsaba/fanmass/issues/216) safety, [#218](https://github.com/moldovancsaba/fanmass/issues/218) one item list.
 
 Older items still open (verify and close, or finish):
@@ -107,6 +107,7 @@ Older items still open (verify and close, or finish):
 
 - **Data refactor (2026-12-13 to 20).** Competition and sponsor structure (v12.10.0); reports read figures one way, one opt-in rate, new events start empty, a shared link counts once (v12.11.1 to v12.11.6); 98 hand-typed scores and five events' campaign figures marked unverified; unused buttons and the "Unique Users" bar removed. [Plan and every before/after list](https://github.com/moldovancsaba/planetbrain/tree/main/resources/data-refactor-2026-12).
 - **Fanmass (2026-12-18 to 19).** Short upload jobs run between a long run's images; a worker memory leak fixed, with a restart guard; duplicate analysis runs stopped; the status shown in messmass is correct.
+- **2026-12-22 to 29.** Offline comparison of private moderation exports and six release gates for a private report pilot (v12.11.8, [messmass#655](https://github.com/moldovancsaba/messmass/issues/655) done, [#656](https://github.com/moldovancsaba/messmass/issues/656) in Review); the approved Darts report design (v12.11.9, see 870); Fanmass runs whose job failed now end as failed and the 43 old queued runs were repaired ([fanmass#233](https://github.com/moldovancsaba/fanmass/issues/233), closed 2026-12-29).
 - **Earlier in December.** Reporting audit waves 1 and 2, one list of people per photo, safety check, brand review, sso strict redirect rule, database driver update.
 
 ## 6. Traps
