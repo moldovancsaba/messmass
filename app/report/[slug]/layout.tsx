@@ -7,6 +7,8 @@ import getDb from '@/lib/db';
 import { gateScope } from '@/lib/pageAccess';
 import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import ServerPageGate from '@/components/ServerPageGate';
+import DartsReport from './DartsReport';
+import { dartsReportData, usesDartsRevision, type DartsSource } from './dartsRevision';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -26,10 +28,23 @@ export default async function StatsLayout({
   //     Every alias of the event (viewSlug, _id, the slug in the URL) is checked through
   //     the one gate, gateScope (security-embargo issue 9).
   const { slug } = await params;
-  const { ids } = await eventReportAccessIds(await getDb(), decodeURIComponent(slug));
+  const db = await getDb();
+  const { project, ids } = await eventReportAccessIds(db, decodeURIComponent(slug));
   const gate = await gateScope({ targets: [{ pageType: 'event-report', baseIds: ids }] });
   if (!gate.allowed) {
     return <ServerPageGate pageId={gate.prompt.pageId} pageType="event-report" />;
+  }
+
+  if (project && usesDartsRevision(String(project._id))) {
+    const record = await db.collection<DartsSource>('projects').findOne({ _id: project._id }, {
+      projection: {
+        eventName: 1, eventDate: 1, reportTemplateId: 1, unverifiedStats: 1,
+        'stats.approvedImages': 1, 'stats.rejectedImages': 1, 'stats.screenTime': 1,
+        'stats.ventQr': 1, 'stats.countriesReached': 1,
+      },
+    });
+    const data = record && dartsReportData(record);
+    if (data) return <DartsReport data={data} />;
   }
 
   /* WHAT: Force Next.js to set no-cache headers on every request

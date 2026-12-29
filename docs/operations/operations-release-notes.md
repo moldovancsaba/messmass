@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.9] — 2026-12-29 — Darts report revision
+
+The existing Grand Slam of Darts report link now renders the approved Seyu design from the event's recorded moderation, display and promotion figures. See the [event report rollout and rollback procedure](private-report-pilot.md#darts-event-report-revision).
+
 ## [v12.11.8] — 2026-12-25 — Offline report decision comparison
 
 Added a [local CSV validator and pilot checklist](private-report-pilot.md) for private moderation review. Equal totals can hide changed decisions. The comparison checks IDs, timestamps, labels and scope without uploading any rows. No changes to report routing, data, template assignment or access.

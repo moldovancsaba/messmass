@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.8
+Version: 12.11.9
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -152,7 +152,7 @@ it drifts. Do not edit between the markers.
 | **UI Components** | 159 | `components/` |
 | **Utility Modules** | 311 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
-| **Design Tokens** | 422 | `app/styles/theme.css` |
+| **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 96 | `app/**/page.tsx` |
 | **API routes** | 272 | `app/api/**/route.ts` |
@@ -4181,5 +4181,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.8*
+*Version: 12.11.9*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

@@ -38,3 +38,12 @@ Exit 2 means invalid input or disagreement. Exit 0 means the supplied rows agree
 Stop on any discrepancy or at the deadline. Verify denial in existing and new sessions. Record closure privately. Already downloaded files cannot be recalled.
 
 [Validator delivery](https://github.com/moldovancsaba/messmass/issues/655) · [Pilot readiness](https://github.com/moldovancsaba/messmass/issues/656) · [Separate live template decision](https://github.com/moldovancsaba/messmass/issues/637)
+
+
+## Darts event report revision
+
+The Grand Slam of Darts uses an event-scoped version on the existing classic report route. The page checks the normal access gate before selecting the renderer. The selection is limited to the exact event and its existing Vegas template. The other report modes, source fields and template records retain their existing resolution.
+
+The version reads approved and refused decisions as a pair and uses their sum for the pie. It also shows recorded display time, venue QR scans and countries reached. Missing or flagged inputs are omitted and unsupported sections are omitted. Use **Print report** for a paginated PDF with the dated heading, footer and page count. The revision packages the approved Seyu mark and Anton display face. It uses the application’s existing Montserrat font.
+
+**Rollback.** For an immediate production rollback, promote the last verified deployment in Vercel. For a Darts-only rollback while retaining later software releases, set `DARTS_REPORT_REVISION=legacy` in the deployment and redeploy. The existing Vegas renderer will use its original event assignment. The default revision is `approved-v1` and an unrecognized value selects legacy. Do not unassign the existing Vegas template. Verify the event link, an unrelated report and access behavior before closing the rollback. Finland remains at the end of the pilot queue.

@@ -263,6 +263,9 @@
   --gradient-error: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   --gradient-pink-error: linear-gradient(135deg, #f093fb 0%, var(--mm-error) 100%);
   --gradient-blue-cyan: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  /* Client-approved Seyu event hero */
+  --mm-seyu-darts-ink: #1b1f3c;
+  --mm-seyu-darts-hero: linear-gradient(115deg, #b9c7d4, #f5f5f5 64%, white);
   --gradient-green-teal: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
   
   /* Backwards compatibility aliases */

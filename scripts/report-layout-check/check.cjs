@@ -41,7 +41,7 @@ function inPage() {
   const title = (el) => txt(el.querySelector('[class*=itle]') || el) || '(no title)';
   const issues = [];
   const add = (kind, card, detail) => issues.push({ kind, type: type(card), title: title(card), detail });
-  const cards = [...document.querySelectorAll('.report-chart')].filter(vis);
+  const cards = [...document.querySelectorAll('.report-chart, [data-report-revision] article')].filter(vis);
   for (const card of cards) {
     const cr = R(card);
     const prose = ['text', 'valuechain'].includes(type(card)); // paragraphs: wrapping lines and inline runs are normal
@@ -88,7 +88,7 @@ async function checkOne(browser, base, target, width) {
   try {
     await page.setViewport({ width, height: 900, isMobile: width < 769, hasTouch: width < 769 });
     await page.goto(base + target.url, { waitUntil: 'networkidle2', timeout: 120000 });
-    await page.waitForSelector('.report-chart', { timeout: 30000 }).catch(() => null);
+    await page.waitForSelector('.report-chart, [data-report-revision] article', { timeout: 30000 }).catch(() => null);
     await new Promise((r) => setTimeout(r, 2500));
     const gated = await page.evaluate(() => !document.querySelector('.report-chart') && /password|jelsz/i.test(document.body.innerText));
     if (gated) return { gated: true };

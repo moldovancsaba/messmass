@@ -22,7 +22,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.8 (offline tooling and docs) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.9 (Darts report revision) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `a8d413b` (2026-12-19) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left |
 | camera | `422a9eb6` (2026-12-15), v12.3.51 | Vercel | Not changed by the December refactor |
 | sso | `ee7c8595` (2026-12-11), v5.46.2 | Vercel | Strict redirect rule live since 2026-12-11 |
