@@ -206,7 +206,7 @@
     "@sovereignsquad/gds-admin": "file:vendor/gds/sovereignsquad-gds-admin-6.3.0.tgz",
     "postcss": "^8.5.13",
     "@tiptap/core": "^3.30.5",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "test-exclude": {
       ".": "^8.0.0",
       "minimatch": "^11.0.25"
