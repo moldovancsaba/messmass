@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.27] — 2026-12-31 — Package security updates
+
+`ws` 8.23.4, `js-yaml` 4.3.3 and `glob` 15.0.20, past six published advisories (three high, three medium; register 885). `ws` connects the PDF export to the headless browser it starts itself (`app/api/export/pdf/route.ts`); it accepts no connection from outside. A PDF made with the old and the new version is the same size. The other two are development tools. No application code changed and nothing changes for users.
+
 ## [v12.11.26] — 2026-12-31 — The last old copy of photo results is removed
 
 Documents only (register 884). The one file kept on 2026-12-31, 98 replaced Fanmass results, was removed with the owner's consent. No hand-made copy of Camera photo results is left.

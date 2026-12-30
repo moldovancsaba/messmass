@@ -1,6 +1,6 @@
 {
   "name": "messmass",
-  "version": "12.11.26",
+  "version": "12.11.27",
   "description": "Enterprise-grade event analytics platform with comprehensive partner management, intelligent link tracking, automated event creation (Sports Match Builder), and an advanced statistics dashboard for sports organizations, venues, brands, and event managers",
   "keywords": [
     "event-statistics",
@@ -206,12 +206,12 @@
     "@sovereignsquad/gds-admin": "file:vendor/gds/sovereignsquad-gds-admin-6.3.0.tgz",
     "postcss": "^8.5.13",
     "@tiptap/core": "^3.30.5",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "test-exclude": {
       ".": "^8.0.0",
       "minimatch": "^11.0.25"
     },
-    "glob": "^14.0.6",
+    "glob": "^15.0.5",
     "@vercel/cli-config": {
       "zod": "^4.6.6"
     },
