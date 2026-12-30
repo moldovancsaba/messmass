@@ -11,6 +11,7 @@ import TerritoryMapCanvas, { mappedVenues } from './TerritoryMapCanvas';
 import { MatchItem } from './types';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import SportIcon from '@/components/SportIcon';
+import { typedReportPath } from '@/lib/reportPaths';
 import styles from './interactive-report.module.css';
 import { comparableSports } from '@/lib/reportChartRules';
 
@@ -429,7 +430,7 @@ export default function FanmassVisionSection({
               {reportSlug && (
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' }}>
                   <a
-                    href={`/interactive-report/${reportSlug}/map`}
+                    href={typedReportPath(reportSlug, { classic: false })}
                     className={styles.resetBtn}
                     style={{
                       display: 'inline-flex',

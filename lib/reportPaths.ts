@@ -9,7 +9,7 @@
  * - an SZRT alias: /report/hashtag/tippmixreport2026, the classic view only when `classic` (security-embargo issue 10).
  * `variant` is kept. Identifiers are decoded once and encoded once.
  */
-import { isSzrtScopeIdentifier } from './interactiveReportAggregator';
+import { isSzrtScopeIdentifier } from './szrtScope';
 
 export type TypedReportType = 'event' | 'organization' | 'filter' | 'hashtag' | 'partner';
 

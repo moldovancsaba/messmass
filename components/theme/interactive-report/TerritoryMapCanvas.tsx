@@ -8,6 +8,7 @@ import { MatchItem, ScopeHeader, VisionProgressData } from './types';
 import ConnectedSelfiesModal, { ClubStat } from './ConnectedSelfiesModal';
 import { resolveSportIcon } from '@/lib/sportIcons';
 import SportIcon from '@/components/SportIcon';
+import { typedReportPath } from '@/lib/reportPaths';
 import styles from './territory-map.module.css';
 
 interface TerritoryMapCanvasProps {
@@ -528,14 +529,14 @@ export default function TerritoryMapCanvas({
           <div className={styles.headerBrandPill}>
             {reportSlug && embedded && (
               <a
-                href={`/interactive-report/${reportSlug}/map`}
+                href={typedReportPath(reportSlug, { classic: false })}
                 className={`${styles.backBtn} ${styles.backBtnPrimary}`}
               >
                 🗺️ Fullscreen Dedicated Map
               </a>
             )}
             {reportSlug && !embedded && (
-              <a href={`/interactive-report/${reportSlug}`} className={styles.backBtn}>
+              <a href={typedReportPath(reportSlug, { classic: true })} className={styles.backBtn}>
                 ← Executive Report
               </a>
             )}

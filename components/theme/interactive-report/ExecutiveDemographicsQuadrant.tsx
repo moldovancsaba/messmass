@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { typedReportPath } from '@/lib/reportPaths';
 import styles from './executive-view.module.css';
 
 interface DemographicsQuadrantProps {
@@ -529,7 +530,7 @@ export default function ExecutiveDemographicsQuadrant({
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {reportSlug && (
             <Link
-              href={`/interactive-report/${reportSlug}/map`}
+              href={typedReportPath(reportSlug, { classic: false })}
               className={styles.territoryCtaBtn}
             >
               Open Dedicated Map View

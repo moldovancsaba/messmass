@@ -31,6 +31,7 @@ import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
 import { validateChartData, formatValidationIssue } from '@/lib/export/chartValidation';
 import type { Chart } from '@/lib/report-calculator';
 import { barFormFor, formatShare, isOtherBar, orderBars, pieCenter, pieShares, pieFormFor, singleSlice, isEuroChart } from '@/lib/reportChartRules';
+import { watchCellSize } from '@/lib/watchCellSize';
 import { CHART_COLOR, CHART_THEME_COLORS } from '@/lib/theme/chartPalette';
 
 // Register Chart.js components for pie charts
@@ -411,17 +412,8 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
   //       choice never depends on the form it produces.
   const [form, setForm] = useState<'donut' | 'split'>('donut');
   useEffect(() => {
-    const card = pieGridRef.current?.closest('.report-chart') as HTMLElement | null;
-    if (!card) return;
-    const decide = () => {
-      const width = card.clientWidth;
-      const height = parseFloat(getComputedStyle(card).getPropertyValue('--block-height')) || card.clientHeight;
-      setForm(pieFormFor(width, height));
-    };
-    decide();
-    const observer = new ResizeObserver(decide);
-    observer.observe(card);
-    return () => observer.disconnect();
+    const grid = pieGridRef.current;
+    return grid ? watchCellSize(grid, (width, height) => setForm(pieFormFor(width, height))) : undefined;
   }, []);
 
   // Re-read CSS custom properties whenever useReportStyle injects/updates <style id="report-custom-style">

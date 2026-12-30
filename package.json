@@ -1,6 +1,6 @@
 {
   "name": "messmass",
-  "version": "12.11.16",
+  "version": "12.11.17",
   "description": "Enterprise-grade event analytics platform with comprehensive partner management, intelligent link tracking, automated event creation (Sports Match Builder), and an advanced statistics dashboard for sports organizations, venues, brands, and event managers",
   "keywords": [
     "event-statistics",
@@ -169,7 +169,7 @@
     "maplibre-gl": "^6.4.1",
     "marked": "^16.4.1",
     "mongodb": "^7.10.0",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.5",
     "next": "15.5.29",
     "puppeteer-core": "^25.8.0",
     "react": "^19.2.6",
@@ -209,11 +209,14 @@
     "js-yaml": "^4.3.2",
     "test-exclude": {
       ".": "^8.0.0",
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.25"
     },
     "glob": "^14.0.6",
+    "@vercel/cli-config": {
+      "zod": "^4.6.6"
+    },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.25"
     }
   },
   "browserslist": {

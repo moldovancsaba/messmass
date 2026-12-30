@@ -4,6 +4,14 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.17] — 2026-12-30 — Security updates and two report fixes
+
+- **Packages:** mongoose, semver, minimatch, puppeteer and zod are on patched versions; `npm audit` finds nothing.
+- **Map links** in the AI report open the typed report directly instead of the retired catch-all address, which only redirected ([#635](https://github.com/moldovancsaba/messmass/issues/635)). The landing page is the same.
+- **Pie charts** choose their drawing again when the row settles its height, as bars already do ([#636](https://github.com/moldovancsaba/messmass/issues/636)).
+
+No figure changes.
+
 ## [v12.11.16] — 2026-12-30 — Competition editions can be edited
 
 No report number and no report link changes with this release (register 862, [#652](https://github.com/moldovancsaba/messmass/issues/652)).
