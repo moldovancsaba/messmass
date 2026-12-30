@@ -56,3 +56,10 @@ The first historical batch reuses the approved Darts renderer on 12 individually
 The renderer is scoped to the listed event IDs and their captured explicit assignment state. An event with inherited configuration can still be explicitly reassigned. The change does not replace any stored templates or defaults.
 
 **Rollback.** Set `SEYU_REPORT_BATCH_01_REVISION=legacy` and redeploy to restore all twelve legacy routes while retaining the Darts release. Only an unset value or `approved-v1` selects the batch. The prior verified production deployment is also a rollback target. Check the original renderers on the same URLs and the independent Darts revision after switching. Keep Switzerland–Finland at the end of the historical queue.
+
+
+## Seyu historical report batch 02
+
+The second batch applies the same approved layout to twelve more event routes. A complete recorded approval and refusal pair had to match the archived evidence and the existing live report. The chart uses the recorded decision total. Missing and flagged inputs are omitted, along with empty sections. Katowice on 7 December and SC Bern–HC Davos were deferred because the decision evidence was incomplete. Switzerland–Finland stays last.
+
+**Rollback.** Set `SEYU_REPORT_BATCH_02_REVISION=legacy` and redeploy to restore the twelve original routes. Only an unset value or `approved-v1` selects this batch. Darts and batch 01 have independent settings. Check the original renderer and any existing chart blocks at the same URLs. Keep the existing event template assignments in place. The previous verified production deployment is also a rollback target.

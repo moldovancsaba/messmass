@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.15] — 2026-12-30 — Second approved Seyu report batch
+
+The next twelve eligible historical events use the approved Seyu layout on their original report URLs. The release preserves stored event figures and original template bindings. See the [second batch and independent rollback](private-report-pilot.md#seyu-historical-report-batch-02).
+
 ## [v12.11.14] — 2026-12-30 — Admin media value uses the event report's rule, and the nightly job sees every change
 
 No client report number changes with this release.

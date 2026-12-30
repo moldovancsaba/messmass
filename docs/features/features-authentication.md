@@ -5,7 +5,7 @@ Canonical: Yes
 Owner: Security
 Auth flow verified against code @ 7aa072cf (messmass#349; re-verified 2026-09-28)
 
-**Version:** 12.11.14
+**Version:** 12.11.15
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 **Maintainer:** Security

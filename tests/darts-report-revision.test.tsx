@@ -24,6 +24,7 @@ const findOne = jest.fn();
 const legacy = <div>Vegas legacy page</div>;
 const originalSetting = process.env.DARTS_REPORT_REVISION;
 const originalBatchSetting = process.env.SEYU_REPORT_BATCH_01_REVISION;
+const originalBatch02Setting = process.env.SEYU_REPORT_BATCH_02_REVISION;
 
 function render(slug = 'darts-alias') {
   return ReportLayout({ children: legacy, params: Promise.resolve({ slug }) }).then(renderToStaticMarkup);
@@ -33,6 +34,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   delete process.env.DARTS_REPORT_REVISION;
   delete process.env.SEYU_REPORT_BATCH_01_REVISION;
+  delete process.env.SEYU_REPORT_BATCH_02_REVISION;
   jest.mocked(getDb).mockResolvedValue({ collection: jest.fn(() => ({ findOne })) } as unknown as Awaited<ReturnType<typeof getDb>>);
   jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: eventId }, ids: [eventId, 'darts-alias'] });
   jest.mocked(gateScope).mockResolvedValue({ allowed: true, via: 'unprotected' });
@@ -44,6 +46,8 @@ afterAll(() => {
   else process.env.DARTS_REPORT_REVISION = originalSetting;
   if (originalBatchSetting === undefined) delete process.env.SEYU_REPORT_BATCH_01_REVISION;
   else process.env.SEYU_REPORT_BATCH_01_REVISION = originalBatchSetting;
+  if (originalBatch02Setting === undefined) delete process.env.SEYU_REPORT_BATCH_02_REVISION;
+  else process.env.SEYU_REPORT_BATCH_02_REVISION = originalBatch02Setting;
 });
 
 test('the existing access gate runs before fetching revision data', async () => {
@@ -113,5 +117,36 @@ test.each([
 test('a late explicit assignment takes precedence for an inherited batch event', async () => {
   const id = '6b228a0b6cc41b0dc0296d2d';
   jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: id }, ids: [id] });
+  expect(await render(id)).toBe(renderToStaticMarkup(legacy));
+});
+
+
+test.each([
+  ['6b15aa3238fc5f86c2f5ff1c', undefined],
+  ['6b16850c8780008f4934f519', '6b16884fac8e59f5480f87d5'],
+])('the second batch has an independent rollback (%s)', async (id, reportTemplateId) => {
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: id }, ids: [id] });
+  findOne.mockResolvedValue({ ...record, reportTemplateId });
+  expect(await render(id)).toContain('seyu-batch-02-approved-v1');
+
+  findOne.mockClear();
+  process.env.SEYU_REPORT_BATCH_02_REVISION = 'legacy';
+  expect(await render(id)).toBe(renderToStaticMarkup(legacy));
+  expect(findOne).not.toHaveBeenCalled();
+
+  const firstBatchId = '6b228a0b6cc41b0dc0296d2d';
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: firstBatchId }, ids: [firstBatchId] });
+  findOne.mockResolvedValue({ ...record, reportTemplateId: null });
+  expect(await render(firstBatchId)).toContain('seyu-batch-01-approved-v1');
+
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: eventId }, ids: [eventId] });
+  findOne.mockResolvedValue(record);
+  expect(await render(eventId)).toContain('darts-approved-v1');
+});
+
+test('the second batch honors the current explicit template assignment', async () => {
+  const id = '6b16850c8780008f4934f519';
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: id }, ids: [id] });
+  findOne.mockResolvedValue({ ...record, reportTemplateId: 'replacement-template' });
   expect(await render(id)).toBe(renderToStaticMarkup(legacy));
 });
