@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.18] — 2026-12-30 — Handover update
+
+- Handover: current camera and sso versions, finished checks removed. No code change.
+
 ## [v12.11.17] — 2026-12-30 — Security updates and two report fixes
 
 - **Packages:** mongoose, semver, minimatch, puppeteer and zod are on patched versions; `npm audit` finds nothing.
