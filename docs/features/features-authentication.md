@@ -5,7 +5,7 @@ Canonical: Yes
 Owner: Security
 Auth flow verified against code @ 7aa072cf (messmass#349; re-verified 2026-09-28)
 
-**Version:** 12.11.21
+**Version:** 12.11.22
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 **Maintainer:** Security
@@ -272,7 +272,7 @@ All prompts submit to `PUT /api/page-passwords`, which mints the `page-access` g
 - `requireStakeholderRole` (`lib/apiGuards.ts`) is the guard for it; as of 7aa072cf no route consumes it yet. The `stakeholder-callback` redirect_uri must be registered on SSO before the flow is reachable.
 
 **Page-Specific Passwords:**
-- Each page (`event-report`, `partner-report`, `organization-report`, `edit`, `partner-edit`, `organization-edit`, `filter`, `hashtag`, `global-report`) can have a unique MD5-style token (32 hex chars)
+- Each page (`event-report`, `partner-report`, `organization-report`, `competition-report`, `edit`, `partner-edit`, `organization-edit`, `filter`, `hashtag`, `global-report`) can have a unique MD5-style token (32 hex chars)
 - Generated via `randomBytes(16).toString('hex')` (Node crypto)
 - Stored in MongoDB `page_passwords` collection with usage tracking
 - Optional expiration date (`expiresAt`) for temporary access
@@ -329,7 +329,7 @@ All prompts submit to `PUT /api/page-passwords`, which mints the `page-access` g
 {
   _id: ObjectId,                     // MongoDB auto-generated ID
   pageId: string,                     // Project slug, edit slug, or filter hash
-  pageType: 'event-report' | 'partner-report' | 'organization-report' | 'edit'
+  pageType: 'event-report' | 'partner-report' | 'organization-report' | 'competition-report' | 'edit'
           | 'partner-edit' | 'organization-edit' | 'filter' | 'hashtag'
           | 'global-report',  // lib/pagePassword.ts PageType; global-report uses pageId 'all'
   password: string,                   // MD5-style random token (32 hex chars)
@@ -552,7 +552,7 @@ Every report page and report feed decides access through `gateScope` (security-e
 
 **Parameters:**
 - `pageId`: Unique identifier (slug) for the page
-- `pageType`: One of `event-report`, `partner-report`, `organization-report`, `edit`,
+- `pageType`: One of `event-report`, `partner-report`, `organization-report`, `competition-report`, `edit`,
   `partner-edit`, `organization-edit`, `filter`, `hashtag`, `global-report`
 - `regenerate`: If `true`, creates new password (invalidates old one)
 
@@ -645,7 +645,7 @@ GET /api/page-passwords?pageId=championship-final-2025&pageType=event-report
 
 **Parameters:**
 - `pageId`: Unique identifier (slug) for the page
-- `pageType`: One of `event-report`, `partner-report`, `organization-report`, `edit`,
+- `pageType`: One of `event-report`, `partner-report`, `organization-report`, `competition-report`, `edit`,
   `partner-edit`, `organization-edit`, `filter`, `hashtag`, `global-report`
 
 **Security:**

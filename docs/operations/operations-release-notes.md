@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.22] — 2026-12-30 — Handover: photo deletion requests
+
+Documents only (register 879). SSO 5.49.0 and Fanmass can now finish a photo deletion request without calling the owner's Mac from outside. The service still needs its production settings ([sso#201](https://github.com/moldovancsaba/sso/issues/201), register 880).
+
 ## [v12.11.21] — 2026-12-30 — Deleted organizations can be restored
 
 No report number and no report link changes with this release (register 878).

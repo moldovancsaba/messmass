@@ -8,10 +8,32 @@ not bind it to a version it is not about.
 Enforcement live: CI runs `inventory:check` (`scripts/fleet-audit-inventory.py
 --check`) since 2026-09-08 (messmass#355; rule in `contract-first-rule.md`).
 
+**Re-verification 2026-12-30 (re-verified @ 62b7e3cb, v12.11.21).**
+Method: the sections cite 118 files. 67 are unchanged since `08781d73`, so what is
+said about them stands. The other 51 were compared with the statements that cite them,
+and the main facts were checked again in the code (no sockets, no `.distinct(`, no
+retired SSO call, guards on every Fanmass route, one cron). No fixed entry has come
+back. Changed since the last round:
+- §0 and §7: the last two routes that called the retired SSO address
+  (`app/api/admin/permissions`, `app/api/admin/projects/[id]`) and the queued
+  `app/api/stats`, `app/api/admin/hashtag-style` and `app/api/sports-db/lookup` are deleted.
+- §1: 35 Fanmass route files (13 answer 410), 279 routes, 91 collections. architecture.md
+  has 4,183 lines and its version rows are right again. Its schema tables still do not name
+  `brand_assets_backup`, `clickerSets`, `club_assets_backup`, `club_canonical_mappings`,
+  `competitions`, `v3_entities` and `v3_organizations` (open; `collections.json` is complete).
+- §1b and entry 88: `PageType` has a tenth value, `competition-report`;
+  features-authentication.md did not list it and does now.
+- §5: `/api/v3` answers 410 to every write (`middleware.ts:70`); reads are marked
+  deprecated. The event figures route uses `gateScope`, the same gate as the page.
+- §6: 656 of 915 TS/TSX files carry a `WHAT:` comment.
+- HANDOVER.md was rewritten and its old text moved to `docs/archive/handover/`; older
+  entries that cite its line numbers describe the archived text.
+Line numbers in the sections were not refreshed. No production data was read.
+
 **Re-verification 2026-12-14 (re-verified @ b4feb7f7, v12.11.0).**
 Re-verified after Waves 1–4 dead-code/security/export unification, Competition & Edition reports, Sponsor pass-through, Period Reports, unified server PDF/CSV exports on Classic & AI reports, optional `shareAiReport` switcher, high-speed Fanmass Proof Review, separated Brand Logos vs Club Logos navigation, and the v12.11.0 README, Architecture, and Use-Case User Guides overhaul.
 
-**Re-verification 2026-12-10 (re-verified @ 08781d73, v12.9.8).**
+**Re-verification 2026-12-10 (at 08781d73, v12.9.8).**
 Read on `main` at `08781d73` (91 commits after `2c05a04a`) plus the flagged-photos
 change committed with this note; counts include its files. Re-read: crons and
 their auth, route guards, page access, rate limits, CSRF/CORS/CSP, the Fanmass
@@ -360,7 +382,7 @@ and 13 NEW entries.
 
 ## 0. Behavior findings escalated out of the docs audit (see messmass#347)
 **FULLY RESOLVED via messmass#347 + messmass#348 (2026-09-03) + messmass#386
-(2026-09-04)** (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 1-4; earlier 9544f766, 2026-10-11):
+(2026-09-04)** (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 1-4; earlier 9544f766, 2026-10-11):
 - ~~**Cron auth bypass**~~ FIXED: the `'development_secret'` fallback is gone
   (analytics-aggregation fails closed, route.ts:51-58). messmass#348 also
   closed the two remaining fail-open variants: `/api/bitly/sync` compared
@@ -409,7 +431,7 @@ and 13 NEW entries.
   have no in-app callers (grep over app, components, hooks, lib, contexts,
   tests and scripts, 2026-10-11 and again 2026-11-14). Queued for deletion in §7.
 
-## 1. docs/architecture.md architectural claims (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 5-17; earlier 9544f766, 2026-10-11)
+## 1. docs/architecture.md architectural claims (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 5-17; earlier 9544f766, 2026-10-11)
 The file is 4,182 lines today (4,053 at 4995024e, 3,968 after messmass#470, 3,877 at 9544f766;
 fiction deleted and the changelog archived in #408/#409); line numbers below are
 for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
@@ -497,7 +519,7 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   only. The middleware section list (5) matches the real order of
   `middleware.ts` (entry 84).
 
-## 1b. ~~WRONG~~ FIXED (messmass#349, re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; earlier 9544f766, 2026-10-11) — guides and feature docs (ledger 18-22)
+## 1b. ~~WRONG~~ FIXED (messmass#349, re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; earlier 9544f766, 2026-10-11) — guides and feature docs (ledger 18-22)
 - ~~**docs/guides/guides-tutorial-authentication-sso.md**~~ FIXED: Section 4
   rewritten to the real OAuth2 authorization-code flow (login → `/api/oauth/authorize`,
   callback → `/api/oauth/token`, central per-app permission store; guide :78,
@@ -550,7 +572,7 @@ for 4995024e. Most moved by about 130 lines; the Fanmass chapter was rewritten.
   per-photo contract; it says the legacy routes answer 410, which holds). The
   badge is stale: v12.3.48 (:15) against `package.json` 12.9.8.
 
-## 2. ~~The vestigial WebSocket system~~ REMOVED (code) + docs FIXED (messmass#349; re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 23-24; earlier 9544f766, 2026-10-11)
+## 2. ~~The vestigial WebSocket system~~ REMOVED (code) + docs FIXED (messmass#349; re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 23-24; earlier 9544f766, 2026-10-11)
 **Code:** the WebSocket stack was not merely vestigial — it was fully DELETED in
 commit 03b3fde6 (v12.2.0, 2026-08-20): `server/` (incl. `server/websocket-server.js`),
 `hooks/useWebSocket.ts`, and the `ws` + `@types/ws` deps are gone; nothing opens a
@@ -572,7 +594,7 @@ docs/operations/operations-roadmap.md (relabelled the item as abandoned, not fut
 Re-checked 2026-10-11 and 2026-11-14 at the lines in ledger 24. The cleanup missed two places that
 carry the same kind of stale stack claim, listed in §10 (both fixed since).
 
-## 3. ~~The docs:audit gate has a hole~~ FIXED (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 25; earlier 9544f766, 2026-10-11)
+## 3. ~~The docs:audit gate has a hole~~ FIXED (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 25; earlier 9544f766, 2026-10-11)
 ~~scripts/docs-consistency-audit.js:93,98 version-header regex matches
 `**Version**: X` and `Version: X` but NOT `**Version:** X` — the exact format in
 docs/features/features-authentication.md:7, docs/api/api-reference.md:7,
@@ -585,7 +607,7 @@ content, header and footer (both files unchanged since 9544f766). Still true: it
 checks path patterns, npm-script existence, version stamps and fleet-map
 freshness, never factual accuracy.
 
-## 4. STALE / MISSING (selected) (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 26-31; earlier 9544f766, 2026-10-11)
+## 4. STALE / MISSING (selected) (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 26-31; earlier 9544f766, 2026-10-11)
 - docs/low-level-design.md is accurate but covers only 4 subsystems (Report Variant
   Period Selector `:11`, whose scope now also lists the global report, Mobile
   Admin Actions `:138`, Unified Admin Entity Forms `:160`, Public Report Shell
@@ -620,7 +642,7 @@ freshness, never factual accuracy.
   that turned every protected event report's 401 into a JSON-parse crash. Spec
   and playbook now say so (spec :22 "Not implemented"); fallback deleted.
 
-## 5. CURRENT (verified — the good news) (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 32-34; earlier 9544f766, 2026-10-11)
+## 5. CURRENT (verified — the good news) (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 32-34; earlier 9544f766, 2026-10-11)
 - **docs/design/design-system.md is the most accurate major doc** (v12.9.8 now;
   GDS/Mantine/theme all verified: Mantine 8 `:21`, TailAdmin guidance rejected
   `:31`; all 12 `localAdapters` of `gds-adoption.json` are in the table under
@@ -668,7 +690,7 @@ freshness, never factual accuracy.
   all 34 fanmass route files. The distinct()/Stable-API note is true as a rule
   (`lib/mongodb.ts:13-17`) and no `.distinct(` call remains (§10, ledger 68).
 
-## 6. ~~Comment health~~ RESOLVED (messmass#353, re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 35-45; earlier 9544f766, 2026-10-11)
+## 6. ~~Comment health~~ RESOLVED (messmass#353, re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 35-45; earlier 9544f766, 2026-10-11)
 - WHAT/WHY adherence good but uneven: integration/auth surface (lib/fanmass*,
   aiRescan, apiGuards, pageAccess, app/api/integrations/**) is best-in-repo
   (comments explain tradeoffs; "best-in-repo" was not re-assessed). ~~lib/sponsorshipHub.ts is 1432 lines with ZERO
@@ -712,7 +734,7 @@ freshness, never factual accuracy.
   comment turned up in the 2026-10-11 round: `lib/rateLimit.ts:4` (§10, ledger
   70), FIXED in messmass#470 and unchanged since.
 
-## 7. Obsoletion queue (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 46-55; earlier 9544f766, 2026-10-11)
+## 7. Obsoletion queue (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 46-55; earlier 9544f766, 2026-10-11)
 - Dead routes: ~~app/api/me, app/api/images (phantom cookies)~~ FIXED 2026-08-20
   (03b3fde6, v12.2.0); the 4 legacy SSO-validate admin routes: 2 deleted
   2026-09-04 (`/api/admin/{projects,users}`, 8271614b, messmass#386, see §0),
@@ -780,7 +802,7 @@ freshness, never factual accuracy.
   app guide :214-228, which names all four).
   `endpoints.json` lists 262 routes.
 
-## 8. Highest-value fixes, ranked (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 56-60; earlier 9544f766, 2026-10-11)
+## 8. Highest-value fixes, ranked (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 56-60; earlier 9544f766, 2026-10-11)
 1. ~~Remove the `'development_secret'` cron fallback (auth bypass).~~ FIXED
    (messmass#347/#348, §0).
 2. ~~Guard/delete the 8 google-sheet + hashtag-style unauthenticated
@@ -797,7 +819,7 @@ freshness, never factual accuracy.
    app/api/auth/sso/callback/route.ts (both instruct readers to use a 410
    endpoint).~~ FIXED (messmass#349, completed 2026-09-28; §1b).
 
-## 9. Wave 2026-09-16 — documentation audit (Phase 5) and the sweeps it triggered (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 61-66; earlier 9544f766, 2026-10-11)
+## 9. Wave 2026-09-16 — documentation audit (Phase 5) and the sweeps it triggered (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 61-66; earlier 9544f766, 2026-10-11)
 
 Twelve findings (F-025 … F-036) closed, plus four earlier security findings.
 Recorded here because several corrected claims this register had certified.
@@ -860,7 +882,7 @@ dee3bd03 (#390, the 202 orphaned rows removed). The three commits exist; the
 data effect of dee3bd03 was not re-read, because this audit reads no
 production database.
 
-## 10. New drift found 2026-10-11 (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 68-85; found at 9544f766)
+## 10. New drift found 2026-10-11 (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e, 2026-11-14; ledger 68-85; found at 9544f766)
 Found while re-reading the entries above. Each has its proof. Not re-checked on
 2026-12-10: the double chart-config fetch (71) and the Vercel documentation (80);
 154441c1 (68) and 73bc1e02 (82) are not in this clone. The ones marked
@@ -1074,7 +1096,7 @@ as found on 2026-10-11; each entry ends with what the 2026-11-14 re-read found.
    Re-read 2026-11-14: still fixed; the core table rows that mention them are
    `docs/architecture.md:3669,3673`, and the cited code is unchanged.
 
-## 11. New drift found 2026-11-14 (re-verified @ 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e; ledger 86-93)
+## 11. New drift found 2026-11-14 (re-verified @ 62b7e3cb, 2026-12-30; earlier 08781d73, 2026-12-10; earlier 2c05a04a, 2026-11-25; earlier 4995024e; ledger 86-93)
 Found while re-reading the entries above. Each has its proof. ff6f78e9 and
 c92611bb, cited below, are not in this clone; the resulting code and docs were
 read on 2026-12-10. None was fixed by

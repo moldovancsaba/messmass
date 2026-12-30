@@ -8,9 +8,16 @@ camera/fanmass/try-on/savetheworld carry pointers to it
 (savetheworld: `docs/_audit/savetheworld-in-the-fleet.md`). Header-less by
 design (docs:audit version gate).
 
-Verified messmass `08781d73` (2026-12-10, messmass side only, see the pass below) · camera
+Verified messmass `62b7e3cb` (2026-12-30, messmass side only, see the pass below) · camera
 `8b99e60` · fanmass `f3fa7cb` · try-on `1ccd284` · savetheworld `d87c776`
 (2026-09-28).
+
+**2026-12-30 pass (messmass `62b7e3cb`, v12.11.21; sso `7d490606` and fanmass `2a232cd` for the
+new edge E9 only).** Every messmass file this map cites was compared with `08781d73`; those that
+changed were read again (E2 to E6, crons, security notes). Corrected: the new
+`worker-status` route (E2), camera's link counters and the answer for a deleted event (E4), the
+two legacy SSO routes (E5, deleted), the page-access setting (security notes). Added: E9. The other
+repositories' half of E1 to E8 was not read. The camera crons were read from its `vercel.json`.
 
 **2026-12-10 pass (messmass `08781d73`, v12.9.8, plus the flagged-photos change committed with
 this note; no other repository was read).** Re-read: the messmass
@@ -262,8 +269,8 @@ Camera deletion/ineligibility uses the matching photo tombstone. Authentication
 uses `FANMASS_INTEGRATION_TOKEN`. Messmass checks the exact Camera event ID and
 partner ID against the linked Messmass event before it stores the result.
 
-Re-verified at messmass `08781d73` (2026-12-10, messmass side only; earlier
-2026-11-25). Fanmass creates no partners,
+Re-verified at messmass `62b7e3cb` (2026-12-30, messmass side only; earlier
+2026-12-10). Fanmass creates no partners,
 report variables or event summaries and sends no projected reach, completion or
 coverage values. Messmass owns the event aggregate and report variables, derived
 from received photo rows only. Since 2026-11-14 Fanmass also calls, all with the
@@ -283,6 +290,8 @@ same token (`requireFanmassIntegrationAuth`):
   `POST /api/integrations/fanmass/match-events` (`lib/fanmassMatchEvents.ts`);
 - campaign hashtags onto existing events, additive only:
   `POST /api/integrations/fanmass/event-hashtags` (`lib/fanmassEventHashtags.ts`);
+- the worker's own state for the status card, counts only:
+  `POST /api/integrations/fanmass/worker-status` (read back by admins);
 - read-only event id/name/date directory for campaign game matching:
   `GET /api/integrations/fanmass/event-list` (`lib/fanmassEventHashtags.ts`);
 - recomputing photo-derived Fanmass hashtags on events after publish runs:
@@ -360,7 +369,7 @@ the staged Camera/Fanmass source branches. The shared-secret email route is
 unrelated and remains.
 
 ### E4 · messmass ↔ camera (master data + session + email)
-Verified messmass `08781d73` (2026-12-10; the 2026-11-25 pass over `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
+Verified messmass `62b7e3cb` (2026-12-30; earlier 2026-12-10; the 2026-11-25 pass over `lib/cameraProvision.ts`, `lib/cameraClient.ts`,
 `lib/cameraPartnerSync.ts`, `lib/cameraThemeNotify.ts`, `app/api/integrations/camera/*` and `app/api/auth/sso/*` compared them with `832dfcee`) · camera `50ac93b` (both sides re-read 2026-09-16;
 messmass side re-checked 2026-09-28; re-read 2026-10-11 at messmass `e52eda13`:
 the line references below held then, the only changes are the additions listed
@@ -399,7 +408,7 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
     partner, report template and style, font; messmass
     lib/cameraFrameContext.ts, camera lib/messmassClient.ts `fetchFrameContext`)
     and `POST .../events/{id}/link-stats` (the scans and clicks camera counts on an
-    event's tracked links, added to the event's visit stats; messmass
+    event's tracked links; messmass adds only what is new since the previous report;
     lib/cameraLinkStats.ts, camera `pushLinkStatsToMessmass`).
   - *messmass → camera*: `POST /api/internal/messmass/theme-updated` (a report
     style or a partner's logo, name or style changed; best effort, messmass
@@ -415,7 +424,7 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
     `variables_metadata` (category Camera, created once, never overwritten); no stat
     without the prefix is ever written. The pipeline in camera is still off and has
     no trigger (camera `docs/ANALYTICS.md`), so nothing arrives until the owner
-    decides. The names and their mapping to the existing variables:
+    decides. A report for a deleted event gets 410. The names and their mapping to the existing variables:
     `docs/features/features-camera-photo-counters.md`.
   - The messmass events list links an event that has a camera id to
     `https://camera.messmass.com/admin/vetting?eventId=<camera event uuid>`; camera
@@ -447,11 +456,9 @@ under "Added since"; camera side re-read 2026-10-11 at `0f0dd1d1` for
 Verified consumer-side only (SSO repo not in scope).
 - **messmass**: CONFIDENTIAL client — client secret, PKCE skipped when
   SSO_CLIENT_SECRET is set (lib/auth/ssoOAuth.ts:9-12, :86-90, :136-195). Local
-  login retired: POST /api/admin/{login,register} → 410 Gone. Two legacy
-  routes still validate against the retired `{SSO_BASE_URL}/api/validate`
-  (app/api/admin/projects/[id]/route.ts:16, app/api/admin/permissions/route.ts:16
-  — obsoletion candidates); the two collection routes and lib/ssoClient.ts were
-  deleted under messmass#386.
+  login retired: POST /api/admin/{login,register} → 410 Gone. No route
+  calls the retired `{SSO_BASE_URL}/api/validate` any more: two collection routes and
+  lib/ssoClient.ts were deleted under messmass#386, the last two routes by 2026-12-30.
 - **messmass stakeholder login** (messmass#231, 0a0e9f49): a second flow on the
   SAME confidential client — `/api/auth/sso/stakeholder-login` →
   `/api/auth/sso/stakeholder-callback` (`getStakeholderOAuthCallbackRedirectUri`
@@ -480,7 +487,7 @@ Verified consumer-side only (SSO repo not in scope).
 - **SSO → messmass (privacy erasure)**: messmass serves
   `DELETE /api/integrations/privacy/erase-camera-photo` for SSO, behind
   `MESSMASS_PRIVACY_ERASURE_SECRET`; it tombstones one Camera photo's analysis and
-  rebuilds the event totals. The caller in the SSO repository was not read.
+  rebuilds the event totals. The caller is the coordinator described in E9.
 
 ### E6 · external tail
 - **Providers (try-on)**: Segmind IDM-VTON (api.segmind.com), fal/FASHN v1.6
@@ -581,6 +588,18 @@ and its commit log at `d19ec26`; its code was not read in this pass.
 - **Consent.** Source and garment CDN URLs are public, so every job carries
   per-job public-delivery consent; withdrawal blocks new work.
 
+### E9 · SSO → camera and messmass, fanmass → SSO (photo deletion on request)
+Verified messmass `62b7e3cb` · sso `7d490606` · fanmass `2a232cd` (2026-12-30; camera's two routes were not read).
+- SSO keeps the case and runs one step a minute (`lib/privacy/erasureCoordinator.mjs`): it asks
+  camera which photos belong to the person, has camera delete each one, then calls messmass
+  `DELETE /api/integrations/privacy/erase-camera-photo` (E5).
+- **fanmass pulls**, because it has no public address: `GET /api/internal/privacy/fanmass-intents`
+  and `POST /api/internal/privacy/fanmass-intents/{id}/receipt` on SSO, once a minute, with its own
+  client (scope `sso:privacy.write`). It gets a camera event id and photo id, never a name or e-mail.
+- The case finishes only when every app has confirmed. Contract: sso
+  `docs/PRIVACY_ERASURE_CASE_LEDGER.md`, fanmass `docs/CAMERA_ATLAS_QUEUE_CONTRACT.md`.
+- **Not switched on:** production has none of the settings yet (sso#201).
+
 ## Runtime topology
 - **Vercel**: messmass (www.messmass.com), camera (camera.messmass.com; its
   short links on go.messmass.com), savetheworld (savetheplanet.vercel.app), sso
@@ -590,10 +609,10 @@ and its commit log at `d19ec26`; its code was not read in this pass.
   SHA equalled `origin/main` for all four). messmass has since added a gate: a
   Vercel deployment check requires the CI job `Verify` before promotion
   (messmass#580, `.github/workflows/ci.yml:15-19`; the Vercel setting itself was
-  not checked). Crons via vercel.json (messmass: analytics-aggregation only; camera, re-read
-  2026-10-11: the weekly activity export, the daily picture check and the daily
-  follow-up e-mail, each of which answers 403 and does nothing until `CRON_SECRET`
-  is set on the Vercel project).
+  not checked). Crons via vercel.json (messmass: analytics-aggregation only; camera, read
+  2026-12-30: activity export, picture check, purge of captures without consent, purge of
+  originals, two privacy erasure steps, photo moderation pre-check and follow-up e-mails;
+  its `CRON_SECRET` setting was not checked).
 - **Local Mac (launchd)**: fanmass under a single `com.fanmass.supervisor`
   agent (scripts/install_supervisor_agent.sh → scripts/fanmass_supervisor.py)
   that forks web+worker — the old `com.fanmass.web`/`com.fanmass.worker` plists
@@ -642,8 +661,9 @@ State as of 2026-09-28; every item below is closed.
   + lib/ssoClient.ts deleted. Page-password-protected pages now issue a signed
   HttpOnly grant cookie and their data routes call requirePageAccess or gateScope
   (lib/pageAccess.ts:488, :399). The gate also admits the owner organization's
-  sessions and, until `PAGE_ACCESS_SESSION_BYPASS=enforce` is set (default `log`,
-  :366-367), any signed-in session, which it logs (2462e976, 2026-12-02).
+  sessions and, while `PAGE_ACCESS_SESSION_BYPASS` is not `enforce` (code default `log`,
+  :366-367), any signed-in session, which it logs (2462e976, 2026-12-02). Production is set to
+  `enforce` (checked 2026-12-30).
 - **messmass security wave 2026-09-16/17** (#388–#397, all CLOSED):
   admin-session cookie HS256-verified in middleware and permissions narrowed by
   role (#392/#391, 502b72f6); the server decides page protection (#393/#389,
