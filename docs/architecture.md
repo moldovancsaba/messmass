@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.20
+Version: 12.11.21
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -155,7 +155,7 @@ it drifts. Do not edit between the markers.
 | **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 96 | `app/**/page.tsx` |
-| **API routes** | 277 | `app/api/**/route.ts` |
+| **API routes** | 279 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -163,11 +163,11 @@ largest, and the ones to read first:
 | Module | Importers | Lines |
 |--------|-----------|-------|
 | `lib/config.ts` | 128 | 185 |
-| `lib/apiGuards.ts` | 115 | 433 |
+| `lib/apiGuards.ts` | 117 | 433 |
+| `lib/logger.ts` | 112 | 392 |
 | `lib/mongodb.ts` | 111 | 112 |
-| `lib/logger.ts` | 110 | 392 |
-| `lib/auth.ts` | 99 | 118 |
-| `lib/db.ts` | 72 | 17 |
+| `lib/auth.ts` | 100 | 118 |
+| `lib/db.ts` | 74 | 17 |
 | `lib/apiClient.ts` | 58 | 258 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
@@ -1136,7 +1136,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (277)
+### API routes (279)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1184,6 +1184,8 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/organizations` | GET, POST | `getAdminUser` |
 | `/api/admin/organizations/[id]` | GET, PUT, PATCH, DELETE | `getAdminUser` |
 | `/api/admin/organizations/[id]/members` | GET, PUT | `getAdminUser` |
+| `/api/admin/organizations/archived` | GET | `requireAdmin` |
+| `/api/admin/organizations/restore` | POST | `getAdminUser, requireAdmin` |
 | `/api/admin/partners` | GET | `requireSession` |
 | `/api/admin/project-partners` | GET, PUT | `getAdminUser, requireAdmin, requireSession` |
 | `/api/admin/project-partners/auto-suggest` | POST | `requireSession` |
@@ -3779,7 +3781,7 @@ The core collections, with the indexes `scripts/createMissingIndexes.ts` creates
 | `aggregation_jobs` | Background job tracking written by the analytics cron (`app/api/cron/analytics-aggregation/route.ts`); `aggregation_logs`, which `lib/analytics.types.ts` and the index script describe, is not opened by any app code | none created by the index script |
 | `system_settings` | System configuration (v6.26.0) | key |
 
-**Deleting is a move** (messmass#583): a deleted event or partner goes to `projects_deleted` / `partners_deleted` with an `archive` block (who by id, when, route, finished steps, earlier deletes), in one transaction with its removal (`lib/archive.ts`). The rows that hang on an event follow in repeatable steps (`lib/events/archiveEvent.ts`): `bitly_project_links_deleted`, `ai_analysis_summaries_deleted`, hidden photo results. The live collections hold no "deleted" flag, so no reader has to filter. Nothing empties the archive.
+**Deleting is a move** (messmass#583): a deleted event, partner or organization goes to `projects_deleted` / `partners_deleted` / `organizations_deleted` with an `archive` block (who by id, when, route, finished steps, earlier deletes), in one transaction with its removal (`lib/archive.ts`). The rows that hang on an event follow in repeatable steps (`lib/events/archiveEvent.ts`): `bitly_project_links_deleted`, `ai_analysis_summaries_deleted`, hidden photo results. The live collections hold no "deleted" flag, so no reader has to filter. Nothing empties the archive.
 
 **Other collections the code opens** (names from a scan of `.collection('<name>')` calls in `app/`, `lib/`, `components/` and `hooks/`; the second column is one file that opens it, usually the one that owns it):
 
@@ -4177,5 +4179,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.20*
+*Version: 12.11.21*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

@@ -4,6 +4,16 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.21] — 2026-12-30 — Deleted organizations can be restored
+
+No report number and no report link changes with this release (register 878).
+
+- **Deleting an organization** moves it, whole, to an archive (`organizations_deleted`), as events and partners do since v12.11.19. One with members still cannot be deleted. **Deleted organizations**, at the bottom of the Organizations page, lists them with a Restore button; who may delete may restore.
+- **Refused, with nothing changed:** restoring an organization whose address another one now uses, and restoring a partner while its organization is deleted (restore the organization first).
+- The page asks with the design system's dialog and stays in place while the list reloads.
+- The delete route no longer has the old V3 branch, which deleted for good from a collection that does not exist in production.
+- Organizations deleted before this release cannot be restored.
+
 ## [v12.11.20] — 2026-12-30 — Delete dialog keeps the keyboard focus
 
 - **Admin lists:** choosing an action from a row's "More" menu with the keyboard could leave the focus on the page behind the dialog that opens (seen on Delete event), so the dialog could not be answered by keyboard. The action now runs after the menu has closed (`components/admin/AdminActionRail.tsx`).

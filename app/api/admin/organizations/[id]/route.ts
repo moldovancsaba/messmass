@@ -4,12 +4,12 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
+import { archiveDoc } from '@/lib/archive';
 import { getAdminUser } from '@/lib/auth';
-import { getDb } from '@/lib/db';
+import { getClient, getDb } from '@/lib/db';
 import { hasMinimumRole } from '@/lib/permissions';
 import connectV3 from '@/lib/mongoose-v3';
 import V3Organization from '@/lib/models/v3/Organization';
-import V3Entity from '@/lib/models/v3/Entity';
 import { rehostLogo } from '@/lib/logoStorage';
 import {
   loadCentralizedClubRegistry,
@@ -17,7 +17,6 @@ import {
   syncClubAssetAcrossEntities,
   type CentralizedClubRegistry,
 } from '@/lib/clubLogoResolver';
-import { MASTER_ORG_ID } from '@/lib/middleware/v3/orgContext';
 
 export const runtime = 'nodejs';
 
@@ -321,42 +320,23 @@ export async function DELETE(
     }
 
     const db = await getDb();
-    const collection = db.collection<OrganizationRecord>('organizations');
-    const organization = await collection.findOne({ _id: new ObjectId(id) });
-
-    if (organization) {
-      const memberCount = await db.collection('partners').countDocuments({ organizationId: organization._id });
-      if (memberCount > 0) {
-        return NextResponse.json({
-          success: false,
-          error: 'Reassign or remove all members from this organization before deleting it',
-        }, { status: 400 });
-      }
-
-      await collection.deleteOne({ _id: organization._id });
-      return NextResponse.json({ success: true });
-    }
-
-    await connectV3();
-
-    if (id === MASTER_ORG_ID) {
-      return NextResponse.json({ success: false, error: 'The master organization cannot be deleted' }, { status: 400 });
-    }
-
-    const memberCount = await V3Entity.countDocuments({ organizationId: new ObjectId(id) });
-    if (memberCount > 0) {
+    const organizationId = new ObjectId(id);
+    if ((await db.collection('partners').countDocuments({ organizationId })) > 0) {
       return NextResponse.json({
         success: false,
         error: 'Reassign or remove all members from this organization before deleting it',
       }, { status: 400 });
     }
 
-    const deleted = await V3Organization.findByIdAndDelete(id);
-    if (!deleted) {
-      return NextResponse.json({ success: false, error: 'Organization not found' }, { status: 404 });
+    // Moves to `organizations_deleted`; POST /api/admin/organizations/restore brings it back (register 878)
+    const result = await archiveDoc(await getClient(), db, 'organizations', organizationId, { actorId: admin.id, route: 'DELETE /api/admin/organizations/[id]' });
+    if (result.outcome !== 'archived') {
+      return NextResponse.json({
+        success: false,
+        error: result.outcome === 'already_archived' ? 'This organization is already deleted' : 'Organization not found',
+      }, { status: 404 });
     }
-
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, archived: true, archiveId: id });
   } catch (error) {
     console.error('Failed to delete organization:', error);
     return NextResponse.json({ success: false, error: 'Failed to delete organization' }, { status: 500 });

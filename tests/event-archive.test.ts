@@ -120,10 +120,11 @@ let client: any;
 let db: any;
 const rebuild = jest.fn(async () => undefined);
 const recalculated = jest.fn();
+let mockRole = 'admin';
 const requireAdmin = jest.fn(async (): Promise<any> => null);
 
 jest.mock('@/lib/apiGuards', () => ({ ...jest.requireActual('@/lib/apiGuards'), requireAdmin: () => requireAdmin() }));
-jest.mock('@/lib/auth', () => ({ getAdminUser: async () => ({ id: 'user-1', role: 'admin' }) }));
+jest.mock('@/lib/auth', () => ({ getAdminUser: async () => ({ id: 'user-1', role: mockRole }) }));
 jest.mock('@/lib/config', () => ({ __esModule: true, default: { dbName: 'archive_test' } }));
 jest.mock('@/lib/mongodb', () => ({ __esModule: true, default: { then: (ok: any) => ok(client) } }));
 jest.mock('@/lib/db', () => ({ getClient: async () => client, getDb: async () => db }));
@@ -142,6 +143,9 @@ import { GET as archived } from '@/app/api/projects/archived/route';
 import { DELETE as deletePartner } from '@/app/api/partners/route';
 import { POST as restorePartner } from '@/app/api/partners/restore/route';
 import { GET as archivedPartners } from '@/app/api/partners/archived/route';
+import { DELETE as deleteOrganization } from '@/app/api/admin/organizations/[id]/route';
+import { POST as restoreOrganization } from '@/app/api/admin/organizations/restore/route';
+import { GET as archivedOrganizations } from '@/app/api/admin/organizations/archived/route';
 
 const EVENT = new ObjectId();
 const OTHER = new ObjectId();
@@ -167,6 +171,7 @@ afterAll(() => client.close());
 beforeEach(async () => {
   jest.clearAllMocks();
   jest.spyOn(console, 'log').mockImplementation(() => undefined); // the date calculator narrates every range
+  mockRole = 'admin';
   requireAdmin.mockResolvedValue(null);
   await db.dropDatabase();
   if (address) {
@@ -310,12 +315,65 @@ describe('deleting a partner', () => {
   });
 });
 
-describe('no route deletes an event or partner for good', () => {
-  it('has no deleteOne/deleteMany on projects or partners left in app/ and lib/', () => {
+describe('deleting an organization', () => {
+  const ORG = new ObjectId();
+  const organization = { _id: ORG, name: 'Federation', slug: 'federation', logoUrl: 'x', metadata: { orgType: 'federation', nested: { kept: 1 } } };
+  const removeOrganization = () => deleteOrganization(new NextRequest('http://localhost/x', { method: 'DELETE' }), { params: Promise.resolve({ id: String(ORG) }) });
+  beforeEach(async () => {
+    await db.collection('organizations').insertMany([organization]);
+  });
+
+  it('moves it to the archive and back unchanged', async () => {
+    expect((await removeOrganization()).status).toBe(200);
+    expect(await all('organizations')).toEqual([]);
+    expect((await (await archivedOrganizations()).json()).items).toMatchObject([{ archiveId: String(ORG), name: 'Federation' }]);
+    expect((await removeOrganization()).status).toBe(404);
+    expect((await post(restoreOrganization, String(ORG))).status).toBe(200);
+    expect(await all('organizations')).toEqual([organization]);
+    expect((await post(restoreOrganization, String(ORG))).status).toBe(404);
+    expect((await post(restoreOrganization, 'nope')).status).toBe(400);
+  });
+
+  it('is refused for an organization with members and for a user who is not an admin', async () => {
+    await db.collection('partners').updateOne({ _id: PARTNER }, { $set: { organizationId: ORG } });
+    expect((await removeOrganization()).status).toBe(400);
+    mockRole = 'user';
+    requireAdmin.mockResolvedValue(new Response(null, { status: 403 }));
+    expect((await removeOrganization()).status).toBe(403);
+    expect((await post(restoreOrganization, String(ORG))).status).toBe(403);
+    expect((await archivedOrganizations()).status).toBe(403);
+    expect(await all('organizations')).toEqual([organization]);
+    expect(await all('organizations_deleted')).toEqual([]);
+  });
+
+  it('is not restored over another organization with the same address', async () => {
+    await removeOrganization();
+    await db.collection('organizations').insertMany([{ name: 'New one', slug: 'federation' }]);
+    const response = await post(restoreOrganization, String(ORG));
+    expect(response.status).toBe(409);
+    expect((await all('organizations')).map((row: Doc) => row.name)).toEqual(['New one']);
+    expect((await (await archivedOrganizations()).json()).items).toHaveLength(1);
+  });
+
+  it('comes back before a deleted partner that belongs to it', async () => {
+    await db.collection('partners').updateOne({ _id: PARTNER }, { $set: { organizationId: ORG } });
+    await deletePartner(new NextRequest(`http://localhost/api/partners?partnerId=${PARTNER}`, { method: 'DELETE' }));
+    await removeOrganization();
+    const refused = await post(restorePartner, String(PARTNER));
+    expect(refused.status).toBe(409);
+    expect((await refused.json()).code).toBe('organization_deleted');
+    expect(await all('partners')).toEqual([]);
+    expect((await post(restoreOrganization, String(ORG))).status).toBe(200);
+    expect((await post(restorePartner, String(PARTNER))).status).toBe(200);
+  });
+});
+
+describe('no route deletes an event, partner or organization for good', () => {
+  it('has no permanent delete on projects, partners or organizations left in app/ and lib/', () => {
     const { execSync } = jest.requireActual('child_process');
     const files = execSync("git ls-files 'app/**/*.ts' 'lib/**/*.ts'", { encoding: 'utf8' }).trim().split('\n');
     const { readFileSync, existsSync } = jest.requireActual('fs');
-    const bad = files.filter((file: string) => existsSync(file) && /collection\((['"])(projects|partners)\1\)\s*\.(deleteOne|deleteMany|findOneAndDelete)\(/.test(readFileSync(file, 'utf8')));
+    const bad = files.filter((file: string) => existsSync(file) && /collection(<\w+>)?\((['"])(projects|partners|organizations)\2\)\s*\.(deleteOne|deleteMany|findOneAndDelete)\(|V3Organization\.\w*Delete/.test(readFileSync(file, 'utf8')));
     expect(bad).toEqual([]);
   });
 });

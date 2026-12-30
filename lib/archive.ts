@@ -4,7 +4,7 @@
 //      A separate collection, not a flag on the live record: over 100 readers of `projects` would each have to remember the flag.
 import { ObjectId, type Collection, type Db, type Document, type Filter, type MongoClient } from 'mongodb';
 
-export type ArchivableCollection = 'projects' | 'partners';
+export type ArchivableCollection = 'projects' | 'partners' | 'organizations';
 
 const TRANSACTION = { writeConcern: { w: 'majority' as const }, maxCommitTimeMS: 10_000 };
 
@@ -64,6 +64,10 @@ export async function restoreDoc(
       const entry = await deleted.findOne({ _id: id, ...NOT_RESTORED }, { session });
       if (!entry) return { outcome: 'not_found' };
       const { archive: _archive, ...doc } = entry;
+      // `organizations` has no unique index on its address, so the database does not refuse a second one by itself
+      if (name === 'organizations' && doc.slug && (await db.collection(name).findOne({ slug: doc.slug }, { session, projection: { _id: 1 } }))) {
+        return { outcome: 'conflict', field: 'slug' };
+      }
       await db.collection(name).insertOne(doc, { session });
       await deleted.updateOne(
         { _id: id },

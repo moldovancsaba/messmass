@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { requireAdmin } from '@/lib/apiGuards';
-import { restoreDoc } from '@/lib/archive';
+import { NOT_RESTORED, deletedCollection, restoreDoc } from '@/lib/archive';
 import { getAdminUser } from '@/lib/auth';
 import { getClient, getDb } from '@/lib/db';
 import { error as logError, info as logInfo } from '@/lib/logger';
@@ -16,7 +16,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: 'Invalid archive ID', code: 'invalid_archive_id' }, { status: 400 });
   }
   try {
-    const result = await restoreDoc(await getClient(), await getDb(), 'partners', new ObjectId(archiveId), { actorId: (await getAdminUser())?.id ?? 'unknown' });
+    const db = await getDb();
+    const id = new ObjectId(archiveId);
+    // Its organization can be deleted too, once this partner was gone: that one comes back first
+    const entry = await deletedCollection(db, 'partners').findOne({ _id: id, ...NOT_RESTORED });
+    if (entry?.organizationId && (await deletedCollection(db, 'organizations').findOne({ _id: new ObjectId(String(entry.organizationId)), ...NOT_RESTORED }))) {
+      return NextResponse.json(
+        { success: false, error: 'The organization of this partner is deleted. Restore the organization first.', code: 'organization_deleted' },
+        { status: 409 },
+      );
+    }
+    const result = await restoreDoc(await getClient(), db, 'partners', id, { actorId: (await getAdminUser())?.id ?? 'unknown' });
     if (result.outcome === 'not_found') {
       return NextResponse.json({ success: false, error: 'Deleted partner not found', code: 'archive_not_found' }, { status: 404 });
     }

@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (277 endpoints, including the unified Layout Studio and 1-click quick-create metric routes, the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (279 endpoints, including the unified Layout Studio and 1-click quick-create metric routes, the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 277 of 277 routes documented, enforced by
+Coverage: 279 of 279 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -69,7 +69,9 @@ Every request passes through, in order: rate limiting, CSRF protection, CORS. CS
 | /api/admin/local-users | GET, POST | getAdminUser | GET `?search&limit&offset`; POST `{email,name,role,…}` | `{success,users[]/user}` | inserts `users` |
 | /api/admin/login | POST, DELETE | none (public-by-design: auth lifecycle) | — | POST: **410 Gone** (SSO-only); DELETE: logout | DELETE clears session cookies + best-effort SSO token revocation (outbound SSO) |
 | /api/admin/organizations/[id]/members | GET, PUT | getAdminUser | PUT `{memberPartnerIds[]}` | `{success,members}` | updates `organizations`, `partners.updateMany`, V3Entity.updateMany |
-| /api/admin/organizations/[id] | GET, PUT, PATCH, DELETE | getAdminUser | PUT/PATCH `{name,metadata,…}` | `{success,organization}` | update/delete `organizations`; detaches `partners` on delete |
+| /api/admin/organizations/[id] | GET, PUT, PATCH, DELETE | getAdminUser | PUT/PATCH `{name,metadata,…}` | `{success,organization}` | updates `organizations`; DELETE moves it to `organizations_deleted` (400 while it has members) |
+| /api/admin/organizations/archived | GET | requireAdmin | none | `{success,items[]}` (newest 100 deleted organizations) | reads `organizations_deleted` |
+| /api/admin/organizations/restore | POST | requireAdmin | `{archiveId}` | `{success,restored,organizationId}`; 409 `slug_conflict` | moves the organization from `organizations_deleted` back to `organizations` |
 | /api/admin/organizations | GET, POST | getAdminUser | POST `{name,…}` | `{success,organizations[]/organization}` | inserts `organizations` |
 | /api/admin/partners | GET | requireSession | — | `{success,partners[]}` (name + reportTemplateId) | reads `partners` |
 | /api/admin/project-partners/auto-suggest | POST | requireSession | — | `{success,updated}` | matches partners to projects by hashtag, updates `projects` |
@@ -417,7 +419,7 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **240** |
+| Fully guarded (every method) | **242** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
 | **Total** | **264** |

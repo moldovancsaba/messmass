@@ -4,7 +4,7 @@ Last Updated: 2026-12-03T00:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.20
+**Version:** 12.11.21
 _messmass#350 — each entry derived by reading its handler. Auth and route coverage refreshed against the inventory and photo-result analytics refactor on 2026-10-20._
 
 Coverage-measured, per-endpoint reference for every route under `app/api/`. Each entry gives the auth layer, request/response shape, and side effects (DB writes + external calls). For the curated quick reference see [api-reference.md](api-reference.md).
@@ -73,7 +73,9 @@ Coverage-measured, per-endpoint reference for every route under `app/api/`. Each
 | POST | `/api/admin/login` | public-by-design | Deprecated local login stub — always returns 410 pointing callers to SSO. | none | 410 {error, ssoLoginUrl:'/api/auth/sso/login'} | read-only |
 | GET | `/api/admin/organizations/:id/members` | admin-session | List all partners with their current org and an isMember flag for this org (v2 or V3). | path :id | success, organization (_id,name,slug), partners[] (_id, name, currentOrganizationId, currentOrganizationName, isMember) | read-only (reads organizations + partners, or V3Organization + V3Entity) |
 | PUT | `/api/admin/organizations/:id/members` | admin-session | Set org membership: assign listed partners to this org, unassign the rest. | path :id; body: memberPartnerIds (string[]) | success | writes partners collection (updateMany $set/$unset organizationId) OR V3Entity (updateMany organizationId; deselected fall back to master org) |
-| DELETE | `/api/admin/organizations/:id` | admin-session | Delete an org only if it has no members; master org (69b322e0...) is protected. | path :id | success (or 400 if members remain / master org) | writes organizations (deleteOne) OR V3Organization (findByIdAndDelete); reads partners/V3Entity member counts |
+| GET | `/api/admin/organizations/archived` | admin-session | The newest 100 deleted organizations. | none | success, items[] | read-only |
+| POST | `/api/admin/organizations/restore` | admin-session | Restore a deleted organization. | body archiveId | success, restored, organizationId; 409 slug_conflict | moves the organization back to organizations |
+| DELETE | `/api/admin/organizations/:id` | admin-session | Delete an org only if it has no members; it can be restored. | path :id | success, archived, archiveId (400 if members remain, 404) | moves the organization to organizations_deleted |
 | GET | `/api/admin/organizations/:id` | admin-session | Fetch one organization by id, falling back to the V3 mongoose Organization model. | path :id | success, organization | read-only (reads organizations; V3Organization via mongoose) |
 | PATCH | `/api/admin/organizations/:id` | admin-session | Alias of PUT — updates org fields. | path :id; body: name?, slug?, status?, metadata? | success, organization | writes organizations collection OR V3Organization (via PUT) |
 | PUT | `/api/admin/organizations/:id` | admin-session | Update org name/slug/status/metadata (v2 organizations collection or V3 fallback). | path :id; body: name?, slug?, status?, metadata? | success, organization | writes organizations collection (updateOne) OR V3Organization (findByIdAndUpdate) |

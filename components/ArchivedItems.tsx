@@ -1,6 +1,6 @@
 'use client';
 
-// WHAT: The deleted events or partners, each with a Restore button, and the notice right after a delete (messmass#583, register 877).
+// WHAT: The deleted events, partners or organizations, each with a Restore button, and the notice right after a delete (messmass#583, register 877).
 // WHY: A delete moves the record to an archive; without a screen only a developer could bring it back. Shown under the list it was deleted from.
 
 import { useCallback, useEffect, useState } from 'react';
@@ -13,11 +13,12 @@ type Item = { archiveId: string; name: string; eventDate: string | null; archive
 const day = (value: string) => new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function ArchivedItems({ kind, justDeleted, onRestored }: {
-  kind: 'projects' | 'partners';
+  kind: 'projects' | 'partners' | 'organizations';
   justDeleted: JustDeleted | null;
   onRestored: () => void;
 }) {
-  const noun = kind === 'projects' ? 'event' : 'partner';
+  const noun = { projects: 'event', partners: 'partner', organizations: 'organization' }[kind];
+  const api = kind === 'organizations' ? '/api/admin/organizations' : `/api/${kind}`;
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -25,11 +26,11 @@ export default function ArchivedItems({ kind, justDeleted, onRestored }: {
 
   const load = useCallback(async () => {
     try {
-      setItems((await apiGet<{ items: Item[] }>(`/api/${kind}/archived`)).items);
+      setItems((await apiGet<{ items: Item[] }>(`${api}/archived`)).items);
     } catch (error) {
       setMessage({ ok: false, text: error instanceof Error ? error.message : 'The deleted list could not be loaded.' });
     }
-  }, [kind]);
+  }, [api]);
 
   useEffect(() => {
     if (open) void load();
@@ -93,7 +94,7 @@ export default function ArchivedItems({ kind, justDeleted, onRestored }: {
                 className="btn btn-small btn-primary"
                 aria-label={`Restore ${item.name}`}
                 disabled={busy !== null}
-                onClick={() => void run(item.archiveId, `/api/${kind}/restore`, `"${item.name}" is restored.`, `"${item.name}" is restored, but not everything that belongs to it came back yet.`)}
+                onClick={() => void run(item.archiveId, `${api}/restore`, `"${item.name}" is restored.`, `"${item.name}" is restored, but not everything that belongs to it came back yet.`)}
               >
                 {busy === item.archiveId ? 'Restoring…' : 'Restore'}
               </button>

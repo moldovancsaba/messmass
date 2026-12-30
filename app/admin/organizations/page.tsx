@@ -10,6 +10,8 @@ import UnifiedAdminPage from '@/components/UnifiedAdminPage';
 import ColoredCard from '@/components/ColoredCard';
 import EntityFormModal from '@/components/admin/EntityFormModal';
 import { apiDelete, apiPost } from '@/lib/apiClient';
+import { useGdsConfirm } from '@sovereignsquad/gds-core/client';
+import ArchivedItems, { type JustDeleted } from '@/components/ArchivedItems';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { organizationsAdapter, organizationsEntityConfig } from '@/lib/adapters';
 import { withAdminEntityActions } from '@/lib/adminEntitySystem';
@@ -33,6 +35,8 @@ type Organization = {
 export default function OrganizationsAdminPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAdminAuth();
+  const { confirm } = useGdsConfirm();
+  const [justDeleted, setJustDeleted] = useState<JustDeleted | null>(null);
 
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +47,7 @@ export default function OrganizationsAdminPage() {
   const [createForm, setCreateForm] = useState({ name: '', logoUrl: '' });
 
   const loadOrganizations = useCallback(async () => {
-    setLoading(true);
+    // Only the first load shows the loader: a reload after a delete or restore keeps the page and its message
     setError(null);
     try {
       const res = await fetch('/api/admin/organizations', { cache: 'no-store' });
@@ -60,17 +64,22 @@ export default function OrganizationsAdminPage() {
   }, []);
 
   const deleteOrganization = useCallback(async (org: Organization) => {
-    if (!confirm(`Delete organization "${org.name}"?`)) return;
+    const ok = await confirm({
+      title: 'Delete organization',
+      targetName: org.name,
+      message: 'The organization leaves every list and its report stops opening. An organization that still has members cannot be deleted.',
+      consequence: 'Nothing is lost: you can restore it under Deleted organizations at the bottom of this page.',
+      danger: true,
+    });
+    if (!ok) return;
     try {
-      const data = await apiDelete(`/api/admin/organizations/${org._id}`);
-      if (data.success === false) {
-        throw new Error(data.error || 'Failed to delete organization');
-      }
+      await apiDelete(`/api/admin/organizations/${org._id}`);
+      setJustDeleted({ id: org._id, name: org.name, partial: false });
       await loadOrganizations();
     } catch (e) {
       alert(e instanceof Error ? e.message : 'Failed to delete organization');
     }
-  }, [loadOrganizations]);
+  }, [confirm, loadOrganizations]);
 
   const createOrganization = useCallback(async () => {
     const name = createForm.name.trim();
@@ -174,6 +183,10 @@ export default function OrganizationsAdminPage() {
         <ColoredCard accentColor="var(--mm-error)" hoverable={false} className="mb-4">
           <div className="text-sm">{error}</div>
         </ColoredCard>
+      )}
+
+      {canCreateOrganization && (
+        <ArchivedItems kind="organizations" justDeleted={justDeleted} onRestored={() => void loadOrganizations()} />
       )}
 
       {createOrganizationSchema && (

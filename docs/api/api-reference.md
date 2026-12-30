@@ -4,7 +4,7 @@ Last Updated: 2026-09-28T12:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.20
+**Version:** 12.11.21
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 
@@ -105,7 +105,9 @@ Delete an event. It moves to `projects_deleted` and can be restored (messmass#58
 ### POST /api/projects/restore, POST /api/projects/archive-cascade, GET /api/projects/archived
 Admin only. `restore` takes `{ archiveId }`: 200 or 207 as above, 404 `archive_not_found`, 409 `slug_conflict` with `field`. `archive-cascade` takes `{ archiveId }` and runs only the steps a delete or restore left open. `archived` lists the newest 100 deleted events (`archiveId`, `name`, `eventDate`, `archivedAt`).
 
-Partners: `DELETE /api/partners`, `POST /api/partners/restore` and `GET /api/partners/archived` work the same way on `partners_deleted`, without follow-up steps.
+Partners: `DELETE /api/partners`, `POST /api/partners/restore` and `GET /api/partners/archived` work the same way on `partners_deleted`, without follow-up steps; a partner whose organization is deleted answers 409 `organization_deleted`.
+
+Organizations: `DELETE /api/admin/organizations/[id]`, `POST /api/admin/organizations/restore` and `GET /api/admin/organizations/archived` work the same way on `organizations_deleted`.
 
 **See**: [USER_GUIDE (archived)](../archive/_archive/deprecated-guides-2025/archive-legacy-guides-pack.md#legacy-user_guide) for usage examples
 

@@ -170,7 +170,7 @@ export const organizationsEntityConfig: AdminEntityConfig<OrganizationDTO> = {
       execution: {
         kind: 'mutation',
         mutationKey: 'delete-organization',
-        confirmMessage: (org) => `Delete organization "${org.name}"?`,
+        // The page asks first, with the design system's dialog
       },
     },
   ],
