@@ -99,6 +99,16 @@ On `/admin/events/[id]/edit`, scroll past **Save Changes** to **Photos for Fanma
 
 ---
 
+## Use Case 7: Delete or Restore an Event
+
+1. On `/admin/events`, open **More** → **Delete** on the event and confirm. The event leaves every list and its report and editor stop opening.
+2. To bring it back, open **Deleted events** at the bottom of the page and click **Restore**. The event returns with its figures, links, photo results and passwords.
+3. If a message says the cleanup is not finished, click **Retry cleanup**.
+
+Partners work the same way on `/admin/partners` under **Deleted partners**. A partner that events still use cannot be deleted.
+
+---
+
 ## Related
 
 - [Collecting event data (`/edit/[slug]`)](guides-tutorial-collecting-data.md)

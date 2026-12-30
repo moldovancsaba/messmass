@@ -1,4 +1,5 @@
 import { type Db } from 'mongodb';
+import { NOT_RESTORED, deletedCollection } from '@/lib/archive';
 import { getDb } from '@/lib/fanmassIntegration';
 import { proveCameraEventLink } from '@/lib/cameraEventLink';
 
@@ -24,10 +25,13 @@ export async function resolveMessmassEventForCameraPhotoErasure(
   }
 
   const db = await (dependencies.getDb || getDb)();
-  const matches = await db.collection('projects')
-    .find({ 'externalRefs.camera.eventId': cameraEventId }, { projection: { _id: 1, externalRefs: 1, partnerId: 1, partner1Id: 1, partner2Id: 1 } })
-    .limit(2)
-    .toArray();
+  const options = { projection: { _id: 1, externalRefs: 1, partnerId: 1, partner1Id: 1, partner2Id: 1 } };
+  let matches = await db.collection('projects').find({ 'externalRefs.camera.eventId': cameraEventId }, options).limit(2).toArray();
+  // A deleted event can be restored with its photo results, so its photos must stay erasable (messmass#583)
+  if (matches.length === 0) {
+    matches = await deletedCollection(db, 'projects')
+      .find({ 'externalRefs.camera.eventId': cameraEventId, ...NOT_RESTORED }, options).limit(2).toArray();
+  }
   if (matches.length === 0) fail(404, 'CAMERA_EVENT_LINK_NOT_FOUND', 'No Messmass event is linked to this Camera event.');
   if (matches.length !== 1) fail(409, 'CAMERA_EVENT_LINK_AMBIGUOUS', 'The Camera event is linked to multiple Messmass events.');
 

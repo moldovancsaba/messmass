@@ -23,6 +23,7 @@
 
 import { ObjectId } from 'mongodb';
 import { getDb } from './db';
+import { moveRows } from './archive';
 import { calculateDateRanges } from './bitly-date-calculator';
 import { info as logInfo } from './logger';
 import {
@@ -89,7 +90,8 @@ export async function recalculateLinkRanges(
   );
 
   if (orphaned.length > 0) {
-    await junctionCollection.deleteMany({
+    // Moved, not deleted: the event may be a deleted one that gets restored (messmass#583)
+    await moveRows(db, 'bitly_project_links', 'bitly_project_links_deleted', {
       _id: { $in: orphaned.map((assoc) => assoc._id!) },
     });
     logInfo('Removed orphaned bitly associations', {
@@ -218,7 +220,7 @@ export async function recalculateProjectLinks(
  * 
  * WHAT:
  * 1. Find all bitlinks that were associated with deleted project
- * 2. Delete junction table entries for deleted project
+ * 2. Move its junction table entries to bitly_project_links_deleted (restoring the event moves them back)
  * 3. Recalculate remaining associations for affected bitlinks
  * 
  * @param projectId - ObjectId of the deleted projects document
@@ -230,10 +232,12 @@ export async function handleProjectDeletion(
   const db = await getDb();
   const junctionCollection = db.collection<BitlyProjectLink>('bitly_project_links');
 
-  // Step 1: Find bitlinks associated with deleted project
-  const deletedAssociations = await junctionCollection
-    .find({ projectId })
-    .toArray();
+  // Step 1: Find bitlinks associated with deleted project. Rows already moved count too, so a second run after a failure
+  // between the move and the recalculation still recalculates.
+  const deletedAssociations = [
+    ...await junctionCollection.find({ projectId }).toArray(),
+    ...await db.collection<BitlyProjectLink>('bitly_project_links_deleted').find({ projectId }).toArray(),
+  ];
 
   if (deletedAssociations.length === 0) {
     return 0;
@@ -243,9 +247,8 @@ export async function handleProjectDeletion(
     new Set(deletedAssociations.map((assoc) => assoc.bitlyLinkId.toString()))
   ).map((id) => new ObjectId(id));
 
-  // Step 2: Delete junction table entries for deleted project
-  // WHY: Clean up orphaned associations
-  await junctionCollection.deleteMany({ projectId });
+  // Step 2: Take the junction table entries of the deleted project out of the live table
+  await moveRows(db, 'bitly_project_links', 'bitly_project_links_deleted', { projectId });
 
   // Step 3: Recalculate remaining associations for affected bitlinks
   // WHY: Date ranges need redistribution after event removal

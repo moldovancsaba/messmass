@@ -1,8 +1,8 @@
 # messmass API Reference
 
-Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (272 endpoints, including the unified Layout Studio and 1-click quick-create metric routes, the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
+Generated for the fleet audit (messmass#350); measured against `docs/_audit/endpoints.json` (277 endpoints, including the unified Layout Studio and 1-click quick-create metric routes, the KYC groupings config and event enrichment preview/apply routes, the AI-to-Classic copy preview/apply/undo routes, the live Fanmass worker-status heartbeat route, live Reports Hub directory, unified admin search, admin competitions CRUD directory/detail, event Camera workspace provisioning/sync, the competition/edition report route, the flagged-photos list, the photo-zip uploads for Fanmass, the Fanmass drive photos placed in events or in the library, the unified hashtag report, centralized club logos, brand assets management, public downloadable resources, club clusters, evidence candidates, release notes, single-entity partner/organization workspace routes, and interactive report routes). Existing Auth adjudication was re-verified against the handlers @ 7aa072cf (2026-09-28); the new Camera style-context read uses `assertCameraSecret`.
 
-Coverage: 272 of 272 routes documented, enforced by
+Coverage: 277 of 277 routes documented, enforced by
 `tests/api-reference-covers-every-route.test.ts` — five routes were missing when
 that claim was last made by hand.
 
@@ -261,13 +261,18 @@ All routes use `requireFanmassIntegrationAuth` (Bearer/`x-api-key` shared token)
 | /api/partners/link-football-data | POST | getAdminUser | `{partnerId,teamId,…}` | `{success}` | updates `partners` |
 | /api/partners/report/[slug] | GET | partner report page password over every alias (canonical slug, `_id`, legacy slug) and the variant id; 401 `PAGE_PASSWORD_REQUIRED` (no-store) before any project is read (security-embargo#7); open when no password is set | `?variant` | partner report data | reads `projects` |
 | /api/partners | GET, POST, PUT, DELETE | GET/POST/DELETE requireAdmin; PUT requirePartnerWriteAccess (admin/superadmin session: every field; current 'partner-edit' grant for that partner, from its password only, or a signed-in account below admin: `PARTNER_EDITOR_WRITABLE_FIELDS` only, others ignored), 401 `EDIT_ACCESS_REQUIRED`. `maxDuration` 20 s | GET `?limit&offset&sort&search`; POST/PUT bodies (PUT: `stats` or field-level `statsChanges`/`statsRemoved`; optional `tabId`+`clientSeq` late-write guard); DELETE `?partnerId` | `{success,partners[]}`; PUT `{success,stale:true}` when a newer save from the same tab is stored | insert/update/delete `partners` (PUT field-level: named `stats.<key>` paths; `editorSeq.<tabId>`) |
+| /api/partners/archived | GET | requireAdmin | none | `{success,items[]}` (newest 100 deleted partners) | reads `partners_deleted` |
+| /api/partners/restore | POST | requireAdmin | `{archiveId}` | `{success,restored,partnerId}`; 409 `slug_conflict` | moves the partner from `partners_deleted` back to `partners` |
 | /api/partners/upload-logo | POST | requireSession | `{badgeUrl,partnerName}` | `{success,logoUrl}` | outbound ImgBB upload |
 
 ## /api/projects (4 routes)
 
 | Path | Methods | Auth | Request | Response | Side effects |
 |---|---|---|---|---|---|
-| /api/projects/[id] | GET, PUT, DELETE | requireAdmin (all methods; messmass#386) | PUT full update body | `{success,project}` | update/delete `projects` |
+| /api/projects/[id] | GET, PUT, DELETE | requireAdmin (all methods; messmass#386) | PUT full update body | `{success,project}` | update `projects`; DELETE moves the event to `projects_deleted` |
+| /api/projects/archived | GET | requireAdmin | none | `{success,items[]}` (newest 100 deleted events) | reads `projects_deleted` |
+| /api/projects/restore | POST | requireAdmin | `{archiveId}` | `{success,restored,projectId,cascade[]}`; 207 when a step failed; 409 `slug_conflict` | moves the event from `projects_deleted` back to `projects`, with its link rows, counts, photo results and summary |
+| /api/projects/archive-cascade | POST | requireAdmin | `{archiveId}` | `{success,archiveId,cascade[]}` | runs only the steps a delete or restore left open |
 | /api/projects/[id]/ai-copy-preview | GET | requireProjectWriteAccess (admin session or current `edit:<editSlug>` grant) | path `id` (24-hex project id) | `{success,available,summaryMeta,conflicts,readyToFill,unchanged,lastAiCopy}` | read-only dry-run diff comparing combined AI summary against classic `projects.stats` |
 | /api/projects/[id]/ai-copy-apply | POST | requireProjectWriteAccess (admin session or current `edit:<editSlug>` grant) | `{selections:[{targetVar,value,expectedCurrent}],aiSnapshotAt?}` | `{success,appliedCount,changes,lastAiCopy}` (409 `STALE_DATA` on concurrent drift) | field-scoped `$set` on approved mapped `stats.<targetVar>` + `aiCopyAttribution` + `lastAiCopy` |
 | /api/projects/[id]/ai-copy-undo | POST | requireProjectWriteAccess (admin session or current `edit:<editSlug>` grant) | path `id` | `{success,restoredCount,restored,skipped}` | restores unmodified `lastAiCopy` fields via field-scoped `$set` and clears `lastAiCopy` |
@@ -412,7 +417,7 @@ CSRF is never counted as a guard: any anonymous caller can fetch the token from
 
 | | routes |
 |---|---:|
-| Fully guarded (every method) | **235** |
+| Fully guarded (every method) | **240** |
 | Open write method, public by design | **5** |
 | Open GET only, writes guarded or absent | **32** |
 | **Total** | **264** |

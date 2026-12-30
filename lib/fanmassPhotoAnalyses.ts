@@ -20,6 +20,7 @@ import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHas
 import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
 import { info as logInfo } from './logger';
+import { NOT_RESTORED, deletedCollection } from './archive';
 import { ageGroupsFromAges } from './peopleBreakdown';
 import { eraseCameraEvidence } from './fanmassEvidence';
 import { readCameraProof } from './hashtagReport/cameraProof';
@@ -262,12 +263,13 @@ async function requireExactCameraEventLink(
   messmassEventId: string,
   cameraEventId: string,
   cameraPartnerId: string,
+  options: { orDeleted?: boolean } = {},
 ): Promise<string[]> {
   if (!ObjectId.isValid(messmassEventId)) invalid(422, 'INVALID_EVENT_ID', 'Invalid Messmass event id.');
-  const event = await db.collection('projects').findOne(
-    { _id: new ObjectId(messmassEventId) },
-    { projection: { externalRefs: 1, partnerId: 1, partner1Id: 1, partner2Id: 1, hashtags: 1, categorizedHashtags: 1 } },
-  );
+  const _id = new ObjectId(messmassEventId);
+  const projection = { externalRefs: 1, partnerId: 1, partner1Id: 1, partner2Id: 1, hashtags: 1, categorizedHashtags: 1 };
+  const event = await db.collection('projects').findOne({ _id }, { projection })
+    ?? (options.orDeleted ? await deletedCollection(db as never, 'projects').findOne({ _id, ...NOT_RESTORED }, { projection }) : null);
   if (!event) invalid(404, 'EVENT_NOT_FOUND', 'Messmass event was not found.');
 
   const externalRefs = record(event.externalRefs) || {};
@@ -941,7 +943,8 @@ export async function tombstoneFanmassPhotoAnalysisForErasure(input: {
   }
 
   const db = await (dependencies.getDb || getDb)();
-  await requireExactCameraEventLink(db, messmassEventId, cameraEventId, cameraPartnerId);
+  // A deleted event keeps its photo results for a restore, so an erasure must reach it as well (messmass#583)
+  await requireExactCameraEventLink(db, messmassEventId, cameraEventId, cameraPartnerId, { orDeleted: true });
   const collection = db.collection<PhotoAnalysisRecord>('fanmass_camera_photo_analyses');
   await collection.createIndex({ eventId: 1, tombstone: 1, status: 1 }, { name: 'fanmass_camera_photo_report_read' });
   await collection.createIndex({ hashtags: 1 }, { name: 'fanmass_camera_photo_by_hashtag' });
@@ -976,7 +979,7 @@ export async function tombstoneFanmassPhotoAnalysisForErasure(input: {
     },
     { upsert: true },
   );
-  await (dependencies.rebuildSummary || rebuildFanmassPhotoEventSummary)(messmassEventId);
+  await (dependencies.rebuildSummary || rebuildFanmassPhotoEventSummary)(messmassEventId, { allowMissingProject: true });
   return { status: 'deleted', receivedAt };
 }
 

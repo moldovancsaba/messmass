@@ -4,6 +4,7 @@ import { MongoClient, ObjectId } from 'mongodb'
 import clientPromise from '@/lib/mongodb'
 import config from '@/lib/config'
 import { requireAdmin } from '@/lib/apiGuards';
+import { deleteEventResponse } from '@/lib/events/archiveEvent';
 import { buildProjectUpdate } from '@/lib/projectUpdate';
 import { error as logError, info as logInfo } from '@/lib/logger'
 
@@ -172,49 +173,14 @@ export async function PUT(
   }
 }
 
+// The event moves to `projects_deleted` and can be restored: the same path as DELETE /api/projects (messmass#583)
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   context: RouteParams
 ) {
   // SECURITY (messmass#386): require an authenticated admin session.
   const __denied = await requireAdmin();
   if (__denied) return __denied;
 
-  const client = await clientPromise
-
-  try {
-    const { id } = await context.params
-    logInfo('Deleting project', { context: 'projects/[id]', projectId: id })
-    
-    const db = client.db(config.dbName)
-    const collection = db.collection('projects')
-    
-    const result = await collection.deleteOne({ _id: new ObjectId(id) })
-    
-    if (result.deletedCount === 0) {
-      return NextResponse.json(
-        { success: false, error: 'Project not found' },
-        { status: 404 }
-      )
-    }
-    
-    logInfo('Project deleted successfully', { context: 'projects/[id]', projectId: id })
-    
-    return NextResponse.json({
-      success: true,
-      message: 'Project deleted successfully'
-    })
-  } catch (error) {
-    logError('Error deleting project', { context: 'projects/[id]' }, error instanceof Error ? error : new Error(String(error)))
-    return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Failed to delete project',
-        details: error instanceof Error ? error.message : 'Unknown error'
-      },
-      { status: 500 }
-    )
-  } finally {
-    // Shared client managed by lib/mongodb; no manual close.
-  }
+  return deleteEventResponse((await context.params).id, 'DELETE /api/projects/[id]');
 }

@@ -8,6 +8,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
+import { NOT_RESTORED, deletedCollection } from '@/lib/archive';
 import { assertCameraSecret } from '@/lib/cameraClient';
 import { applyPhotoStats, parsePhotoStats, registerPhotoStatVariables } from '@/lib/cameraPhotoStats';
 import { getDb } from '@/lib/db';
@@ -44,6 +45,10 @@ export async function POST(
   try {
     const found = await applyPhotoStats(db.collection('projects'), new ObjectId(messmassEventId), parsed.value, now);
     if (!found) {
+      // A deleted event is gone until someone restores it; an unknown one was never here (messmass#583)
+      const deleted = await deletedCollection(db, 'projects')
+        .findOne({ _id: new ObjectId(messmassEventId), ...NOT_RESTORED }, { projection: { _id: 1 } });
+      if (deleted) return NextResponse.json({ success: false, error: 'event_deleted' }, { status: 410 });
       return NextResponse.json({ success: false, error: 'event_not_found' }, { status: 404 });
     }
   } catch (error) {

@@ -27,6 +27,8 @@ import { withAdminEntityActions } from '@/lib/adminEntitySystem';
 import BitlyLinksEditor from '@/components/BitlyLinksEditor';
 import DriveFoldersEditor from '@/components/DriveFoldersEditor';
 import PhotoUploadsEditor from '@/components/PhotoUploadsEditor';
+import { useGdsConfirm } from '@sovereignsquad/gds-core/client';
+import ArchivedItems, { type JustDeleted } from '@/components/ArchivedItems';
 import ColoredCard from '@/components/ColoredCard';
 import { resolveCompetitionFromProject } from '@/lib/sportCompetitions';
 
@@ -44,6 +46,8 @@ export default function ProjectsPageUnified() {
   const { user, loading: authLoading } = useAdminAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { confirm } = useGdsConfirm();
+  const [justDeleted, setJustDeleted] = useState<JustDeleted | null>(null);
   
   // Data state
   const [projects, setProjects] = useState<ProjectDTO[]>([]);
@@ -655,18 +659,23 @@ export default function ProjectsPageUnified() {
   }, []);
 
   const deleteProject = useCallback(async (project: ProjectDTO) => {
+    const ok = await confirm({
+      title: 'Delete event',
+      targetName: project.eventName,
+      message: 'The event leaves every list and its report and editor stop opening.',
+      consequence: 'Nothing is lost: you can restore it under Deleted events at the bottom of this page.',
+      danger: true,
+    });
+    if (!ok) return;
     try {
-      const result = await apiDelete<{ success: boolean; error?: string }>(`/api/projects?projectId=${project._id}`);
-      if (result.success) {
-        setProjects((prev) => prev.filter((currentProject) => currentProject._id !== project._id));
-        return;
-      }
-
-      alert(result.error || 'Failed to delete project');
+      const result = await apiDelete<{ cascade?: { ok: boolean }[] }>(`/api/projects?projectId=${project._id}`);
+      setProjects((prev) => prev.filter((currentProject) => currentProject._id !== project._id));
+      setTotalMatched((count) => Math.max(0, count - 1));
+      setJustDeleted({ id: project._id, name: project.eventName, partial: Boolean(result.cascade?.some((step) => !step.ok)) });
     } catch (error) {
       alert(error instanceof Error ? error.message : 'Delete failed');
     }
-  }, []);
+  }, [confirm]);
   
   // Share handlers
   const handleShareOpen = useCallback((pageId: string, pageType: 'event-report' | 'edit' | 'filter') => {
@@ -914,6 +923,10 @@ export default function ProjectsPageUnified() {
         </div>
       )}
       
+      {user && (user.role === 'admin' || user.role === 'superadmin') && (
+        <ArchivedItems kind="projects" justDeleted={justDeleted} onRestored={() => void loadProjects()} />
+      )}
+
       {/* Create Event Modal (single scrollable screen — no hidden multi-step wizard) */}
       <FormModal
         isOpen={showNewProjectForm}

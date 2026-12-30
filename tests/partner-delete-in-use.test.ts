@@ -1,5 +1,5 @@
 // tests/partner-delete-in-use.test.ts
-// WHAT: DELETE /api/partners refuses while events use the partner, and deletes only an unused one.
+// WHAT: DELETE /api/partners refuses while events use the partner. Deleting an unused one (it moves to the archive) is in tests/event-archive.test.ts.
 // WHY: Owner answer 785 (and "never delete without consent"): deleting a club that events use left them without a team, a logo and a style.
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
@@ -48,12 +48,5 @@ describe('DELETE /api/partners', () => {
   it('says "1 event" for one', async () => {
     setup(1);
     expect((await (await callDelete()).json()).error).toContain('1 event.');
-  });
-
-  it('deletes a partner no event uses', async () => {
-    const { deleteOne } = setup(0);
-    const res = await callDelete();
-    expect(res.status).toBe(200);
-    expect(deleteOne).toHaveBeenCalledTimes(1);
   });
 });

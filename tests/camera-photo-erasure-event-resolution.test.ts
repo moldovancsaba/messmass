@@ -4,17 +4,19 @@ import { resolveMessmassEventForCameraPhotoErasure } from '@/lib/privacy/cameraP
 const eventId = '507f1f77bcf86cd799439011';
 const partnerId = new ObjectId('507f1f77bcf86cd799439012');
 
-function fakeDb(projects: Record<string, unknown>[], matchingPartners = 1) {
+function fakeDb(projects: Record<string, unknown>[], matchingPartners = 1, deletedProjects: Record<string, unknown>[] = []) {
   const projectCursor = {
     limit: jest.fn().mockReturnThis(),
     toArray: jest.fn().mockResolvedValue(projects),
   };
   const projectsCollection = { find: jest.fn().mockReturnValue(projectCursor) };
+  const deletedCollection = { find: jest.fn(() => ({ limit: () => ({ toArray: async () => deletedProjects }) })) };
   const partnersCollection = { countDocuments: jest.fn().mockResolvedValue(matchingPartners) };
   return {
-    db: { collection: jest.fn((name: string) => name === 'projects' ? projectsCollection : partnersCollection) },
+    db: { collection: jest.fn((name: string) => name === 'projects' ? projectsCollection : name === 'projects_deleted' ? deletedCollection : partnersCollection) },
     projectCursor,
     projectsCollection,
+    deletedCollection,
     partnersCollection,
   };
 }
@@ -41,6 +43,15 @@ describe('Camera photo erasure event resolution', () => {
     await expect(resolveMessmassEventForCameraPhotoErasure({ cameraPartnerId: 'p', cameraEventId: 'e' }, {
       getDb: jest.fn().mockResolvedValue(fake.db) as never,
     })).rejects.toMatchObject({ status: 404, code: 'CAMERA_EVENT_LINK_NOT_FOUND' });
+  });
+
+  it('still finds a deleted event, so its photos can be erased before anyone restores it', async () => {
+    const fake = fakeDb([], 0, [{ _id: new ObjectId(eventId), externalRefs: { camera: { eventId: 'e' } } }]);
+    await expect(resolveMessmassEventForCameraPhotoErasure({ cameraPartnerId: 'p', cameraEventId: 'e' }, {
+      getDb: jest.fn().mockResolvedValue(fake.db) as never,
+    })).resolves.toBe(eventId);
+    expect(fake.deletedCollection.find).toHaveBeenCalledWith(
+      { 'externalRefs.camera.eventId': 'e', 'archive.restoredAt': { $exists: false } }, expect.anything());
   });
 
   it('fails closed when duplicate Messmass event links exist', async () => {

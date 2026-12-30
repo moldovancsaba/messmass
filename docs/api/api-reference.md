@@ -4,7 +4,7 @@ Last Updated: 2026-09-28T12:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.18
+**Version:** 12.11.19
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 
@@ -96,9 +96,16 @@ Update existing project. This is the event editor's save.
 **Checks**: malformed hashtag lists (not a list of non-empty texts; a category that is not a list) are refused with 400 before anything is written. With `tabId` + `clientSeq`, a save older than one already stored from the same tab, or the same save arriving twice, stores nothing and answers `{ success: true, stale: true }`. Full rules: [api-reference-complete.md](api-reference-complete.md).
 
 ### DELETE /api/projects
-Delete project.
+Delete an event. It moves to `projects_deleted` and can be restored (messmass#583); `DELETE /api/projects/[id]` does the same.
 
 **Query**: `projectId`
+
+**Answers**: 200 `{ success, archived: true, archiveId, cascade: [{ step, ok, affected, error? }] }`; 207 with the same body when a follow-up step (`links`, `hashtags`, `photos`, `summary`) failed; 400; 404 with code `project_not_found` or `already_archived`; 500 without details.
+
+### POST /api/projects/restore, POST /api/projects/archive-cascade, GET /api/projects/archived
+Admin only. `restore` takes `{ archiveId }`: 200 or 207 as above, 404 `archive_not_found`, 409 `slug_conflict` with `field`. `archive-cascade` takes `{ archiveId }` and runs only the steps a delete or restore left open. `archived` lists the newest 100 deleted events (`archiveId`, `name`, `eventDate`, `archivedAt`).
+
+Partners: `DELETE /api/partners`, `POST /api/partners/restore` and `GET /api/partners/archived` work the same way on `partners_deleted`, without follow-up steps.
 
 **See**: [USER_GUIDE (archived)](../archive/_archive/deprecated-guides-2025/archive-legacy-guides-pack.md#legacy-user_guide) for usage examples
 

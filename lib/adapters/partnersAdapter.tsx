@@ -166,7 +166,7 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
       execution: {
         kind: 'mutation',
         mutationKey: 'delete-partner',
-        confirmMessage: (partner) => `Delete partner "${partner.name}"? This action cannot be undone.`,
+        // The page asks first, with the design system's dialog
       },
     },
   ],

@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server';
 import { ObjectId } from 'mongodb';
 
 const known = new ObjectId();
+const deletedEvent = new ObjectId();
 const projectWrites: Array<{ filter: Record<string, unknown>; update: Record<string, any> }> = [];
 const catalogWrites: any[][] = [];
 const behavior = { projectsFail: false, catalogFail: false };
@@ -35,6 +36,8 @@ jest.mock('@/lib/db', () => ({
               return { matchedCount: String(filter._id) === String(known) ? 1 : 0 };
             },
           }
+        : name === 'projects_deleted'
+        ? { findOne: async (filter: Record<string, unknown>) => (String(filter._id) === String(deletedEvent) ? { _id: deletedEvent } : null) }
         : {
             bulkWrite: async (operations: any[]) => {
               if (behavior.catalogFail) throw new Error('catalog down');
@@ -109,6 +112,13 @@ test('a bad body is 400 with the reason in detail, and nothing is written', asyn
   expect(notJson.status).toBe(400);
   expect((await notJson.json()).error).toBe('invalid_photo_stats');
   expect(projectWrites).toHaveLength(0);
+  expect(catalogWrites).toHaveLength(0);
+});
+
+test('a deleted event is 410, so camera can tell it from an event that never existed', async () => {
+  const res = await call(String(deletedEvent), body);
+  expect(res.status).toBe(410);
+  expect((await res.json()).error).toBe('event_deleted');
   expect(catalogWrites).toHaveLength(0);
 });
 

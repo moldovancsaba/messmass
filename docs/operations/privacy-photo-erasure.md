@@ -152,4 +152,5 @@ await rebuildFanmassPhotoEventSummary('<messmassEventId>');
 
 - If a regression occurs in intake/dispatch, disable ingress via feature flag or maintenance mode.
 - **NEVER** delete tombstones (`tombstone: true`) or re-insert scrubbed data as a rollback action.
+- Deleting an event hides its photo results with `tombstoneReason: 'event_deleted'`, and restoring the event shows them again. That is not an erasure: an erased photo has `status: 'deleted'`, and a restore never touches it. Erasure requests also reach the photos of a deleted event (messmass#583).
 - Durable tombstones and privacy receipts must be preserved under all circumstances.

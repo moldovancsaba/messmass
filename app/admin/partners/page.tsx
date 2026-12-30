@@ -22,6 +22,8 @@ import ImageUploader from '@/components/ImageUploader';
 import { apiPost, apiPut, apiDelete } from '@/lib/apiClient';
 import { withAdminEntityActions } from '@/lib/adminEntitySystem';
 import { generateSportsDbHashtags, mergeSportsDbHashtags } from '@/lib/sportsDbHashtagEnricher';
+import { useGdsConfirm } from '@sovereignsquad/gds-core/client';
+import ArchivedItems, { type JustDeleted } from '@/components/ArchivedItems';
 import ColoredCard from '@/components/ColoredCard';
 
 const PAGE_SIZE = 20;
@@ -39,6 +41,8 @@ export default function PartnersAdminPageUnified() {
   const { user, loading: authLoading } = useAdminAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { confirm } = useGdsConfirm();
+  const [justDeleted, setJustDeleted] = useState<JustDeleted | null>(null);
   
   // Data state
   const [partners, setPartners] = useState<PartnerResponse[]>([]);
@@ -523,30 +527,29 @@ export default function PartnersAdminPageUnified() {
     await handleUpdatePartner();
   }, [editPartnerData.name, editPartnerStep, editingPartner, handleUpdatePartner]);
   
-  // WHAT: Handle deleting a partner
-  // WHY: Remove organizations from system
+  // WHAT: Handle deleting a partner (it moves to the archive; ArchivedItems restores it)
   const handleDeletePartner = useCallback(async (partnerId: string, partnerName: string) => {
-    if (!confirm(`Delete partner "${partnerName}"? This action cannot be undone.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Delete partner',
+      targetName: partnerName,
+      message: 'The partner leaves every list and its report stops opening. A partner that events still use cannot be deleted.',
+      consequence: 'Nothing is lost: you can restore it under Deleted partners at the bottom of this page.',
+      danger: true,
+    });
+    if (!ok) return;
     
     setError('');
     setSuccessMessage('');
     
     try {
-      const data = await apiDelete(`/api/partners?partnerId=${partnerId}`);
-      
-      if (data.success) {
-        setSuccessMessage(`✓ Partner "${partnerName}" deleted successfully`);
-        loadPartners();
-      } else {
-        setError(data.error || 'Failed to delete partner');
-      }
+      await apiDelete(`/api/partners?partnerId=${partnerId}`);
+      setJustDeleted({ id: partnerId, name: partnerName, partial: false });
+      loadPartners();
     } catch (err) {
-      setError('Network error. Please try again.');
+      setError(err instanceof Error ? err.message : 'Network error. Please try again.');
       console.error('Delete partner error:', err);
     }
-  }, [loadPartners]);
+  }, [confirm, loadPartners]);
   
   // WHAT: Persist a sports-team link the moment the operator clicks Link.
   // WHY: Link/Unlink read as live actions, but as staged form fields the
@@ -956,6 +959,10 @@ export default function PartnersAdminPageUnified() {
         </div>
       )}
       
+      {user && (user.role === 'admin' || user.role === 'superadmin') && (
+        <ArchivedItems kind="partners" justDeleted={justDeleted} onRestored={() => void loadPartners()} />
+      )}
+
       {/* Add Partner Modal (single scrollable screen — no hidden multi-step wizard) */}
       <FormModal
         isOpen={showAddForm}

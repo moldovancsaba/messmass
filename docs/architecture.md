@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.18
+Version: 12.11.19
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -149,13 +149,13 @@ it drifts. Do not edit between the markers.
 
 | Category | Count | Location |
 |----------|-------|----------|
-| **UI Components** | 159 | `components/` |
-| **Utility Modules** | 313 | `lib/` |
+| **UI Components** | 160 | `components/` |
+| **Utility Modules** | 316 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
 | **App routes (pages)** | 96 | `app/**/page.tsx` |
-| **API routes** | 272 | `app/api/**/route.ts` |
+| **API routes** | 277 | `app/api/**/route.ts` |
 
 The modules with the most importers — the ones whose change radius is
 largest, and the ones to read first:
@@ -163,15 +163,15 @@ largest, and the ones to read first:
 | Module | Importers | Lines |
 |--------|-----------|-------|
 | `lib/config.ts` | 128 | 185 |
+| `lib/apiGuards.ts` | 115 | 433 |
 | `lib/mongodb.ts` | 111 | 112 |
-| `lib/apiGuards.ts` | 110 | 433 |
-| `lib/logger.ts` | 105 | 392 |
-| `lib/auth.ts` | 96 | 118 |
-| `lib/db.ts` | 68 | 17 |
-| `lib/apiClient.ts` | 57 | 258 |
+| `lib/logger.ts` | 110 | 392 |
+| `lib/auth.ts` | 99 | 118 |
+| `lib/db.ts` | 72 | 17 |
+| `lib/apiClient.ts` | 58 | 258 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
-| `components/ColoredCard.tsx` | 39 | 52 |
+| `components/ColoredCard.tsx` | 40 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 209 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
 | `components/theme/interactive-report/types.ts` | 24 | 274 |
@@ -1136,7 +1136,7 @@ shows up here on the next regeneration, which is the point.
 | `/terms` | `app/terms/page.tsx` |
 | `/whats-new` | `app/whats-new/page.tsx` |
 
-### API routes (272)
+### API routes (277)
 
 `auth` is the guard symbol the route actually calls. A blank cell
 means the route calls none — public by construction, or a gap.
@@ -1592,7 +1592,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/partners` | GET, POST, PUT, DELETE | `requireAdmin, requirePartnerWrite` |
+| `/api/partners` | GET, POST, PUT, DELETE | `getAdminUser, requireAdmin, requirePartnerWrite` |
 | `/api/partners/[id]` | GET, PUT | `requireAdmin` |
 | `/api/partners/[id]/bitly-kyc` | GET | `getAdminUser` |
 | `/api/partners/[id]/events` | GET | `requireSession` |
@@ -1605,9 +1605,11 @@ means the route calls none — public by construction, or a gap.
 | `/api/partners/[id]/google-sheet/setup` | POST | `requireSession` |
 | `/api/partners/[id]/google-sheet/status` | GET | `requireSession` |
 | `/api/partners/[id]/lifecycle` | GET, PUT | `requireAdmin` |
+| `/api/partners/archived` | GET | `requireAdmin` |
 | `/api/partners/edit/[slug]` | GET, PUT | `getAdminUser, requirePageAccess, requirePartnerWrite` |
 | `/api/partners/link-football-data` | POST | `getAdminUser` |
 | `/api/partners/report/[slug]` | GET | `reportApiDenied` |
+| `/api/partners/restore` | POST | `getAdminUser, requireAdmin` |
 | `/api/partners/upload-logo` | POST | `requireSession` |
 
 #### `/api/photo-uploads`
@@ -1629,7 +1631,10 @@ means the route calls none — public by construction, or a gap.
 | `/api/projects/[id]/ai-copy-undo` | POST | `requireProjectWrite` |
 | `/api/projects/[id]/enrich-apply` | POST | `requireProjectWrite` |
 | `/api/projects/[id]/enrich-preview` | GET | `requireProjectWrite` |
+| `/api/projects/archive-cascade` | POST | `requireAdmin` |
+| `/api/projects/archived` | GET | `requireAdmin` |
 | `/api/projects/edit/[slug]` | GET | `getAdminUser, requirePageAccess, requireProjectWrite` |
+| `/api/projects/restore` | POST | `requireAdmin` |
 | `/api/projects/stats/[slug]` | GET | `gateScope` |
 
 #### `/api/public`
@@ -3774,6 +3779,8 @@ The core collections, with the indexes `scripts/createMissingIndexes.ts` creates
 | `aggregation_jobs` | Background job tracking written by the analytics cron (`app/api/cron/analytics-aggregation/route.ts`); `aggregation_logs`, which `lib/analytics.types.ts` and the index script describe, is not opened by any app code | none created by the index script |
 | `system_settings` | System configuration (v6.26.0) | key |
 
+**Deleting is a move** (messmass#583): a deleted event or partner goes to `projects_deleted` / `partners_deleted` with an `archive` block (who by id, when, route, finished steps, earlier deletes), in one transaction with its removal (`lib/archive.ts`). The rows that hang on an event follow in repeatable steps (`lib/events/archiveEvent.ts`): `bitly_project_links_deleted`, `ai_analysis_summaries_deleted`, hidden photo results. The live collections hold no "deleted" flag, so no reader has to filter. Nothing empties the archive.
+
 **Other collections the code opens** (names from a scan of `.collection('<name>')` calls in `app/`, `lib/`, `components/` and `hooks/`; the second column is one file that opens it, usually the one that owns it):
 
 | Collection | Opened in |
@@ -4170,5 +4177,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.18*
+*Version: 12.11.19*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

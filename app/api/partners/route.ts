@@ -1,6 +1,8 @@
 // WHAT: API endpoint for partners - GET (list partners) and PUT (update partner data)
 // WHY: Handle both listing partners for admin and saving partner-level content changes
 
+import { archiveDoc } from '@/lib/archive';
+import { getAdminUser } from '@/lib/auth';
 import { partnerEventCount } from '@/lib/partnerUsage';
 import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
@@ -480,9 +482,9 @@ export async function DELETE(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const partnerId = searchParams.get('partnerId');
 
-    if (!partnerId) {
+    if (!partnerId || !/^[0-9a-f]{24}$/i.test(partnerId)) {
       return NextResponse.json(
-        { success: false, error: 'Partner ID is required' },
+        { success: false, error: 'A valid partner ID is required' },
         { status: 400 }
       );
     }
@@ -499,29 +501,27 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const result = await db.collection('partners').deleteOne({
-      _id: new ObjectId(partnerId)
+    // Moves to `partners_deleted`; POST /api/partners/restore brings it back (messmass#583, register 877)
+    const result = await archiveDoc(client, db, 'partners', new ObjectId(partnerId), {
+      actorId: (await getAdminUser())?.id ?? 'unknown',
+      route: 'DELETE /api/partners',
     });
-
-    if (result.deletedCount === 0) {
+    if (result.outcome !== 'archived') {
       return NextResponse.json(
-        { success: false, error: 'Partner not found' },
+        { success: false, error: result.outcome === 'already_archived' ? 'This partner is already deleted' : 'Partner not found' },
         { status: 404 }
       );
     }
 
-    logInfo('Partner deleted successfully', { context: 'partners', partnerId });
+    logInfo('partner.archive.ok', { context: 'partners', partnerId });
 
-    return NextResponse.json({
-      success: true,
-      message: 'Partner deleted successfully'
-    });
+    return NextResponse.json({ success: true, archived: true, archiveId: partnerId });
   } catch (error) {
     logError('Failed to delete partner', { context: 'partners' }, error instanceof Error ? error : new Error(String(error)));
     return NextResponse.json(
       { 
         success: false, 
-        error: error instanceof Error ? error.message : 'Failed to delete partner' 
+        error: 'Failed to delete partner' 
       },
       { status: 500 }
     );

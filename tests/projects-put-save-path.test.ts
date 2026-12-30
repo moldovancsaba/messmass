@@ -437,32 +437,6 @@ describe('PUT /api/projects - editor save cost', () => {
   });
 });
 
-describe('DELETE /api/projects - hashtag cleanup', () => {
-  it('cleans up only the deleted event\'s hashtags, without a full scan', async () => {
-    const fake = makeFakeDb({
-      projects: [
-        eventDoc({ hashtags: ['derby', 'solo'], categorizedHashtags: {} }),
-        otherEventDoc({ hashtags: ['derby'] }),
-      ],
-      hashtags: [
-        { hashtag: 'derby', count: 2 },
-        { hashtag: 'solo', count: 1 },
-        { hashtag: 'orphan-from-elsewhere', count: 0 },
-      ],
-    });
-    mockRouteDependencies(fake);
-
-    const { DELETE } = await import('@/app/api/projects/route');
-    const res = await DELETE(
-      new NextRequest(`http://localhost/api/projects?projectId=${EVENT_ID.toString()}`, { method: 'DELETE' })
-    );
-
-    expect(res.status).toBe(200);
-    expect(fake.projectsCollection.find).not.toHaveBeenCalled();
-    expect(fake.hashtags.map((h) => h.hashtag).sort()).toEqual(['derby', 'orphan-from-elsewhere']);
-  });
-});
-
 // ---------------------------------------------------------------------------
 // Rate limit budget
 // ---------------------------------------------------------------------------

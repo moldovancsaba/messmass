@@ -208,7 +208,7 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
       execution: {
         kind: 'mutation',
         mutationKey: 'delete-project',
-        confirmMessage: (project) => `Delete event "${project.eventName}"?`,
+        // The page asks first, with the design system's dialog
       },
     },
   ],

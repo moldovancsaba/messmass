@@ -59,6 +59,6 @@ describe('exact-photo privacy erasure tombstone', () => {
       }),
       { upsert: true },
     );
-    expect(rebuildSummary).toHaveBeenCalledWith('507f1f77bcf86cd799439012');
+    expect(rebuildSummary).toHaveBeenCalledWith('507f1f77bcf86cd799439012', { allowMissingProject: true });
   });
 });

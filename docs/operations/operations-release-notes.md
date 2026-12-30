@@ -4,6 +4,18 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.19] — 2026-12-30 — Deleted events and partners can be restored
+
+No report number and no report link changes with this release (register 877, [#583](https://github.com/moldovancsaba/messmass/issues/583)).
+
+- **Deleting an event** moves it, whole, to an archive (`projects_deleted`) in one transaction, from both delete routes. Its short-link rows and photo summary move with it, its photo results are hidden, its hashtags are counted down. Before, the event was gone for good.
+- **Deleting a partner** works the same way (`partners_deleted`). A partner that events use still cannot be deleted.
+- **Deleted events** and **Deleted partners**, at the bottom of the two admin pages, list the newest 100 with a Restore button. Restoring is refused, and nothing changes, when another record now uses the same address.
+- **A step that fails** after a delete or restore is reported, and "Retry cleanup" finishes only what is open.
+- **Privacy:** a photo of a deleted event can still be erased, and restoring the event never brings an erased photo's results back.
+- **Camera** gets 410 `event_deleted` for the figures of a deleted event, instead of 404.
+- Events deleted before this release cannot be restored. Nothing empties the archive automatically.
+
 ## [v12.11.18] — 2026-12-30 — Handover update
 
 - Handover: current camera and sso versions, finished checks removed. No code change.
