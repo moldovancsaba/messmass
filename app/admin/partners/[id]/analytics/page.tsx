@@ -313,7 +313,7 @@ function OverviewTab({ data }: { data: PartnerAnalyticsData }) {
             €{Math.round(data.summary.totalAdValue).toLocaleString()}
           </div>
           <div className="stat-subtitle">
-            Avg: €{Math.round(data.summary.totalAdValue / data.summary.totalEvents).toLocaleString()} per event · estimated from engagement, not measured ad spend
+            Avg: €{Math.round(data.summary.totalAdValue / data.summary.totalEvents).toLocaleString()} per event · estimate: men × €6 + women × €5, not measured ad spend
           </div>
         </div>
 

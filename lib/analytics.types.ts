@@ -63,19 +63,15 @@ export interface MerchMetrics {
 }
 
 /**
- * WHAT: Advertisement value calculations based on CPM model
- * WHY: Pre-compute ROI metrics using business model constants (€4.87 email opt-in CPM, etc.)
+ * WHAT: Media value estimate and related ratios
+ * WHY: Stored per event so admin analytics need not recalculate it
  */
 export interface AdMetrics {
   totalImpressions: number;             // allImages × 300 avg views
-  socialValue: number;                  // images × 20 shares × CPM (€14.50)
-  emailValue: number;                   // propositionVisits × 35% open rate × CPM (€1.07)
-  totalROI: number;                     // socialValue + emailValue
-  viralCoefficient: number;             // shares / images × 100
+  totalROI: number;                     // media value estimate: men × €6 + women × €5 (lib/rateCard.ts)
   emailConversion: number;              // purchases / propositionVisits × 100
   costPerEngagement: number | null;     // ad spend / total engagements; null = unavailable (no ad-spend data source)
   adValuePerFan: number;                // totalROI / totalFans (unit economics)
-  reachMultiplier: number;              // organic reach vs. paid (if applicable)
 }
 
 /**

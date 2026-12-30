@@ -61,7 +61,7 @@ export const METRIC_CATALOG: MetricCatalogEntry[] = [
     unit: 'EUR',
     classification: 'valuation',
     // Disclosure basis: see messmass#226 -- synthetic estimate, not measured ad spend.
-    description: 'Synthetic estimate from organic engagement counts and fixed CPM constants -- not measured ad spend.',
+    description: 'Estimate: men x EUR 6 + women x EUR 5, as on the event report -- not measured ad spend.',
   },
   {
     key: 'bitly-clicks',

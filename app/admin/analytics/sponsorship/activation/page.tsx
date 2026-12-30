@@ -15,7 +15,7 @@ import type {
   SponsorshipHubScopeType,
 } from '@/lib/sponsorshipHub';
 import styles from '../page.module.css';
-import { MEDIA_VALUE_NOTE } from '@/lib/adModel';
+import { MEDIA_VALUE_NOTE } from '@/lib/rateCard';
 
 function formatDate(value: string | null) {
   if (!value) return 'N/A';

@@ -497,23 +497,12 @@ The project features a **completely unified hashtag system** with consistent com
 - **Strategy**: Incremental aggregation (only updated projects)
 - **Indexes**: 20 optimized indexes across 4 collections
 
-### Business Model Constants (CPM)
-```typescript
-AD_MODEL_CONSTANTS = {
-  EMAIL_OPTIN_CPM: €4.87,        // Email opt-in value
-  EMAIL_ADDON_CPM: €1.07,        // Additional email opens
-  STADIUM_AD_CPM: €6.00,         // In-stadium ad exposure
-  SOCIAL_ORGANIC_CPM: €14.50,    // Social media impressions
-  YOUTH_PREMIUM: €2.14,          // Gen Alpha/YZ premium
-  SOCIAL_SHARES_PER_IMAGE: 20,
-  AVG_VIEWS_PER_SHARE: 300,
-  EMAIL_OPEN_RATE: 0.35            // 35% average
-}
-```
+### Euro values
+Euro values: men × €6 + women × €5, the same rule as the event report (`lib/rateCard.ts`). An estimate, not money paid or received.
 
 ### Key Files
 - **`lib/analytics.types.ts`** - Complete TypeScript type system
-- **`lib/analyticsCalculator.ts`** - CPM-based metric calculations
+- **`lib/analyticsCalculator.ts`** - Metric calculations
 - **`scripts/setupAnalyticsIndexes.ts`** - MongoDB index setup
 - **`scripts/aggregateAnalytics.ts`** - Background aggregation job
 - **`app/api/analytics/*`** - 5 analytics API endpoints
@@ -1322,4 +1311,4 @@ const value = stats[statsKey]; // Get current value
 
 ---
 
-*Version: 12.11.13 | Last Updated: 2026-06-26T10:00:00.000Z (UTC) | Status: Production*
+*Version: 12.11.14 | Last Updated: 2026-06-26T10:00:00.000Z (UTC) | Status: Production*

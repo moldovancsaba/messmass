@@ -18,6 +18,8 @@ import type { AnalyticsAggregate } from './analytics.types';
 
 const LAST_RUN_KEY = 'analytics_aggregation_last_run';
 const MAX_PROJECTS_PER_RUN = 200;
+/** A merged duplicate or a period summary repeats other events' figures: calculating it would count them twice. */
+const COUNTED_EVENTS = { status: { $ne: 'merged' }, eventKind: { $ne: 'period_report' } };
 
 /**
  * Where the next run starts. A run takes at most MAX_PROJECTS_PER_RUN changed events, oldest change first; when it took that many,
@@ -26,7 +28,8 @@ const MAX_PROJECTS_PER_RUN = 200;
  */
 export function nextWatermark(handled: ReadonlyArray<object>, since: Date, runAt: Date): Date {
   if (handled.length < MAX_PROJECTS_PER_RUN) return runAt;
-  const last = new Date(String((handled[handled.length - 1] as { updatedAt?: unknown } | undefined)?.updatedAt));
+  // As stored: a date or a text. Through String() a date would lose its milliseconds.
+  const last = new Date((handled[handled.length - 1] as { updatedAt?: string | Date } | undefined)?.updatedAt ?? NaN);
   return Number.isFinite(last.getTime()) && last > since && last < runAt ? last : runAt;
 }
 const BATCH_SIZE = 50;
@@ -72,24 +75,39 @@ export async function runEventAggregation(
 
   const since = options.forceRefresh ? new Date(0) : await getLastRunTime(db);
 
+  // WHAT: Most events store `updatedAt` as a date, some as a text. Both are read as one moment.
+  // WHY: Compared with a text, a stored date never matches, so 432 of 514 events were skipped (register 871).
   const projects = await db
     .collection('projects')
-    .find({ updatedAt: { $gte: since.toISOString() } })
-    .sort({ updatedAt: 1 })
-    .limit(MAX_PROJECTS_PER_RUN)
+    .aggregate([
+      { $match: COUNTED_EVENTS },
+      { $addFields: { changedAt: { $convert: { input: '$updatedAt', to: 'date', onError: null, onNull: null } } } },
+      { $match: { changedAt: { $gte: since } } },
+      { $sort: { changedAt: 1 } },
+      { $limit: MAX_PROJECTS_PER_RUN },
+    ])
     .toArray();
   const watermark = nextWatermark(projects, since, runAt);
 
-  // WHAT: Stored events calculated with an older formula are recalculated too, changed or not (at most one per event, so no cap).
-  const outdated = await db
+  // WHAT: Events calculated with an older formula, and usable events never calculated, are done too, changed or not (no cap needed).
+  const stored = await db
     .collection('analytics_aggregates')
-    .find({ version: { $ne: AGGREGATE_VERSION } }, { projection: { projectId: 1 } })
+    .find({}, { projection: { projectId: 1, version: 1 } })
     .toArray();
-  if (outdated.length > 0) {
-    const taken = new Set(projects.map((project) => String(project._id)));
-    const again = await db.collection('projects').find({ _id: { $in: outdated.map((row) => row.projectId) } }).toArray();
-    projects.push(...again.filter((project) => !taken.has(String(project._id))));
-  }
+  const taken = new Set(projects.map((project) => String(project._id)));
+  const again = await db
+    .collection('projects')
+    .find({
+      $or: [
+        { _id: { $in: stored.filter((row) => row.version !== AGGREGATE_VERSION).map((row) => row.projectId) } },
+        { ...COUNTED_EVENTS, _id: { $nin: stored.map((row) => row.projectId) } },
+      ],
+    })
+    .toArray();
+  const storedIds = new Set(stored.map((row) => String(row.projectId)));
+  // An event with stored figures is redone even if its attendance was removed since, so no figure keeps an old rule.
+  const redo = (project: { _id?: unknown }) => storedIds.has(String(project._id));
+  projects.push(...again.filter((project) => !taken.has(String(project._id)) && (redo(project) || isProjectAggregatable(project as never))));
 
   if (projects.length === 0) {
     await setLastRunTime(db, watermark);
@@ -107,7 +125,7 @@ export async function runEventAggregation(
     // Projects without attendance or image counts cannot produce a meaningful
     // aggregate. They are skipped, not failed — this is a data-entry gap, and
     // counting it as an error made every run look broken.
-    if (!isProjectAggregatable(project as never)) {
+    if (!isProjectAggregatable(project as never) && !(redo(project) && (project as { stats?: unknown }).stats)) {
       skipped++;
       continue;
     }

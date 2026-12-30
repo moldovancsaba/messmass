@@ -4,6 +4,13 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.14] — 2026-12-30 — Admin media value uses the event report's rule, and the nightly job sees every change
+
+No client report number changes with this release.
+
+- **Media value in admin analytics and sponsor recaps** is now men × €6 + women × €5, the rule of the event report's "Estimated Marketing Value" (register 873, [#588](https://github.com/moldovancsaba/messmass/issues/588)). It was photos × €87, about six times higher for a typical event. The note in e-mails and files says the new rule. The insight "low ad value — monetization gap" is removed: its limit of €50,000 belonged to the old rule and would now name every event.
+- **The nightly analytics job** compared change dates as text, so it skipped the 432 of 514 events that store a date (register 871, [#660](https://github.com/moldovancsaba/messmass/issues/660)). It now reads both forms, adds usable events that never had figures, and leaves out merged duplicates and period summaries. Stored figures are recalculated once because the formula version moved to 2.1.
+
 ## [v12.11.13] — 2026-12-30 — Chart formulas are checked before every release
 
 A chart formula that names a figure that does not exist shows 0 without any warning. `check:formula-variables --strict` now runs in `npm run preflight` and in the shared publish gate, and a release stops if an active chart names an unknown figure (register 861, [#651](https://github.com/moldovancsaba/messmass/issues/651)). It only reads the database. Without database settings it says it was skipped; if the database cannot be reached, the release stops. CI does not run it, because it has no production database. No report or data change.

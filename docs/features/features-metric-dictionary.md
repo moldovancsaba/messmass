@@ -32,7 +32,7 @@ Reading the table: **Today** says where the rule is in code now. "Not yet" means
 | Photo opt-in | Photos with a recorded opt-in out of every photo of the report (drive photos and Camera results). | `photoOptIn` (`lib/hashtagReport/calculated.ts`). |
 | Marketing opt-in | Counted only where a marketing opt-in is recorded, never taken from the photo opt-in. | Hashtag report. The admin marketing dashboard still caps at 100 (not yet). |
 | Clicks | Clicks inside the event's date window only. | Not yet: lifetime link totals are still stored and summed. |
-| Euro values | A modelled estimate. Each sighting priced once; merchandise not sold is never media value. Rates in `lib/rateCard.ts`. | Interactive report. Other models remain (`lib/adModel.ts`, `lib/interactiveReportEmv.ts`, stored money charts): not yet one model. |
+| Euro values | A modelled estimate. Each sighting priced once; merchandise not sold is never media value. Rates in `lib/rateCard.ts`. | Event, partner, organisation and competition reports, admin analytics and sponsor recaps: men × €6 + women × €5. AI report: people in photos × €3 + opt-ins × €5 (kept apart, owner answer 872). Price-per-contact tiles are stored charts. |
 
 ## Adding or changing a figure
 

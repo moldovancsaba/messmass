@@ -52,8 +52,7 @@ describe('computeUnifiedMeasurement', () => {
 
   // The same synthetic estimate messmass#226 already disclosed, not a new figure.
   it('estimatedOrganicValue is a positive number derived from real engagement counts', () => {
-    const result = computeUnifiedMeasurement(campaign(0), { remoteImages: 100, hostessImages: 0, selfies: 0 } as Partial<ProjectStats>, 0);
-    // Non-zero images produce a non-zero social value estimate via the shared calculateAdMetrics.
-    expect(result.organicEvidence.estimatedOrganicValue).toBeGreaterThan(0);
+    const result = computeUnifiedMeasurement(campaign(0), { male: 10, female: 20 } as Partial<ProjectStats>, 0);
+    expect(result.organicEvidence.estimatedOrganicValue).toBe(160);
   });
 });

@@ -30,4 +30,10 @@ describe('nextWatermark', () => {
   it('moves to now when the last change has no readable date', () => {
     expect(nextWatermark(events(200, '2026-12-05T00:00:00.000Z', 'not a date'), since, runAt)).toEqual(runAt);
   });
+
+  it('reads a stored date as well as a text, to the millisecond (register 871)', () => {
+    const last = at('2026-12-06T10:00:00.123Z');
+    const mixed = [...events(199, '2026-12-05T00:00:00.000Z', '2026-12-05T00:00:00.000Z'), { updatedAt: last }];
+    expect(nextWatermark(mixed, since, runAt)).toEqual(last);
+  });
 });

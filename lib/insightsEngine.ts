@@ -312,24 +312,6 @@ function generateOpportunityInsights(aggregate: AnalyticsAggregate): Insight[] {
     });
   }
   
-  // WHAT: High engagement but low ad value
-  if (aggregate.fanMetrics.engagementRate > 5 && aggregate.adMetrics.totalROI < 50000) {
-    insights.push({
-      id: generateInsightId('opportunity', 'ad-monetization'),
-      category: 'opportunity',
-      priority: 'medium',
-      title: `High engagement (${aggregate.fanMetrics.engagementRate.toFixed(1)}%) but low ad value — monetization gap`,
-      message: `Strong fan engagement not fully monetized. Ad value of €${aggregate.adMetrics.totalROI.toFixed(0)} is below potential.`,
-      metrics: ['engagementRate', 'adValue'],
-      confidence: 0.6,
-      impact: 'neutral',
-      recommendation: `Optimize ad placements and sponsor visibility. Leverage high engagement for premium partnerships.`,
-      context: {
-        current: aggregate.adMetrics.totalROI,
-      },
-    });
-  }
-  
   return insights;
 }
 

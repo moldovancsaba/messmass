@@ -4,21 +4,13 @@
  * WHAT: Computes all pre-aggregated metrics from raw project stats
  * WHY: Centralize calculation logic for consistency across aggregation job and API endpoints
  * 
- * This calculator implements the business model with CPM values:
- * - Email opt-in: €4.87 per contact
- * - Email add-on: €1.07 per send
- * - Stadium ads: €6.00 per 1000 attendees per 30s slot (0.2 for 6s)
- * - Social organic: €14.50 CPM
- * - Under-40 premium: €2.14 per youth contact
- * - Social sharing: 20+ users per image average
- * - Email open rate: 35% average
- * - Average views: 300 per shared image
+ * Euro values: lib/rateCard.ts
  * 
  * Created: 2025-10-19T11:06:37.000Z
  */
 
 import { ObjectId } from 'mongodb';
-import { AD_MODEL_CONSTANTS } from '@/lib/adModel';
+import { mediaValueEur } from '@/lib/rateCard';
 import { fansCounted } from '@/lib/totalFans';
 import { submittedPhotos } from '@/lib/eventTotals';
 import type {
@@ -115,7 +107,7 @@ export interface ProjectStats {
 
 
 /** Bump when a formula changes: the scheduled aggregation then recalculates every stored event that has an older version. */
-export const AGGREGATE_VERSION = '2.0';
+export const AGGREGATE_VERSION = '2.1';
 
 /**
  * WHAT: Safe division helper to avoid NaN and Infinity
@@ -204,60 +196,22 @@ export function calculateMerchMetrics(stats: ProjectStats, fanMetrics: FanMetric
   };
 }
 
+const AVG_VIEWS_PER_PHOTO = 300; // assumption behind "impressions", no recorded source
+
 /**
- * WHAT: Calculate advertisement value based on CPM business model
- * WHY: Pre-compute ROI metrics using standardized CPM values
+ * WHAT: The event's media value and related ratios
+ * WHY: Admin analytics and recaps show the same media value as the client's own report (owner answer 873, lib/rateCard.ts)
  */
 export function calculateAdMetrics(stats: ProjectStats, fanMetrics: FanMetrics): AdMetrics {
-  // One rule with the formula engine and the reports: the largest of all images, approved + rejected, remote + hostess + selfies
-  const allImages = submittedPhotos(stats as unknown as Record<string, unknown>);
-  const totalFans = fanMetrics.totalFans;
-  const propositionVisits = stats.eventValuePropositionVisited || 0;
-  const propositionPurchases = stats.eventValuePropositionPurchases || 0;
-  
-  // Total impressions: Images × avg views per share
-  const totalImpressions = allImages * AD_MODEL_CONSTANTS.AVG_VIEWS_PER_SHARE;
-  
-  // Social value: Images × social shares × social CPM
-  // Formula: allImages × 20 shares × 300 views × (€14.50 / 1000)
-  const socialValue = allImages * AD_MODEL_CONSTANTS.SOCIAL_SHARES_PER_IMAGE * 
-                     AD_MODEL_CONSTANTS.AVG_VIEWS_PER_SHARE * 
-                     (AD_MODEL_CONSTANTS.SOCIAL_ORGANIC_CPM / 1000);
-  
-  // Email value: Proposition visits × open rate × email add-on CPM
-  // Formula: propositionVisits × 35% × (€1.07)
-  const emailValue = propositionVisits * AD_MODEL_CONSTANTS.EMAIL_OPEN_RATE * 
-                    AD_MODEL_CONSTANTS.EMAIL_ADDON_CPM;
-  
-  // Total ROI: Social + Email values
-  const totalROI = socialValue + emailValue;
-  
-  // Viral coefficient: Shares per image × 100
-  const viralCoefficient = (AD_MODEL_CONSTANTS.SOCIAL_SHARES_PER_IMAGE * allImages / (allImages || 1)) * 100;
-  
-  // Email conversion: Purchases / visits × 100
-  const emailConversion = safeDivide(propositionPurchases, propositionVisits) * 100;
-  
-  // Cost per engagement: requires ad-spend data we don't ingest yet.
-  // ponytail: null = unavailable, not 0 (0 reads as "free" to anomaly detection). Compute when an ad-spend source lands.
-  const costPerEngagement = null;
-  
-  // Ad value per fan: Total ROI / total fans (unit economics)
-  const adValuePerFan = safeDivide(totalROI, totalFans);
-  
-  // Reach multiplier: Organic reach vs. paid (placeholder)
-  const reachMultiplier = AD_MODEL_CONSTANTS.SOCIAL_SHARES_PER_IMAGE; // Simplified: 1 image → 20 shares
-  
+  const totalROI = mediaValueEur(stats);
   return {
-    totalImpressions,
-    socialValue,
-    emailValue,
+    // One rule with the formula engine and the reports: the largest of all images, approved + rejected, remote + hostess + selfies
+    totalImpressions: submittedPhotos(stats as unknown as Record<string, unknown>) * AVG_VIEWS_PER_PHOTO,
     totalROI,
-    viralCoefficient,
-    emailConversion,
-    costPerEngagement,
-    adValuePerFan,
-    reachMultiplier,
+    emailConversion: safeDivide(stats.eventValuePropositionPurchases || 0, stats.eventValuePropositionVisited || 0) * 100,
+    // ponytail: null = unavailable, not 0 (0 reads as "free" to anomaly detection). Compute when an ad-spend source lands.
+    costPerEngagement: null,
+    adValuePerFan: safeDivide(totalROI, fanMetrics.totalFans),
   };
 }
 

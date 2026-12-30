@@ -3,7 +3,8 @@ import {
   calculateOptInRate,
   calculateApprovalRate,
   calculateGenderShare,
-  calculateEstimatedMediaValue,
+  mediaValueEur,
+  MEDIA_VALUE_NOTE,
   aggregateEventStats,
 } from '@/lib/unifiedCalculations';
 
@@ -29,11 +30,10 @@ describe('Step 5: Unified calculation functions', () => {
   });
 
   it('computes estimated media value with disclosure note', () => {
-    const mv = calculateEstimatedMediaValue(10, 100);
-    expect(mv.socialEur).toBe(870);
-    expect(mv.emailEur).toBe(37.45);
-    expect(mv.totalEur).toBe(907.45);
-    expect(mv.note).toContain('Media value is an estimate');
+    // the client report's own rule (chart marketing-value-kpi): men x 6 + women x 5
+    expect(mediaValueEur({ male: 958, female: 711 })).toBe(9303);
+    expect(mediaValueEur({ male: undefined, female: 'n/a' })).toBe(0);
+    expect(MEDIA_VALUE_NOTE).toContain('Media value is an estimate');
   });
 
   it('aggregates additive stats across events via readEventFigures and countedOnce', () => {
