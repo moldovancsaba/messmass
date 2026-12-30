@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.13] — 2026-12-30 — Chart formulas are checked before every release
+
+A chart formula that names a figure that does not exist shows 0 without any warning. `check:formula-variables --strict` now runs in `npm run preflight` and in the shared publish gate, and a release stops if an active chart names an unknown figure (register 861, [#651](https://github.com/moldovancsaba/messmass/issues/651)). It only reads the database. Without database settings it says it was skipped; if the database cannot be reached, the release stops. CI does not run it, because it has no production database. No report or data change.
+
 ## [v12.11.12] — 2026-12-30 — Approved Seyu layout for 12 additional reports
 
 Twelve eligible historical event reports now use the approved Seyu layout on their existing URLs. Moderation shares use the recorded approved and refused decisions. The revision omits absent and unverified measures. See the [selection and rollback procedure](private-report-pilot.md#seyu-historical-report-batch-01).

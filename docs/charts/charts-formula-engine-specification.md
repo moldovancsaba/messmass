@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture / Calculations
-Version: 12.11.12
+Version: 12.11.13
 
 ## 1. Architectural Architecture: Two-Stage Pipeline
 

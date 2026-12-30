@@ -6,7 +6,11 @@
 // USAGE:
 //   npm run check:formula-variables
 //   npm run check:formula-variables -- --strict   (exits 1 if any unknown vars exist)
+// RUNS IN: scripts/preflight.sh and the shared publish gate, before every release (register 861).
+//     Not in CI, which has no production database. Read-only. Without database settings it says it
+//     skipped and passes; with settings, a database it cannot reach fails the release.
 
+import fs from 'fs';
 import { MongoClient } from 'mongodb';
 import { requireMessmassUri } from './lib/singleClusterConfig';
 import { findUnknownFormulaVariables, type ChartFormulaInput } from '../lib/formulaVariableGuard';
@@ -14,6 +18,10 @@ import { findUnknownFormulaVariables, type ChartFormulaInput } from '../lib/form
 async function main() {
   const strict = process.argv.includes('--strict');
   const includeInactive = process.argv.includes('--all');
+  if (!process.env.MONGODB_URI && !fs.existsSync('.env.local')) {
+    console.log('[check:formula-variables] SKIPPED: no database settings (.env.local) here, chart formulas were NOT checked.');
+    return;
+  }
   const uri = requireMessmassUri();
   const dbName = process.env.MONGODB_DB || 'messmass';
 
