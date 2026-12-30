@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.26] — 2026-12-31 — The last old copy of photo results is removed
+
+Documents only (register 884). The one file kept on 2026-12-31, 98 replaced Fanmass results, was removed with the owner's consent. No hand-made copy of Camera photo results is left.
+
 ## [v12.11.25] — 2026-12-31 — Photo deletion requests finish by themselves
 
 Documents only (registers 882 and 883). SSO closes a request 30 days after the photo is deleted, once Camera confirms that no hand-made backup copy still holds it ([sso#203](https://github.com/moldovancsaba/sso/issues/203)). The old hand-made copies of Camera photo records from November and December were removed with the owner's consent; the live records are unchanged. The data safety rules now say that a copy of photo records is temporary.
