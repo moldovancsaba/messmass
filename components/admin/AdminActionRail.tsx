@@ -232,9 +232,8 @@ export default function AdminActionRail<T>({
                   title={title || label}
                   onClick={(event: React.MouseEvent) => {
                     event.stopPropagation();
-                    if (!disabled) {
-                      action.handler(item);
-                    }
+                    // The closing menu gives focus back to "More" 10 ms later. A dialog opened before that loses its focus to the page behind it.
+                    if (!disabled) window.setTimeout(() => action.handler(item), 50);
                   }}
                 >
                   {label}

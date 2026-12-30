@@ -22,9 +22,9 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.19 (deleted events and partners can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.20 (deleted events and partners can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `573104b` (2026-12-22) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left. 2026-12-22: a failed analysis job now fails its run; the 43 old "queued" runs were repaired (backup kept) |
-| camera | `352d4770` (2026-12-30), v12.3.51 | Vercel | Not changed by the December refactor |
+| camera | `7ceb3328` (2026-12-30), v12.3.51 | Vercel | Deleted events and partners can be restored |
 | sso | `097df554` (2026-12-30), v5.47.1 | Vercel | Strict redirect rule live since 2026-12-11 |
 | planetbrain | private | Documents and specs only | [`resources/`](https://github.com/moldovancsaba/planetbrain/tree/main/resources) holds the plans, audits and lists the issues point to |
 
@@ -47,7 +47,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 - Fanmass: no hand-run fills or re-sends. Build the step into a scheduled lane so it covers old and new photos by itself. Do not propose manual accuracy checks of the AI.
 
 **Talking with the owner**
-- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 871.**
+- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 878.**
 - State each question in plain words with a recommended answer.
 - Say "user", never "guest". Report true status and where to use results.
 - No AI tool names or attribution lines in commits, code or documents.

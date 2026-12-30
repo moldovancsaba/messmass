@@ -4,6 +4,11 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.20] — 2026-12-30 — Delete dialog keeps the keyboard focus
+
+- **Admin lists:** choosing an action from a row's "More" menu with the keyboard could leave the focus on the page behind the dialog that opens (seen on Delete event), so the dialog could not be answered by keyboard. The action now runs after the menu has closed (`components/admin/AdminActionRail.tsx`).
+- Camera restores deleted events and partners too ([camera#812](https://github.com/moldovancsaba/camera/issues/812)).
+
 ## [v12.11.19] — 2026-12-30 — Deleted events and partners can be restored
 
 No report number and no report link changes with this release (register 877, [#583](https://github.com/moldovancsaba/messmass/issues/583)).
