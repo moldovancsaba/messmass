@@ -38,7 +38,6 @@ export interface NewEventInput {
   // Additive Step 4 sport structure fields
   eventKind?: EventKind | null;
   competitionId?: string | null;
-  editionId?: string | null;
   stage?: string | null;
   hostCity?: string | null;
   roles?: OrganizationRoleAssignment[] | null;
@@ -48,7 +47,7 @@ export async function insertEvent(
   db: Db,
   input: NewEventInput,
 ): Promise<{ insertedId: ObjectId; project: Record<string, any>; validation: ValidationResult }> {
-  const { eventName, eventDate, hashtags = [], categorizedHashtags = {}, stats, styleId, partner1Id, partner2Id, reportTemplateId, organizationId, organizationIds, competitionType, competition, eventKind, competitionId, editionId, stage, hostCity, roles } = input;
+  const { eventName, eventDate, hashtags = [], categorizedHashtags = {}, stats, styleId, partner1Id, partner2Id, reportTemplateId, organizationId, organizationIds, competitionType, competition, eventKind, competitionId, stage, hostCity, roles } = input;
   if (!eventName || !eventDate || !stats) throw new EventCreateError(400, 'Missing required fields: eventName, eventDate, stats');
 
   // Same hashtag shape rule as PUT (lib/eventSaveRules.ts): a malformed list
@@ -172,10 +171,9 @@ export async function insertEvent(
     logDebug('Setting competitionType', { context: 'projects', competitionType, method: 'POST' });
   }
 
-  // WHAT: Additive Step 4 sport structure fields (eventKind, competitionId, editionId, stage, hostCity, roles)
+  // WHAT: Additive Step 4 sport structure fields (eventKind, competitionId, stage, hostCity, roles)
   if (eventKind) project.eventKind = eventKind;
   if (competitionId && ObjectId.isValid(competitionId)) project.competitionId = new ObjectId(competitionId);
-  if (editionId && ObjectId.isValid(editionId)) project.editionId = new ObjectId(editionId);
   if (stage && typeof stage === 'string' && stage.trim()) project.stage = stage.trim();
   if (hostCity && typeof hostCity === 'string' && hostCity.trim()) project.hostCity = hostCity.trim();
   if (Array.isArray(roles) && roles.length > 0) project.roles = roles;

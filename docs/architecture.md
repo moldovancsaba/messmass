@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.15
+Version: 12.11.16
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -150,7 +150,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 159 | `components/` |
-| **Utility Modules** | 310 | `lib/` |
+| **Utility Modules** | 311 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -168,7 +168,7 @@ largest, and the ones to read first:
 | `lib/logger.ts` | 105 | 392 |
 | `lib/auth.ts` | 96 | 118 |
 | `lib/db.ts` | 68 | 17 |
-| `lib/apiClient.ts` | 56 | 258 |
+| `lib/apiClient.ts` | 57 | 258 |
 | `lib/fanmassIntegration.ts` | 54 | 331 |
 | `components/MaterialIcon.tsx` | 46 | 118 |
 | `components/ColoredCard.tsx` | 39 | 52 |
@@ -4170,5 +4170,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.15*
+*Version: 12.11.16*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

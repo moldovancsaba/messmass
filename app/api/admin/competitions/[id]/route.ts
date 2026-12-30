@@ -1,13 +1,19 @@
 // GET & PUT /api/admin/competitions/[id]
 // AUTH: requireAdmin()
 // WHAT: Read and update a single competition (governing federation, parent series,
-//     division/gender, format, default sponsors, aliases, branding).
+//     division/gender, format, default sponsors, aliases, branding, editions).
+//     GET also lists the competition's events with the edition each belongs to.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/db';
 import { requireAdmin } from '@/lib/apiGuards';
-import { findCompetitionByIdentifier } from '@/lib/competitionReport';
+import { listEditions, parseEditions } from '@/lib/competitionEditions';
+import {
+  deriveEditionSeason,
+  findCompetitionByIdentifier,
+  resolveCompetitionReportScope,
+} from '@/lib/competitionReport';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,8 +31,18 @@ export async function GET(
     if (!comp) {
       return NextResponse.json({ success: false, error: 'Competition not found' }, { status: 404 });
     }
+    const { allEvents } = await resolveCompetitionReportScope(db, comp);
+    const events = allEvents.map((ev) => ({
+      _id: String(ev._id),
+      eventName: String(ev.eventName || ''),
+      eventDate: ev.eventDate ? String(ev.eventDate) : null,
+      viewSlug: ev.viewSlug ? String(ev.viewSlug) : null,
+      edition: deriveEditionSeason(ev as { eventDate?: string | null }),
+    }));
     return NextResponse.json({
       success: true,
+      events,
+      editions: listEditions(comp.editions, events.map((ev) => ev.edition)),
       competition: {
         _id: String(comp._id),
         slug: comp.slug,
@@ -46,6 +62,7 @@ export async function GET(
         status: comp.status || 'active',
         emoji: comp.emoji || null,
         logoUrl: comp.logoUrl || null,
+        shareAiReport: Boolean(comp.shareAiReport),
       },
     });
   } catch (error) {
@@ -100,6 +117,13 @@ export async function PUT(
       $set.defaultSponsorIds = body.defaultSponsorIds
         .filter((v: unknown) => typeof v === 'string' && ObjectId.isValid(v))
         .map((v: string) => new ObjectId(v));
+    }
+    if (body?.editions !== undefined) {
+      const parsed = parseEditions(body.editions);
+      if ('error' in parsed) {
+        return NextResponse.json({ success: false, error: parsed.error }, { status: 400 });
+      }
+      $set.editions = parsed.editions;
     }
     if (Array.isArray(body?.aliases)) {
       $set.aliases = body.aliases.map((a: unknown) => String(a).trim()).filter(Boolean);

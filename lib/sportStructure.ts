@@ -63,21 +63,6 @@ export interface CompetitionRecord {
   updatedAt?: string;
 }
 
-export interface EditionRecord {
-  _id?: ObjectId;
-  competitionId: ObjectId | string;
-  season: string;
-  /** Official edition name WITH title sponsor when applicable (e.g. "MOL Magyar Kupa 2025/2026"). */
-  officialName: string;
-  startDate?: string | null;
-  endDate?: string | null;
-  hostCountries?: string[];
-  hostCities?: string[];
-  roles: OrganizationRoleAssignment[];
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 /**
  * Explicit named rows that owner decision 807 confirmed are reports, not events.
  */

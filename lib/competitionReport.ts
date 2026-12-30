@@ -8,6 +8,7 @@
 import { ObjectId, type Db, type Document } from 'mongodb';
 import { countedOnce } from '@/lib/eventTotals';
 import { applyLinkClickTotals } from '@/lib/linkClicks';
+import type { CompetitionEdition } from './competitionEditions';
 import { inferEventKind } from './sportStructure';
 import { aggregateEventStats } from './unifiedCalculations';
 
@@ -25,6 +26,8 @@ export interface CompetitionDoc extends Document {
   parentCompetitionId?: string | ObjectId | null;
   defaultSponsorIds?: Array<string | ObjectId>;
   aliases?: string[];
+  /** Records a person maintains; see lib/competitionEditions.ts. */
+  editions?: CompetitionEdition[];
   status?: 'active' | 'archived';
   emoji?: string;
   logoUrl?: string;

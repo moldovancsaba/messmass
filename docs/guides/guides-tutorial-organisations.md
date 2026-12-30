@@ -33,7 +33,9 @@ In `{messmass}`, **Organisations** (`/admin/organizations`) cover two distinct r
 1. Open **Directory & Assets → Competitions** (`/admin/competitions`).
 2. Each competition has a public **Competition Report** at `/competition-report/[id]` with an edition switcher (`All Editions` + `?edition=2025/2026`, `?edition=2026/2027`, etc.).
 3. When you create or edit an event and pick that **Competition / League**, `{messmass}` automatically fills the governing federation, sport, gender/division, season, and default commercial sponsors.
-4. Click **Reports** on a competition (`/admin/competitions/[id]/reports`) to manage its report template, theme, password (`🔒 Password & Share`), and optional AI switcher.
+4. Open **Setup & Edit** on a competition to maintain its **Editions**: official name, first and last day, and co-organisers. Seasons found on events are listed by themselves; **Add edition** creates one before it has events.
+5. To move an event to another edition, open the competition's **Overview** and choose the edition in the event list.
+6. Click **Reports** on a competition (`/admin/competitions/[id]/reports`) to manage its report template, theme, password (`🔒 Password & Share`), and optional AI switcher.
 
 ![Competitions directory at /admin/competitions showing leagues, governing federations, and season editions](https://pub-b52ac4e9cc2b4199acd3a3b997ffdb0f.r2.dev/guides/10-competitions.webp)
 

@@ -76,6 +76,9 @@ export async function GET(
       },
       activeEdition: activeEdition || null,
       availableEditions: scope.availableEditions,
+      editionNames: Object.fromEntries(
+        (competition.editions || []).filter((e) => e.name).map((e) => [e.season, e.name])
+      ),
       report: resolvedVariant.runtimeReport.report,
       resolvedFrom: resolvedVariant.runtimeReport.resolvedFrom,
       source: resolvedVariant.runtimeReport.source,

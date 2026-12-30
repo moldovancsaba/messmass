@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { apiPut } from '@/lib/apiClient';
+import type { CompetitionEdition } from '@/lib/competitionEditions';
 import MaterialIcon from '@/components/MaterialIcon';
 import { submittedPhotos } from '@/lib/eventTotals';
 import { fansCounted } from '@/lib/totalFans';
@@ -33,7 +35,6 @@ interface CompetitionEventItem {
   eventName: string;
   eventDate?: string | null;
   viewSlug?: string | null;
-  editSlug?: string | null;
   edition?: string | null;
 }
 
@@ -45,7 +46,9 @@ export default function CompetitionDetailPage() {
 
   const [competition, setCompetition] = useState<CompetitionDetailData | null>(null);
   const [events, setEvents] = useState<CompetitionEventItem[]>([]);
-  const [availableEditions, setAvailableEditions] = useState<string[]>([]);
+  const [editions, setEditions] = useState<Array<CompetitionEdition & { eventCount: number }>>([]);
+  const [moving, setMoving] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
   const [aggregatedStats, setAggregatedStats] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,16 +58,23 @@ export default function CompetitionDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/competitions/report/${encodeURIComponent(id)}`, {
-        cache: 'no-store',
-      });
-      const data = await res.json().catch(() => null);
+      const [res, detailRes] = await Promise.all([
+        fetch(`/api/competitions/report/${encodeURIComponent(id)}`, { cache: 'no-store' }),
+        fetch(`/api/admin/competitions/${encodeURIComponent(id)}`, { cache: 'no-store' }),
+      ]);
+      const [data, detail] = await Promise.all([
+        res.json().catch(() => null),
+        detailRes.json().catch(() => null),
+      ]);
       if (!res.ok || !data?.success || !data?.competition) {
         throw new Error(data?.error || 'Competition not found');
       }
+      if (!detailRes.ok || !detail?.success) {
+        throw new Error(detail?.error || 'Failed to load the competition events');
+      }
       setCompetition(data.competition);
-      setEvents(Array.isArray(data.events) ? data.events : []);
-      setAvailableEditions(Array.isArray(data.availableEditions) ? data.availableEditions : []);
+      setEvents(detail.events);
+      setEditions(detail.editions);
       setAggregatedStats(data.aggregatedStats || {});
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load competition');
@@ -82,6 +92,23 @@ export default function CompetitionDetailPage() {
       void loadCompetition();
     }
   }, [authLoading, id, loadCompetition, router, user]);
+
+  const moveEvent = async (eventId: string, season: string) => {
+    setMoving(eventId);
+    setMoveError(null);
+    try {
+      const res = await apiPut(`/api/projects/${eventId}`, { competition: { season } });
+      if (!res.success) throw new Error(res.error || 'Failed to move the event');
+      const detail = await fetch(`/api/admin/competitions/${encodeURIComponent(id)}`, { cache: 'no-store' }).then((r) => r.json());
+      if (!detail?.success) throw new Error('The event moved, but the list could not be refreshed. Reload the page.');
+      setEvents(detail.events);
+      setEditions(detail.editions);
+    } catch (e) {
+      setMoveError(e instanceof Error ? e.message : 'Failed to move the event');
+    } finally {
+      setMoving(null);
+    }
+  };
 
   if (authLoading || loading) {
     return <div className={formStyles.loadingState}>Loading competition workspace…</div>;
@@ -114,17 +141,17 @@ export default function CompetitionDetailPage() {
       href: `/interactive-report/competition/${encodeURIComponent(publicSlug)}`,
       icon: 'insights',
     },
-    ...availableEditions.flatMap((edition) => [
+    ...editions.filter((e) => e.eventCount > 0).flatMap(({ season: edition, name }) => [
       {
         key: `edition-${edition}`,
-        label: `Classic Edition Report — ${edition}`,
+        label: `Classic Edition Report — ${name || edition}`,
         description: `Season-filtered Classic Report for ${competition.name} (${edition}).`,
         href: `/competition-report/${encodeURIComponent(publicSlug)}?edition=${encodeURIComponent(edition)}`,
         icon: 'calendar_month',
       },
       {
         key: `edition-ai-${edition}`,
-        label: `AI Edition Report — ${edition}`,
+        label: `AI Edition Report — ${name || edition}`,
         description: `Season-filtered Fanmass AI Report for ${competition.name} (${edition}).`,
         href: `/interactive-report/competition/${encodeURIComponent(publicSlug)}?edition=${encodeURIComponent(edition)}`,
         icon: 'insights',
@@ -183,7 +210,7 @@ export default function CompetitionDetailPage() {
         ariaLabel="Competition KPI summary"
         items={[
           { label: 'Events', value: events.length, icon: 'event' },
-          { label: 'Editions', value: availableEditions.length || 1, icon: 'calendar_month' },
+          { label: 'Editions', value: editions.length, icon: 'calendar_month' },
           { label: 'Total Photos', value: Number(totalPhotos) || 0, icon: 'photo_library' },
           { label: 'Total Fans', value: Number(totalFans) || 0, icon: 'groups' },
         ]}
@@ -207,6 +234,7 @@ export default function CompetitionDetailPage() {
           </h2>
         </div>
 
+        {moveError && <div role="alert" className={formStyles.errorState}>{moveError}</div>}
         {events.length === 0 ? (
           <div className={formStyles.emptyState}>No events linked to this competition yet.</div>
         ) : (
@@ -231,7 +259,20 @@ export default function CompetitionDetailPage() {
                     <td className={formStyles.td}>
                       {ev.eventDate ? new Date(ev.eventDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className={formStyles.td}>{ev.edition || '—'}</td>
+                    <td className={formStyles.td}>
+                      <select
+                        aria-label={`Edition of ${ev.eventName}`}
+                        value={ev.edition || ''}
+                        disabled={moving !== null}
+                        onChange={(e) => void moveEvent(ev._id, e.target.value)}
+                        className={formStyles.select}
+                      >
+                        {!ev.edition && <option value="" disabled>No edition</option>}
+                        {editions.map((e) => (
+                          <option key={e.season} value={e.season}>{e.season}</option>
+                        ))}
+                      </select>
+                    </td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         <a
@@ -240,11 +281,6 @@ export default function CompetitionDetailPage() {
                         >
                           Report
                         </a>
-                        {ev.editSlug && (
-                          <a href={`/edit/${ev.editSlug}`} className={formStyles.rowLink}>
-                            Recorder
-                          </a>
-                        )}
                       </div>
                     </td>
                   </tr>

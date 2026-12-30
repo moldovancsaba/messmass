@@ -4,6 +4,17 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.16] — 2026-12-30 — Competition editions can be edited
+
+No report number and no report link changes with this release (register 862, [#652](https://github.com/moldovancsaba/messmass/issues/652)).
+
+- **Setup & Edit of a competition** has an Editions section. Every season its events carry is listed by itself. A person can add an edition and give it an official name, first and last day, and co-organisers. An edition can be removed only while it has no events.
+- **Overview of a competition** lists its events again: the page read a field the report does not send, so it always said "No events linked". The edition of each event can be changed there.
+- **A new event** gets the edition whose dates contain its day; without dates the season is worked out as before.
+- **Edition reports** show the official name when there is one.
+- **Fixed:** saving a competition switched its public "Classic / AI" switcher off, because the form never received the stored value.
+- The season on the event stays the only link to its edition. The unused `editionId` field, which no event had, is gone.
+
 ## [v12.11.15] — 2026-12-30 — Second approved Seyu report batch
 
 The next twelve eligible historical events use the approved Seyu layout on their original report URLs. The release preserves stored event figures and original template bindings. See the [second batch and independent rollback](private-report-pilot.md#seyu-historical-report-batch-02).

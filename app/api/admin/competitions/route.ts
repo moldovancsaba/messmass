@@ -41,6 +41,7 @@ function serializeCompetition(comp: CompetitionDoc, extra?: { eventCount?: numbe
       ? comp.defaultSponsorIds.map(String)
       : [],
     aliases: Array.isArray(comp.aliases) ? comp.aliases : [],
+    editions: Array.isArray(comp.editions) ? comp.editions : [],
     status: comp.status || 'active',
     emoji: comp.emoji || null,
     logoUrl: comp.logoUrl || null,

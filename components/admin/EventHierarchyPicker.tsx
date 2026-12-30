@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useState } from 'react';
+import { seasonByDates, type CompetitionEdition } from '@/lib/competitionEditions';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
 export interface HierarchyOrgOption {
@@ -21,6 +22,7 @@ export interface HierarchyCompOption {
   sponsorTitle?: string | null;
   governingOrgId?: string | null;
   defaultSponsorIds?: string[];
+  editions?: CompetitionEdition[];
 }
 
 export interface EventHierarchyValue {
@@ -155,7 +157,9 @@ export default function EventHierarchyPicker({
       sponsorTitle: chosen.sponsorTitle || value.sponsorTitle,
       organizationId: chosen.governingOrgId || value.organizationId,
       organizationIds: nextOrgIds,
-      season: eventDate ? deriveSeasonFromDate(eventDate, nextFormat) : value.season,
+      season: eventDate
+        ? seasonByDates(chosen.editions, eventDate) ?? deriveSeasonFromDate(eventDate, nextFormat)
+        : value.season,
     });
   };
 

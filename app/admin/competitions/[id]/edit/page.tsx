@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useId, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { apiPut } from '@/lib/apiClient';
+import type { CompetitionEdition } from '@/lib/competitionEditions';
 import AdminEditorScaffold from '@/components/admin/AdminEditorScaffold';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
@@ -16,6 +17,8 @@ interface OrgOption {
   slug: string;
   orgType?: string;
 }
+
+type EditionRow = CompetitionEdition & { eventCount: number; isNew?: boolean };
 
 interface CompOption {
   _id: string;
@@ -49,6 +52,8 @@ export default function CompetitionEditPage() {
   const [logoUrl, setLogoUrl] = useState('');
   const [shareAiReport, setShareAiReport] = useState(false);
 
+  const [editions, setEditions] = useState<EditionRow[]>([]);
+
   const [orgs, setOrgs] = useState<OrgOption[]>([]);
   const [allComps, setAllComps] = useState<CompOption[]>([]);
 
@@ -80,6 +85,7 @@ export default function CompetitionEditPage() {
       setAliasesText(Array.isArray(c.aliases) ? c.aliases.join(', ') : '');
       setLogoUrl(c.logoUrl || '');
       setShareAiReport(Boolean(c.shareAiReport));
+      setEditions(compRes.editions);
 
       if (orgsRes?.success && Array.isArray(orgsRes.organizations)) {
         setOrgs(orgsRes.organizations);
@@ -110,6 +116,9 @@ export default function CompetitionEditPage() {
     );
   };
 
+  const changeEdition = (index: number, patch: Partial<EditionRow>) =>
+    setEditions((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+
   const handleSave = async () => {
     setSaving(true);
     setError(null);
@@ -132,10 +141,15 @@ export default function CompetitionEditPage() {
         aliases,
         logoUrl: logoUrl.trim() || null,
         shareAiReport,
+        // a season that only events carry needs no record until a person adds something to it
+        editions: editions.filter(
+          (row) => row.eventCount === 0 || row.name || row.startDate || row.endDate || row.coOrganizerIds.length > 0
+        ),
       });
       if (!res.success) {
         throw new Error(res.error || 'Failed to save competition');
       }
+      setEditions((prev) => prev.map((row) => ({ ...row, season: row.season.trim(), isNew: false })));
       setSuccessMessage('Competition settings saved.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to save competition');
@@ -183,7 +197,7 @@ export default function CompetitionEditPage() {
     >
       <FormSection
         title="Competition Identity &amp; Series"
-        description="Use lasting names without season years (seasons are stored per event/edition)."
+        description="Use lasting names without season years (seasons belong to the editions below)."
       >
         <div className={formStyles.gridTwo}>
           <div className={formStyles.fieldGroup}>
@@ -272,6 +286,120 @@ export default function CompetitionEditPage() {
             </select>
           </div>
         </div>
+      </FormSection>
+
+      <FormSection
+        title="Editions"
+        description="One edition per season or year. Seasons found on events are listed by themselves. To move an event to another edition, use the event list on the Overview tab."
+      >
+        {editions.map((row, index) => (
+          <fieldset key={row.isNew ? `new-${index}` : row.season} className={formStyles.card}>
+            <legend className={formStyles.label}>
+              {row.isNew ? 'New edition' : row.season} ({row.eventCount} {row.eventCount === 1 ? 'event' : 'events'})
+            </legend>
+            <div className={formStyles.gridTwo}>
+              {row.isNew && (
+                <div className={formStyles.fieldGroup}>
+                  <label htmlFor={`${baseId}-ed-season-${index}`} className={formStyles.label}>
+                    Season or year
+                  </label>
+                  <input
+                    id={`${baseId}-ed-season-${index}`}
+                    type="text"
+                    required
+                    value={row.season}
+                    onChange={(e) => changeEdition(index, { season: e.target.value })}
+                    placeholder="e.g. 2026 or 2026/2027"
+                    className={formStyles.input}
+                  />
+                </div>
+              )}
+              <div className={formStyles.fieldGroup}>
+                <label htmlFor={`${baseId}-ed-name-${index}`} className={formStyles.label}>
+                  Official name (Optional)
+                </label>
+                <input
+                  id={`${baseId}-ed-name-${index}`}
+                  type="text"
+                  value={row.name || ''}
+                  onChange={(e) => changeEdition(index, { name: e.target.value })}
+                  placeholder={`e.g. ${name} ${row.season}`.trim()}
+                  className={formStyles.input}
+                />
+              </div>
+            </div>
+            <div className={formStyles.gridTwo}>
+              <div className={formStyles.fieldGroup}>
+                <label htmlFor={`${baseId}-ed-start-${index}`} className={formStyles.label}>
+                  First day (Optional)
+                </label>
+                <input
+                  id={`${baseId}-ed-start-${index}`}
+                  type="date"
+                  value={row.startDate || ''}
+                  onChange={(e) => changeEdition(index, { startDate: e.target.value })}
+                  className={formStyles.input}
+                />
+              </div>
+              <div className={formStyles.fieldGroup}>
+                <label htmlFor={`${baseId}-ed-end-${index}`} className={formStyles.label}>
+                  Last day (Optional)
+                </label>
+                <input
+                  id={`${baseId}-ed-end-${index}`}
+                  type="date"
+                  value={row.endDate || ''}
+                  onChange={(e) => changeEdition(index, { endDate: e.target.value })}
+                  className={formStyles.input}
+                />
+              </div>
+            </div>
+            <details>
+              <summary className={formStyles.label}>Co-organisers ({row.coOrganizerIds.length})</summary>
+              <div className={formStyles.checkboxGrid}>
+                {federations
+                  .filter((org) => org._id !== governingOrgId || row.coOrganizerIds.includes(org._id))
+                  .map((org) => (
+                    <label key={org._id} className={formStyles.checkboxRow}>
+                      <input
+                        type="checkbox"
+                        checked={row.coOrganizerIds.includes(org._id)}
+                        onChange={(e) =>
+                          changeEdition(index, {
+                            coOrganizerIds: e.target.checked
+                              ? [...row.coOrganizerIds, org._id]
+                              : row.coOrganizerIds.filter((oid) => oid !== org._id),
+                          })
+                        }
+                      />
+                      <span>{org.name}</span>
+                    </label>
+                  ))}
+              </div>
+            </details>
+            {row.eventCount === 0 && (
+              <button
+                type="button"
+                className={formStyles.actionLinkSecondary}
+                onClick={() => setEditions((prev) => prev.filter((_, i) => i !== index))}
+              >
+                Remove this edition
+              </button>
+            )}
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          className={formStyles.actionLinkSecondary}
+          onClick={() =>
+            setEditions((prev) => [
+              ...prev,
+              { season: '', name: null, startDate: null, endDate: null, coOrganizerIds: [], eventCount: 0, isNew: true },
+            ])
+          }
+        >
+          Add edition
+        </button>
       </FormSection>
 
       <FormSection

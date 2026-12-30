@@ -26,6 +26,7 @@ interface CompetitionReportPayload {
   };
   activeEdition: string | null;
   availableEditions: string[];
+  editionNames?: Record<string, string>;
   report: any;
   reportVariant?: { name: string; slug: string; period?: { label?: string } };
   availableVariants?: Array<{ _id: string; name: string; slug: string; isDefault: boolean }>;
@@ -158,7 +159,7 @@ export default function CompetitionReportView({
   const basePath = `/competition-report/${encodeURIComponent(competition.slug || id)}`;
   const editions = data?.availableEditions || [];
   const subtitle = data?.activeEdition
-    ? `Edition ${data.activeEdition} · ${data.totalEvents} events`
+    ? `${data.editionNames?.[data.activeEdition] || `Edition ${data.activeEdition}`} · ${data.totalEvents} events`
     : `All Editions · ${data?.totalEvents || 0} events`;
 
   const compSlug = competition.slug || id;
@@ -205,7 +206,7 @@ export default function CompetitionReportView({
                 href={`${basePath}?edition=${encodeURIComponent(season)}`}
                 className={`${entityStyles.variantPill} ${isActive ? entityStyles.variantPillActive : ''}`}
               >
-                {season}
+                {data?.editionNames?.[season] || season}
               </Link>
             );
           })}
