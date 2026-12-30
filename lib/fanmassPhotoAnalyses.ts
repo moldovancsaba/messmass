@@ -15,6 +15,7 @@ import {
 import { ensureFanmassAnalyticsVariables } from './fanmassAnalyticsVariables';
 import { getDb, nowIso } from './fanmassIntegration';
 import { pushEventStats } from './fanmassMapping';
+import { isNoLongerCollected, onlyCollectedFigures } from './figureRegister';
 import { eventHashtags, parsePhotoHashtags, withEventHashtags } from './photoHashtags';
 import { proveCameraEventLink } from './cameraEventLink';
 import { withoutDriveDuplicates } from './hashtagReport/measured';
@@ -689,17 +690,16 @@ export async function rebuildFanmassPhotoEventSummary(
   // Only names read from the picture reach the report figures; the summary's own names are model guesses (owner answer 773).
   const proof = readCameraProof(await readCameraProofRows(db, withoutDriveDuplicates({ eventId, tombstone: { $ne: true }, status: 'completed' }), [eventId]), () => '');
   const named = (kind: 'brand' | 'club') => proof.filter((entry) => entry.kind === kind).map((entry) => ({ name: entry.name, count: entry.appearances ?? entry.photos }));
-  const stats: Record<string, unknown> = {
+  const stats = onlyCollectedFigures<unknown>({
     ...deriveCompleteFanmassReportStats({ ...approvedSummary, brandMentions: named('brand'), clubMentions: named('club') }),
     ...deriveBrandSafetyReportStats(brandSafety, { rejected: rejectedSummary, all: allSummary }),
-  };
+  });
   stats.fanmassPhotoResultsReceived = approvedPhotos.length;
   stats.fanmassOptInPhotos = Number(approvedSummary.optInPhotos || 0);
-  stats.fanmassHumanConfirmedPhotos = Number(approvedSummary.humanConfirmedPhotos || 0);
-  stats.fanmassHumanCorrectedPhotos = Number(approvedSummary.humanCorrectedPhotos || 0);
   const currentStats = record(project?.stats) || {};
+  // A retired figure is no longer written, but its stored value stays: it is not obsolete (register 866).
   const obsoleteStats = Object.keys(currentStats).filter(
-    (name) => name.startsWith('fanmass') && !Object.prototype.hasOwnProperty.call(stats, name),
+    (name) => name.startsWith('fanmass') && !isNoLongerCollected(name) && !Object.prototype.hasOwnProperty.call(stats, name),
   );
   // A successful HTTP acknowledgement means both the durable per-photo record
   // and its current report projections landed. If either projection fails, let

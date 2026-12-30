@@ -41,13 +41,11 @@ async function enrichProjectBitlyMetrics(projectId?: string) {
       
       // Aggregate metrics from all links
       let totalClicks = 0;
-      let totalUniqueClicks = 0;
       const countryMap = new Map<string, number>();
       
       for (const j of junctions) {
         const metrics = j.cachedMetrics || {};
         totalClicks += metrics.clicks || 0;
-        totalUniqueClicks += metrics.uniqueClicks || 0;
         
         // Aggregate countries
         if (metrics.topCountries && Array.isArray(metrics.topCountries)) {
@@ -66,19 +64,11 @@ async function enrichProjectBitlyMetrics(projectId?: string) {
       // Build update object
       const update: Record<string, any> = {
         'stats.bitlyTotalClicks': totalClicks,
-        'stats.bitlyUniqueClicks': totalUniqueClicks,
-        'stats.bitlyCountryCount': topCountries.length,
       };
       
       if (topCountries.length > 0) {
         update['stats.bitlyTopCountry'] = topCountries[0][0];
         update['stats.bitlyClicksByCountry'] = topCountries[0][1];
-        
-        // Add individual country clicks
-        topCountries.forEach(([country, clicks], index) => {
-          const isoCode = country; // Already in ISO format from Bitly
-          update[`stats.bitlyClicksByCountry${isoCode}`] = clicks;
-        });
       }
       
       // Update project

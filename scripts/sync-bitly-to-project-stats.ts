@@ -142,16 +142,10 @@ async function syncBitlyToProjectStats(options: { dryRun?: boolean; projectId?: 
           uniqueBitlyClicks: newUniqueClicks,
         };
         
-        // Add country-specific clicks (top 10 countries) in legacy format
+        // The per-country click columns are retired (register 866); only the top 5 below are written
         const topCountries = Array.from(countryClicksMap.entries())
           .sort((a, b) => b[1] - a[1])
           .slice(0, 10);
-        
-        topCountries.forEach(([country, clicks]) => {
-          const fieldName = `bitlyClicksByCountry${country}`;
-          const currentValue = currentStats[fieldName] || 0;
-          updateStats[fieldName] = Math.max(currentValue, clicks);
-        });
         
         // WHAT: Add top 5 countries in KYC format (bitlyCountry1, bitlyCountry1Clicks, etc.)
         // WHY: KYC variables expect this format for display in data tables

@@ -6,6 +6,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { FIELD_DEFINITIONS } from './dynamicMapping';
 import type { IndexBasedColumnMap } from './dynamicMapping';
+import { isNoLongerCollected } from '../figureRegister';
 import { detectEventType, hasValidEventDate } from './eventTypeDetector';
 import type { SheetColumnMap } from './types';
 
@@ -78,6 +79,11 @@ export function rowToEvent(
     // WHAT: Skip read-only computed columns (formulas)
     // WHY: These are calculated in {messmass}, not imported
     if (colDef.computed) {
+      return;
+    }
+
+    // Older sheets still have columns for retired figures: they are not read in (register 866).
+    if (isNoLongerCollected(colDef.field.replace('stats.', ''))) {
       return;
     }
     

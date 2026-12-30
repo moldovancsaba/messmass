@@ -5,6 +5,7 @@
 
 // Re-export FIELD_DEFINITIONS from dynamicMapping
 import { FIELD_DEFINITIONS as DEFS } from './dynamicMapping';
+import { onlyCollectedFigures } from '../figureRegister';
 export const FIELD_DEFINITIONS = DEFS;
 export type { IndexBasedColumnMap } from './dynamicMapping';
 
@@ -87,7 +88,8 @@ export const SHEET_HEADER_LABELS: Record<string, string> = generateSheetHeaderLa
  *     which is exactly what that reader normalises against.
  */
 export function getSheetHeaderRow(): string[] {
-  return Object.values(DEFS).map((def) =>
+  // a new sheet gets no column for a figure that is no longer collected (register 866)
+  return Object.values(onlyCollectedFigures(DEFS)).map((def) =>
     def.field.startsWith('stats.') ? def.field.slice('stats.'.length) : def.field
   );
 }

@@ -57,8 +57,12 @@ export const CALCULATED_FIGURE_KEYS = new Set<string>([
 ]);
 
 /**
- * Retired figures (stop initializing/collecting on new events; historical
- * values are NEVER deleted).
+ * Retired figures (owner decisions 813 and 817, register 866): no import or
+ * recalculation writes them any more; historical values are NEVER deleted.
+ * The per-country click columns (`bitlyClicksByCountryHU` and so on) are matched
+ * by pattern in isNoLongerCollected, because their names are built from the data.
+ * NOT retired: bitlyCountry1-5, their clicks, bitlyTopCountry and
+ * bitlyClicksByCountry (no country code) -- live charts read them.
  */
 export const RETIRED_FIGURE_KEYS = new Set<string>([
   'eventTicketPurchases',
@@ -79,7 +83,70 @@ export const RETIRED_FIGURE_KEYS = new Set<string>([
   'marketingOptIn',
   'bitlyUniqueClicks',
   'bitlyCountryCount',
+  // where link clicks came from (whole-link totals copied onto events)
+  'bitlyClicksFromDirect',
+  'bitlyClicksFromFacebook',
+  'bitlyClicksFromFacebookMobile',
+  'bitlyClicksFromGoogle',
+  'bitlyClicksFromInstagram',
+  'bitlyClicksFromInstagramApp',
+  'bitlyClicksFromLinkedIn',
+  'bitlyClicksFromTwitter',
+  'topCountryone',
+  'topCountrytwo',
+  'topCountrythree',
+  'topCountryfour',
+  // Fanmass figures that were never filled or never checked
+  'fanmassBrandRegionItemTypeOtherCount',
+  'fanmassBrandRegionTypeFashionCount',
+  'fanmassBrandRegionTypeSportsCount',
+  'fanmassBrandRegionTypeUnknownCount',
+  'fanmassHumanConfirmedPhotos',
+  'fanmassHumanCorrectedPhotos',
+  'fanmassModerationHighCount',
+  'fanmassModerationLowCount',
+  'fanmassModerationMediumCount',
+  'fanmassProhibitedAlcoholCount',
+  'fanmassProhibitedDrugsCount',
+  'fanmassProhibitedHateSymbolsCount',
+  'fanmassProhibitedHateWordsCount',
+  'fanmassProhibitedMiddleFingerCount',
+  'fanmassProhibitedOtherCount',
+  'fanmassProhibitedViolenceCount',
+  'fanmassProhibitedWeaponsCount',
+  // monthly statistics columns and old social visit counts (817)
+  'totalGames',
+  'gamesWithAds',
+  'gamesWithoutAds',
+  'gamesWithSlideshow',
+  'gamesWithoutSlideshow',
+  'gamesWithSelfie',
+  'gamesWithoutSelfie',
+  'gamesWithoutTech',
+  'visitCta1',
+  'visitCta2',
+  'visitCta3',
+  'visitFacebook',
+  'visitInstagram',
+  'visitX',
+  'visitTrustpilot',
 ]);
+
+const RETIRED_COUNTRY_CLICKS = /^bitlyClicksByCountry([A-Z]{2}|null)$/;
+
+/**
+ * May an import or recalculation no longer write this figure? `stadium` stays
+ * writable: the owner kept "At the stadium" (register 865) and the event editor
+ * uses it for fan totals.
+ */
+export function isNoLongerCollected(key: string): boolean {
+  return key !== 'stadium' && (RETIRED_FIGURE_KEYS.has(key) || RETIRED_COUNTRY_CLICKS.test(key));
+}
+
+/** The same figures without the ones no longer collected. */
+export function onlyCollectedFigures<T>(stats: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(stats).filter(([key]) => !isNoLongerCollected(key)));
+}
 
 /**
  * Resolve any legacy alias to its canonical stat key (follows chains up to 4 hops).
@@ -100,7 +167,7 @@ export function resolveCanonicalFigureKey(key: string): string {
 export function getFigureDisposition(key: string): FigureDisposition {
   if (key in FIGURE_ALIASES || key in PROJECT_FIELD_ALIASES) return 'alias';
   if (CALCULATED_FIGURE_KEYS.has(key)) return 'calculate';
-  if (RETIRED_FIGURE_KEYS.has(key)) return 'retire';
+  if (RETIRED_FIGURE_KEYS.has(key) || isNoLongerCollected(key)) return 'retire';
   return 'keep';
 }
 

@@ -20,8 +20,6 @@ const EVENT_TEMPLATE_COLUMNS: TemplateColumn[] = [
   { field: 'stats.hostessImages', sample: 30 },
   { field: 'stats.visitQrCode', sample: 240 },
   { field: 'stats.socialVisit', sample: 480 },
-  { field: 'stats.bitlyClicksFromFacebook', sample: 175 },
-  { field: 'stats.bitlyClicksFromInstagram', sample: 112 },
 ];
 
 const TEMPLATE_CONTEXTS: Record<string, TemplateColumn[]> = {

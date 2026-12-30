@@ -4,6 +4,15 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.11] — 2026-12-30 — Retired figures are no longer collected
+
+No report number changes and no stored value is changed or removed.
+
+- **Stopped:** link recalculations, Google Sheet pulls and Fanmass photo results no longer write the retired figures (owner decisions 813 and 817, register 866, [#653](https://github.com/moldovancsaba/messmass/issues/653)). The full list and the one rule are in `lib/figureRegister.ts` (`isNoLongerCollected`). The two manual Bitly scripts follow it too.
+- **Stored values stay:** a Fanmass rebuild removes old Fanmass figures it no longer sends; the retired ones are exempt from that.
+- **Sheets:** a new partner sheet and the sheet template have no columns for these figures. In existing sheets the columns stay and are ignored.
+- **Still collected:** `bitlyCountry1-5`, their clicks, `bitlyTopCountry` and `bitlyClicksByCountry`, because live charts read them; and `stadium` ("At the stadium", register 865).
+
 ## [v12.11.10] — 2026-12-29 — Handover brought up to date
 
 Documentation only. `HANDOVER.md` now shows the Fanmass head and the repaired queued analysis runs, lists the Darts report decision (870, [#657](https://github.com/moldovancsaba/messmass/issues/657)) and the next free register number (871). No code, data or report change.

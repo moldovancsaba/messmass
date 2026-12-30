@@ -18,7 +18,6 @@ import { aggregateBitlyCountries } from './bitlyChartAggregator';
  * FIELDS:
  * - bitlyCountry1-5: Country names (e.g., "United States", "Hungary")
  * - bitlyCountry1-5Clicks: Click counts per country
- * - bitlyCountryCount: Total unique countries (already exists)
  * - bitlyTopCountry: #1 country name (already exists)
  * - bitlyClicksByCountry: #1 country click count (already exists)
  */
@@ -36,7 +35,6 @@ export interface BitlyStatsEnrichment {
   bitlyCountry5Clicks?: number;
   
   // Summary fields (these already exist in schema, but we update them)
-  bitlyCountryCount: number;      // Total unique countries
   bitlyTopCountry: string;        // #1 country name
   bitlyClicksByCountry: number;   // #1 country clicks
 }
@@ -73,13 +71,12 @@ export async function enrichProjectStatsWithBitlyCountries(
 ): Promise<BitlyStatsEnrichment> {
   // WHAT: Aggregate Bitly country data from junction table
   // WHY: bitlyChartAggregator already handles all the complexity
-  const { top5, topCountry, totalCountries } = await aggregateBitlyCountries(projectId);
+  const { top5, topCountry } = await aggregateBitlyCountries(projectId);
 
   // WHAT: Handle empty state (no Bitly links or no country data)
   // WHY: Charts need safe defaults when data is unavailable
   if (top5.length === 0 || !topCountry) {
     return {
-      bitlyCountryCount: 0,
       bitlyTopCountry: '',
       bitlyClicksByCountry: 0,
       bitlyCountry1: undefined,
@@ -100,7 +97,6 @@ export async function enrichProjectStatsWithBitlyCountries(
   // HOW: Map array indices to numbered fields (bitlyCountry1, bitlyCountry2, etc.)
   const enrichment: BitlyStatsEnrichment = {
     // Summary fields (existing schema)
-    bitlyCountryCount: totalCountries,
     bitlyTopCountry: topCountry.countryName,
     bitlyClicksByCountry: topCountry.clicks,
     
