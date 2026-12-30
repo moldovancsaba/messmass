@@ -169,7 +169,7 @@
     "maplibre-gl": "^6.4.1",
     "marked": "^16.4.1",
     "mongodb": "^7.10.0",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.5",
     "next": "15.5.29",
     "puppeteer-core": "^25.8.0",
     "react": "^19.2.6",
