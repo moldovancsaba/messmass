@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.25] — 2026-12-31 — Photo deletion requests finish by themselves
+
+Documents only (registers 882 and 883). SSO closes a request 30 days after the photo is deleted, once Camera confirms that no hand-made backup copy still holds it ([sso#203](https://github.com/moldovancsaba/sso/issues/203)). The old hand-made copies of Camera photo records from November and December were removed with the owner's consent; the live records are unchanged. The data safety rules now say that a copy of photo records is temporary.
+
 ## [v12.11.24] — 2026-12-30 — Photo deletion requests are switched on
 
 Documents only (registers 880 and 881). SSO, Camera, Messmass and Fanmass have their settings, and one made-up photo was deleted in production; no other photo changed. Each request still waits for a person's proof that the backups are gone ([sso#203](https://github.com/moldovancsaba/sso/issues/203), register 882).

@@ -600,7 +600,9 @@ Verified messmass `01ab0986` · sso `a1322896` · fanmass `2a232cd` · camera `7
 - The case finishes only when every app has confirmed. Contract: sso
   `docs/PRIVACY_ERASURE_CASE_LEDGER.md`, fanmass `docs/CAMERA_ATLAS_QUEUE_CONTRACT.md`.
 - **Switched on 2026-12-30** (sso#201). Camera reads the approved case with its own client (scope `sso:privacy.resolve`).
-  Every case stops at `awaiting_backup_receipt` until a person proves the backups are gone; no app sends that receipt.
+  A finished deletion waits 30 days at `awaiting_backup_receipt` (the Atlas backups expire). Then SSO asks camera
+  `POST /api/internal/privacy/backup-inventory` whether a hand-made `*backup*` collection still holds the photo and closes the case,
+  or pauses it with `backup_copy_found` (sso `835e029b`, camera `859b4a37`, 2026-12-31; the first real case is due 2027-01-29).
 
 ## Runtime topology
 - **Vercel**: messmass (www.messmass.com), camera (camera.messmass.com; its

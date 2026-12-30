@@ -23,6 +23,8 @@ Activate and follow every step in this runbook **before** mutating any live data
    - Inspect target documents and sibling fields before writing a single byte.
    - Save both a local JSON backup AND an Atlas `*_backup_<YYYYMMDDTHHMMZ>` snapshot collection before any bulk or scripted write.
 
+   - **Copies of photo records are temporary.** A copy of Camera `submissions`, `fanmass_camera_photo_analyses` or any other per-photo record (Atlas collection or file on this Mac) keeps a photo alive after its owner asked for deletion. Keep `backup` in the collection name, list the copy in the handover, and ask the owner to remove it within 30 days (sso#203, registers 882 and 883). Never remove one without that yes.
+
 3. **Surgical `$set` Only — Never `replaceOne` / `deleteMany` / Zero-Overwrite**:
    - Never call `replaceOne`, `deleteMany`, or `drop` on `projects`, `partners`, `organizations`, `brand_assets`, `report_templates`, `report_styles`, `data_blocks`, `charts`, or `chart_configurations`.
    - Always update only the specific target dot-paths via `$set` so operator-entered clicker stats (`totalFans`, `selfies`, `remoteImages`, `approvedImages`, `merched`, `ventQr`, `uniqueUsers`, `reportImage1..N`), `logoUrl`, `darkLogoUrl`, `reportTemplateId`, `styleId`, and `editSlug` are never wiped.
