@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.24] — 2026-12-30 — Photo deletion requests are switched on
+
+Documents only (registers 880 and 881). SSO, Camera, Messmass and Fanmass have their settings, and one made-up photo was deleted in production; no other photo changed. Each request still waits for a person's proof that the backups are gone ([sso#203](https://github.com/moldovancsaba/sso/issues/203), register 882).
+
 ## [v12.11.23] — 2026-12-30 — A deletion request passes events Messmass does not have
 
 No report number and no report link changes (register 880).

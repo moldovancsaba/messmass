@@ -22,10 +22,10 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.23 (photo deletion: an event without a Messmass link no longer blocks a request; v12.11.21: deleted events, partners and organisations can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.24 (documents; v12.11.23, photo deletion: an event without a Messmass link no longer blocks a request; v12.11.21: deleted events, partners and organisations can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `2a232cd` (2026-12-30) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left. 2026-12-22: a failed analysis job now fails its run; the 43 old "queued" runs were repaired (backup kept). 2026-12-30: it fetches photo deletion requests from sso by itself, off until its sign-in exists |
 | camera | `7ceb3328` (2026-12-30), v12.3.51 | Vercel | Deleted events and partners can be restored |
-| sso | `7d490606` (2026-12-30), v5.49.0 | Vercel | Strict redirect rule live since 2026-12-11. A photo deletion request can finish in every app (879), but the service has no production settings yet (880) |
+| sso | `a1322896` (2026-12-30), v5.49.1 | Vercel | Strict redirect rule live since 2026-12-11. A photo deletion request can finish in every app (879), and the service is on since 2026-12-30 (880, 881); each case waits for backup proof (882) |
 | planetbrain | private | Documents and specs only | [`resources/`](https://github.com/moldovancsaba/planetbrain/tree/main/resources) holds the plans, audits and lists the issues point to |
 
 **Database:** messmass uses one cluster. `messmass/.env.local` **is production**: a script run from this checkout reads and writes live data.
@@ -47,7 +47,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 - Fanmass: no hand-run fills or re-sends. Build the step into a scheduled lane so it covers old and new photos by itself. Do not propose manual accuracy checks of the AI.
 
 **Talking with the owner**
-- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 881.**
+- Every task and question gets the next number from one running register; the owner answers by number. **Next free number: 883.**
 - State each question in plain words with a recommended answer.
 - Say "user", never "guest". Report true status and where to use results.
 - No AI tool names or attribution lines in commits, code or documents.
@@ -68,7 +68,7 @@ Board: [messmass 8](https://github.com/users/moldovancsaba/projects/8), camera 2
 | 758 | Name or reject one entry under "Unnamed" in Proof Review | [fanmass#217](https://github.com/moldovancsaba/fanmass/issues/217) |
 | 766 | Look once at the live sso admin screens (optional) | [security-embargo#2](https://github.com/moldovancsaba/security-embargo/issues/2) |
 | 576 | Name the first event or partner for the SEYU report template | [messmass#637](https://github.com/moldovancsaba/messmass/issues/637) |
-| 880 | Switch on photo deletion requests: go-ahead for the production settings, and how long a backup is kept (recommended: 30 days) | [sso#201](https://github.com/moldovancsaba/sso/issues/201) |
+| 882 | Photo deletion requests are on, but each one waits for proof that the backups are gone: look up the backup lifetimes, then the step can be automated | [sso#203](https://github.com/moldovancsaba/sso/issues/203) |
 | 870 | Darts report is drawn by code tied to one event id: name the moment to move the approved design into the template flow (recommended: together with 576) | [messmass#657](https://github.com/moldovancsaba/messmass/issues/657) |
 | 636, 646 | Atlas point-in-time restore and a project for restore drills | [messmass#604](https://github.com/moldovancsaba/messmass/issues/604) |
 | 643 | Uptime monitor | [messmass#602](https://github.com/moldovancsaba/messmass/issues/602) |

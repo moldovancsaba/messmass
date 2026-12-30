@@ -589,7 +589,7 @@ and its commit log at `d19ec26`; its code was not read in this pass.
   per-job public-delivery consent; withdrawal blocks new work.
 
 ### E9 · SSO → camera and messmass, fanmass → SSO (photo deletion on request)
-Verified messmass `62b7e3cb` · sso `7d490606` · fanmass `2a232cd` (2026-12-30; camera's two routes were not read).
+Verified messmass `01ab0986` · sso `a1322896` · fanmass `2a232cd` · camera `7ceb3328` (2026-12-30, with one made-up photo in production).
 - SSO keeps the case and runs one step a minute (`lib/privacy/erasureCoordinator.mjs`): it asks
   camera which photos belong to the person, has camera delete each one, then calls messmass
   `DELETE /api/integrations/privacy/erase-camera-photo` (E5; it answers `not_found` when the
@@ -599,7 +599,8 @@ Verified messmass `62b7e3cb` · sso `7d490606` · fanmass `2a232cd` (2026-12-30;
   client (scope `sso:privacy.write`). It gets a camera event id and photo id, never a name or e-mail.
 - The case finishes only when every app has confirmed. Contract: sso
   `docs/PRIVACY_ERASURE_CASE_LEDGER.md`, fanmass `docs/CAMERA_ATLAS_QUEUE_CONTRACT.md`.
-- **Not switched on:** production has none of the settings yet (sso#201).
+- **Switched on 2026-12-30** (sso#201). Camera reads the approved case with its own client (scope `sso:privacy.resolve`).
+  Every case stops at `awaiting_backup_receipt` until a person proves the backups are gone; no app sends that receipt.
 
 ## Runtime topology
 - **Vercel**: messmass (www.messmass.com), camera (camera.messmass.com; its
