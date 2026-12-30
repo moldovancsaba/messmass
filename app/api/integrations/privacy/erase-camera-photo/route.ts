@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import config from '@/lib/config';
 import { tombstoneFanmassPhotoAnalysisForErasure } from '@/lib/fanmassPhotoAnalyses';
-import { resolveMessmassEventForCameraPhotoErasure } from '@/lib/privacy/cameraPhotoErasure';
+import { messmassHoldsCameraPhoto, resolveMessmassEventForCameraPhotoErasure } from '@/lib/privacy/cameraPhotoErasure';
 import { requireMessmassPrivacyErasureSecret } from '@/lib/privacy/messmassErasureAuth';
 
 export const runtime = 'nodejs';
@@ -51,6 +51,16 @@ export async function DELETE(request: NextRequest) {
       headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
+    if ((error as { code?: unknown })?.code === 'CAMERA_EVENT_LINK_NOT_FOUND') {
+      try {
+        // A Camera event without a Messmass event: with no record of the photo there is nothing to erase, and the case may go on
+        if (!(await messmassHoldsCameraPhoto(input.camera_photo_id as string))) {
+          return NextResponse.json({ status: 'not_found' }, { status: 200, headers: { 'Cache-Control': 'no-store' } });
+        }
+      } catch {
+        return NextResponse.json({ error: 'internal_error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
+      }
+    }
     const status = Number.isInteger((error as { status?: number })?.status)
       ? (error as { status: number }).status
       : 500;

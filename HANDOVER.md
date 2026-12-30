@@ -22,7 +22,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.22 (documents only; v12.11.21: deleted events, partners and organisations can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.23 (photo deletion: an event without a Messmass link no longer blocks a request; v12.11.21: deleted events, partners and organisations can be restored) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `2a232cd` (2026-12-30) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left. 2026-12-22: a failed analysis job now fails its run; the 43 old "queued" runs were repaired (backup kept). 2026-12-30: it fetches photo deletion requests from sso by itself, off until its sign-in exists |
 | camera | `7ceb3328` (2026-12-30), v12.3.51 | Vercel | Deleted events and partners can be restored |
 | sso | `7d490606` (2026-12-30), v5.49.0 | Vercel | Strict redirect rule live since 2026-12-11. A photo deletion request can finish in every app (879), but the service has no production settings yet (880) |

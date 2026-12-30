@@ -4,7 +4,7 @@ Last Updated: 2026-10-20T16:53:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.22
+**Version:** 12.11.23
 
 ## Purpose
 
@@ -335,8 +335,9 @@ SSO has a separate, exact-reference privacy boundary:
 `request_id`, `camera_partner_id`, `camera_event_id`, and `camera_photo_id`,
 authenticated with `X-SSO-Privacy-Secret` using the dedicated
 `MESSMASS_PRIVACY_ERASURE_SECRET`. Messmass resolves its own event id through
-the exact Camera event and partner links; missing or duplicate event links fail
-closed. The endpoint writes an irreversible tombstone even when no analysis row
+the exact Camera event and partner links; duplicate event links fail closed. When
+no Messmass event is linked, the answer is `{ "status": "not_found" }` if no record
+of the photo exists, else 404 `CAMERA_EVENT_LINK_NOT_FOUND` for a person to resolve. The endpoint writes an irreversible tombstone even when no analysis row
 exists and rebuilds the event roll-up. It never accepts identity, image URLs,
 or a client-selected Messmass event id. Missing credentials fail closed.
 

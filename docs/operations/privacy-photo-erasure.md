@@ -31,6 +31,7 @@ Messmass accepts authenticated, idempotent erasure requests for exact `(event, p
            ├─► 1. Resolve Messmass Event from its exact Camera event link (externalRefs.camera.eventId);
            │      the link is the proof, a Camera partner of the event is checked only without it
            │      (lib/cameraEventLink.ts, owner answer 514)
+           │      No linked event: 'not_found' when no record of the photo exists here, else 404 for a person
            ├─► 2. Upsert durable tombstone in fanmass_camera_photo_analyses
            │      (status: 'deleted', tombstone: true, privacyErasure: { requestId, receivedAt })
            │      (Unset: summary, boxes, analysis, humanReview, sourceRevision, analysisGeneration)

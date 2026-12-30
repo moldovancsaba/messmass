@@ -140,6 +140,7 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
         return {
           createIndex: jest.fn(async () => 'index'),
           findOne: jest.fn(async (filter: any) => {
+            if (!filter._id && filter.cameraPhotoId) return [...photoStore.values()].find((row) => row.cameraPhotoId === filter.cameraPhotoId && row.tombstone !== true) || null;
             return photoStore.get(filter._id) || null;
           }),
           aggregate: jest.fn(() => ({ toArray: async () => [] })), // no name was read from these photos
@@ -426,7 +427,8 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
     expect(body).toEqual({ error: 'invalid_request' });
   });
 
-  it('fails closed when Camera event link is not found (404)', async () => {
+  it('fails closed when the Camera event has no link but a record of the photo exists (404)', async () => {
+    photoStore.set('left-over', { _id: 'left-over', eventId: 'other-event', cameraPhotoId, status: 'completed' });
     const { DELETE } = await import('@/app/api/integrations/privacy/erase-camera-photo/route');
     const req = new NextRequest('http://localhost/api/integrations/privacy/erase-camera-photo', {
       method: 'DELETE',
@@ -443,6 +445,25 @@ describe('Privacy: Messmass photo erasure synthetic cross-product E2E', () => {
     expect(res.status).toBe(404);
     const body = await res.json();
     expect(body).toEqual({ error: 'CAMERA_EVENT_LINK_NOT_FOUND' });
+  });
+
+  it('answers not_found when the Camera event has no link and no record of the photo exists', async () => {
+    const { DELETE } = await import('@/app/api/integrations/privacy/erase-camera-photo/route');
+    const req = new NextRequest('http://localhost/api/integrations/privacy/erase-camera-photo', {
+      method: 'DELETE',
+      headers: { 'x-sso-privacy-secret': MOCK_ERASURE_SECRET },
+      body: JSON.stringify({
+        request_id: requestId,
+        camera_partner_id: cameraPartnerId,
+        camera_event_id: 'unknown-camera-event-999',
+        camera_photo_id: cameraPhotoId,
+      }),
+    });
+
+    const res = await DELETE(req);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toEqual({ status: 'not_found' });
   });
 
   // Owner answer 514: the event's own Camera link is the proof; its partners may differ from the Camera event's partner

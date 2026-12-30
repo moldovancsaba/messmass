@@ -8,6 +8,20 @@ function fail(status: number, code: string, message: string): never {
 }
 
 /**
+ * Whether any record of this Camera photo exists here, under any event. A Camera event without a Messmass event normally has
+ * none, and then an erasure has nothing to do; a record left from an earlier link must still go to a person.
+ */
+export async function messmassHoldsCameraPhoto(
+  cameraPhotoId: string,
+  dependencies: { getDb?: () => Promise<Db> } = {},
+): Promise<boolean> {
+  const db = await (dependencies.getDb || getDb)();
+  const row = await db.collection('fanmass_camera_photo_analyses')
+    .findOne({ cameraPhotoId, tombstone: { $ne: true } }, { projection: { _id: 1 } });
+  return Boolean(row);
+}
+
+/**
  * Resolve the Messmass-owned event from the cross-product IDs Camera supplies.
  * A name, email, or client-selected Messmass id is never used to find the row.
  * Ambiguous and stale links fail closed so an erasure cannot hit another event.

@@ -592,7 +592,8 @@ and its commit log at `d19ec26`; its code was not read in this pass.
 Verified messmass `62b7e3cb` · sso `7d490606` · fanmass `2a232cd` (2026-12-30; camera's two routes were not read).
 - SSO keeps the case and runs one step a minute (`lib/privacy/erasureCoordinator.mjs`): it asks
   camera which photos belong to the person, has camera delete each one, then calls messmass
-  `DELETE /api/integrations/privacy/erase-camera-photo` (E5).
+  `DELETE /api/integrations/privacy/erase-camera-photo` (E5; it answers `not_found` when the
+  Camera event has no Messmass event and no record of the photo exists).
 - **fanmass pulls**, because it has no public address: `GET /api/internal/privacy/fanmass-intents`
   and `POST /api/internal/privacy/fanmass-intents/{id}/receipt` on SSO, once a minute, with its own
   client (scope `sso:privacy.write`). It gets a camera event id and photo id, never a name or e-mail.

@@ -4,6 +4,12 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.23] — 2026-12-30 — A deletion request passes events Messmass does not have
+
+No report number and no report link changes (register 880).
+
+- **Photo deletion:** a photo from a Camera event without a Messmass event stopped the whole request, because Messmass answered 404. It now answers `not_found` when it holds no record of the photo. If a record from an earlier link exists, it still answers 404, so a person decides.
+
 ## [v12.11.22] — 2026-12-30 — Handover: photo deletion requests
 
 Documents only (register 879). SSO 5.49.0 and Fanmass can now finish a photo deletion request without calling the owner's Mac from outside. The service still needs its production settings ([sso#201](https://github.com/moldovancsaba/sso/issues/201), register 880).
