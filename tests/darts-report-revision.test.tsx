@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReportLayout from '@/app/report/[slug]/layout';
-import { dartsReportData } from '@/app/report/[slug]/dartsRevision';
+import { seyuReportData } from '@/app/report/[slug]/seyuRevision';
 import getDb from '@/lib/db';
 import { gateScope } from '@/lib/pageAccess';
 import { eventReportAccessIds } from '@/lib/reportAccessIds';
@@ -23,6 +23,7 @@ const record = {
 const findOne = jest.fn();
 const legacy = <div>Vegas legacy page</div>;
 const originalSetting = process.env.DARTS_REPORT_REVISION;
+const originalBatchSetting = process.env.SEYU_REPORT_BATCH_01_REVISION;
 
 function render(slug = 'darts-alias') {
   return ReportLayout({ children: legacy, params: Promise.resolve({ slug }) }).then(renderToStaticMarkup);
@@ -31,6 +32,7 @@ function render(slug = 'darts-alias') {
 beforeEach(() => {
   jest.clearAllMocks();
   delete process.env.DARTS_REPORT_REVISION;
+  delete process.env.SEYU_REPORT_BATCH_01_REVISION;
   jest.mocked(getDb).mockResolvedValue({ collection: jest.fn(() => ({ findOne })) } as unknown as Awaited<ReturnType<typeof getDb>>);
   jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: eventId }, ids: [eventId, 'darts-alias'] });
   jest.mocked(gateScope).mockResolvedValue({ allowed: true, via: 'unprotected' });
@@ -40,6 +42,8 @@ beforeEach(() => {
 afterAll(() => {
   if (originalSetting === undefined) delete process.env.DARTS_REPORT_REVISION;
   else process.env.DARTS_REPORT_REVISION = originalSetting;
+  if (originalBatchSetting === undefined) delete process.env.SEYU_REPORT_BATCH_01_REVISION;
+  else process.env.SEYU_REPORT_BATCH_01_REVISION = originalBatchSetting;
 });
 
 test('the existing access gate runs before fetching revision data', async () => {
@@ -79,10 +83,35 @@ test('incomplete or unverified inputs omit the chart and empty sections', async 
   findOne.mockResolvedValueOnce({ ...record, stats: { approvedImages: 8, ventQr: 0 } });
   const page = await render();
   expect(page).not.toMatch(/Promotion performance|Promotion data|Brand protection/);
-  expect(dartsReportData({ ...record, unverifiedStats: { rejectedImages: {} } })?.decisions).toBeNull();
-  expect(dartsReportData({ ...record, stats: { approvedImages: 1, rejectedImages: 31 } })?.decisions)
+  expect(seyuReportData({ ...record, unverifiedStats: { rejectedImages: {} } }, record.reportTemplateId)?.decisions).toBeNull();
+  expect(seyuReportData({ ...record, stats: { approvedImages: 1, rejectedImages: 31 } }, record.reportTemplateId)?.decisions)
     .toMatchObject({ approvedShare: 3.1, refusedShare: 96.9 });
-  expect(dartsReportData({ ...record, stats: { approvedImages: 1, rejectedImages: 31 } })?.decisions?.total).toBe(32);
-  expect(dartsReportData({ ...record, stats: { approvedImages: 2, rejectedImages: 0 } })?.decisions)
+  expect(seyuReportData({ ...record, stats: { approvedImages: 1, rejectedImages: 31 } }, record.reportTemplateId)?.decisions?.total).toBe(32);
+  expect(seyuReportData({ ...record, stats: { approvedImages: 2, rejectedImages: 0 } }, record.reportTemplateId)?.decisions)
     .toMatchObject({ approvedShare: 100, refusedShare: 0 });
+});
+
+
+test.each([
+  ['6b228a0b6cc41b0dc0296d2d', undefined],
+  ['6b20073d943dcb9b4c5b5b14', '6b250403049eee9f92a3e45c'],
+])('the batch switch rolls back both inherited and explicit bindings (%s)', async (id, reportTemplateId) => {
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: id }, ids: [id] });
+  findOne.mockResolvedValue({ ...record, reportTemplateId });
+  expect(await render(id)).toContain('seyu-batch-01-approved-v1');
+
+  findOne.mockClear();
+  process.env.SEYU_REPORT_BATCH_01_REVISION = 'legacy';
+  expect(await render(id)).toBe(renderToStaticMarkup(legacy));
+  expect(findOne).not.toHaveBeenCalled();
+
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: eventId }, ids: [eventId] });
+  findOne.mockResolvedValue(record);
+  expect(await render(eventId)).toContain('darts-approved-v1');
+});
+
+test('a late explicit assignment takes precedence for an inherited batch event', async () => {
+  const id = '6b228a0b6cc41b0dc0296d2d';
+  jest.mocked(eventReportAccessIds).mockResolvedValue({ project: { _id: id }, ids: [id] });
+  expect(await render(id)).toBe(renderToStaticMarkup(legacy));
 });

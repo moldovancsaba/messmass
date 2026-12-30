@@ -1,20 +1,48 @@
 const DARTS_EVENT_ID = '6af4222bf67f343074248810';
 const VEGAS_TEMPLATE_ID = '6b099aeb12f88f6889315ece';
 
-export function usesDartsRevision(eventId: string, setting = process.env.DARTS_REPORT_REVISION) {
-  return eventId === DARTS_EVENT_ID && (setting === undefined || setting === 'approved-v1');
+const SEYU_BATCH_TEMPLATE_BINDINGS = new Map<string, string | null>([
+  ['6b228a0b6cc41b0dc0296d2d', null],
+  ['6b20073d943dcb9b4c5b5b14', '6b250403049eee9f92a3e45c'],
+  ['6b21a3ea7878e67fe83013f3', null],
+  ['6b1936d245d12c6555c09db4', null],
+  ['6b21189e148008eea29e070f', '6acf5e4125c12a5f5df6ecd4'],
+  ['6b19369745d12c6555c09db3', null],
+  ['6b1fa4489baf2920dbc5ad0b', '6a05b5d344819edf1d779946'],
+  ['6b19367045d12c6555c09db2', null],
+  ['6b19364e45d12c6555c09db1', null],
+  ['6b15ab2f38fc5f86c2f5ff1f', null],
+  ['6b15ab0038fc5f86c2f5ff1e', null],
+  ['6b15aa6e38fc5f86c2f5ff1d', null],
+]);
+
+export function selectSeyuRevision(eventId: string) {
+  if (eventId === DARTS_EVENT_ID) {
+    const setting = process.env.DARTS_REPORT_REVISION;
+    return setting === undefined || setting === 'approved-v1'
+      ? { tag: 'darts-approved-v1', template: VEGAS_TEMPLATE_ID }
+      : null;
+  }
+
+  const setting = process.env.SEYU_REPORT_BATCH_01_REVISION;
+  const template = SEYU_BATCH_TEMPLATE_BINDINGS.get(eventId);
+  return template !== undefined && (setting === undefined || setting === 'approved-v1')
+    ? { tag: 'seyu-batch-01-approved-v1', template }
+    : null;
 }
 
-export type DartsSource = {
+export type SeyuReportSource = {
   eventName?: unknown;
   eventDate?: unknown;
+  shareAiReport?: unknown;
   reportTemplateId?: unknown;
   stats?: Record<string, unknown> | null;
   unverifiedStats?: Record<string, unknown> | null;
 };
 
-export function dartsReportData(source: DartsSource) {
-  if (String(source.reportTemplateId) !== VEGAS_TEMPLATE_ID || typeof source.eventName !== 'string' || !source.eventName.trim()) {
+export function seyuReportData(source: SeyuReportSource, expectedTemplate: string | null) {
+  const template = String(source.reportTemplateId ?? '') || null;
+  if (template !== expectedTemplate || typeof source.eventName !== 'string' || !source.eventName.trim()) {
     return null;
   }
 

@@ -47,3 +47,12 @@ The Grand Slam of Darts uses an event-scoped version on the existing classic rep
 The version reads approved and refused decisions as a pair and uses their sum for the pie. It also shows recorded display time, venue QR scans and countries reached. Missing or flagged inputs are omitted and unsupported sections are omitted. Use **Print report** for a paginated PDF with the dated heading, footer and page count. The revision packages the approved Seyu mark and Anton display face. It uses the application’s existing Montserrat font.
 
 **Rollback.** For an immediate production rollback, promote the last verified deployment in Vercel. For a Darts-only rollback while retaining later software releases, set `DARTS_REPORT_REVISION=legacy` in the deployment and redeploy. The existing Vegas renderer will use its original event assignment. The default revision is `approved-v1` and an unrecognized value selects legacy. Do not unassign the existing Vegas template. Verify the event link, an unrelated report and access behavior before closing the rollback. Finland remains at the end of the pilot queue.
+
+
+## Seyu historical report batch 01
+
+The first historical batch reuses the approved Darts renderer on 12 individually selected event routes. Selection followed the review queue. Each selected event had a complete recorded decision pair supported by the archived evidence and the live report. Disputed or incomplete moderation, deferred reports and the open Swiss cases were skipped. The chart uses the recorded decision denominator. Unavailable or flagged metrics and their empty sections are omitted. Venue scans, display time and country reach use the same fields as Darts. The report uses the existing access gate and PDF endpoint. Only the approved metrics are presented on this edition.
+
+The renderer is scoped to the listed event IDs and their captured explicit assignment state. An event with inherited configuration can still be explicitly reassigned. The change does not replace any stored templates or defaults.
+
+**Rollback.** Set `SEYU_REPORT_BATCH_01_REVISION=legacy` and redeploy to restore all twelve legacy routes while retaining the Darts release. Only an unset value or `approved-v1` selects the batch. The prior verified production deployment is also a rollback target. Check the original renderers on the same URLs and the independent Darts revision after switching. Keep Switzerland–Finland at the end of the historical queue.

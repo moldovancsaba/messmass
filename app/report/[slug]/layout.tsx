@@ -7,8 +7,8 @@ import getDb from '@/lib/db';
 import { gateScope } from '@/lib/pageAccess';
 import { eventReportAccessIds } from '@/lib/reportAccessIds';
 import ServerPageGate from '@/components/ServerPageGate';
-import DartsReport from './DartsReport';
-import { dartsReportData, usesDartsRevision, type DartsSource } from './dartsRevision';
+import SeyuEventReport from './SeyuEventReport';
+import { selectSeyuRevision, seyuReportData, type SeyuReportSource } from './seyuRevision';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -35,16 +35,23 @@ export default async function StatsLayout({
     return <ServerPageGate pageId={gate.prompt.pageId} pageType="event-report" />;
   }
 
-  if (project && usesDartsRevision(String(project._id))) {
-    const record = await db.collection<DartsSource>('projects').findOne({ _id: project._id }, {
+  const revision = project && selectSeyuRevision(String(project._id));
+  if (project && revision) {
+    const record = await db.collection<SeyuReportSource>('projects').findOne({ _id: project._id }, {
       projection: {
-        eventName: 1, eventDate: 1, reportTemplateId: 1, unverifiedStats: 1,
+        eventName: 1, eventDate: 1, reportTemplateId: 1, unverifiedStats: 1, shareAiReport: 1,
         'stats.approvedImages': 1, 'stats.rejectedImages': 1, 'stats.screenTime': 1,
         'stats.ventQr': 1, 'stats.countriesReached': 1,
       },
     });
-    const data = record && dartsReportData(record);
-    if (data) return <DartsReport data={data} />;
+    const data = record && seyuReportData(record, revision.template);
+    if (data) return (
+      <SeyuEventReport
+        data={data}
+        revision={revision.tag}
+        aiHref={record?.shareAiReport === true ? `/interactive-report/event/${encodeURIComponent(slug)}` : undefined}
+      />
+    );
   }
 
   /* WHAT: Force Next.js to set no-cache headers on every request

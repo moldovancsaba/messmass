@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import DartsPrintButton from './DartsPrintButton';
-import type { dartsReportData } from './dartsRevision';
+import type { seyuReportData } from './seyuRevision';
+import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
 import styles from './DartsReport.module.css';
 
-type ReportData = NonNullable<ReturnType<typeof dartsReportData>>;
+type ReportData = NonNullable<ReturnType<typeof seyuReportData>>;
 const numbers = new Intl.NumberFormat('en-GB');
 const percent = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 
@@ -53,7 +54,7 @@ function Section({ title, number, children }: { title: string; number: string; c
   );
 }
 
-export default function DartsReport({ data }: { data: ReportData }) {
+export default function SeyuEventReport({ data, revision, aiHref }: { data: ReportData; revision: string; aiHref?: string }) {
   const { displaySeconds, decisions, venueScans, countriesReached } = data;
   const performance = Boolean(decisions || displaySeconds);
   const promotion = Boolean(venueScans || countriesReached);
@@ -61,7 +62,7 @@ export default function DartsReport({ data }: { data: ReportData }) {
     .replace(/["\\<>\n\r\f]/g, character => `\\${character.charCodeAt(0).toString(16)} `);
 
   return (
-    <main className={styles.report} data-report-revision="darts-approved-v1" data-report-ready="true">
+    <main className={styles.report} data-report-revision={revision} data-report-ready="true">
       <style>{`@page {
         size: A4;
         margin: 18mm 15mm;
@@ -69,6 +70,7 @@ export default function DartsReport({ data }: { data: ReportData }) {
         @bottom-left { content: 'Seyu · Together for victory!'; font: 600 9pt Montserrat, Arial, sans-serif; color: var(--mm-seyu-darts-ink); }
         @bottom-right { content: counter(page) ' / ' counter(pages); font: 9pt Montserrat, Arial, sans-serif; color: var(--mm-seyu-darts-ink); }
       }`}</style>
+      {aiHref && <ReportModeSwitcher activeMode="classic" aiHref={aiHref} showModeSwitcher />}
       <header className={styles.header}>
         <Image src="/reports/seyu/seyu-logo.jpg" width={58} height={58} alt="Seyu" unoptimized priority />
         <DartsPrintButton className={styles.printButton} />

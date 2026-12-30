@@ -22,7 +22,7 @@ A new assistant session opened in `/Users/Shared/Projects` also loads the owner'
 
 | App | Head on `main` | Where it runs | Notes |
 |---|---|---|---|
-| messmass | v12.11.11 (retired figures no longer collected) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
+| messmass | v12.11.12 (Seyu historical report batch) | Vercel, [www.messmass.com](https://www.messmass.com); CI green, deployment Ready | Next.js 15.5, React 19, MongoDB, Node 24. Local port 3001. |
 | fanmass | `573104b` (2026-12-22) | The owner's Mac, from the `fanmass-deploy` checkout under `com.fanmass.supervisor`; a push to `main` deploys by itself after CI and restarts it | 2026-12-20: 3 jobs waiting, 1 running; the re-read of older uploads and folder photos has nothing left. 2026-12-22: a failed analysis job now fails its run; the 43 old "queued" runs were repaired (backup kept) |
 | camera | `422a9eb6` (2026-12-15), v12.3.51 | Vercel | Not changed by the December refactor |
 | sso | `ee7c8595` (2026-12-11), v5.46.2 | Vercel | Strict redirect rule live since 2026-12-11 |
@@ -107,6 +107,7 @@ Older items still open (verify and close, or finish):
 - **Data refactor (2026-12-13 to 20).** Competition and sponsor structure (v12.10.0); reports read figures one way, one opt-in rate, new events start empty, a shared link counts once (v12.11.1 to v12.11.6); 98 hand-typed scores and five events' campaign figures marked unverified; unused buttons and the "Unique Users" bar removed. [Plan and every before/after list](https://github.com/moldovancsaba/planetbrain/tree/main/resources/data-refactor-2026-12).
 - **Fanmass (2026-12-18 to 19).** Short upload jobs run between a long run's images; a worker memory leak fixed, with a restart guard; duplicate analysis runs stopped; the status shown in messmass is correct.
 - **2026-12-22 to 29.** Offline comparison of private moderation exports and six release gates for a private report pilot (v12.11.8, [messmass#655](https://github.com/moldovancsaba/messmass/issues/655) done, [#656](https://github.com/moldovancsaba/messmass/issues/656) in Review); the approved Darts report design (v12.11.9, see 870); Fanmass runs whose job failed now end as failed and the 43 old queued runs were repaired ([fanmass#233](https://github.com/moldovancsaba/fanmass/issues/233), closed 2026-12-29).
+- **2026-12-30.** Twelve eligible historical events use the approved Seyu layout (v12.11.12). See the [rollback instructions](docs/operations/private-report-pilot.md#seyu-historical-report-batch-01).
 - **2026-12-30.** Retired figures are no longer collected by any import or recalculation; stored values and reports are unchanged (v12.11.11, 866, [messmass#653](https://github.com/moldovancsaba/messmass/issues/653)).
 - **Earlier in December.** Reporting audit waves 1 and 2, one list of people per photo, safety check, brand review, sso strict redirect rule, database driver update.
 

@@ -4,6 +4,10 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.12] — 2026-12-30 — Approved Seyu layout for 12 additional reports
+
+Twelve eligible historical event reports now use the approved Seyu layout on their existing URLs. Moderation shares use the recorded approved and refused decisions. The revision omits absent and unverified measures. See the [selection and rollback procedure](private-report-pilot.md#seyu-historical-report-batch-01).
+
 ## [v12.11.11] — 2026-12-30 — Retired figures are no longer collected
 
 No report number changes and no stored value is changed or removed.
