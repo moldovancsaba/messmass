@@ -107,15 +107,17 @@ export default function TopHeader({ user }: TopHeaderProps) {
           <GlobalAdminSearchBar />
         </Box>
         
-        <Group className={styles.headerRight} gap="md" justify="flex-end" wrap="wrap">
+        <Group className={styles.headerRight} gap="md" justify="flex-end" wrap="nowrap">
           <Button
             component={Link}
             href="/admin/quick-add"
             size="xs"
             variant="light"
-            leftSection={<IconPlus size={14} />}
+            aria-label="Quick Add Event"
+            className={styles.quickAdd}
           >
-            Quick Add Event
+            <IconPlus size={14} aria-hidden="true" />
+            <span className={styles.quickAddText}>Quick Add Event</span>
           </Button>
           <TourMenu />
 
@@ -159,7 +161,7 @@ export default function TopHeader({ user }: TopHeaderProps) {
           </div>
           
           {user && (
-            <Paper withBorder radius="md" className={styles.userInfo} p="xs">
+            <Paper withBorder radius="md" className={styles.userInfo}>
               <Group gap="sm" wrap="nowrap">
                 <Avatar color="blue" radius="xl" className={styles.userAvatar}>
                   {user.name.charAt(0).toUpperCase()}
@@ -178,12 +180,12 @@ export default function TopHeader({ user }: TopHeaderProps) {
           
           <Button
             variant="default"
-            leftSection={<IconDoorExit size={16} stroke={1.8} />}
             className={styles.logoutButton}
             onClick={handleLogout}
             title="Logout"
             aria-label="Logout"
           >
+            <IconDoorExit size={16} stroke={1.8} aria-hidden="true" />
             <span className={styles.logoutText}>Logout</span>
           </Button>
         </Group>

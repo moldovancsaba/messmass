@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { useMediaQuery } from '@mantine/hooks';
 
 const STORAGE_KEY = 'mm-sidebar-collapsed';
 
@@ -37,7 +38,11 @@ export function useSidebar() {
 }
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [isCollapsed, setCollapsedState] = useState(false);
+  const [storedCollapsed, setCollapsedState] = useState(false);
+  // On phones the sidebar is a drawer: a collapse chosen on a wider screen must not
+  // leave icons without labels there. The stored choice itself is kept.
+  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isCollapsed = storedCollapsed && !isPhone;
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   /* OPS-ADMIN-01: Hydrate collapse state from localStorage (client-only, SSR-safe) */

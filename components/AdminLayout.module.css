@@ -131,7 +131,8 @@
 /* What: Mobile behavior (<768px)
    Why: No margin for overlay sidebar, adjust padding */
 @media (max-width: 767px) {
-  .mainWrapper {
+  .mainWrapper,
+  .mainWrapper.collapsed {
     margin-left: 0; /* Sidebar is overlay, not pushing content */
   }
   

@@ -71,7 +71,7 @@
 
 .commandCenter {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--mm-space-6);
   margin-bottom: var(--mm-space-8);
 }
@@ -198,6 +198,35 @@
 
 @media (max-width: 960px) {
   .commandCenter {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone: the event name gets the full row, its links sit below at finger size */
+@media (max-width: 767px) {
+  .commandCard {
+    padding: var(--mm-space-4);
+  }
+
+  .recentRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recentMain {
+    flex: none;
+  }
+
+  .recentName {
+    white-space: normal;
+  }
+
+  .pillLink {
+    min-height: 44px;
+    padding: 0 var(--mm-space-4);
+  }
+
+  .queueItem {
+    min-height: 44px;
   }
 }

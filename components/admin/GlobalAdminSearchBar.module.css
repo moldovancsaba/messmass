@@ -145,4 +145,17 @@
   .kbd {
     display: none;
   }
+  .input {
+    height: 44px;
+    padding-right: 8px;
+    font-size: 16px; /* smaller makes iOS zoom in on focus */
+  }
+  .dropdown {
+    position: fixed;
+    top: 62px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    max-height: calc(100dvh - 80px);
+  }
 }

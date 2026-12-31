@@ -112,11 +112,11 @@
        right edge -- an absolutely-positioned wide panel anchored to it
        overflows off the left edge of the screen on mobile */
     position: fixed;
-    /* 72px matches .topHeader's own hardcoded height (TopHeader.module.css) -- not tokenized there either */
-    top: calc(72px + var(--mm-space-2));
+    /* 56px matches .topHeader's own hardcoded height (TopHeader.module.css) -- not tokenized there either */
+    top: calc(56px + var(--mm-space-2));
     left: var(--mm-space-4);
     right: var(--mm-space-4);
     width: auto;
-    max-height: calc(100vh - 72px - var(--mm-space-8));
+    max-height: calc(100dvh - 56px - var(--mm-space-8));
   }
 }

@@ -4,6 +4,17 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.28] — 2026-12-31 — The admin fits a phone screen
+
+Owner report with two phone screenshots. No report and no figure changes.
+
+- **Empty strip on the left, icons without names in the menu:** a sidebar collapsed on a desktop stayed collapsed on the phone. On a phone the menu now always shows its names and the page uses the full width; the desktop choice is kept.
+- **Header:** its buttons wrapped out of the 56px row and over the page. Below 1100px they are icons in one row. On a phone the search opens across the whole width. The profile picture and Quick Add are left out of the phone header; Quick Add is in the menu and on the overview.
+- **Overview:** the recent events were 748px wide on a 375px screen. The event name now has its own row with its links below.
+- **Blue title box:** a 320px minimum meant for the width became a height below 960px, on every admin page with this title box.
+
+Checked at 375, 768 and 1440px in headless Chrome on a local copy with a test user: overview, menu, search, help, notifications. Not yet checked on a real phone.
+
 ## [v12.11.27] — 2026-12-31 — Package security updates
 
 `ws` 8.23.4, `js-yaml` 4.3.3 and `glob` 15.0.20, past six published advisories (three high, three medium; register 885). `ws` connects the PDF export to the headless browser it starts itself (`app/api/export/pdf/route.ts`); it accepts no connection from outside. A PDF made with the old and the new version is the same size. The other two are development tools. No application code changed and nothing changes for users.

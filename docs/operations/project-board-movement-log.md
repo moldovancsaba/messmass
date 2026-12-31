@@ -3,7 +3,7 @@ Status: Reference
 Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Product
-Version: 12.11.27
+Version: 12.11.28
 
 Reviewed: 2026-11-20 UTC. Repository: moldovancsaba/messmass.
 

@@ -75,6 +75,8 @@
 
 /* ===== User Info ===== */
 .userInfo {
+  /* 36px picture plus this padding stays inside the 56px header */
+  padding: var(--mm-space-1) var(--mm-space-2);
   background: var(--mm-gray-50);
 }
 
@@ -104,41 +106,52 @@
   color: var(--mm-gray-700);
 }
 
-.logoutText {
+.logoutText,
+.quickAddText {
   white-space: nowrap;
+  margin-left: var(--mm-space-2);
 }
 
 /* ===== Responsive Behavior ===== */
 
-/* What: Hide text labels on small screens
-   Why: Save space while maintaining functionality */
-@media (max-width: 640px) {
-  .welcomeText {
-    display: none;
-  }
-  
-  .userDetails {
-    display: none;
-  }
-  
+/* Below desktop the header is icons only, so it always fits its one 56px row
+   next to an open or collapsed sidebar. */
+@media (max-width: 1099px) {
+  .welcomeText,
+  .userDetails,
+  .quickAddText,
   .logoutText {
     display: none;
   }
-  
-  .logoutButton {
-    padding: var(--mm-space-2);
-    min-width: 44px;
-    min-height: 44px;
-    justify-content: center;
+
+  .headerRight {
+    gap: var(--mm-space-2);
   }
-  
+
   .headerContent {
-    padding: 0 var(--mm-space-4) 0 calc(var(--mm-space-12) + var(--mm-space-4));
+    gap: var(--mm-space-2);
+  }
+
+  .headerRight :global(.mantine-ActionIcon-root),
+  .quickAdd,
+  .logoutButton {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
   }
 }
 
+/* Phone: room for the menu button on the left; the profile picture has no action and
+   Quick Add is in the menu and on the overview, so the search keeps the space. */
 @media (max-width: 767px) {
   .headerContent {
-    padding-left: calc(var(--mm-space-12) + var(--mm-space-4));
+    padding: 0 var(--mm-space-3) 0 calc(44px + var(--mm-space-3) + var(--mm-space-2));
+  }
+
+  .userInfo,
+  .quickAdd {
+    display: none;
   }
 }

@@ -334,10 +334,10 @@
 @media (max-width: 480px) {
   .notificationPanel {
     position: fixed;
-    top: calc(72px + var(--mm-space-2));
+    top: calc(56px + var(--mm-space-2));
     left: var(--mm-space-4);
     right: var(--mm-space-4);
     width: auto;
-    max-height: calc(100vh - 72px - var(--mm-space-8));
+    max-height: calc(100dvh - 56px - var(--mm-space-8));
   }
 }

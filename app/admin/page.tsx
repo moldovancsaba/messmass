@@ -30,7 +30,7 @@ export default function AdminPage() {
     <>
       <UnifiedAdminHeroWithSearch
         title="Admin Workspace"
-        subtitle={`Welcome back, ${user.name}. Use the top search bar (⌘K) or the operations, entities, reports, data, analytics, and system areas below.`}
+        subtitle={`Welcome back, ${user.name}. Search at the top, or pick an area below.`}
       />
       <AdminDashboard
         user={user}
