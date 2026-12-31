@@ -29,9 +29,8 @@ export async function GET() {
 
     // Fetch all projects sorted by newest first
     const projects = await projectsCollection
-      .find({})
+      .find({}, { projection: { eventName: 1, editSlug: 1, partner1: 1, partner2: 1, partner1Id: 1, partner2Id: 1, createdAt: 1 } })
       .sort({ createdAt: -1 })
-      .limit(500)
       .toArray();
 
     return NextResponse.json({

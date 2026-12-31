@@ -81,11 +81,11 @@ export function sportOfPartners(partners: (SportPartner | undefined)[]): string 
   return known.length === 1 ? known[0] : '';
 }
 
-const SPORT_LABELS: Record<string, string> = {
+export const SPORT_LABELS: Record<string, string> = {
   football: 'Football', handball: 'Handball', basketball: 'Basketball', ice_hockey: 'Ice Hockey',
   volleyball: 'Volleyball', aquatics: 'Aquatics', motorsport: 'Motorsport', other: 'Other',
 };
-const DIVISION_LABELS: Record<string, string> = {
+export const DIVISION_LABELS: Record<string, string> = {
   men: 'Men', women: 'Women', mixed: 'Mixed / Open', youth_u21: 'Youth U21', youth_u20: 'Youth U20',
 };
 

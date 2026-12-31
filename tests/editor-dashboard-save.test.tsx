@@ -364,8 +364,8 @@ describe('EditorDashboard read-only (the server says this caller cannot save)', 
     const html = render(stored, memoryStorage(), { canSave: false });
     const view = html.slice(html.indexOf('📦 Report Content'));
     expect(view).toContain('Images (2)');
-    expect(view).toContain('reportImage1');
-    expect(view).toContain('reportImage3');
+    expect(view).toContain('Picture 1');
+    expect(view).toContain('Picture 3');
     expect(view).toContain('first.jpg');
     expect(view).toContain('Texts (2)');
     // In slot order; the texts are shown without first opening a tab.

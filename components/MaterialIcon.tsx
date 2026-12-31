@@ -104,6 +104,9 @@ export default function MaterialIcon({
         color: 'currentColor', // WHAT: Inherit text color from parent
         verticalAlign: 'middle', // WHAT: Align with adjacent text
         userSelect: 'none', // WHY: Icons shouldn't be selectable as text
+        maxWidth: '1em', // WHY: a name the font does not know is shown as a word; it must not push the text beside it away
+        overflow: 'hidden',
+        flexShrink: 0,
         fontFeatureSettings: '"liga"', // WHAT: Enable ligatures for Material Icons
         ...style 
       }}

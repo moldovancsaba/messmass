@@ -1,0 +1,17 @@
+@media screen {
+  .short > :nth-child(n + 13) {
+    display: none;
+  }
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--mm-space-4);
+}
+
+@media print {
+  .more {
+    display: none;
+  }
+}

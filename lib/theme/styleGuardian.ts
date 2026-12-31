@@ -56,6 +56,13 @@ export function calculateContrastRatio(hex1: string, hex2: string): number {
   return (brightest + 0.05) / (darkest + 0.05);
 }
 
+/** White or near-black, whichever reads better on this colour. One of the two always reaches 4.5:1. */
+export function readableTextOn(background: string): '#ffffffff' | '#0f172aff' {
+  return calculateContrastRatio(background, '#ffffffff') >= calculateContrastRatio(background, '#0f172aff')
+    ? '#ffffffff'
+    : '#0f172aff';
+}
+
 /**
  * Convert RGB to HSL to check hue variance.
  */
@@ -225,8 +232,7 @@ export function guardReportStyle<T extends Record<string, any>>(rawStyle: T): T 
   const exportBg = style.exportButtonBackground || style.heroBackground || '#00012eff';
   const exportText = style.exportButtonText || '#ffffffff';
   if (calculateContrastRatio(exportBg, exportText) < 4.5) {
-    const bgLum = calculateLuminance(hexToRgb(exportBg));
-    style.exportButtonText = bgLum < 0.4 ? '#ffffffff' : '#0f172aff';
+    style.exportButtonText = readableTextOn(exportBg);
   }
 
   // 2. Guard Blind States (Invisible text on identical background: 1.0:1)

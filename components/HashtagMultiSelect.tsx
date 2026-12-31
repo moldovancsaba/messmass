@@ -37,6 +37,7 @@ interface HashtagMultiSelectProps {
   disabled?: boolean;
   showPreview?: boolean;
   className?: string;
+  isLoading?: boolean;
   totalHashtags?: number; // Total count from server pagination (if available)
 }
 
@@ -52,14 +53,15 @@ export default function HashtagMultiSelect({
   disabled = false,
   showPreview = true,
   className = '',
+  isLoading = false,
   totalHashtags
 }: HashtagMultiSelectProps) {
-  const [matchPreview, setMatchPreview] = useState<MatchPreview>({ count: 0, photos: 0 });
+  const [matchPreview, setMatchPreview] = useState<MatchPreview | null>(null);
 
   // Function to preview match count for selected hashtags
   const previewMatches = async (tags: string[]) => {
     if (tags.length === 0) {
-      setMatchPreview({ count: 0, photos: 0 });
+      setMatchPreview(null);
       return;
     }
     
@@ -82,6 +84,7 @@ export default function HashtagMultiSelect({
   // Preview matches when selection changes (debounced)
   useEffect(() => {
     if (showPreview) {
+      setMatchPreview(null); // the last count belongs to other hashtags
       const timeoutId = setTimeout(() => {
         previewMatches(selectedHashtags);
       }, 300);
@@ -128,9 +131,13 @@ export default function HashtagMultiSelect({
       {/* Preview Results - Only show if we have selections */}
       {showPreview && selectedHashtags.length > 0 && (
         <div className={styles.previewContainer}>
-          <div className={`${styles.previewBox} ${matchPreview.count + matchPreview.photos > 0 ? styles.success : styles.error}`}>
-            📊 {matchPreview.count} event{matchPreview.count !== 1 ? 's' : ''}
-            {matchPreview.photos > 0 ? ` and ${matchPreview.photos} photo${matchPreview.photos !== 1 ? 's' : ''}` : ''} match your filter
+          <div className={`${styles.previewBox} ${!matchPreview || matchPreview.count + matchPreview.photos > 0 ? styles.success : styles.error}`}>
+            {matchPreview ? (
+              <>
+                📊 {matchPreview.count} event{matchPreview.count !== 1 ? 's' : ''}
+                {matchPreview.photos > 0 ? ` and ${matchPreview.photos} photo${matchPreview.photos !== 1 ? 's' : ''}` : ''} match your filter
+              </>
+            ) : 'Counting events…'}
           </div>
         </div>
       )}
@@ -276,10 +283,10 @@ export default function HashtagMultiSelect({
         <div className={styles.emptyState}>
           <div className={styles.emptyIcon}>🏷️</div>
           <div className={styles.emptyTitle}>
-            No hashtags available
+            {isLoading ? 'Loading hashtags…' : 'No hashtags found'}
           </div>
           <div className={styles.emptySubtitle}>
-            Create projects with hashtags to enable filtering
+            {isLoading ? 'One moment.' : 'Try another word in the search field.'}
           </div>
         </div>
       )}

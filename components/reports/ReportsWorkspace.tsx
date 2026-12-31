@@ -30,6 +30,8 @@ import {
   hasReportVariantCreateFormErrors,
   validateReportVariantCreateForm,
 } from '@/lib/reportVariantFormValidation';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
+import { variantLabel } from '@/lib/variantLabel';
 import styles from './ReportsWorkspace.module.css';
 
 export type ReportVariantSummary = {
@@ -99,6 +101,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false); // no "is required" before the first letter
   const [createForm, setCreateForm] = useState({
     name: '',
     periodPreset: 'all_time',
@@ -130,7 +133,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
         throw new Error(variantsData.error || 'Failed to load report variants');
       }
 
-      setOwnerName(owner?.name || id);
+      setOwnerName(owner?.name || variantsData.owner?.ownerName?.replace(/^Filter: /, '') || id);
       setPublicSlug(owner?.publicSlug || id);
       setVariants(variantsData.variants || []);
     } catch (loadError) {
@@ -186,6 +189,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
     }
 
     setCreateOpen(false);
+    setNameTouched(false);
     setCreateForm({ name: '', periodPreset: 'all_time', customStartDate: '', customEndDate: '', sportTag: '', format: '', division: '', tierLabel: '' });
     await loadWorkspace();
   };
@@ -212,14 +216,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           ariaLabel="Partner workspace navigation"
           backHref="/admin/partners"
           backLabel="Partners"
-          tabs={[
-            { label: 'Overview', href: `/admin/partners/${id}`, icon: 'handshake' },
-            { label: 'Setup & Edit', href: `/admin/partners/${id}/edit`, icon: 'settings' },
-            { label: 'Reports & Variants', href: `/admin/partners/${id}/reports`, icon: 'view_list' },
-            { label: 'Analytics', href: `/admin/partners/${id}/analytics`, icon: 'insert_chart' },
-            { label: 'Metrics Table', href: `/admin/partners/${id}/kyc-data`, icon: 'table_chart' },
-            { label: 'Lifecycle', href: `/admin/partners/${id}/lifecycle`, icon: 'history' },
-          ]}
+          tabs={partnerWorkspaceTabs(id, publicSlug)}
         />
       )}
       {config.ownerType === 'organization' && (
@@ -287,7 +284,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
         <div className={styles.summaryGrid}>
           <div>
             <p className={styles.summaryLabel}>Default Report</p>
-            <p className={styles.summaryValue}>{defaultVariant?.name || 'DEFAULT'}</p>
+            <p className={styles.summaryValue}>{variantLabel(defaultVariant?.name)}</p>
           </div>
           <div>
             <p className={styles.summaryLabel}>Variants</p>
@@ -321,7 +318,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                   <div>
                     <div className={styles.badgeRow}>
                       <span className={variant.isDefault ? styles.defaultBadge : styles.variantBadge}>
-                        {variant.isDefault ? 'DEFAULT' : 'CUSTOM'}
+                        {variant.isDefault ? 'Default' : 'Custom'}
                       </span>
                       <span className={styles.engineClassicBadge}>Classic Report</span>
                       {variantAiHref && (
@@ -329,7 +326,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
                       )}
                       <span className={styles.statusBadge}>{variant.status}</span>
                     </div>
-                    <h2 className={styles.variantTitle}>{variant.name}</h2>
+                    <h2 className={styles.variantTitle}>{variantLabel(variant.name)}</h2>
                     <p className={styles.variantMeta}>{formatPeriodLabel(variant)}</p>
                   </div>
                   <div className={styles.variantActions}>
@@ -412,7 +409,7 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
         title="Create Report Variant"
-        subtitle="Every custom report starts as a duplicate of DEFAULT, then you can change its period, text, images, style, and template."
+        subtitle="Every custom report starts as a copy of the default report, then you can change its period, text, images, style, and template."
         onSubmit={createVariant}
         submitText="Create Variant"
         disableSubmit={isCreateFormInvalid}
@@ -421,10 +418,10 @@ export default function ReportsWorkspace({ id, config }: { id: string; config: O
           <UnifiedInputField
             label="Variant Name"
             value={createForm.name}
-            onChange={(value) => setCreateForm((prev) => ({ ...prev, name: value }))}
+            onChange={(value) => { setNameTouched(true); setCreateForm((prev) => ({ ...prev, name: value })); }}
             placeholder="CHL This Year"
             required
-            error={createFormErrors.name}
+            error={nameTouched ? createFormErrors.name : undefined}
           />
           <UnifiedSelectField
             label="Time Period"

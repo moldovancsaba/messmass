@@ -3,6 +3,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { PublicBrandResource } from '@/lib/publicResourcesCatalog';
+import ShowAllList from '@/components/ShowAllList';
 import styles from '../resources.module.css';
 
 interface BrandsGalleryClientProps {
@@ -172,7 +173,7 @@ export default function BrandsGalleryClient({ brands, initialQuery = '' }: Brand
       {filtered.length === 0 ? (
         <div className={styles.emptyState}>No brands match your current filter.</div>
       ) : (
-        <div className={styles.grid}>
+        <ShowAllList count={filtered.length} className={styles.grid}>
           {filtered.map((b) => {
             const displayLogo = backdrop === 'dark' && b.darkLogoUrl ? b.darkLogoUrl : b.logoUrl;
             const downloadHref = `/api/resources/download?kind=brand&slug=${encodeURIComponent(b.slug)}`;
@@ -217,7 +218,7 @@ export default function BrandsGalleryClient({ brands, initialQuery = '' }: Brand
               </article>
             );
           })}
-        </div>
+        </ShowAllList>
       )}
     </main>
   );

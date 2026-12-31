@@ -158,7 +158,7 @@ export default function EventDetailPage() {
       <WorkspaceHeader
         eyebrow={project.eventDate ? new Date(project.eventDate).toLocaleDateString() : 'Date TBD'}
         title={project.eventName}
-        subtitle={`Event ID: ${project._id}${project.location ? ` • ${project.location}` : ''}`}
+        subtitle={project.location || undefined}
         logoUrl={project.partner1?.logoUrl || project.organization?.logoUrl || null}
         emoji={project.partner1?.emoji || ''}
         status="active"
@@ -170,13 +170,6 @@ export default function EventDetailPage() {
             >
               <MaterialIcon name="bar_chart" />
               <span>Open Stats Recorder</span>
-            </a>
-            <a
-              href={`/report/${project.viewSlug || project._id}`}
-              className={styles.actionBtnSecondary}
-            >
-              <MaterialIcon name="visibility" />
-              <span>Classic Report</span>
             </a>
             {cameraEventId && (
               <a
@@ -305,7 +298,7 @@ export default function EventDetailPage() {
                   )}
                   <span className={styles.partnerRole}>
                     {project.competitionType
-                      ? `Competition: ${project.competitionType.replace('_', ' ').toUpperCase()}`
+                      ? `Competition: ${(project.competitionType).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}`
                       : 'Governing Federation / Organization'}
                   </span>
                 </div>

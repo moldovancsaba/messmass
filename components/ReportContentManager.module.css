@@ -42,7 +42,7 @@
 }
 
 .btnPrimary {
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border-color: var(--mm-color-primary-600);
 }
@@ -124,4 +124,12 @@
   height: 1px;
   background: var(--mm-gray-200);
   margin: var(--mm-space-2) 0;
+}
+/* a picture's address is one long word: it breaks, or the page is wider than the phone */
+.note {
+  overflow-wrap: anywhere;
+}
+
+.card {
+  min-width: 0;
 }

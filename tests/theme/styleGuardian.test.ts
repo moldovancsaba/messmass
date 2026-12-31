@@ -4,7 +4,8 @@ import {
   calculateLuminance,
   calculateContrastRatio,
   generateCategoricalBarPalette,
-  guardReportStyle
+  guardReportStyle,
+  readableTextOn
 } from '@/lib/theme/styleGuardian';
 
 describe('styleGuardian', () => {
@@ -120,6 +121,12 @@ describe('styleGuardian', () => {
     for (const heroBackground of ['#171d37ff', '#88ca45ff', '#8e1f2fff', '#ffffffff']) {
       const { blockTitleColor } = guardReportStyle<Record<string, string>>({ heroBackground, blockTitleColor: '#1f2937ff' });
       expect(calculateContrastRatio(heroBackground, blockTitleColor)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('picks a readable text colour on every background', () => {
+    for (const background of ['#ffffff', '#000000', '#f59e0b', '#3b82f6', '#6b7280', '#22c55e', '#99248dff']) {
+      expect(calculateContrastRatio(background, readableTextOn(background))).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

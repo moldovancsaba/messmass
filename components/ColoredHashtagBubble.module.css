@@ -64,3 +64,18 @@
 .removeGlyphSmall {
   font-size: 10px;
 }
+
+/* the finger area is 44px, the drawn button stays small */
+@media (max-width: 767px) {
+  .removeButton {
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+
+  .removeButton::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+}

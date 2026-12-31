@@ -192,6 +192,13 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
     return result;
   }, [items, debouncedSearchTerm, sortField, sortOrder, enableSearch, enableSort, adapter.searchFields, isServerSideSearch, isServerSideSort]);
 
+  // A search without a match is not an empty list: never answer it with "create your first one".
+  const noMatch = searchTerm.trim().length > 0;
+  const emptyTitle = noMatch ? 'No match' : undefined;
+  const emptyMessage = noMatch
+    ? `Nothing matches "${searchTerm.trim()}". Check the spelling or clear the search.`
+    : adapter.emptyStateMessage || `No ${adapter.pageName} found`;
+
   return (
     <div className={`page-container ${className}`}>
       {/* WHAT: Hero section with search and view toggle */}
@@ -228,7 +235,8 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
           sortOrder={sortOrder}
           onSortChange={enableSort ? handleSortChange : undefined}
           isLoading={isLoading}
-          emptyMessage={adapter.emptyStateMessage || `No ${adapter.pageName} found`}
+          emptyTitle={emptyTitle}
+          emptyMessage={emptyMessage}
           emptyIcon={adapter.emptyStateIcon || '📋'}
         />
       ) : (
@@ -236,7 +244,8 @@ export default function UnifiedAdminPage<T extends { _id: string }>({
           items={processedItems}
           config={adapter.cardConfig}
           isLoading={isLoading}
-          emptyMessage={adapter.emptyStateMessage || `No ${adapter.pageName} found`}
+          emptyTitle={emptyTitle}
+          emptyMessage={emptyMessage}
           emptyIcon={adapter.emptyStateIcon || '📋'}
           accentColor={accentColor}
         />

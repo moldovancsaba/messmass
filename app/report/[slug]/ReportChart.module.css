@@ -131,7 +131,7 @@
 }
 
 .kpiComparisonMark {
-  font-size: max(0.75em, 11px); /* never under the 11px reading minimum */
+  font-size: max(0.75em, 12px); /* never under the 12px reading minimum */
   opacity: 0.8;
 }
 
@@ -232,7 +232,7 @@
  * WHY: SEYU template (2026-11-30): "34%  1,250 opt-ins" in one tile. */
 .kpiSecondValue {
   /* beside the main value when it fits, on the next line when the tile is narrow (row wraps) */
-  font-size: max(0.45em, 11px); /* never under the 11px reading minimum */
+  font-size: max(0.45em, 12px); /* never under the 12px reading minimum */
   font-weight: 600;
   letter-spacing: 0;
   color: var(--chartLabelColor);
@@ -404,7 +404,7 @@
 
 .pieCenterCaption {
   /* the centre label of the donut (report layout audit): up to two lines inside the ring, never cut mid-word */
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--chartLabelColor);
   line-height: 1.2;

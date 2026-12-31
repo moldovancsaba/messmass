@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { ReleaseCategoryFilter, ReleaseItemType, ReleaseNoteSection } from '@/lib/releaseNotesParser';
+import ShowAllList from '@/components/ShowAllList';
 import styles from './whats-new.module.css';
 
 const CATEGORIES: Array<{ id: ReleaseCategoryFilter; label: string }> = [
@@ -22,7 +23,7 @@ const TYPE_LABELS: Record<ReleaseItemType, string> = {
   doc: 'Docs',
 };
 
-export default function WhatsNewClient({ initialNotes }: { initialNotes: ReleaseNoteSection[] }) {
+export default function WhatsNewClient({ initialNotes, signedIn }: { initialNotes: ReleaseNoteSection[]; signedIn: boolean }) {
   const [category, setCategory] = useState<ReleaseCategoryFilter>('all');
   const [query, setQuery] = useState('');
 
@@ -51,9 +52,11 @@ export default function WhatsNewClient({ initialNotes }: { initialNotes: Release
         <header className={styles.hero}>
           <div className={styles.heroTop}>
             <span className={styles.eyebrow}>What&apos;s New &amp; Release Notes</span>
-            <Link href="/admin" className={styles.backLink}>
-              ← Back to Admin Workspace
-            </Link>
+            {signedIn && (
+              <Link href="/admin" className={styles.backLink}>
+                ← Back to Admin Workspace
+              </Link>
+            )}
           </div>
           <h1 className={styles.title}>Messmass Product Updates</h1>
           <p className={styles.subtitle}>
@@ -63,6 +66,7 @@ export default function WhatsNewClient({ initialNotes }: { initialNotes: Release
             <input
               type="text"
               className={styles.searchInput}
+              aria-label="Search the updates"
               placeholder="Search versions, features, or fixes…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -85,7 +89,7 @@ export default function WhatsNewClient({ initialNotes }: { initialNotes: Release
         {filteredNotes.length === 0 ? (
           <div className={styles.emptyState}>No release notes match your current filter.</div>
         ) : (
-          <section className={styles.timeline}>
+          <ShowAllList count={filteredNotes.length} className={styles.timeline}>
             {filteredNotes.map((section) => (
               <article key={`${section.version}-${section.date}`} className={styles.releaseCard}>
                 <div className={styles.releaseHeader}>
@@ -119,7 +123,7 @@ export default function WhatsNewClient({ initialNotes }: { initialNotes: Release
                 </ul>
               </article>
             ))}
-          </section>
+          </ShowAllList>
         )}
       </div>
     </main>

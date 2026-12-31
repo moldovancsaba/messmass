@@ -85,7 +85,7 @@
   justify-content: center;
   gap: var(--mm-space-2);
   padding: var(--mm-space-2) var(--mm-space-3);
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-md);
@@ -96,7 +96,7 @@
 }
 
 .editButton:hover {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
 }
 
 .deleteButton {
@@ -157,7 +157,7 @@
   align-items: center;
   gap: var(--mm-space-2);
   padding: var(--mm-space-4) var(--mm-space-6);
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-lg);
@@ -168,7 +168,7 @@
 }
 
 .createButtonLarge:hover {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
   transform: translateY(-2px);
 }
 

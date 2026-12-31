@@ -10,6 +10,7 @@ import type { ReportDb } from '@/lib/hashtagReport/measured';
 import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCompetitions';
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import { gateScope } from '@/lib/pageAccess';
 import { organizationReportAccessIds } from '@/lib/reportAccessIds';
@@ -23,13 +24,8 @@ interface PageProps {
   searchParams?: Promise<{ report?: string; variant?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const decoded = decodeURIComponent(slug);
-  return {
-    title: `Organization Report (${decoded}) — Interactive Analytics Dashboard | Messmass`,
-    description: `Consolidated fan engagement, partner breakdown, and activation metrics for organization ${decoded}.`,
-  };
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  return reportMetadata('organization', (await params).slug, (await searchParams)?.variant);
 }
 
 export default async function OrganizationInteractiveReportPage({ params, searchParams }: PageProps) {

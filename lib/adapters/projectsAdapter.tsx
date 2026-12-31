@@ -168,8 +168,8 @@ export const projectsEntityConfig: AdminEntityConfig<ProjectDTO> = {
     },
     {
       id: 'project-kyc',
-      label: 'KYC Data',
-      mobileLabel: 'KYC',
+      label: 'Metrics Table',
+      mobileLabel: 'Metrics',
       icon: 'table_chart',
       variant: 'secondary',
       priority: 'overflow',

@@ -11,7 +11,7 @@ import AppProviders from './providers';
 import { DEFAULT_THEME_COLOR } from '@/lib/theme/reportStylePalette';
 
 export const metadata: Metadata = {
-  title: '{messmass} - Event Statistics Dashboard',
+  title: 'messmass',
   description: 'Collaborative event statistics tracking and reporting',
   keywords: ['Event Statistics', 'Reporting', 'Dashboard', 'Next.js'],
   authors: [{ name: '{messmass} Team' }],

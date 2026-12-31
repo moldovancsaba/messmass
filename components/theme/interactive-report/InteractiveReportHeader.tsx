@@ -34,6 +34,13 @@ export default function InteractiveReportHeader({
   isExportingPDF = false,
 }: InteractiveReportHeaderProps) {
   const [copied, setCopied] = useState(false);
+  // On a phone the row of tabs is wider than the screen: the open one is brought into view
+  const tabNavRef = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    const nav = tabNavRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (nav && tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 16;
+  }, [activeTab]);
   const { summary, partner, scope } = data;
 
   const isHashtag = scope?.type === 'hashtag';
@@ -46,7 +53,7 @@ export default function InteractiveReportHeader({
     : isHashtag
       ? 'Campaign Analytics Report'
       : isFilter
-        ? 'Campaign Filter Report'
+        ? (fanmass && fanmass.scope.tags.length === 0 ? 'Competition Report' : 'Campaign Filter Report')
         : isEvent
           ? 'Event Activation Report'
           : 'Interactive Analytics Report';
@@ -355,7 +362,7 @@ export default function InteractiveReportHeader({
       </div>
 
       {/* Navigation Tab Pills */}
-      <nav className={styles.tabNav} role="tablist" aria-label="Report sections" data-print-hide="true">
+      <nav ref={tabNavRef} className={styles.tabNav} role="tablist" aria-label="Report sections" data-print-hide="true">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (

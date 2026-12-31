@@ -189,6 +189,7 @@ export default function PartnerSelector({
       <input
         ref={inputRef}
         type="text"
+        aria-label="Search partners"
         className={styles.searchInput}
         value={searchQuery}
         onChange={(e) => {

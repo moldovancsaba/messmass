@@ -226,7 +226,7 @@ export default function PagePasswordLogin({
             disabled={isLoading || !password.trim()}
             className={styles.submitBtn}
           >
-            {isLoading ? 'Checking...' : 'Unlock Report'}
+            {isLoading ? 'Checking...' : pageType.endsWith('edit') ? 'Open editor' : 'Open report'}
           </button>
         </form>
       </div>

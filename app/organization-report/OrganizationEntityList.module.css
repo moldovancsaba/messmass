@@ -147,7 +147,7 @@
 
 .variantPillActive {
   background: var(--exportButtonBackground, var(--mm-color-primary-600));
-  border-color: var(--exportButtonBackground, var(--mm-color-primary-600));
+  border-color: currentColor; /* visible also when the style's button colour is white */
   color: var(--exportButtonText, var(--mm-white));
 }
 

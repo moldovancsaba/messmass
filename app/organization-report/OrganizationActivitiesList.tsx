@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import ShowAllList from '@/components/ShowAllList';
+import { rememberReportList } from '@/components/reports/ReportBackLink';
 import styles from './OrganizationActivitiesList.module.css';
 
 interface Activity {
@@ -47,11 +49,11 @@ export default function OrganizationActivitiesList({
             </h2>
           )}
           
-          <div className={styles.activitiesGrid}>
+          <ShowAllList count={events.length} className={styles.activitiesGrid}>
             {events.map((activity) => (
               <ActivityCard key={activity._id} activity={activity} showDetails={showDetails} />
             ))}
-          </div>
+          </ShowAllList>
         </div>
       )}
 
@@ -63,11 +65,11 @@ export default function OrganizationActivitiesList({
             </h2>
           )}
           
-          <div className={styles.activitiesGrid}>
+          <ShowAllList count={periodReports.length} className={styles.activitiesGrid}>
             {periodReports.map((activity) => (
               <ActivityCard key={activity._id} activity={activity} showDetails={showDetails} />
             ))}
-          </div>
+          </ShowAllList>
         </div>
       )}
     </>
@@ -77,7 +79,6 @@ export default function OrganizationActivitiesList({
 function ActivityCard({ activity, showDetails }: { activity: Activity; showDetails: boolean }) {
   const formattedDate = activity.startDate ? formatDate(activity.startDate) : 'TBD';
   const reportIdentifier = activity.metadata?.viewSlug || activity._id;
-  const typeLabel = activity.type === 'period_report' ? 'Period Report' : 'Event';
 
   // WHAT: Every listed event links to its report (using viewSlug when present, falling back to _id).
   // WHY: Owner decision 806 — every event listed on a sponsor/organization report page must have a working report link.
@@ -86,7 +87,6 @@ function ActivityCard({ activity, showDetails }: { activity: Activity; showDetai
       <div className={styles.activityHeader}>
         <h3 className={styles.activityName}>{activity.name}</h3>
         {showDetails && <p className={styles.activityDate}>{formattedDate}</p>}
-        {showDetails && <span className={styles.activityType}>{typeLabel}</span>}
       </div>
       
       {showDetails && reportIdentifier && (
@@ -100,7 +100,7 @@ function ActivityCard({ activity, showDetails }: { activity: Activity; showDetai
 
   if (reportIdentifier) {
     return (
-      <Link href={`/report/${reportIdentifier}`} className={styles.activityCard}>
+      <Link href={`/report/${reportIdentifier}`} onClick={() => rememberReportList(`/report/${reportIdentifier}`)} className={styles.activityCard}>
         {CardContent}
       </Link>
     );

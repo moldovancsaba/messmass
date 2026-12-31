@@ -30,7 +30,7 @@
 }
 
 .addButton {
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   padding: 0.5rem 1rem;
@@ -42,7 +42,7 @@
 }
 
 .addButton:hover {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
   transform: translateY(-1px);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .submitButton {
-  background: var(--mm-success);
+  background: var(--mm-color-success-700);
   color: var(--mm-white);
   border: none;
   padding: 0.75rem 1.5rem;

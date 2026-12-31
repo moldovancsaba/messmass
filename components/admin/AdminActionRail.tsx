@@ -205,6 +205,7 @@ export default function AdminActionRail<T>({
               if (href) {
                 return (
                   <Menu.Item
+                    mih={44}
                     key={`overflow-${label}`}
                     component="a"
                     href={href}
@@ -225,6 +226,7 @@ export default function AdminActionRail<T>({
 
               return (
                 <Menu.Item
+                  mih={44}
                   key={`overflow-${label}`}
                   leftSection={icon}
                   color={isDanger ? 'red' : undefined}

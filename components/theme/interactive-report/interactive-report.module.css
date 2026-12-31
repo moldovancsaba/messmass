@@ -991,7 +991,8 @@
 }
 
 .sportTag {
-  color: var(--mm-white);
+  background: var(--mm-gray-100);
+  color: var(--mm-gray-700);
   font-size: 10px;
   font-weight: 700;
   padding: 2px 8px;
@@ -1072,8 +1073,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
-  color: var(--mm-gray-400);
+  font-size: var(--mm-font-size-xs);
+  color: var(--mm-gray-600);
 }
 
 @media (max-width: 768px) {
@@ -4351,3 +4352,53 @@
   }
 }
 
+
+/* On a phone every table row is a card with the column names inside: a report never scrolls sideways. */
+@media screen and (max-width: 640px) {
+  .tableRoot,
+  .tableRoot tbody,
+  .tableRoot tr {
+    display: block;
+  }
+
+  .tableRoot thead {
+    display: none;
+  }
+
+  .tableRoot tr {
+    padding: var(--mm-space-2) 0;
+    border-bottom: 1px solid var(--mm-gray-200);
+  }
+
+  .tableRoot td {
+    display: block;
+    padding: var(--mm-space-1) var(--mm-space-2);
+    border: 0;
+    font-size: var(--mm-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .tableRoot td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mm-space-3);
+    text-align: right;
+  }
+
+  .tableRoot td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--mm-gray-600);
+    font-size: var(--mm-font-size-xs);
+    font-weight: 600;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .shareActionBtn,
+  .printActionBtn,
+  .tabBtn {
+    min-height: 44px;
+    font-size: var(--mm-font-size-sm);
+  }
+}

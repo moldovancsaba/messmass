@@ -132,8 +132,8 @@ export function headlineSummary(
   references: Pick<KpiReferences, 'partnerName' | 'events'>
 ): string | null {
   const above = comparisons.filter((c) => c.direction === 'up').length;
-  if (above === 0) return null;
+  if (above === 0 || comparisons.length < 2) return null; // one figure is not a headline
   const who = references.partnerName ? `${references.partnerName}'s` : 'the partner\u2019s';
   const n = comparisons.length;
-  return `${above} of ${n} compared key ${n === 1 ? 'figure' : 'figures'} above ${who} average of earlier events`;
+  return `${above} of ${n} compared key figures above ${who} average of earlier events`;
 }

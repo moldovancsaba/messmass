@@ -100,9 +100,16 @@ export default function UnifiedAdminHeroWithSearch({
         {/* WHAT: Left section - Title, subtitle, and search */}
         <Stack gap="md" className={styles.heroLeft}>
           <Stack gap="xs" className={styles.heroTitleGroup}>
-            <Title order={1} className={styles.heroTitle}>
-              {title}
-            </Title>
+            <div className={styles.heroTitleRow}>
+              {backLink && (
+                <Link href={backLink} className={styles.backLink} aria-label="Back" title="Back">
+                  <IconArrowLeft size={20} stroke={2} />
+                </Link>
+              )}
+              <Title order={1} className={styles.heroTitle}>
+                {title}
+              </Title>
+            </div>
             {subtitle && (
               <Text className={styles.heroSubtitle}>{subtitle}</Text>
             )}
@@ -186,20 +193,6 @@ export default function UnifiedAdminHeroWithSearch({
                 );
               })}
             </Group>
-          )}
-
-          {/* WHAT: Back link to parent page */}
-          {backLink && (
-            <Button
-              component={Link}
-              href={backLink}
-              className="btn btn-small btn-secondary"
-              variant="filled"
-              size="sm"
-              leftSection={<IconArrowLeft size={16} stroke={1.8} />}
-            >
-              Back
-            </Button>
           )}
         </Group>
       </div>

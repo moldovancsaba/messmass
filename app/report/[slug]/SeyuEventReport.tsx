@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import DartsPrintButton from './DartsPrintButton';
 import type { seyuReportData } from './seyuRevision';
 import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
+import ReportBackLink from '@/components/reports/ReportBackLink';
 import styles from './DartsReport.module.css';
 
 type ReportData = NonNullable<ReturnType<typeof seyuReportData>>;
@@ -70,6 +71,7 @@ export default function SeyuEventReport({ data, revision, aiHref }: { data: Repo
         @bottom-left { content: 'Seyu · Together for victory!'; font: 600 9pt Montserrat, Arial, sans-serif; color: var(--mm-seyu-darts-ink); }
         @bottom-right { content: counter(page) ' / ' counter(pages); font: 9pt Montserrat, Arial, sans-serif; color: var(--mm-seyu-darts-ink); }
       }`}</style>
+      <ReportBackLink />
       {aiHref && <ReportModeSwitcher activeMode="classic" aiHref={aiHref} showModeSwitcher />}
       <header className={styles.header}>
         <Image src="/reports/seyu/seyu-logo.jpg" width={58} height={58} alt="Seyu" unoptimized priority />

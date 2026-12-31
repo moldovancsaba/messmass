@@ -125,6 +125,6 @@ export const clickerAdapter: AdminPageAdapter<ClickerVariableDTO> = {
   },
 
   searchFields: ['name', 'alias', 'category'],
-  emptyStateMessage: 'No variables configured. Variables are managed in KYC settings.',
+  emptyStateMessage: 'No variables configured. They are managed under Metrics & Fields.',
   emptyStateIcon: '↔️',
 };

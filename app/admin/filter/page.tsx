@@ -95,7 +95,7 @@ function HashtagFilterPageContent() {
   const [searchOffset, setSearchOffset] = useState<number | null>(0);
   const [totalHashtags, setTotalHashtags] = useState<number>(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
+  const [isSearching, setIsSearching] = useState(true);
   const PAGE_SIZE = 20;
   const [project, setProject] = useState<Project | null>(null);
   const [report, setReport] = useState<HashtagReport | null>(null);
@@ -362,7 +362,7 @@ function HashtagFilterPageContent() {
     <div className="page-container">
       <UnifiedAdminHeroWithSearch
         title="🔍 Hashtag Filter"
-        subtitle="Filter projects by multiple hashtags and generate shareable URLs"
+        subtitle="Filter events by hashtags and share the result"
         backLink="/admin"
         showSearch
         searchValue={searchQuery}
@@ -384,7 +384,7 @@ function HashtagFilterPageContent() {
       {hasAppliedFilter && project && (
         <div className="mb-4">
           <div className="text-sm text-gray-600 mb-2">
-            <strong>{project.projectCount}</strong> {project.projectCount === 1 ? 'project' : 'projects'}
+            <strong>{project.projectCount}</strong> {project.projectCount === 1 ? 'event' : 'events'}
             {' '}• {project.dateRange.formatted}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -588,6 +588,7 @@ function HashtagFilterPageContent() {
           onSelectionChange={handleSelectionChange}
           disabled={statsLoading}
           showPreview={true}
+          isLoading={isSearching}
           totalHashtags={totalHashtags}
         />
         <div className="text-center py-4">

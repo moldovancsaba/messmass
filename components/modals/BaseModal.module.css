@@ -83,5 +83,7 @@
   .closeButton {
     top: var(--mm-modal-padding-mobile);
     right: var(--mm-modal-padding-mobile);
+    min-width: 44px;
+    min-height: 44px;
   }
 }

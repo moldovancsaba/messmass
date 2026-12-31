@@ -4,6 +4,8 @@
  * Shared partner report view — used by /partner-report/[slug] and /dashboard/partner/[partnerId] (#47).
  * WHAT: Renders partner aggregated report given a slug or partner id.
  */
+import { variantLabel, variantSubtitle } from '@/lib/variantLabel';
+import ReportNotFound from '@/components/reports/ReportNotFound';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import ReportHero from '@/app/report/[slug]/ReportHero';
@@ -76,24 +78,7 @@ export function PartnerReportView({ slug, variant }: PartnerReportViewProps) {
       <PublicReportState title="Loading partner report..." kind="loading" />
     );
   }
-  if (error) {
-    return (
-      <PublicReportState
-        title="Failed to Load Partner Report"
-        message={error}
-        meta={`Partner: ${slug}`}
-        kind="error"
-      />
-    );
-  }
-  if (!partner || !stats || !report) {
-    return (
-      <PublicReportState
-        title="Partner Report Not Found"
-        message="The requested partner report could not be found."
-      />
-    );
-  }
+  if (error || !partner || !stats || !report) return <ReportNotFound />;
 
   const { heroSettings } = report;
   const partnerAsProject = {
@@ -117,7 +102,7 @@ export function PartnerReportView({ slug, variant }: PartnerReportViewProps) {
             emoji={heroSettings?.showEmoji !== false && partner.showEmoji !== false ? partner.emoji : undefined}
             partnerLogo={(partner as any).logoUrl}
             showDate={false}
-            customSubtitle={reportVariant ? `${reportVariant.name} · ${reportVariant.period?.label || 'All Time'}` : undefined}
+            customSubtitle={variantSubtitle(reportVariant)}
             showExport={heroSettings?.showExportOptions ?? true}
             onExportCSV={handleCSVExport}
             onExportPDF={handlePDFExport}
@@ -139,7 +124,7 @@ export function PartnerReportView({ slug, variant }: PartnerReportViewProps) {
                   href={href}
                   className={`${entityStyles.variantPill} ${isActive ? entityStyles.variantPillActive : ''}`}
                 >
-                  {item.name}
+                  {variantLabel(item.name)}
                 </Link>
               );
             })}

@@ -146,10 +146,10 @@ describe('admin entity mobile action contract', () => {
     );
 
     expect(projectCardActions.map((action) => action.label)).toEqual(
-      expect.arrayContaining(['Share Report', 'Share Editor', 'Export CSV', 'KYC Data'])
+      expect.arrayContaining(['Share Report', 'Share Editor', 'Export CSV', 'Metrics Table'])
     );
     expect(partnerCardActions.map((action) => action.label)).toEqual(
-      expect.arrayContaining(['Share Report', 'KYC Data'])
+      expect.arrayContaining(['Share Report', 'Metrics Table'])
     );
   });
 });

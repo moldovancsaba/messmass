@@ -34,7 +34,7 @@
   align-items: center;
   gap: var(--mm-space-2);
   padding: var(--mm-space-3) var(--mm-space-5);
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-lg);
@@ -45,7 +45,7 @@
 }
 
 .saveButton:hover:not(:disabled) {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
   transform: translateY(-1px);
 }
 
@@ -274,7 +274,7 @@
 
 .backButton {
   padding: var(--mm-space-3) var(--mm-space-5);
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-lg);
@@ -285,7 +285,7 @@
 }
 
 .backButton:hover {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
 }
 
 /* Responsive */

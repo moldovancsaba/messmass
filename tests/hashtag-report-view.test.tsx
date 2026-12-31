@@ -42,7 +42,7 @@ describe('the hashtag report page', () => {
 
   it('says so when events carry it but nothing was measured', () => {
     const html = renderToStaticMarkup(<HashtagReportView report={report({ events: [event({ hasCounters: false, hasPhotoResults: false })], counters: {}, photos: mergePhotoSummaries([]), drive: noDrive })} />);
-    expect(html).toContain('none of them has measured');
+    expect(html).toContain('no photo has been');
     expect(html).not.toContain('Approval rate');
   });
 

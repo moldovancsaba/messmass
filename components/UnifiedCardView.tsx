@@ -21,6 +21,7 @@ interface UnifiedCardViewProps<T> {
   /** Loading state */
   isLoading?: boolean;
   /** Empty state message */
+  emptyTitle?: string;
   emptyMessage?: string;
   /** Empty state icon */
   emptyIcon?: string;
@@ -47,6 +48,7 @@ export default function UnifiedCardView<T extends { _id: string }>({
   items,
   config,
   isLoading = false,
+  emptyTitle = 'Nothing here yet',
   emptyMessage = 'No items found',
   emptyIcon = '📋',
   className = '',
@@ -68,7 +70,7 @@ export default function UnifiedCardView<T extends { _id: string }>({
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>{emptyIcon}</div>
-        <div className={styles.emptyTitle}>No Items Yet</div>
+        <div className={styles.emptyTitle}>{emptyTitle}</div>
         <div className={styles.emptyMessage}>{emptyMessage}</div>
       </div>
     );

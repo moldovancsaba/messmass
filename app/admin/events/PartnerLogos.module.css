@@ -96,7 +96,7 @@
 /* WHAT: Active tab styling
  * WHY: Clear visual indicator for selected tab */
 .tabButton.active {
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border-bottom: 3px solid var(--mm-color-primary-600);
 }

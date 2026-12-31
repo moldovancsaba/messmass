@@ -5,6 +5,7 @@
 'use client';
 
 import React from 'react';
+import ReportBackLink from '@/components/reports/ReportBackLink';
 import styles from './ReportHero.module.css';
 
 /**
@@ -76,13 +77,10 @@ export default function ReportHero({
   className 
 }: ReportHeroProps) {
   
-  // Debug: Log partner logos
-  console.log('🖼️ [ReportHero] Received partnerLogo (Partner 1):', partnerLogo);
-  console.log('🖼️ [ReportHero] Received partner2Logo (Partner 2):', partner2Logo);
-  console.log('🖼️ [ReportHero] Will render Partner 1 logo?', !!partnerLogo);
-  console.log('🖼️ [ReportHero] Will render Partner 2 logo?', !!partner2Logo);
-  
   const [isExportingPDF, setIsExportingPDF] = React.useState(false);
+
+  // "MTK x Vasas": each logo is read out as its club; any other name stands for its one logo
+  const logoNames = partner2Logo ? project.eventName.split(/\s+[x×]\s+/i) : [project.eventName];
 
   // Format date for display
   const formattedDate = showDate ? formatDate(project.eventDate) : null;
@@ -114,13 +112,14 @@ export default function ReportHero({
   
   return (
     <div className={`${styles.hero} report-hero ${className || ''}`} data-report-section="hero">
+      <ReportBackLink className={styles.backLink} />
       <div className={styles.heroContent}>
         <div className={styles.heroInfo}>
           {partnerLogo && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img 
               src={partnerLogo} 
-              alt="Partner Logo" 
+              alt={logoNames[0]} 
               className={styles.heroLogo}
             />
           )}
@@ -141,7 +140,7 @@ export default function ReportHero({
             /* eslint-disable-next-line @next/next/no-img-element */
             <img 
               src={partner2Logo} 
-              alt="Partner 2 Logo" 
+              alt={logoNames[1] || logoNames[0]} 
               className={styles.heroLogo}
             />
           )}

@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MaterialIcon from '@/components/MaterialIcon';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import styles from '@/app/styles/kyc-data.module.css';
 
@@ -117,7 +118,7 @@ export default function PartnerKYCDataPage() {
       <div className="loading-container">
         <div className="loading-card">
           <div className="text-4xl mb-4">📊</div>
-          <div className="text-gray-600">Loading KYC Data...</div>
+          <div className="text-gray-600">Loading the metrics…</div>
         </div>
       </div>
     );
@@ -168,14 +169,7 @@ export default function PartnerKYCDataPage() {
         ariaLabel="Partner workspace navigation"
         backHref="/admin/partners"
         backLabel="Partners"
-        tabs={[
-          { label: 'Overview', href: `/admin/partners/${partnerId}`, icon: 'groups' },
-          { label: 'Setup & Edit', href: `/admin/partners/${partnerId}/edit`, icon: 'settings' },
-          { label: 'Reports & Variants', href: `/admin/partners/${partnerId}/reports`, icon: 'view_list' },
-          { label: 'Analytics', href: `/admin/partners/${partnerId}/analytics`, icon: 'insert_chart' },
-          { label: 'KYC Data', href: `/admin/partners/${partnerId}/kyc-data`, icon: 'table_chart' },
-          { label: 'Lifecycle', href: `/admin/partners/${partnerId}/lifecycle`, icon: 'autorenew' },
-        ]}
+        tabs={partnerWorkspaceTabs(partnerId)}
       />
       {/* Header */}
       <div className={styles.headerSection}>
@@ -195,7 +189,7 @@ export default function PartnerKYCDataPage() {
         </div>
         
         <h2 className={styles.pageSubtitle}>
-          Aggregated KYC Data
+          All metrics
         </h2>
         <div className={styles.pageMeta}>
           {events.length} event{events.length !== 1 ? 's' : ''} • Showing totals across all events
@@ -239,7 +233,7 @@ export default function PartnerKYCDataPage() {
             <div>
               <div className={styles.bannerTitle}>No Events Found</div>
               <div className={styles.bannerDescription}>
-                This partner has no events yet. KYC data will appear once events are created.
+                This partner has no events yet. The metrics appear once events are created.
               </div>
             </div>
           </div>

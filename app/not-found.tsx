@@ -10,14 +10,16 @@
 
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { getAdminUser } from '@/lib/auth';
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: '404 - Page Not Found | {messmass}',
+  title: 'Page not found | messmass',
   description: 'The page you are looking for could not be found.',
 };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const signedIn = Boolean(await getAdminUser());
   return (
     <div className="error-container">
       <div className={`card card-lg ${styles.card}`}>
@@ -29,21 +31,20 @@ export default function NotFound() {
             Page Not Found
           </h1>
           <p className={styles.description}>
-            The page you are looking for could not be found. It might have been moved, deleted, or you entered the wrong URL.
+            This page or report does not exist or was moved. Check the link, or ask your Messmass contact person for a new one.
           </p>
           <div className={styles.actions}>
             <Link
               href="/"
               className="btn btn-primary"
             >
-              🏠 Go Home
+              Go to the start page
             </Link>
-            <Link
-              href="/admin"
-              className="btn btn-secondary"
-            >
-              ⚙️ Admin Panel
-            </Link>
+            {signedIn && (
+              <Link href="/admin" className="btn btn-secondary">
+                Open the admin
+              </Link>
+            )}
           </div>
         </div>
       </div>

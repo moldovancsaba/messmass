@@ -103,6 +103,8 @@ export default function BaseModal({
       aria-describedby={ariaDescribedBy}
     >
       <div className={styles.shell}>
+        {children}
+        {/* after the content, so the keyboard starts in the first field and not on Close */}
         {showCloseButton && (
           <ActionIcon
             aria-label="Close modal"
@@ -116,7 +118,6 @@ export default function BaseModal({
             <IconX size={18} />
           </ActionIcon>
         )}
-        {children}
       </div>
     </Modal>
   );

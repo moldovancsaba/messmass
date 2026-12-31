@@ -370,6 +370,7 @@ export default function UnifiedHashtagInput({
             <input
               ref={inputRef}
               type="text"
+              aria-label="Add a hashtag"
               value={inputValue}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}

@@ -4,6 +4,10 @@
 
 'use client';
 
+import { variantSubtitle } from '@/lib/variantLabel';
+import ReportNotFound from '@/components/reports/ReportNotFound';
+import { PublicReportState } from '@/components/reports/PublicReportShell';
+import Link from 'next/link';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import ReportHero from '@/app/report/[slug]/ReportHero';
@@ -229,37 +233,22 @@ export default function FilterReportPage() {
     // A filter matching nothing is an empty result, not a broken link. Heading
     // and icon follow the body text so the two do not contradict each other.
     const isEmpty = error.startsWith('No projects found') || error.startsWith('No events');
+    if (!isEmpty) return <ReportNotFound />;
     return (
-      <div className={styles.page}>
-        <div className={styles.error}>
-          <span className={styles.errorIcon}>{isEmpty ? '🔍' : '⚠️'}</span>
-          <h2 className={styles.errorTitle}>
-            {isEmpty ? 'No Matching Events' : 'Failed to Load Report'}
-          </h2>
-          <p className={styles.errorText}>{error}</p>
-        </div>
-      </div>
+      <PublicReportState
+        title="No events yet"
+        message="No event carries this combination of hashtags yet. The report fills itself when the first one does."
+        action={<Link href="/" className="btn btn-secondary">Go to the start page</Link>}
+      />
     );
   }
   
   // No data state
-  if (!reportData || !reportData.project) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.error}>
-          <span className={styles.errorIcon}>📊</span>
-          <h2 className={styles.errorTitle}>No Data Found</h2>
-          <p className={styles.errorText}>
-            No projects found with this filter combination.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!reportData || !reportData.project) return <ReportNotFound />;
   
   // Format project-like object for ReportHero
   const projectForHero = {
-    eventName: reportData.project.eventName,
+    eventName: reportData.project.eventName.replace(/^Filter: /, ''),
     eventDate: reportData.project.dateRange.newest,
     _id: filterSlug
   };
@@ -311,7 +300,7 @@ export default function FilterReportPage() {
             project={projectForHero}
             emoji="🔍"
             showDate={true}
-            customSubtitle={(reportData as any).reportVariant ? `${(reportData as any).reportVariant.name} · ${(reportData as any).reportVariant.period?.label || 'All Time'}` : undefined}
+            customSubtitle={variantSubtitle((reportData as any).reportVariant)}
             showExport={true}
             onExportPDF={handlePDFExport}
             onExportCSV={handleCSVExport}

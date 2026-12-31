@@ -3,9 +3,11 @@
  * HOW: Set Cache-Control headers to disable all caching mechanisms */
 
 import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
 import getDb from '@/lib/db';
 import { gateScope } from '@/lib/pageAccess';
 import { eventReportAccessIds } from '@/lib/reportAccessIds';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import SeyuEventReport from './SeyuEventReport';
 import { selectSeyuRevision, seyuReportData, type SeyuReportSource } from './seyuRevision';
@@ -35,6 +37,8 @@ export default async function StatsLayout({
     return <ServerPageGate pageId={gate.prompt.pageId} pageType="event-report" />;
   }
 
+  if (!project) notFound(); // a real 404, not a page that says so with status 200
+
   const revision = project && selectSeyuRevision(String(project._id));
   if (project && revision) {
     const record = await db.collection<SeyuReportSource>('projects').findOne({ _id: project._id }, {
@@ -63,11 +67,6 @@ export default async function StatsLayout({
 
 /* WHAT: Metadata configuration for stats pages
  * WHY: Set HTTP headers to prevent all forms of caching */
-export async function generateMetadata() {
-  return {
-    robots: {
-      index: false,
-      follow: false,
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  return reportMetadata('event', (await params).slug);
 }

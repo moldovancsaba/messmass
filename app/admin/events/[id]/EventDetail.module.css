@@ -147,7 +147,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: var(--mm-space-6);
 }
 
@@ -393,6 +393,8 @@
 }
 
 .orgLink {
+  color: var(--mm-color-primary-700);
+  font-weight: var(--mm-font-weight-semibold);
   text-decoration: none;
   display: inline-flex;
   align-items: center;

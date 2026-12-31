@@ -100,6 +100,14 @@
   cursor: pointer;
 }
 
+@media (max-width: 767px) {
+  .openLink,
+  .copyBtn {
+    min-height: 44px;
+    padding-inline: var(--mm-space-3);
+  }
+}
+
 .openLink:hover,
 .openLink:focus-visible,
 .copyBtn:hover,

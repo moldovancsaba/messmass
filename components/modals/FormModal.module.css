@@ -86,18 +86,17 @@
   color: var(--mm-white);
 }
 
-.submitButton:disabled {
-  opacity: 0.6;
+.submitButton:disabled,
+.updateButton:disabled {
+  opacity: 1;
+  background: var(--mm-gray-200);
+  color: var(--mm-gray-600);
 }
 
 /* Update button (between Cancel and Save) */
 .updateButton {
   color: var(--mm-white);
   opacity: 0.85; /* Slightly dimmed to differentiate from Save */
-}
-
-.updateButton:disabled {
-  opacity: 0.5;
 }
 
 /* Loading spinner */

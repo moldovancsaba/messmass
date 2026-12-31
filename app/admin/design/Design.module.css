@@ -243,7 +243,7 @@
   position: fixed;
   bottom: var(--mm-space-8);
   right: var(--mm-space-8);
-  background: var(--mm-success);
+  background: var(--mm-color-success-700);
   color: var(--mm-white);
   padding: var(--mm-space-4) var(--mm-space-6);
   border-radius: var(--mm-radius-lg);

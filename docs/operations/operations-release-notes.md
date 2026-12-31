@@ -4,6 +4,20 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.30] — 2026-12-31 — The other 34 findings of the phone and desktop review (register 888)
+
+Review: planetbrain `resources/egm-phone-desktop-2026-12-31.md`. No stored figure changes.
+
+- **Reports on a phone:** event and match tables are one card per row instead of a table that scrolls sideways. The open tab of an AI report is brought into view. The title has its own row up to 1024px.
+- **Reports in plain words:** the default report is called "All events", not "DEFAULT". A report that does not exist says so and answers with status 404 (event, partner, organization, competition). The browser tab shows the name of the report; a report with a password keeps a neutral title until it is opened.
+- **Long lists:** the first 12 events with "Show all"; print and PDF always hold the full list. The whole event card is the link, and an event opened from a list has a way back to it.
+- **Charts:** no two slices of a pie share a colour. Small labels are at least 12px. One compared figure is no longer a headline.
+- **Contrast:** export buttons, hashtag names and grey texts are readable on their background.
+- **Admin on a phone:** lists are cards with their column names; fields use 16px text and most controls are 44px high.
+- **Admin wording and navigation:** the same eight tabs on every partner page; "KYC Data" is "Metrics Table" and "KYC Variables" is "Metrics & Fields"; record ids are out of the headers; Back is beside the title; a search without a result says so.
+- **Editors:** pictures and texts are "Picture 1" and "Text 1"; "Compact Indices" is "Close gaps".
+
+
 ## [v12.11.29] — 2026-12-31 — The 14 serious problems of the phone and desktop review (register 887)
 
 Review: planetbrain `resources/egm-phone-desktop-2026-12-31.md`. No stored figure changes.

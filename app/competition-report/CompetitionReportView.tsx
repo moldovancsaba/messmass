@@ -1,5 +1,6 @@
 'use client';
 
+import ReportNotFound from '@/components/reports/ReportNotFound';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import ReportHero from '@/app/report/[slug]/ReportHero';
@@ -146,15 +147,7 @@ export default function CompetitionReportView({
     return <PublicReportState title="Loading competition report..." kind="loading" />;
   }
 
-  if (error || !competition || !report) {
-    return (
-      <PublicReportState
-        title="Report Error"
-        message={error || 'Competition or report layout not found'}
-        kind="error"
-      />
-    );
-  }
+  if (error || !competition || !report) return <ReportNotFound />;
 
   const basePath = `/competition-report/${encodeURIComponent(competition.slug || id)}`;
   const editions = data?.availableEditions || [];

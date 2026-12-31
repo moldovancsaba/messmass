@@ -84,7 +84,7 @@ export default function EventKYCDataPage() {
       <div className="loading-container">
         <div className="loading-card">
           <div className="text-4xl mb-4">📊</div>
-          <div className="text-gray-600">Loading KYC Data...</div>
+          <div className="text-gray-600">Loading the metrics…</div>
         </div>
       </div>
     );
@@ -151,7 +151,7 @@ export default function EventKYCDataPage() {
         </button>
         
         <h1 className={styles.pageTitle}>
-          KYC Data
+          Metrics Table
         </h1>
         <h2 className={styles.pageSubtitle}>
           {project.eventName}

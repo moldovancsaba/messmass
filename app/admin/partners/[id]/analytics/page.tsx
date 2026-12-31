@@ -22,6 +22,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import styles from './analytics.module.css';
 
@@ -164,14 +165,7 @@ export default function PartnerAnalyticsPage({
       ariaLabel="Partner workspace navigation"
       backHref="/admin/partners"
       backLabel="Partners"
-      tabs={[
-        { label: 'Overview', href: `/admin/partners/${partnerId}`, icon: 'groups' },
-        { label: 'Setup & Edit', href: `/admin/partners/${partnerId}/edit`, icon: 'settings' },
-        { label: 'Reports & Variants', href: `/admin/partners/${partnerId}/reports`, icon: 'view_list' },
-        { label: 'Analytics', href: `/admin/partners/${partnerId}/analytics`, icon: 'insert_chart' },
-        { label: 'KYC Data', href: `/admin/partners/${partnerId}/kyc-data`, icon: 'table_chart' },
-        { label: 'Lifecycle', href: `/admin/partners/${partnerId}/lifecycle`, icon: 'autorenew' },
-      ]}
+      tabs={partnerWorkspaceTabs(partnerId)}
     />
   ) : null;
 

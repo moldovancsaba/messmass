@@ -161,7 +161,7 @@
 
 .autoSuggestButton {
   padding: var(--mm-space-2) var(--mm-space-4);
-  background: var(--mm-success);
+  background: var(--mm-color-success-700);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-md);
@@ -264,6 +264,7 @@
 }
 
 .selectorGroup {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--mm-space-2);
@@ -355,5 +356,14 @@
 
   .partnerSelectors {
     grid-template-columns: 1fr;
+  }
+}
+
+/* In the phone column a flex-basis is a height: the search field was a 260px high box. */
+@media (max-width: 767px) {
+  .searchInput {
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
   }
 }

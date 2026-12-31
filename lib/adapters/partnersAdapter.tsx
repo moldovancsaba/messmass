@@ -115,8 +115,8 @@ export const partnersEntityConfig: AdminEntityConfig<PartnerResponse> = {
     },
     {
       id: 'partner-kyc',
-      label: 'KYC Data',
-      mobileLabel: 'KYC',
+      label: 'Metrics Table',
+      mobileLabel: 'Metrics',
       icon: 'table_chart',
       variant: 'secondary',
       priority: 'overflow',

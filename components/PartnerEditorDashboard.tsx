@@ -1227,10 +1227,10 @@ export default function PartnerEditorDashboard({
           <div className="editor-info-panel">
             <h4 className="editor-info-panelTitle">ℹ️ Partner Content Editing</h4>
             <ul className="editor-info-panelList">
-              <li>• <strong>Text & Images:</strong> Edit partner-specific content (reportText*, reportImage*)</li>
-              <li>• <strong>Mathematical Data:</strong> Comes from aggregated included event data (not editable here)</li>
-              <li>• <strong>Charts:</strong> Will show partner content + aggregated event numbers</li>
-              <li>• <strong>Usage:</strong> Upload partner logos, add partner descriptions, custom messaging</li>
+              <li><strong>Text & Images:</strong> Edit partner-specific content</li>
+              <li><strong>Mathematical Data:</strong> Comes from aggregated included event data (not editable here)</li>
+              <li><strong>Charts:</strong> Will show partner content + aggregated event numbers</li>
+              <li><strong>Usage:</strong> Upload partner logos, add partner descriptions, custom messaging</li>
             </ul>
           </div>
 
@@ -1350,28 +1350,28 @@ export default function PartnerEditorDashboard({
             <div className="editor-guideSection">
               <h4 className="editor-guideTitle">🎯 What You Can Edit</h4>
               <ul className="editor-guideList">
-                <li>• <strong>Partner Texts:</strong> Custom descriptions, messages, notes</li>
-                <li>• <strong>Partner Images:</strong> Logos, banners, promotional images</li>
-                <li>• <strong>Report Content:</strong> Content that appears in partner reports</li>
+                <li><strong>Partner Texts:</strong> Custom descriptions, messages, notes</li>
+                <li><strong>Partner Images:</strong> Logos, banners, promotional images</li>
+                <li><strong>Report Content:</strong> Content that appears in partner reports</li>
               </ul>
             </div>
 
             <div className="editor-guideSection">
               <h4 className="editor-guideTitle">📊 What Comes from Events</h4>
               <ul className="editor-guideList">
-                <li>• <strong>Fan Numbers:</strong> Total fans from included partner events</li>
-                <li>• <strong>Image Counts:</strong> Total images from included partner events</li>
-                <li>• <strong>Demographics:</strong> Age and gender data from included events</li>
-                <li>• <strong>Engagement:</strong> Mathematical calculations from included events</li>
+                <li><strong>Fan Numbers:</strong> Total fans from included partner events</li>
+                <li><strong>Image Counts:</strong> Total images from included partner events</li>
+                <li><strong>Demographics:</strong> Age and gender data from included events</li>
+                <li><strong>Engagement:</strong> Mathematical calculations from included events</li>
               </ul>
             </div>
 
             <div className="editor-guideSection">
               <h4 className="editor-guideTitle">🔄 How It Works Together</h4>
               <ul className="editor-guideList">
-                <li>• Partner reports show <strong>aggregated included event data</strong> for numbers</li>
-                <li>• Partner reports show <strong>partner-specific content</strong> for text/images</li>
-                <li>• Best of both: Real data + Custom branding</li>
+                <li>Partner reports show <strong>aggregated included event data</strong> for numbers</li>
+                <li>Partner reports show <strong>partner-specific content</strong> for text/images</li>
+                <li>Best of both: Real data + Custom branding</li>
               </ul>
             </div>
           </div>

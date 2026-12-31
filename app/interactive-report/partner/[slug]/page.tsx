@@ -6,6 +6,7 @@ import { resolvePartnerIdentifier } from '@/lib/partnerIdentifier';
 import { gateScope } from '@/lib/pageAccess';
 import { partnerAliasIds } from '@/lib/reportAccessIds';
 import { matchesVariantEventFilter, type CompetitionFilter } from '@/lib/sportCompetitions';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
@@ -25,12 +26,8 @@ interface PageProps {
   searchParams?: Promise<{ report?: string; variant?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  return {
-    title: `${slug} — Interactive Partner Analytics | Messmass`,
-    description: `Consolidated fan engagement, visual intelligence, and opt-in metrics for ${slug}.`,
-  };
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  return reportMetadata('partner', (await params).slug, (await searchParams)?.variant);
 }
 
 export default async function PartnerInteractiveReportPage({ params, searchParams }: PageProps) {

@@ -15,7 +15,7 @@
 
 .activitiesGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -53,21 +53,8 @@
 
 .activityDate {
   font-size: 0.875rem;
-  color: var(--chartLabelColor, var(--text-secondary, var(--mm-gray-500)));
+  color: var(--chartLabelColor, var(--text-secondary, var(--mm-gray-600)));
   margin: 0;
-}
-
-.activityType {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--textMutedBackground, var(--mm-gray-100));
-  color: var(--chartLabelColor, var(--mm-gray-600));
-  margin-top: 0.5rem;
-  align-self: flex-start;
-  text-transform: uppercase;
 }
 
 .activityAction {

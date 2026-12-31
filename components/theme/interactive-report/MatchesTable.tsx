@@ -201,9 +201,9 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                       </>
                     )}
                   </td>
-                  <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.date}</td>
+                  <td data-label="Date" className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>{m.date}</td>
                   {has.venue && (
-                    <td className={styles.thCell}>
+                    <td data-label="Venue" className={styles.thCell}>
                       <div className={styles.matchVenueTitle}>
                         {m.venue || m.partnerName || '—'}
                       </div>
@@ -216,7 +216,7 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                     </td>
                   )}
                   {has.score && (
-                    <td className={`${styles.thCell} ${styles.gdsNowrap}`}>
+                    <td data-label="Result" className={`${styles.thCell} ${styles.gdsNowrap}`}>
                       {hasScore ? (
                         <div className={styles.matchScoreCol}>
                           <span className={`${styles.matchScoreNum} ${styles.gdsNum}`}>
@@ -234,7 +234,7 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                     </td>
                   )}
                   {has.attendance && (
-                    <td className={styles.thCell}>
+                    <td data-label="Attendance" className={styles.thCell}>
                       {m.attendance && m.attendance > 0 ? (
                         <div>
                           <span className={`${styles.matchAttNum} ${styles.gdsNum}`}>
@@ -252,7 +252,7 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                     </td>
                   )}
                   {has.weather && (
-                    <td className={styles.thCell}>
+                    <td data-label="Weather" className={styles.thCell}>
                       {m.weather ? (
                         <div className={styles.matchWeatherCell}>
                           {m.weather.isIndoor ? (
@@ -270,11 +270,11 @@ export default function MatchesTable({ matches, isFanmass = false }: MatchesTabl
                       )}
                     </td>
                   )}
-                  <td className={`${styles.thCell} ${styles.matchTitle} ${styles.gdsNum} ${styles.gdsNowrap}`}>
+                  <td data-label="Photos" className={`${styles.thCell} ${styles.matchTitle} ${styles.gdsNum} ${styles.gdsNowrap}`}>
                     {m.submitted}
                   </td>
                   {has.approval && (
-                    <td className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>
+                    <td data-label="Approval" className={`${styles.thCell} ${styles.gdsNum} ${styles.gdsNowrap}`}>
                       {isChecked(m) ? (
                         <span className={m.approvalRate >= 95 ? styles.brandPassHigh : styles.brandPassMed}>
                           {m.approvalRate}%

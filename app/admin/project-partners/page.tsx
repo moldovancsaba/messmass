@@ -54,7 +54,10 @@ export default function ProjectPartnersPage() {
       ]);
 
       if (projectsData.success) {
-        setProjects(projectsData.projects || []);
+        const rows: Project[] = projectsData.projects || [];
+        setProjects(rows);
+        // nothing to repair: show the events, not an empty page
+        if (rows.length > 0 && rows.every((p) => p.partner1)) setFilter('all');
       }
       if (partnersData.success) {
         setPartners(partnersData.partners || []);

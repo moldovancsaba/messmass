@@ -75,7 +75,7 @@
   padding: var(--mm-space-3) var(--mm-space-4);
   margin-top: var(--mm-space-4);
   margin-bottom: var(--mm-space-4);
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
   border: none;
   border-radius: var(--mm-radius-md);
@@ -86,7 +86,7 @@
 }
 
 .toggleButton:hover {
-  background: var(--mm-color-primary-600);
+  background: var(--mm-color-primary-700);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(var(--mm-chart-indigo-rgb), 0.2);
 }

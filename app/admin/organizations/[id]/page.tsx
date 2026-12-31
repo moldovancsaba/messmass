@@ -123,9 +123,8 @@ export default function OrganizationDetailPage() {
       />
 
       <WorkspaceHeader
-        eyebrow={`${(organization.orgType || 'federation').toUpperCase()} • /${organization.slug}`}
+        eyebrow={`${(organization.orgType || 'federation').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())} • /${organization.slug}`}
         title={organization.name}
-        subtitle={`Organization ID: ${organization._id}`}
         logoUrl={organization.logoUrl}
         emoji="🏢"
         status={organization.status || 'active'}
@@ -238,7 +237,7 @@ export default function OrganizationDetailPage() {
                         </Link>
                       </div>
                     </td>
-                    <td className={formStyles.td}>{club.viewSlug ? `/${club.viewSlug}` : '—'}</td>
+                    <td className={formStyles.td} data-label="Report Slug">{club.viewSlug ? `/${club.viewSlug}` : '—'}</td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         <Link href={`/admin/partners/${club._id}`} className={formStyles.rowLink}>
@@ -291,14 +290,14 @@ export default function OrganizationDetailPage() {
                         {match.eventName}
                       </Link>
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Date">
                       {match.eventDate ? new Date(match.eventDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Competition / Tier">
                       {match.competition?.tierLabel || match.competitionType || '—'}
                     </td>
-                    <td className={formStyles.td}>{match.totalPhotos.toLocaleString()}</td>
-                    <td className={formStyles.td}>{match.totalFans.toLocaleString()}</td>
+                    <td className={formStyles.td} data-label="Photos">{match.totalPhotos.toLocaleString()}</td>
+                    <td className={formStyles.td} data-label="Fans">{match.totalFans.toLocaleString()}</td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         <a

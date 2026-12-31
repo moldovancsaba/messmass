@@ -64,7 +64,7 @@ export const usersAdapter: AdminPageAdapter<UserDTO> = {
         key: 'role',
         label: 'Role',
         sortable: true,
-        width: '120px',
+        width: '150px',
         render: (user) => {
           const config = roleConfig[user.role] || roleConfig.guest;
           return <SemanticBadge tone={config.tone} icon={config.icon} label={config.label} />;

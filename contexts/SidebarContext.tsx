@@ -38,11 +38,13 @@ export function useSidebar() {
 }
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [storedCollapsed, setCollapsedState] = useState(false);
+  const [storedCollapsed, setCollapsedState] = useState<boolean | null>(null);
   // On phones the sidebar is a drawer: a collapse chosen on a wider screen must not
   // leave icons without labels there. The stored choice itself is kept.
   const isPhone = useMediaQuery('(max-width: 767px)');
-  const isCollapsed = storedCollapsed && !isPhone;
+  // Between a phone and a laptop the open menu takes a third of the page: it starts closed until the user chooses.
+  const isTablet = useMediaQuery('(min-width: 768px) and (max-width: 1023px)');
+  const isCollapsed = !isPhone && (storedCollapsed ?? Boolean(isTablet));
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   /* OPS-ADMIN-01: Hydrate collapse state from localStorage (client-only, SSR-safe) */

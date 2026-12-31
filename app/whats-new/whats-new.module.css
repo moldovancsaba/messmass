@@ -223,3 +223,24 @@
   border-radius: var(--mm-radius-lg);
   border: var(--mm-border-width-sm) var(--mm-border-style-solid) var(--mm-gray-200);
 }
+
+/* long names from the code must break, or the page is wider than the phone */
+.releaseTitle,
+.itemRow > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .pill,
+  .backLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .hero,
+  .releaseCard {
+    padding: var(--mm-space-4);
+  }
+}

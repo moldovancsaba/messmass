@@ -14,6 +14,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import ColoredCard from '@/components/ColoredCard';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch';
 import styles from './Lifecycle.module.css';
@@ -89,19 +90,11 @@ export default function PartnershipLifecyclePage() {
         ariaLabel="Partner workspace navigation"
         backHref="/admin/partners"
         backLabel="Partners"
-        tabs={[
-          { label: 'Overview', href: `/admin/partners/${partnerId}`, icon: 'groups' },
-          { label: 'Setup & Edit', href: `/admin/partners/${partnerId}/edit`, icon: 'settings' },
-          { label: 'Reports & Variants', href: `/admin/partners/${partnerId}/reports`, icon: 'view_list' },
-          { label: 'Analytics', href: `/admin/partners/${partnerId}/analytics`, icon: 'insert_chart' },
-          { label: 'KYC Data', href: `/admin/partners/${partnerId}/kyc-data`, icon: 'table_chart' },
-          { label: 'Lifecycle', href: `/admin/partners/${partnerId}/lifecycle`, icon: 'autorenew' },
-        ]}
+        tabs={partnerWorkspaceTabs(partnerId)}
       />
       <UnifiedAdminHeroWithSearch
         title={`🔄 ${partnerName || 'Partnership'} Lifecycle`}
         subtitle="Proposal, Activation, Renewal, and Postmortem -- computed from real event data where possible."
-        backLink={`/admin/partners`}
         showSearch={false}
         actionButtons={[{ label: 'Refresh', icon: 'refresh', onClick: load, variant: 'secondary' }]}
       />

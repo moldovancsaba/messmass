@@ -80,7 +80,7 @@
   width: 18px;
   height: 18px;
   border-radius: var(--mm-radius-full);
-  background: var(--mm-success);
+  background: var(--mm-color-success-700);
   color: var(--mm-white);
 }
 

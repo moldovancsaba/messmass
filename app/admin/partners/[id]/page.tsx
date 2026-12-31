@@ -9,6 +9,7 @@ import GoogleSheetsSyncButtons from '@/components/GoogleSheetsSyncButtons';
 import GoogleSheetsSyncStatus from '@/components/GoogleSheetsSyncStatus';
 import ColoredHashtagBubble from '@/components/ColoredHashtagBubble';
 import MaterialIcon from '@/components/MaterialIcon';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import StatsStrip from '@/components/admin/StatsStrip';
@@ -155,21 +156,13 @@ export default function PartnerDetailPage({
         ariaLabel="Partner workspace navigation"
         backHref="/admin/partners"
         backLabel="Partners"
-        tabs={[
-          { label: 'Overview', href: `/admin/partners/${partner._id}`, icon: 'handshake' },
-          { label: 'Setup & Edit', href: `/admin/partners/${partner._id}/edit`, icon: 'settings' },
-          { label: 'Reports & Variants', href: `/admin/partners/${partner._id}/reports`, icon: 'view_list' },
-          { label: 'Classic Report', href: `/partner-report/${partner.viewSlug || partner._id}`, icon: 'bar_chart' },
-          { label: 'AI Report', href: `/interactive-report/partner/${partner.viewSlug || partner._id}`, icon: 'insights' },
-          { label: 'Metrics Table', href: `/admin/partners/${partner._id}/kyc-data`, icon: 'table_chart' },
-          { label: 'Lifecycle', href: `/admin/partners/${partner._id}/lifecycle`, icon: 'history' },
-        ]}
+        tabs={partnerWorkspaceTabs(partner._id, partner.viewSlug)}
       />
 
       <WorkspaceHeader
         eyebrow="Club / Partner Hub"
         title={partner.name}
-        subtitle={`Partner ID: ${partner._id}${partner.viewSlug ? ` • /partner-report/${partner.viewSlug}` : ''}`}
+        subtitle={partner.viewSlug ? `/partner-report/${partner.viewSlug}` : undefined}
         logoUrl={partner.logoUrl}
         emoji={partner.showEmoji !== false ? partner.emoji : undefined}
         status={partner.status || 'active'}
@@ -375,17 +368,17 @@ export default function PartnerDetailPage({
                         {ev.eventName}
                       </Link>
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Role">
                       <span className={formStyles.pill}>{ev.role}</span>
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Date">
                       {ev.eventDate ? new Date(ev.eventDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Competition">
                       {ev.competition?.tierLabel || '—'}
                     </td>
-                    <td className={formStyles.td}>{ev.totalPhotos.toLocaleString()}</td>
-                    <td className={formStyles.td}>{ev.totalFans.toLocaleString()}</td>
+                    <td className={formStyles.td} data-label="Photos">{ev.totalPhotos.toLocaleString()}</td>
+                    <td className={formStyles.td} data-label="Fans">{ev.totalFans.toLocaleString()}</td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         <a

@@ -463,3 +463,25 @@
   border: 1px solid var(--mm-border-color, var(--mm-gray-200));
   color: var(--mm-text-secondary);
 }
+
+@media (max-width: 767px) {
+  .topBar {
+    position: static; /* it covered a third of the phone */
+  }
+
+  .navLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .heroActions button,
+  .backdropBtn,
+  .secondaryBtn,
+  .searchInput,
+  .selectInput {
+    min-height: 44px;
+  }
+}

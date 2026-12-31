@@ -4,6 +4,7 @@ import { useMemo, memo } from 'react';
 import { ChoiceChip } from '@sovereignsquad/gds-core/client';
 import type React from 'react';
 import useHashtagColorResolver from '../hooks/useHashtagColorResolver';
+import { readableTextOn } from '../lib/theme/styleGuardian';
 import { compareHashtagBubbleProps } from '../lib/performanceUtils';
 import { HASHTAG_BUBBLE_FALLBACK_COLOR } from '../lib/theme/hashtagPalette';
 import styles from './ColoredHashtagBubble.module.css';
@@ -173,7 +174,11 @@ function ColoredHashtagBubbleComponent({
       color={safeBackgroundColor}
       size={small ? 'xs' : 'sm'}
       className={className}
-      style={customStyle}
+      style={{
+        fontSize: 'var(--mm-font-size-xs)',
+        color: /^#[0-9a-f]{6}/i.test(safeBackgroundColor) ? readableTextOn(safeBackgroundColor) : undefined,
+        ...customStyle,
+      }}
       title={`Hashtag color: ${safeBackgroundColor}`}
       onClick={interactive ? handleClick : undefined}
       aria-label={ariaLabel}

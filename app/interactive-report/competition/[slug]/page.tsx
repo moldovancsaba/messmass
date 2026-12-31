@@ -9,6 +9,7 @@ import {
 import { buildProjectsReport } from '@/lib/hashtagReport';
 import type { ReportDb } from '@/lib/hashtagReport/measured';
 import FanmassDashboardPage from '@/components/hashtagReport/FanmassDashboardPage';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import { gateScope } from '@/lib/pageAccess';
 import { competitionReportAccessIds } from '@/lib/reportAccessIds';
@@ -22,14 +23,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const sp = searchParams ? await searchParams : {};
-  const decoded = decodeURIComponent(slug);
-  const editionSuffix = sp.edition ? ` (${sp.edition})` : '';
-  return {
-    title: `Competition AI Report (${decoded}${editionSuffix}) | Messmass`,
-    description: `Fanmass AI photo, brand/club exposure, and interactive analytics report for competition ${decoded}${editionSuffix}.`,
-  };
+  return reportMetadata('competition', (await params).slug, (await searchParams)?.variant);
 }
 
 export default async function CompetitionInteractiveReportPage({ params, searchParams }: PageProps) {

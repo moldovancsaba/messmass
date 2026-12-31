@@ -1,9 +1,10 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import getDb from '@/lib/db';
 import { resolvePartnerIdentifier } from '@/lib/partnerIdentifier';
 import { gateScope } from '@/lib/pageAccess';
 import { partnerAliasIds } from '@/lib/reportAccessIds';
 import { PartnerReportView } from '../PartnerReportView';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 
 /**
@@ -11,6 +12,10 @@ import ServerPageGate from '@/components/ServerPageGate';
  * WHAT: Aggregated reports for partner organizations.
  * WHY: Partners need to see metrics across all their events.
  */
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams?: Promise<{ variant?: string }> }) {
+  return reportMetadata('partner', (await params).slug, (await searchParams)?.variant);
+}
+
 export default async function PartnerReportPage({
   params,
   searchParams,
@@ -43,6 +48,8 @@ export default async function PartnerReportPage({
   if (!gate.allowed) {
     return <ServerPageGate pageId={gate.prompt.pageId} pageType="partner-report" />;
   }
+
+  if (!resolved) notFound();
 
   return <PartnerReportView slug={canonicalSlug} variant={variant || null} />;
 }

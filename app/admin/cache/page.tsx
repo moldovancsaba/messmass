@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import UnifiedAdminHeroWithSearch from '@/components/UnifiedAdminHeroWithSearch';
 import ColoredCard from '@/components/ColoredCard';
+import styles from './page.module.css';
 
 /* WHAT: Cache Management Page
    WHY: Allow admins to clear server and browser caches to force fresh content
@@ -108,7 +109,7 @@ Then select "Cached images and files" and click Clear.`);
       />
 
       {/* Cache Types */}
-      <div className="grid grid-cols-1 grid-cols-2 gap-6 mb-8">
+      <div className={`${styles.cards} mb-8`}>
         {/* Server Build Cache */}
         <ColoredCard accentColor="var(--mm-color-primary-500)" hoverable={false}>
           <div className="text-4xl mb-4">🏭️</div>

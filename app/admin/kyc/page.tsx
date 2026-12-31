@@ -121,13 +121,13 @@ export default function KycVariablesPage() {
   return (
     <div className="page-container">
       <UnifiedAdminHeroWithSearch
-        title="🔐 KYC Variables"
-        subtitle="Catalog of all variables (manual, system, derived) powering analytics and clicker"
+        title="Metrics & Fields"
+        subtitle="Every field the reports and the clicker use"
         backLink="/admin"
         showSearch
         searchValue={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search variables..."
+        searchPlaceholder="Search fields..."
         actionButtons={[
           { label: "New Variable", onClick: () => setCreateOpen(true), variant: "primary", icon: "➕" },
           { label: "Export CSV", onClick: () => exportCSV(filtered), variant: "secondary" },
@@ -145,7 +145,7 @@ export default function KycVariablesPage() {
       {loading && (
         <ColoredCard accentColor="var(--mm-chart-indigo)" hoverable={false} className="text-center">
           <div className="text-4xl mb-4">📊</div>
-          <div>Loading KYC variables...</div>
+          <div>Loading the fields…</div>
         </ColoredCard>
       )}
 

@@ -12,6 +12,7 @@ interface PublicReportStateProps {
   message?: string;
   meta?: string;
   kind?: 'loading' | 'error' | 'empty';
+  action?: React.ReactNode;
 }
 
 export function PublicReportShell({ children }: PublicReportShellProps) {
@@ -29,6 +30,7 @@ export function PublicReportState({
   message,
   meta,
   kind = 'empty',
+  action,
 }: PublicReportStateProps) {
   if (kind === 'loading') {
     return (
@@ -55,6 +57,7 @@ export function PublicReportState({
             {meta}
           </Text>
         )}
+        {action}
       </Alert>
     </PublicReportShell>
   );

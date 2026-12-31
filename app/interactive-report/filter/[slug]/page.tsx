@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getScopedInteractiveReportData, isSzrtScopeIdentifier } from '@/lib/interactiveReportAggregator';
 import InteractiveReportDashboard from '@/components/theme/interactive-report/InteractiveReportDashboard';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import { filterAccess } from '@/lib/reportAccessIds';
 import type { PageType } from '@/lib/pagePassword';
@@ -22,12 +23,8 @@ interface PageProps {
   searchParams: Promise<{ report?: string; variant?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  return {
-    title: `Filter Report (${slug.slice(0, 8)}) — Interactive Analytics Dashboard | Messmass`,
-    description: `Consolidated fan engagement, visual intelligence, and activation metrics for filter ${slug}.`,
-  };
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  return reportMetadata('filter', (await params).slug, (await searchParams)?.variant);
 }
 
 export default async function FilterInteractiveReportPage({ params, searchParams }: PageProps) {

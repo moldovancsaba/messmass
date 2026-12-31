@@ -98,7 +98,7 @@
 }
 
 .actionButton:hover {
-  background: var(--mm-success);
+  background: var(--mm-color-success-700);
   color: var(--mm-white);
   border-color: var(--mm-success);
 }

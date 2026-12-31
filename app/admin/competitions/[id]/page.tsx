@@ -1,5 +1,6 @@
 'use client';
 
+import { DIVISION_LABELS, SPORT_LABELS } from '@/components/admin/EventHierarchyPicker';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -183,9 +184,9 @@ export default function CompetitionDetailPage() {
       />
 
       <WorkspaceHeader
-        eyebrow={[competition.sport, competition.division].filter(Boolean).join(' • ') || 'COMPETITION'}
+        eyebrow={[competition.sport && (SPORT_LABELS[competition.sport] ?? competition.sport), competition.division && (DIVISION_LABELS[competition.division] ?? competition.division)].filter(Boolean).join(' • ') || 'Competition'}
         title={competition.name}
-        subtitle={`Competition ID: ${competition._id} • /competition-report/${publicSlug}`}
+        subtitle={`/competition-report/${publicSlug}`}
         logoUrl={competition.logoUrl || null}
         emoji={competition.emoji || '🏆'}
         status="active"
@@ -256,10 +257,10 @@ export default function CompetitionDetailPage() {
                         {ev.eventName}
                       </Link>
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Date">
                       {ev.eventDate ? new Date(ev.eventDate).toLocaleDateString() : '—'}
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Edition">
                       <select
                         aria-label={`Edition of ${ev.eventName}`}
                         value={ev.edition || ''}

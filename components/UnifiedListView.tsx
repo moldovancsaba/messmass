@@ -25,6 +25,7 @@ interface UnifiedListViewProps<T> {
   /** Loading state */
   isLoading?: boolean;
   /** Empty state message */
+  emptyTitle?: string;
   emptyMessage?: string;
   /** Empty state icon */
   emptyIcon?: string;
@@ -54,6 +55,7 @@ export default function UnifiedListView<T extends { _id: string }>({
   sortOrder,
   onSortChange,
   isLoading = false,
+  emptyTitle = 'Nothing here yet',
   emptyMessage = 'No items found',
   emptyIcon = '📋',
   className = '',
@@ -81,7 +83,7 @@ export default function UnifiedListView<T extends { _id: string }>({
     return (
       <div className={styles.emptyState}>
         <div className={styles.emptyIcon}>{emptyIcon}</div>
-        <div className={styles.emptyTitle}>No Items Yet</div>
+        <div className={styles.emptyTitle}>{emptyTitle}</div>
         <div className={styles.emptyMessage}>{emptyMessage}</div>
       </div>
     );

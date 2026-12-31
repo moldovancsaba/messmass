@@ -5,6 +5,8 @@
  * WHAT: Aggregated report for organizations
  * WHY: High-level stakeholders need to see metrics across all their sub-entities
  */
+import { variantLabel, variantSubtitle } from '@/lib/variantLabel';
+import ReportNotFound from '@/components/reports/ReportNotFound';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import ReportHero from '@/app/report/[slug]/ReportHero';
@@ -92,15 +94,7 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
     );
   }
 
-  if (error || !organization || !report) {
-    return (
-      <PublicReportState
-        title="Report Error"
-        message={error || 'Organization or report layout not found'}
-        kind="error"
-      />
-    );
-  }
+  if (error || !organization || !report) return <ReportNotFound />;
 
   const organizationAsProject = {
     eventName: organization.name,
@@ -125,7 +119,7 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
             emoji={report?.heroSettings?.showEmoji !== false && organization.metadata?.showEmoji !== false ? organization.metadata?.emoji : undefined}
             partnerLogo={organization.metadata?.logoUrl}
             showDate={false}
-            customSubtitle={reportVariant ? `${reportVariant.name} · ${reportVariant.period?.label || 'All Time'}` : undefined}
+            customSubtitle={variantSubtitle(reportVariant)}
             showExport={report?.heroSettings?.showExportOptions ?? true}
             onExportCSV={handleCSVExport}
             onExportPDF={handlePDFExport}
@@ -148,7 +142,7 @@ export default function OrganizationReportView({ id, variant }: { id: string; va
                   href={href}
                   className={`${entityStyles.variantPill} ${isActive ? entityStyles.variantPillActive : ''}`}
                 >
-                  {item.name}
+                  {variantLabel(item.name)}
                 </Link>
               );
             })}

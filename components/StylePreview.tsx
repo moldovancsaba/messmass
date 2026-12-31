@@ -151,7 +151,7 @@ export default function StylePreview({ style, activeSection }: StylePreviewProps
                 className={styles.mockKpiIcon}
                 style={{ color: style.chartColors?.kpiIconColor || style.colorScheme.primary }}
               >
-                <MaterialIcon name="monitoring" variant="outlined" />
+                <MaterialIcon name="trending_up" variant="outlined" />
               </div>
               <div 
                 className={styles.mockKpiValue}

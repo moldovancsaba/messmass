@@ -6,6 +6,7 @@
 
 import React, { useMemo, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import ReportNotFound from '@/components/reports/ReportNotFound';
 import ReportHero from './ReportHero';
 import ReportContent from './ReportContent';
 import ReportModeSwitcher from '@/components/reports/ReportModeSwitcher';
@@ -393,30 +394,13 @@ export default function ReportPage() {
 
   // Error state
   if (error) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.error}>
-          <span className={styles.errorIcon}>⚠️</span>
-          <h2 className={styles.errorTitle}>Failed to Load Report</h2>
-          <p className={styles.errorText}>{error}</p>
-        </div>
-      </div>
-    );
+    logError('Report could not be shown', { slug, error });
+    return <ReportNotFound />;
   }
 
   // No data state
   if (!project || !stats || !report) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.error}>
-          <span className={styles.errorIcon}>📊</span>
-          <h2 className={styles.errorTitle}>Report Not Found</h2>
-          <p className={styles.errorText}>
-            The requested report could not be found.
-          </p>
-        </div>
-      </div>
-    );
+    return <ReportNotFound />;
   }
 
   // Get hero settings from report

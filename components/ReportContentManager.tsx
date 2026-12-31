@@ -298,11 +298,11 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
           </div>
         </div>
         <div className={styles.note}>
-          {busy ? 'Processing…' : error ? `⚠️ ${error}` : 'Manage unlimited slots. Deleting keeps holes; use Compact to re-number.'}
+          {busy ? 'Processing…' : error ? `⚠️ ${error}` : 'Pictures and texts for the report. Clearing one keeps the numbers of the others.'}
         </div>
         {(imageHoles.length > 0 || textHoles.length > 0) && (
           <div className={styles.note}>
-            ⚠️ Slot gaps detected — chart blocks may misalign; use Compact to re-number.
+            ⚠️ Some numbers are empty, so a report block may show nothing. &ldquo;Close gaps&rdquo; renumbers the rest.
             {imageHoles.length > 0 && ` Images: ${imageHoles.map((h) => `#${h}`).join(', ')}.`}
             {textHoles.length > 0 && ` Texts: ${textHoles.map((h) => `#${h}`).join(', ')}.`}
           </div>
@@ -313,19 +313,19 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
       {tab === 'images' && (
         <div className={styles.section}>
           <div className={styles.sectionHeader}>
-            <h4 className={styles.sectionTitle}>Image Slots (reportImage1…{maxSlots})</h4>
+            <h4 className={styles.sectionTitle}>Pictures</h4>
             <div className={styles.controlsRow}>
               <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={(e) => handleBulkUpload(e.target.files)} className="hidden-file-input" />
               <button className="btn btn-small btn-primary" onClick={() => fileInputRef.current?.click()} disabled={busy}>
-                📤 Bulk Upload to Next Free Slots
+                📤 Upload pictures
               </button>
               <div className={styles.inlineRow}>
-                <input className="form-input input-small" placeholder="Swap A" value={swapA} onChange={(e) => setSwapA(e.target.value)} />
-                <input className="form-input input-small" placeholder="Swap B" value={swapB} onChange={(e) => setSwapB(e.target.value)} />
+                <input className="form-input input-small" placeholder="No." aria-label="Number of the first one to swap" value={swapA} onChange={(e) => setSwapA(e.target.value)} />
+                <input className="form-input input-small" placeholder="No." aria-label="Number of the second one to swap" value={swapB} onChange={(e) => setSwapB(e.target.value)} />
                 <button className="btn btn-small btn-secondary" onClick={() => doSwap('reportImage')} disabled={busy}>↔️ Swap</button>
               </div>
               <button className="btn btn-small btn-danger" onClick={() => compact('reportImage')} disabled={busy}>
-                🧹 Compact Indices
+                🧹 Close gaps
               </button>
             </div>
           </div>
@@ -334,7 +334,7 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
             {occupiedImages.map(({ index, value }) => (
               <div key={index} className={styles.card}>
                 <div className={styles.cardHeader}>
-                  <span className={styles.slotBadge}>reportImage{index}</span>
+                  <span className={styles.slotBadge}>Picture {index}</span>
                   <div className={styles.controlsRow}>
                     <label className="btn btn-small btn-secondary">
                       Replace
@@ -351,13 +351,13 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
                     <button className="btn btn-small btn-secondary" onClick={() => clearSlot('reportImage', index)}>Clear</button>
                   </div>
                 </div>
-                <Image src={value} alt={`reportImage${index}`} className={styles.thumb} width={320} height={180} unoptimized />
+                <Image src={value} alt={`Picture ${index}`} className={styles.thumb} width={320} height={180} unoptimized />
                 <div className={styles.note}>{value}</div>
               </div>
             ))}
           </div>
           {occupiedImages.length === 0 && (
-            <div className={styles.note}>No images yet. Use Bulk Upload to start filling slots.</div>
+            <div className={styles.note}>No images yet. Use Upload pictures to add the first.</div>
           )}
         </div>
       )}
@@ -366,12 +366,12 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
       {tab === 'texts' && (
         <div className={styles.section}>
           <div className={styles.sectionHeader}>
-            <h4 className={styles.sectionTitle}>Text Slots (reportText1…{maxSlots})</h4>
+            <h4 className={styles.sectionTitle}>Texts</h4>
             <div className={styles.controlsRow}>
-              <button className="btn btn-small btn-danger" onClick={() => compact('reportText')} disabled={busy}>🧹 Compact Indices</button>
+              <button className="btn btn-small btn-danger" onClick={() => compact('reportText')} disabled={busy}>🧹 Close gaps</button>
               <div className={styles.inlineRow}>
-                <input className="form-input input-small" placeholder="Swap A" value={swapA} onChange={(e) => setSwapA(e.target.value)} />
-                <input className="form-input input-small" placeholder="Swap B" value={swapB} onChange={(e) => setSwapB(e.target.value)} />
+                <input className="form-input input-small" placeholder="No." aria-label="Number of the first one to swap" value={swapA} onChange={(e) => setSwapA(e.target.value)} />
+                <input className="form-input input-small" placeholder="No." aria-label="Number of the second one to swap" value={swapB} onChange={(e) => setSwapB(e.target.value)} />
                 <button className="btn btn-small btn-secondary" onClick={() => doSwap('reportText')} disabled={busy}>↔️ Swap</button>
               </div>
             </div>
@@ -379,11 +379,11 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
 
           <div className={styles.card}>
             <div className={styles.inlineRow}>
-              <textarea ref={textBulkRef} className="form-input textarea-min" placeholder="Paste texts here — one non-empty line per slot (reportTextN)"></textarea>
+              <textarea ref={textBulkRef} className="form-input textarea-min" placeholder="Paste texts here — every line becomes one text"></textarea>
             </div>
             <div className={styles.inlineRow}>
-              <button className="btn btn-small btn-primary" onClick={handleBulkAddTexts} disabled={busy}>➕ Add Lines to Next Free Slots</button>
-              <span className={styles.note}>Tip: Use Clear on individual slots to keep holes without re-numbering.</span>
+              <button className="btn btn-small btn-primary" onClick={handleBulkAddTexts} disabled={busy}>➕ Add these texts</button>
+              <span className={styles.note}>Clearing one text keeps the numbers of the others.</span>
             </div>
           </div>
 
@@ -393,7 +393,7 @@ export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }
             {occupiedTexts.map(({ index, value }) => (
               <div key={index} className={styles.card}>
                 <div className={styles.cardHeader}>
-                  <span className={styles.slotBadge}>reportText{index}</span>
+                  <span className={styles.slotBadge}>Text {index}</span>
                   <div className={styles.controlsRow}>
                     <button className="btn btn-small btn-secondary" onClick={() => clearSlot('reportText', index)}>Clear</button>
                   </div>

@@ -17,6 +17,7 @@
 
 .stageTrack {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--mm-space-2);
 }
 
@@ -31,7 +32,7 @@
 }
 
 .stageActive {
-  background: var(--mm-color-primary-500);
+  background: var(--mm-color-primary-600);
   color: var(--mm-white);
 }
 

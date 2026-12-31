@@ -119,7 +119,7 @@ export default function HashtagReportView({ report, embedded = false }: { report
     drive.photos > 0 ? `${fmt(drive.photos)} library photos` : '',
     photos.tagged > 0 ? `${fmt(photos.tagged)} tagged photos` : '',
   ].filter(Boolean).join(', ');
-  const taken = Object.prototype.hasOwnProperty.call(counters, 'camera_images_taken') ? fmt(counters.camera_images_taken) : null;
+  const taken = counters.camera_images_taken > 0 ? fmt(counters.camera_images_taken) : null; // 0 = not counted there
 
   const Wrapper = embedded ? 'section' : 'main';
   return (
@@ -135,13 +135,13 @@ export default function HashtagReportView({ report, embedded = false }: { report
 
       {coverage.events === 0 && drive.photos === 0 && photos.tagged === 0 ? (
         <div className={styles.empty}>
-          No event and no photo carries {label} yet. This report is built from the events and photos that carry the hashtag, so
+          No event and no photo carries {label || 'this selection'} yet. This report is built from the events and photos that carry the hashtag, so
           it fills in as soon as they are tagged with it.
         </div>
       ) : !hasMeasuredData ? (
         <div className={styles.empty}>
-          {all ? `There are ${fmt(coverage.events)} events` : `${fmt(coverage.events)} ${coverage.events === 1 ? 'event carries' : 'events carry'} ${label}`}, but none of them has measured
-          data yet: no event photo counters or photo analysis recorded yet.
+          {all || !label ? `${fmt(coverage.events)} ${coverage.events === 1 ? 'event is' : 'events are'} in this report` : `${fmt(coverage.events)} ${coverage.events === 1 ? 'event carries' : 'events carry'} ${label}`}, but no photo has been
+          counted or analysed yet.
         </div>
       ) : (
         <>
@@ -219,9 +219,9 @@ export default function HashtagReportView({ report, embedded = false }: { report
               {measured.months.map((row) => (
                 <tr key={row.month}>
                   <td>{monthName(row.month)}</td>
-                  <td>{fmt(row.events)}</td>
-                  {measured.months.some((r) => r.drivePhotos > 0) && <td>{fmt(row.drivePhotos)}</td>}
-                  {measured.months.some((r) => r.cameraPhotos > 0) && <td>{fmt(row.cameraPhotos)}</td>}
+                  <td data-label="Events">{fmt(row.events)}</td>
+                  {measured.months.some((r) => r.drivePhotos > 0) && <td data-label="Library photos">{fmt(row.drivePhotos)}</td>}
+                  {measured.months.some((r) => r.cameraPhotos > 0) && <td data-label="Captured photos">{fmt(row.cameraPhotos)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -255,11 +255,11 @@ export default function HashtagReportView({ report, embedded = false }: { report
                     )}
                     {!all && <div className={styles.cardNote}>{event.joinedBy === 'photos' ? 'Holds photos of the hashtag' : 'Carries the hashtag'}</div>}
                   </td>
-                  <td>{event.date ?? 'No date'}</td>
-                  <td><span className={event.hasCounters ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasCounters ? 'Yes' : 'No'}</span></td>
-                  <td><span className={event.hasPhotoResults || event.drivePhotos > 0 ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasPhotoResults || event.drivePhotos > 0 ? 'Yes' : 'No'}</span></td>
-                  {measured.events.some((e) => e.drivePhotos > 0) && <td>{fmt(event.drivePhotos)}</td>}
-                  {measured.events.some((e) => e.cameraPhotos > 0) && <td>{fmt(event.cameraPhotos)}</td>}
+                  <td data-label="Date">{event.date ?? 'No date'}</td>
+                  <td data-label="Photo counters"><span className={event.hasCounters ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasCounters ? 'Yes' : 'No'}</span></td>
+                  <td data-label="Photo analysis"><span className={event.hasPhotoResults || event.drivePhotos > 0 ? styles.badge : `${styles.badge} ${styles.badgeOff}`}>{event.hasPhotoResults || event.drivePhotos > 0 ? 'Yes' : 'No'}</span></td>
+                  {measured.events.some((e) => e.drivePhotos > 0) && <td data-label="Library photos">{fmt(event.drivePhotos)}</td>}
+                  {measured.events.some((e) => e.cameraPhotos > 0) && <td data-label="Captured photos">{fmt(event.cameraPhotos)}</td>}
                 </tr>
               ))}
             </tbody>

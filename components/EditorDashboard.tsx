@@ -1177,9 +1177,9 @@ function EditorReportContentView({ stats }: { stats: ProjectStats }) {
             {images.map(({ index, value }) => (
               <div key={index} className={reportStyles.card}>
                 <div className={reportStyles.cardHeader}>
-                  <span className={reportStyles.slotBadge}>reportImage{index}</span>
+                  <span className={reportStyles.slotBadge}>Picture {index}</span>
                 </div>
-                <Image src={value} alt={`reportImage${index}`} className={reportStyles.thumb} width={320} height={180} unoptimized />
+                <Image src={value} alt={`Picture ${index}`} className={reportStyles.thumb} width={320} height={180} unoptimized />
               </div>
             ))}
           </div>
@@ -3033,12 +3033,12 @@ export default function EditorDashboard({
         {groups.length === 0 && (
           <ColoredCard>
             <h2 className="section-title">No groups configured</h2>
-            <p className="text-muted">Go to Admin → KYC Variables to configure variable groups.</p>
+            <p className="text-muted">An administrator can set them up under Metrics & Fields.</p>
             {varsConfig.length > 0 && (
-              <p className="text-success-spaced">✅ {varsConfig.length} variables loaded from database</p>
+              <p className="text-success-spaced">{varsConfig.length} fields are ready to use</p>
             )}
             {varsConfig.length === 0 && varsLoading && (
-              <p className="text-warning-spaced">⏳ Loading variables...</p>
+              <p className="text-warning-spaced">Loading the fields…</p>
             )}
           </ColoredCard>
         )}

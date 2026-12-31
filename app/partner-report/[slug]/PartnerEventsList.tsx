@@ -6,6 +6,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import ShowAllList from '@/components/ShowAllList';
+import { rememberReportList } from '@/components/reports/ReportBackLink';
 import styles from './PartnerEventsList.module.css';
 import { submittedPhotos } from '@/lib/eventTotals';
 import { fansCounted } from '@/lib/totalFans';
@@ -68,6 +70,8 @@ export default function PartnerEventsList({ events, partnerName, showEventsList 
     return null;
   }
 
+  const listed = events.filter((event) => event.viewSlug); // only events with a public link
+
   return (
     <div className={styles.eventsSection}>
       {/* WHAT: Conditionally render title based on showEventsListTitle */}
@@ -78,13 +82,11 @@ export default function PartnerEventsList({ events, partnerName, showEventsList 
         </h2>
       )}
       
-      <div className={styles.eventsGrid}>
-        {events
-          .filter(event => event.viewSlug) // Only show events with public slugs
-          .map((event) => (
-            <EventCard key={event._id} event={event} showDetails={showEventsListDetails} />
-          ))}
-      </div>
+      <ShowAllList count={listed.length} className={styles.eventsGrid}>
+        {listed.map((event) => (
+          <EventCard key={event._id} event={event} showDetails={showEventsListDetails} />
+        ))}
+      </ShowAllList>
     </div>
   );
 }
@@ -107,6 +109,7 @@ function EventCard({ event, showDetails = true }: { event: Event; showDetails?: 
   return (
     <Link 
       href={`/report/${event.viewSlug}`}
+      onClick={() => rememberReportList(`/report/${event.viewSlug}`)}
       className={styles.eventCard}
     >
       <div className={styles.eventHeader}>

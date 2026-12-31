@@ -369,10 +369,7 @@ select {
 }
 
 /* Ensure form controls have spacing from edges in dense layouts */
-button.btn,
-input.form-input,
-select.form-select,
-select {
+button.btn {
   margin: var(--space-1);
 }
 
@@ -2715,4 +2712,30 @@ textarea::placeholder {
   text-align: center;
   padding: var(--mm-space-6);
   color: var(--mm-gray-600);
+}
+
+/* Phones, one rule for every page: an iPhone zooms into a field under 16px, and a finger needs 44px. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  textarea,
+  select,
+  select[class] {
+    font-size: 1rem;
+  }
+
+  .btn,
+  .btn-small,
+  .form-input,
+  .form-select,
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  select {
+    min-height: 44px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
 }

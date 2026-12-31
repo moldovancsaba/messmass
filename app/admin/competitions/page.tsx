@@ -1,5 +1,6 @@
 'use client';
 
+import { DIVISION_LABELS, SPORT_LABELS } from '@/components/admin/EventHierarchyPicker';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -210,15 +211,15 @@ export default function AdminCompetitionsPage() {
                         {comp.name}
                       </Link>
                     </td>
-                    <td className={formStyles.td}>
-                      {[comp.sport, comp.division].filter(Boolean).join(' · ') || '—'}
+                    <td className={formStyles.td} data-label="Sport / Division">
+                      {[comp.sport && (SPORT_LABELS[comp.sport] ?? comp.sport), comp.division && (DIVISION_LABELS[comp.division] ?? comp.division)].filter(Boolean).join(' · ') || '—'}
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Editions">
                       {comp.availableEditions.length > 0
                         ? comp.availableEditions.join(', ')
                         : 'All-Time'}
                     </td>
-                    <td className={formStyles.td}>{comp.eventCount.toLocaleString()}</td>
+                    <td className={formStyles.td} data-label="Events">{comp.eventCount.toLocaleString()}</td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         <Link href={`/admin/competitions/${comp._id}`} className={formStyles.rowLink}>

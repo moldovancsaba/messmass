@@ -304,6 +304,7 @@ export default function StyleEditorPage() {
               <label className={styles.label}>Style Name *</label>
               <input
                 type="text"
+                aria-label="Style name"
                 value={style.name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 placeholder="My Custom Style"

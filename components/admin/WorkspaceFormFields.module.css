@@ -274,3 +274,64 @@
   border-color: var(--mm-error);
   color: var(--mm-error);
 }
+
+/* On a phone a table row is a card: every value with its column name, nothing outside the screen. */
+@media (max-width: 767px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: block;
+    padding: var(--mm-space-3) 0;
+    border-bottom: 1px solid var(--mm-border-color-default);
+  }
+
+  .td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--mm-space-3);
+    padding: var(--mm-space-1) 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--mm-gray-600);
+    font-size: var(--mm-font-size-xs);
+    font-weight: var(--mm-font-weight-semibold);
+  }
+
+  /* the name and the links use the whole width */
+  .td:not([data-label]) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .rowLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .td .inlineActions .rowLink {
+    padding-inline: var(--mm-space-3);
+    border: 1px solid var(--mm-gray-300);
+    border-radius: var(--mm-radius-md);
+  }
+
+  .checkboxRow,
+  .actionLinkPrimary,
+  .actionLinkSecondary {
+    min-height: 44px;
+  }
+}

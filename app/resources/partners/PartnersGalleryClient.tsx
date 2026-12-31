@@ -3,6 +3,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { PublicPartnerResource } from '@/lib/publicResourcesCatalog';
+import ShowAllList from '@/components/ShowAllList';
 import styles from '../resources.module.css';
 
 interface PartnersGalleryClientProps {
@@ -193,7 +194,7 @@ export default function PartnersGalleryClient({ partners, initialQuery = '' }: P
       {filtered.length === 0 ? (
         <div className={styles.emptyState}>No partner or club logos match your current filter.</div>
       ) : (
-        <div className={styles.grid}>
+        <ShowAllList count={filtered.length} className={styles.grid}>
           {filtered.map((p) => {
             const displayLogo = backdrop === 'dark' && p.darkLogoUrl ? p.darkLogoUrl : p.logoUrl;
             const downloadHref = `/api/resources/download?kind=partner&slug=${encodeURIComponent(p.slug)}`;
@@ -231,7 +232,7 @@ export default function PartnersGalleryClient({ partners, initialQuery = '' }: P
               </article>
             );
           })}
-        </div>
+        </ShowAllList>
       )}
     </main>
   );

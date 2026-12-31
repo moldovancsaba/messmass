@@ -184,7 +184,7 @@ Action mapping:
 | `Reports` | `route` | `/admin/partners/[id]/reports` |
 | `Open Editor` | `route` | `/partner-edit/[id]` |
 | `Share Report` | `share` | `partner-report` |
-| `KYC Data` | `route` | `/admin/partners/[id]/kyc-data` |
+| `Metrics Table` | `route` | `/admin/partners/[id]/kyc-data` |
 | `Analytics` | `route` | `/admin/partners/[id]/analytics` |
 | `Edit` | `modal` | `edit-partner` |
 | `Delete` | `mutation` + confirm | `delete-partner` |

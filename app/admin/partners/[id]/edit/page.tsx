@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { apiPut } from '@/lib/apiClient';
+import { partnerWorkspaceTabs } from '@/lib/partnerWorkspaceTabs';
 import EntityWorkspaceTabs from '@/components/admin/EntityWorkspaceTabs';
 import WorkspaceHeader from '@/components/admin/WorkspaceHeader';
 import FormSection from '@/components/admin/FormSection';
@@ -174,14 +175,7 @@ export default function PartnerEditPage() {
           ariaLabel="Partner workspace navigation"
           backHref="/admin/partners"
           backLabel="Partners"
-          tabs={[
-            { label: 'Overview', href: `/admin/partners/${id}`, icon: 'handshake' },
-            { label: 'Setup & Edit', href: `/admin/partners/${id}/edit`, icon: 'settings' },
-            { label: 'Reports & Variants', href: `/admin/partners/${id}/reports`, icon: 'view_list' },
-            { label: 'Analytics', href: `/admin/partners/${id}/analytics`, icon: 'insert_chart' },
-            { label: 'Metrics Table', href: `/admin/partners/${id}/kyc-data`, icon: 'table_chart' },
-            { label: 'Lifecycle', href: `/admin/partners/${id}/lifecycle`, icon: 'history' },
-          ]}
+          tabs={partnerWorkspaceTabs(id)}
         />
       }
       header={

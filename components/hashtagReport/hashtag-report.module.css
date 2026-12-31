@@ -216,3 +216,44 @@
   padding: var(--mm-space-6);
   line-height: var(--mm-line-height-lg);
 }
+
+/* On a phone every table row is a card with the column names inside: a report never scrolls sideways. */
+@media screen and (max-width: 640px) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    padding: var(--mm-space-2) 0;
+    border-bottom: 1px solid var(--mm-gray-200);
+  }
+
+  .table td {
+    display: block;
+    padding: var(--mm-space-1) var(--mm-space-2);
+    border: 0;
+    font-size: var(--mm-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mm-space-3);
+    text-align: right;
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--mm-gray-600);
+    font-size: var(--mm-font-size-xs);
+    font-weight: 600;
+  }
+}

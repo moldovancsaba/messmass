@@ -145,10 +145,10 @@ export default function ReportingHomePage() {
                         {entry.name}
                       </Link>
                     </td>
-                    <td className={formStyles.td}>
+                    <td className={formStyles.td} data-label="Scope">
                       <span className={formStyles.pill}>{SCOPE_LABELS[entry.scope]}</span>
                     </td>
-                    <td className={formStyles.td}>{entry.subtitle}</td>
+                    <td className={formStyles.td} data-label="Details">{entry.subtitle}</td>
                     <td className={formStyles.td}>
                       <div className={formStyles.inlineActions}>
                         {entry.classicHref && (

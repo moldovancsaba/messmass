@@ -4,6 +4,7 @@ import config from '@/lib/config';
 import clientPromise from '@/lib/mongodb';
 import { gateScope } from '@/lib/pageAccess';
 import { eventReportAccessIds } from '@/lib/reportAccessIds';
+import { reportMetadata } from '@/lib/reportMetadata';
 import ServerPageGate from '@/components/ServerPageGate';
 import { getScopedInteractiveReportData, resolveScopeProjectIds } from '@/lib/interactiveReportAggregator';
 import { buildProjectsReport } from '@/lib/hashtagReport';
@@ -22,12 +23,8 @@ interface PageProps {
   searchParams?: Promise<{ report?: string; variant?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  return {
-    title: `Event ${id} — Interactive Analytics | Messmass`,
-    description: `Match-level fan engagement, visual intelligence, and opt-in metrics for event ${id}.`,
-  };
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  return reportMetadata('event', (await params).id, (await searchParams)?.variant);
 }
 
 export default async function EventInteractiveReportPage({ params, searchParams }: PageProps) {

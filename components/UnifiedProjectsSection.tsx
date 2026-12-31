@@ -1,7 +1,12 @@
+'use client';
+
 import React from 'react';
+import Link from 'next/link';
 import ColoredCard from './ColoredCard';
 import CategorizedHashtagBubble from './CategorizedHashtagBubble';
 import { getAllHashtagsWithCategories, ProjectHashtagData } from '@/lib/hashtagCategoryDisplay';
+import ShowAllList from './ShowAllList';
+import { rememberReportList } from './reports/ReportBackLink';
 import styles from './UnifiedProjectsSection.module.css';
 
 interface ProjectItem {
@@ -37,26 +42,11 @@ export default function UnifiedProjectsSection({
       </h2>
 
       {/* Projects Grid */}
-      <div className={styles.projectsGrid}>
-        {projects.map((project) => (
-          <div
-            key={project._id}
-            className={styles.projectCard}
-          >
-            {/* Project Name */}
-            <h3 className={styles.projectName}>
-              {project.viewSlug ? (
-                <a
-          href={`/report/${project.viewSlug}`}
-                  className={styles.projectLink}
-                  title={`View statistics for ${project.eventName}`}
-                >
-                  {project.eventName}
-                </a>
-              ) : (
-                <span>{project.eventName}</span>
-              )}
-            </h3>
+      <ShowAllList count={projects.length} className={styles.projectsGrid}>
+        {projects.map((project) => {
+          const body = (
+          <>
+            <h3 className={styles.projectName}>{project.eventName}</h3>
 
             {/* Hashtags with Categories */}
             {(() => {
@@ -97,13 +87,22 @@ export default function UnifiedProjectsSection({
               
               {project.viewSlug && (
                 <span className={styles.viewStatsBadge}>
-                  📊 View Stats
+                  View report →
                 </span>
               )}
             </div>
-          </div>
-        ))}
-      </div>
+          </>
+          );
+          const href = `/report/${project.viewSlug}`;
+          return project.viewSlug ? (
+            <Link key={project._id} href={href} onClick={() => rememberReportList(href)} className={styles.projectCard}>
+              {body}
+            </Link>
+          ) : (
+            <div key={project._id} className={styles.projectCard}>{body}</div>
+          );
+        })}
+      </ShowAllList>
     </ColoredCard>
   );
 }

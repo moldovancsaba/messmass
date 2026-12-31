@@ -470,10 +470,6 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
       const c = cs.getPropertyValue(`--pieColor${i}`).trim();
       if (c) customColors.push(c);
     }
-    if (customColors.length >= 2) {
-      return customColors;
-    }
-
     const primary = cs.getPropertyValue('--pieColor1').trim() || 
                     cs.getPropertyValue('--primary').trim() || 
                     cs.getPropertyValue('--mm-color-primary-500').trim() || 
@@ -484,7 +480,7 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
                       CHART_COLOR.pink;
 
     // 8-color accessible categorical palette
-    return [
+    const standard = [
       primary,
       secondary,
       CHART_COLOR.green,
@@ -494,6 +490,9 @@ function PieChart({ result, className }: { result: ChartResult; className?: stri
       CHART_COLOR.red,
       CHART_COLOR.grayMuted,
     ];
+    // The style's own colours first, then the standard ones: two slices never share a colour
+    const key = (c: string) => c.toLowerCase().replace(/^(#[0-9a-f]{6})ff$/, '$1');
+    return [...customColors, ...standard].filter((c, i, all) => all.findIndex((other) => key(other) === key(c)) === i);
   };
   
   const pieColors = getPieColors();
