@@ -53,7 +53,7 @@ export default function ProjectsPageUnified() {
   const [projects, setProjects] = useState<ProjectDTO[]>([]);
   const [availableStyles, setAvailableStyles] = useState<{ _id: string; name: string }[]>([]);
   const [availableTemplates, setAvailableTemplates] = useState<{ _id: string; name: string; type: string }[]>([]);
-  const [availablePartners, setAvailablePartners] = useState<{ _id: string; name: string }[]>([]);
+  const [availablePartners, setAvailablePartners] = useState<{ _id: string; name: string; categorizedHashtags?: Record<string, string[]>; sportsDb?: { strSport?: string } }[]>([]);
   const [availableOrganizations, setAvailableOrganizations] = useState<{ _id: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -317,7 +317,7 @@ export default function ProjectsPageUnified() {
           const res = await fetch('/api/admin/partners');
           const data = await res.json();
           if (data.success) {
-            setAvailablePartners(data.partners.map((p: any) => ({ _id: p._id, name: p.name })));
+            setAvailablePartners(data.partners.map((p: any) => ({ _id: p._id, name: p.name, categorizedHashtags: p.categorizedHashtags, sportsDb: p.sportsDb })));
           }
         } catch (e) {
           console.error('Failed to load partners', e);
@@ -483,7 +483,7 @@ export default function ProjectsPageUnified() {
       competition: {
         sport: resolvedComp.sport || 'other',
         format: resolvedComp.format || 'league',
-        division: resolvedComp.division || 'men',
+        division: resolvedComp.division || '',
         tierLabel: resolvedComp.tierLabel || '',
         season: resolvedComp.season || '',
       },
@@ -1015,6 +1015,7 @@ export default function ProjectsPageUnified() {
                 value={createHierarchy}
                 onChange={setCreateHierarchy}
                 eventDate={newProjectData.eventDate}
+                partners={[newProjectData.partner1Id, newProjectData.partner2Id].map((id) => availablePartners.find((p) => p._id === id))}
                 onLoadedOptions={(orgs) => setCreateHierarchyOrgs(orgs)}
               />
             </div>
@@ -1227,6 +1228,7 @@ export default function ProjectsPageUnified() {
                     value={editProjectData.competition.division}
                     onChange={(e) => setEditProjectData((prev) => ({ ...prev, competition: { ...prev.competition, division: e.target.value } }))}
                   >
+                    <option value="">Gender not set</option>
                     <option value="men">Men</option>
                     <option value="women">Women</option>
                     <option value="mixed">Mixed</option>

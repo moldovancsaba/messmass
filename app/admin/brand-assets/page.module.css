@@ -33,6 +33,7 @@
 
 .headerActions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--mm-space-3);
   align-items: center;
 }

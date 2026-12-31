@@ -115,4 +115,11 @@ describe('styleGuardian', () => {
     expect(guarded.kpiIconColor).toBe('#8e191cff');
     expect(guarded.pieColor2).not.toBe('#ffffffff');
   });
+
+  test('section headings are readable on the hero colour when a style has no page colour', () => {
+    for (const heroBackground of ['#171d37ff', '#88ca45ff', '#8e1f2fff', '#ffffffff']) {
+      const { blockTitleColor } = guardReportStyle<Record<string, string>>({ heroBackground, blockTitleColor: '#1f2937ff' });
+      expect(calculateContrastRatio(heroBackground, blockTitleColor)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

@@ -171,3 +171,93 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Stats recorder on a phone: event name, then a bar with the mode and the save
+   status that stays in view, then the counters. Everything else opens with Details. */
+.eventToolsToggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .recorder > :global(.admin-header),
+  .recorder :global(.admin-header-content),
+  .recorder :global(.admin-user-info) {
+    display: contents;
+  }
+
+  .recorder :global(.admin-title) {
+    font-size: var(--mm-font-size-xl);
+    text-align: center;
+  }
+
+  .recorder :global(.admin-subtitle) {
+    margin: var(--mm-space-1) 0;
+    text-align: center;
+  }
+
+  .recorder .recorderBar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--mm-space-2) var(--mm-space-3);
+    margin-bottom: var(--mm-space-4);
+    background: var(--mm-white);
+    border: 1px solid var(--mm-border-color-default);
+    border-radius: var(--mm-radius-lg);
+    box-shadow: var(--mm-shadow-md);
+  }
+
+  .toolsOpen .recorderBar {
+    position: static;
+  }
+
+  .recorderBar > * {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .recorderBar > :global(.admin-status) {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left;
+  }
+
+  .recorderBar > .eventToolsToggle {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+  }
+
+  .recorderBar button {
+    min-height: 44px;
+  }
+
+  .recorder :global(.stat-card) {
+    padding: var(--mm-space-3);
+  }
+
+  .recorder :global(.stat-label) {
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .recorderBar [role='group'] button {
+    flex: 1 1 0;
+  }
+
+  .eventToolsToggle {
+    display: block;
+  }
+
+  .recorder:not(.toolsOpen) .eventTools {
+    display: none;
+  }
+
+  .unverified {
+    order: 1;
+  }
+}

@@ -1154,6 +1154,51 @@
   border-bottom: none;
 }
 
+/* A table of 5 or more columns does not fit a phone at a readable size, and reports never scroll: one card per row. */
+@media screen and (max-width: 640px) {
+  .tableContent:has(th:nth-child(5)),
+  .tableMarkdown:has(th:nth-child(5)) {
+    height: auto;
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) {
+    display: block;
+    font-size: var(--mm-font-size-sm) !important;
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) thead {
+    display: none;
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) tbody,
+  .tableMarkdown table:has(th:nth-child(5)) tr {
+    display: block;
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) tr {
+    padding: var(--mm-space-2) 0;
+    border-bottom: 1px solid var(--chartBorder, var(--mm-gray-200));
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mm-space-3);
+    padding: var(--mm-space-1) var(--mm-space-2);
+    border-bottom: none;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .tableMarkdown table:has(th:nth-child(5)) td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 50%;
+    color: var(--chartLabelColor, var(--mm-gray-600));
+    text-align: left;
+  }
+}
+
 /* Table markdown content styling */
 .tableMarkdown p {
   margin: 0 0 0.5em 0;

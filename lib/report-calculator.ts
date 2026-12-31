@@ -488,6 +488,14 @@ export class ReportCalculator {
     return rawLabel;
   }
 
+  /** False when the label is a {{field}} and the event has no value for it. */
+  private hasLabelValue(rawLabel: string): boolean {
+    const field = rawLabel?.match(/\{\{([^}]+)\}\}/)?.[1].trim().replace(/^stats\./, '');
+    if (!field) return true;
+    const value = (this.stats as unknown as Record<string, unknown>)[field];
+    return value !== undefined && value !== null && String(value).trim() !== '' && !['NA', 'N/A'].includes(String(value).trim().toUpperCase());
+  }
+
   /**
    * WHAT: Calculate multi-element charts (pie, bar)
    * WHY: These charts have multiple labeled segments
@@ -496,6 +504,7 @@ export class ReportCalculator {
   private calculateMultiElement(chart: Chart): ChartResult {
     const elements = (chart.elements || [])
       .filter(el => el.formula) // WHAT: Skip elements without formulas
+      .filter(el => this.hasLabelValue(el.label)) // WHAT: A bar whose name is not recorded is not shown as "N/A" (no data = hide)
       .map(el => {
         const paramValues: Record<string, number> | undefined = (el as any).parameters
           ? Object.fromEntries(

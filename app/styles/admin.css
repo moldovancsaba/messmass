@@ -498,6 +498,7 @@
 .inline-block { display: inline-block; }
 .inline-flex { display: inline-flex; }
 .grid { display: grid; }
+.grid > * { min-width: 0; } /* long words must not widen a column past a phone screen */
 .hidden { display: none; }
 
 /* Flex Utilities */

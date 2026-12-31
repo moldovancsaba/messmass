@@ -9,6 +9,7 @@ import ColoredCard from '@/components/ColoredCard';
 import PartnerSelector from '@/components/PartnerSelector';
 import EventHierarchyPicker, {
   EMPTY_EVENT_HIERARCHY,
+  describeHierarchy,
   buildEventHierarchyPayload,
   type EventHierarchyValue,
   type HierarchyOrgOption,
@@ -44,7 +45,7 @@ export default function QuickAddPage() {
   const [partnerId, setPartnerId] = useState<string>('');
   const [eventName, setEventName] = useState<string>('');
   const [eventDate, setEventDate] = useState<string>('');
-  const [partnerHierarchy, setPartnerHierarchy] = useState<EventHierarchyValue>({ ...EMPTY_EVENT_HIERARCHY, sport: 'other' });
+  const [partnerHierarchy, setPartnerHierarchy] = useState<EventHierarchyValue>({ ...EMPTY_EVENT_HIERARCHY });
   const [hierarchyOrgs, setHierarchyOrgs] = useState<HierarchyOrgOption[]>([]);
   const [partnerEventPreview, setPartnerEventPreview] = useState<any>(null);
   
@@ -362,6 +363,7 @@ export default function QuickAddPage() {
                 value={matchHierarchy}
                 onChange={setMatchHierarchy}
                 eventDate={matchDate}
+                partners={[partners.find((p) => p._id === partner1Id), partners.find((p) => p._id === partner2Id)]}
                 onLoadedOptions={(orgs) => setHierarchyOrgs(orgs)}
               />
             </div>
@@ -420,6 +422,8 @@ export default function QuickAddPage() {
                   <strong className="inline-block min-w-120 text-gray-700">Match Date:</strong>
                   <span className="text-gray-900">{matchPreview.eventDate}</span>
                 </div>
+
+                <div className="mb-4 pb-4 border-bottom-default text-gray-900">{describeHierarchy(matchHierarchy)}</div>
                 
                 <div className="mb-4 pb-4 border-bottom-default">
                   <strong className="block mb-2 text-gray-700">Hashtags:</strong>
@@ -562,6 +566,7 @@ export default function QuickAddPage() {
                 value={partnerHierarchy}
                 onChange={setPartnerHierarchy}
                 eventDate={eventDate}
+                partners={[partners.find((p) => p._id === partnerId)]}
                 onLoadedOptions={(orgs) => setHierarchyOrgs(orgs)}
               />
             </div>
@@ -616,6 +621,8 @@ export default function QuickAddPage() {
                   <strong className="inline-block min-w-120 text-gray-700">Event Date:</strong>
                   <span className="text-gray-900">{partnerEventPreview.eventDate}</span>
                 </div>
+
+                <div className="mb-4 pb-4 border-bottom-default text-gray-900">{describeHierarchy(partnerHierarchy)}</div>
                 
                 {partnerEventPreview.hashtags.length > 0 && (
                   <div className="mb-4 pb-4 border-bottom-default">

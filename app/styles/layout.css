@@ -772,7 +772,7 @@
 
 /* Table Overflow — Admin only; do not use in report routes (Layout Grammar: no scroll/overflow on report content). */
 .table-overflow-hidden {
-  overflow: hidden;
+  overflow-x: auto; /* clips the rounded corners as before, and lets a phone reach the last columns */
 }
 
 .table-inherit-radius {

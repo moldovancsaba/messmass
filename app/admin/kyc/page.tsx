@@ -225,9 +225,9 @@ export default function KycVariablesPage() {
               <ColoredCard key={v.name} accentColor="var(--mm-color-primary-500)" hoverable={false}>
                 {/* WHAT: KYC variable row */}
                 {/* WHY: One-line overview with actions */}
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       {v.emoji && <span>{v.emoji}</span>}
                       <h3 className="mt-0 mb-0">{v.label}</h3>
                       <code className="variable-ref">{v.name}</code>

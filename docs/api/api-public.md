@@ -4,7 +4,7 @@ Last Updated: 2026-05-20
 Canonical: Yes
 Owner: Architecture
 
-**Version:** 12.11.28
+**Version:** 12.11.29
 **Base URL:** `https://messmass.com`
 **Local development base URL:** `http://localhost:3001`
 

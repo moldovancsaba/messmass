@@ -67,6 +67,23 @@ export function parseTableMarkdown(markdown: string): string {
 }
 
 /**
+ * WHAT: Put each column's name on its cells (data-label).
+ * WHY: On a phone a wide table is shown as one card per row (reports never scroll), and each value needs its name there.
+ * HOW: Run on the sanitized HTML; the name is the header cell's text without tags.
+ */
+export function labelTableCells(html: string): string {
+  return html.replace(/<table[\s\S]*?<\/table>/g, (table) => {
+    const labels = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+      m[1].replace(/<[^>]*>/g, '').replace(/"/g, '&quot;').trim()
+    );
+    return table.replace(/<tr\b[\s\S]*?<\/tr>/g, (row) => {
+      let column = 0;
+      return row.replace(/<td\b/g, () => `<td data-label="${labels[column++] ?? ''}"`);
+    });
+  });
+}
+
+/**
  * escapeHtml
  * WHAT: Escape HTML special characters for safe display
  * WHY: Fallback sanitization when markdown parsing fails

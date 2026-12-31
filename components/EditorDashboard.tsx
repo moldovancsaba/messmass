@@ -1314,6 +1314,8 @@ export default function EditorDashboard({
   // The access re-check answered "this page cannot save": automatic retries stopped.
   const [accessBlocked, setAccessBlocked] = useState<boolean>(false);
   const [saveQueue, setSaveQueue] = useState<SaveQueue<EditorSavePayload> | null>(null);
+  // On a phone the counters come first; the event's details and tools open on request.
+  const [showEventTools, setShowEventTools] = useState(false);
   const [editMode, setEditMode] = useState<'clicker' | 'manual' | 'builder'>('clicker'); // Edit mode: clicker, manual, or builder
   const [hasAdminSession, setHasAdminSession] = useState<boolean>(false);
   const [showAiCopyModal, setShowAiCopyModal] = useState<boolean>(false);
@@ -2610,7 +2612,7 @@ export default function EditorDashboard({
   const hasGroups = groups && groups.length > 0
 
   return (
-    <div className="admin-container" ref={rootRef}>
+    <div className={`admin-container ${styles.recorder} ${showEventTools ? styles.toolsOpen : ''}`} ref={rootRef}>
       {/* First on the page, above the header and every input, and pinned while
           scrolling: an editor that cannot save says so before anything else. */}
       {readOnly && (
@@ -2630,7 +2632,7 @@ export default function EditorDashboard({
             <p className="admin-subtitle">Record Stats - {new Date(project.eventDate).toLocaleDateString()}</p>
             
             {/* Governing Organization, Competition & Partner Hierarchy */}
-            <div className={relStyles.badgesRow}>
+            <div className={`${relStyles.badgesRow} ${styles.eventTools}`}>
               {project.organization ? (
                 <span className={relStyles.orgBadge}>
                   🏆 Org: <strong>{project.organization.name}</strong>
@@ -2677,7 +2679,7 @@ export default function EditorDashboard({
             
             {/* Beautiful hashtag display - showing all hashtags including categorized ones */}
             {allHashtagRepresentations.length > 0 && (
-              <div className="centered-pill-row mt-2">
+              <div className={`centered-pill-row mt-2 ${styles.eventTools}`}>
                 {allHashtagRepresentations.map((hashtagDisplay, index) => (
                   <ColoredHashtagBubble 
                     key={index}
@@ -2689,9 +2691,9 @@ export default function EditorDashboard({
             )}
           </div>
           <div className="admin-user-info">
-            <div className="admin-badge p-3">
-              <p className="admin-role">📅 {new Date(project.eventDate).toLocaleDateString()}</p>
-              <p className="admin-level">🎯 Editor Mode</p>
+            <div className={`admin-badge p-3 ${styles.recorderBar}`}>
+              <p className={`admin-role ${styles.eventTools}`}>📅 {new Date(project.eventDate).toLocaleDateString()}</p>
+              <p className={`admin-level ${styles.eventTools}`}>🎯 Editor Mode</p>
               <EditorSaveStatusLine queue={saveQueue} readOnly={readOnly} />
               {/* Explicit 3-way Mode Switcher */}
               <div className="flex gap-1 mt-2" role="group" aria-label="Editor input mode">
@@ -2711,8 +2713,16 @@ export default function EditorDashboard({
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                className={`btn btn-small btn-secondary ${styles.eventToolsToggle}`}
+                aria-expanded={showEventTools}
+                onClick={() => setShowEventTools((open) => !open)}
+              >
+                {showEventTools ? 'Hide details' : 'Details'}
+              </button>
               {sheetSyncConnected === true && (
-                <div className="mt-2">
+                <div className={`mt-2 ${styles.eventTools}`}>
                   <button
                     type="button"
                     onClick={handleSheetPull}
@@ -2735,7 +2745,7 @@ export default function EditorDashboard({
 
               {/* Use AI Report Data button - available in Clicker & Manual modes */}
               {(editMode === 'clicker' || editMode === 'manual') && (
-                <div className="mt-2">
+                <div className={`mt-2 ${styles.eventTools}`}>
                   <button
                     type="button"
                     onClick={() => setShowAiCopyModal(true)}
@@ -2856,7 +2866,7 @@ export default function EditorDashboard({
           <>
         {/* WHAT: Figures on this event that came without a source (owner answer 556); shown, never changed. */}
         {project.unverifiedStats && Object.keys(project.unverifiedStats).length > 0 && (
-          <ColoredCard>
+          <ColoredCard className={styles.unverified}>
             <h2 className="section-title">Unverified figures</h2>
             {Object.entries(project.unverifiedStats).map(([field, why]) => (
               <p key={field} className="text-muted">

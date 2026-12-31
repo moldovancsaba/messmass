@@ -405,7 +405,7 @@ function AssetCard({
   
   return (
     <div>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         {/* Preview & Metadata */}
         <div className="flex-1">
           <div className="flex items-start gap-3">

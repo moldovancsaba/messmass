@@ -188,19 +188,22 @@
   font-size: var(--mm-font-size-xs);
 }
 
-/* WHAT: Standardized action buttons stacked vertically on right
- * WHY: Consistent with categories and variables pages
- * HOW: flex-column layout with buttons aligned to right edge */
+/* WHAT: Action buttons in a row under the name, so the name has the whole card width */
 .hashtagCardActions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--mm-space-2);
-  align-items: flex-end;
-  margin-top: auto;
 }
 
-.hashtagCardActions button {
-  min-width: 80px;
+/* Kept apart from Edit */
+.hashtagCardActions .removeEverywhere {
+  margin-left: auto;
+}
+
+.hashtagCardHeader > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* WHAT: Pagination header for "Showing X of Y" text
@@ -222,8 +225,8 @@
  * WHY: Replaces inline flex styles */
 .cardLayout {
   display: flex;
-  gap: var(--mm-space-4);
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--mm-space-3);
 }
 
 .cardContent {

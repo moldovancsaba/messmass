@@ -405,7 +405,7 @@ export default function HashtagEditor({ className = '', searchTerm = '' }: Hasht
                         </div>
                       </div>
 
-                          {/* Right side: Action buttons stacked vertically */}
+                          {/* Action buttons under the name */}
                           {/* WHAT: Using centralized .btn classes from components.css
                            * WHY: NO custom button styles - must use global design system */}
                           <div className={styles.hashtagCardActions}>
@@ -424,7 +424,7 @@ export default function HashtagEditor({ className = '', searchTerm = '' }: Hasht
                               </button>
                             )}
                             <button
-                              className="btn btn-small btn-danger"
+                              className={`btn btn-small btn-secondary ${styles.removeEverywhere}`}
                               onClick={() => handleRemoveEverywhere(projectHashtag.hashtag)}
                             >
                               🧹 Remove Everywhere

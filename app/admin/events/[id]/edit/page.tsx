@@ -159,7 +159,7 @@ export default function EventEditPage() {
       if (p.competition && typeof p.competition === 'object') {
         setSport(p.competition.sport || 'football');
         setFormat(p.competition.format || 'league');
-        setDivision(p.competition.division || 'men');
+        setDivision(p.competition.division || '');
         setTierLabel(p.competition.tierLabel || '');
         setSponsorTitle(p.competition.sponsorTitle || '');
         setSeason(p.competition.season || '2025/2026');
@@ -589,6 +589,7 @@ export default function EventEditPage() {
               onChange={(e) => setDivision(e.target.value)}
               className={formStyles.select}
             >
+              <option value="">Not set</option>
               <option value="men">Men</option>
               <option value="women">Women</option>
               <option value="mixed">Mixed</option>

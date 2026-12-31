@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { seasonByDates, type CompetitionEdition } from '@/lib/competitionEditions';
 import formStyles from '@/components/admin/WorkspaceFormFields.module.css';
 
@@ -40,7 +40,7 @@ export interface EventHierarchyValue {
 export function deriveSeasonFromDate(eventDate?: string | null, format?: string | null): string {
   const s = String(eventDate || '').trim();
   const m = /^(\d{4})[-./](\d{1,2})/.exec(s);
-  if (!m) return '2026/2027';
+  if (!m) return '';
   const year = Number(m[1]);
   const month = Number(m[2]);
   if (format === 'tournament') return String(year);
@@ -51,13 +51,52 @@ export const EMPTY_EVENT_HIERARCHY: EventHierarchyValue = {
   competitionId: '',
   organizationId: '',
   organizationIds: [],
-  sport: 'handball',
+  sport: '',
   format: 'league',
-  division: 'men',
+  division: '',
   tierLabel: '',
   sponsorTitle: '',
-  season: '2026/2027',
+  season: '',
 };
+
+interface SportPartner {
+  categorizedHashtags?: Record<string, string[]>;
+  sportsDb?: { strSport?: string };
+}
+
+const SPORT_VALUES: Record<string, string> = {
+  football: 'football', soccer: 'football', handball: 'handball', basketball: 'basketball',
+  icehockey: 'ice_hockey', volleyball: 'volleyball', waterpolo: 'aquatics', motorsport: 'motorsport',
+};
+
+/** The sport of an event from its partners: their sport hashtag or linked sports record. Empty when unknown or when they differ. */
+export function sportOfPartners(partners: (SportPartner | undefined)[]): string {
+  const sports = partners.filter(Boolean).map((p) => {
+    const raw = [...(p?.categorizedHashtags?.sport ?? []), p?.sportsDb?.strSport ?? '']
+      .map((t) => SPORT_VALUES[t.toLowerCase().replace(/[^a-z]/g, '')])
+      .find(Boolean);
+    return raw ?? '';
+  });
+  const known = [...new Set(sports.filter(Boolean))];
+  return known.length === 1 ? known[0] : '';
+}
+
+const SPORT_LABELS: Record<string, string> = {
+  football: 'Football', handball: 'Handball', basketball: 'Basketball', ice_hockey: 'Ice Hockey',
+  volleyball: 'Volleyball', aquatics: 'Aquatics', motorsport: 'Motorsport', other: 'Other',
+};
+const DIVISION_LABELS: Record<string, string> = {
+  men: 'Men', women: 'Women', mixed: 'Mixed / Open', youth_u21: 'Youth U21', youth_u20: 'Youth U20',
+};
+
+/** One line for a preview: what will be saved. */
+export function describeHierarchy(value: EventHierarchyValue): string {
+  return [
+    `Sport: ${SPORT_LABELS[value.sport] ?? 'Not set'}`,
+    `Gender: ${DIVISION_LABELS[value.division] ?? 'Not set'}`,
+    `Season: ${value.season || 'Not set'}`,
+  ].join(' · ');
+}
 
 export function buildEventHierarchyPayload(
   value: EventHierarchyValue,
@@ -83,10 +122,10 @@ export function buildEventHierarchyPayload(
     roles,
     competition: {
       ...(value.competitionId ? { competitionId: value.competitionId } : {}),
-      sport: value.sport || 'other',
+      sport: value.sport,
       governingOrgId: value.organizationId || null,
       format: value.format || 'league',
-      division: value.division || 'men',
+      division: value.division,
       tierLabel: value.tierLabel.trim() || null,
       sponsorTitle: value.sponsorTitle.trim() || null,
       season: value.season.trim() || null,
@@ -98,6 +137,8 @@ interface EventHierarchyPickerProps {
   value: EventHierarchyValue;
   onChange: (next: EventHierarchyValue) => void;
   eventDate?: string;
+  /** The chosen partners: the sport follows them until it is chosen by hand or by a competition. */
+  partners?: (SportPartner | undefined)[];
   onLoadedOptions?: (orgs: HierarchyOrgOption[], comps: HierarchyCompOption[]) => void;
 }
 
@@ -105,6 +146,7 @@ export default function EventHierarchyPicker({
   value,
   onChange,
   eventDate,
+  partners,
   onLoadedOptions,
 }: EventHierarchyPickerProps) {
   const baseId = useId();
@@ -134,6 +176,20 @@ export default function EventHierarchyPicker({
       active = false;
     };
   }, [onLoadedOptions]);
+
+  // The sport follows the partners and the season follows the date, until either is changed by hand.
+  const partnerSport = sportOfPartners(partners ?? []);
+  const dateSeason = eventDate ? deriveSeasonFromDate(eventDate, value.format) : '';
+  const auto = useRef({ sport: '', season: '' });
+  useEffect(() => {
+    const next = { ...value };
+    if (!value.competitionId && (value.sport === '' || value.sport === auto.current.sport)) next.sport = partnerSport;
+    if (!value.competitionId && (value.season === '' || value.season === auto.current.season)) next.season = dateSeason;
+    auto.current = { sport: partnerSport, season: dateSeason };
+    if (next.sport !== value.sport || next.season !== value.season) onChange(next);
+    // Only a new partner or date starts this; a change by hand must stay.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [partnerSport, dateSeason]);
 
   const federations = organizations.filter((o) => (o.orgType || 'federation') !== 'sponsor');
   const sponsors = organizations.filter((o) => o.orgType === 'sponsor');
@@ -238,6 +294,7 @@ export default function EventHierarchyPicker({
             onChange={(e) => onChange({ ...value, sport: e.target.value })}
             className={formStyles.select}
           >
+            <option value="">Not set</option>
             <option value="football">Football</option>
             <option value="handball">Handball</option>
             <option value="basketball">Basketball</option>
@@ -259,6 +316,7 @@ export default function EventHierarchyPicker({
             onChange={(e) => onChange({ ...value, division: e.target.value })}
             className={formStyles.select}
           >
+            <option value="">Not set</option>
             <option value="men">Men</option>
             <option value="women">Women</option>
             <option value="mixed">Mixed / Open</option>

@@ -12,7 +12,7 @@ Owner: Product
 <p align="center"><strong>Enterprise event analytics, partner reporting, AI photo intelligence, and admin workflow tooling for sports organizations, competitions, venues, and commercial brands.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v12.11.28-2563EB?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-v12.11.29-2563EB?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/platform-Web%20App-0F172A?style=for-the-badge" alt="Platform">
   <img src="https://img.shields.io/badge/stack-Next.js%20%7C%20MongoDB%20%7C%20Mantine-0EA5E9?style=for-the-badge" alt="Stack">
 </p>
@@ -139,6 +139,7 @@ Important repo note:
 - If `npm run type-check` fails on missing `.next/types`, run `npm run build` first and rerun the type check.
 
 Current release version:
+- `v12.11.29`
 - `v12.11.28`
 - `v12.11.27`
 - `v12.11.26`

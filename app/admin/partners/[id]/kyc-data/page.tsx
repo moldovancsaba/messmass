@@ -52,22 +52,19 @@ export default function PartnerKYCDataPage() {
     try {
       setLoading(true);
       
-      // Fetch partner data with cache-busting
-      const partnerUrl = `/api/partners?partnerId=${id}&_t=${Date.now()}`;
+      const partnerUrl = `/api/partners/${id}`;
       
       const partnerRes = await fetch(partnerUrl, {
         cache: 'no-store'
       });
       const partnerData = await partnerRes.json();
       
-      // WHAT: API now returns { firstPartner: {...}, partnersCount: 1 } for single partner queries
-      // WHY: Updated in v11.20.9 to support partnerId query parameter
-      if (!partnerData.success || !partnerData.firstPartner) {
+      if (!partnerData.success || !partnerData.partner) {
         setError('Partner not found');
         return;
       }
       
-      const loadedPartner = partnerData.firstPartner;
+      const loadedPartner = partnerData.partner;
       
       setPartner(loadedPartner);
       

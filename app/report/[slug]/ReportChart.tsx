@@ -24,7 +24,7 @@ import ImageLightboxModal from '@/components/report/ImageLightboxModal';
 import { ChartErrorBoundary } from '@/components/ChartErrorBoundary';
 import styles from './ReportChart.module.css';
 import { parseMarkdown } from '@/lib/markdownUtils';
-import { parseTableMarkdown } from '@/lib/tableMarkdownUtils';
+import { labelTableCells, parseTableMarkdown } from '@/lib/tableMarkdownUtils';
 import { sanitizeHTML } from '@/lib/sanitize';
 import { safeValidate, validateCriticalCSSVariable, CRITICAL_CSS_VARIABLES } from '@/lib/layoutGrammarRuntimeEnforcement';
 import { getUserFriendlyErrorMessage } from '@/lib/chartErrorTypes';
@@ -1162,7 +1162,7 @@ function TableChart({ result, className }: { result: ChartResult; className?: st
   // WHY: User requirement: table charts render markdown tables with styling
   // HOW: Use parseTableMarkdown to convert markdown table to HTML
   const raw = typeof result.kpiValue === 'string' ? result.kpiValue : '';
-  const html = raw ? parseTableMarkdown(raw) : '';
+  const html = raw ? labelTableCells(parseTableMarkdown(raw)) : '';
   
   // WHAT: Check if title should be shown (only when showTitle !== false AND non-empty title exists)
   const showTitle = result.showTitle !== false && Boolean(result.title && result.title.trim());
@@ -1510,8 +1510,9 @@ function TableChart({ result, className }: { result: ChartResult; className?: st
         <div
           ref={tableContentRef}
           className={`${styles.tableContent} ${styles.tableMarkdown}`}
+          // parseTableMarkdown has already sanitized this; the default list of a second pass has no table tags and left run-on text.
           // eslint-disable-next-line react/forbid-dom-props
-          dangerouslySetInnerHTML={{ __html: sanitizeHTML(html) }}
+          dangerouslySetInnerHTML={{ __html: html }}
         />
       ) : (
         <div ref={tableContentRef} className={styles.tableContent} />

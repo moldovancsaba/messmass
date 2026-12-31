@@ -38,7 +38,10 @@ export async function GET() {
           fallbackUrl: p.logoUrl || null,
         }) || null,
         clickerSetId: p.clickerSetId?.toString(),
-        reportTemplateId: p.reportTemplateId?.toString()
+        reportTemplateId: p.reportTemplateId?.toString(),
+        // The sport of a new event follows its partners (EventHierarchyPicker).
+        categorizedHashtags: p.categorizedHashtags?.sport ? { sport: p.categorizedHashtags.sport } : undefined,
+        sportsDb: p.sportsDb?.strSport ? { strSport: p.sportsDb.strSport } : undefined,
       }))
     });
 

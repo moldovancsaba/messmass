@@ -245,14 +245,18 @@ export function guardReportStyle<T extends Record<string, any>>(rawStyle: T): T 
     style.chartErrorText = '#b91c1cff';
   }
 
+  // Section headings sit on the painted page, which is the hero colour when a style has no page colour of its own (lib/reportStyleTypes.ts).
+  const paintedPage = style.pageBackground || style.heroBackground || pageBg;
+  const onPage = calculateContrastRatio(paintedPage, '#f8fafcff') > calculateContrastRatio(paintedPage, '#0f172aff') ? '#f8fafcff' : '#0f172aff';
+
   // 3. Enforce Neutral Editorial Ink Hierarchy (No Magenta/Chromatic Card Titles!)
   if (style.blockTitleColor) {
     const hsl = rgbToHsl(hexToRgb(style.blockTitleColor));
-    if (hsl.s > 0.35 || calculateContrastRatio(pageBg, style.blockTitleColor) < 4.5) {
-      style.blockTitleColor = isDarkPage ? '#f8fafcff' : '#0f172aff';
+    if (hsl.s > 0.35 || calculateContrastRatio(paintedPage, style.blockTitleColor) < 4.5) {
+      style.blockTitleColor = onPage;
     }
   } else {
-    style.blockTitleColor = isDarkPage ? '#f8fafcff' : '#0f172aff';
+    style.blockTitleColor = onPage;
   }
 
   if (style.headingColor) {

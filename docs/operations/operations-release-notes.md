@@ -4,6 +4,18 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.29] — 2026-12-31 — The 14 serious problems of the phone and desktop review (register 887)
+
+Review: planetbrain `resources/egm-phone-desktop-2026-12-31.md`. No stored figure changes.
+
+- **Clicker:** -1 has its own row, so a tap on the card always adds. On a phone the counters follow the event name directly; the mode and save status stay in view and the rest opens with Details.
+- **Manual entry on a phone:** one number per row with its label beside it. The event, partner and organization editors no longer go past the screen.
+- **Reports:** table charts are tables again (a second cleaning removed the table). On a phone a table of 5 or more columns is one card per row, because reports never scroll. Section headings are readable on dark pages. Bars without a recorded name are left out instead of shown as "N/A".
+- **Password page:** readable from the first moment, also when the style cannot be loaded.
+- **Admin:** the partner Metrics Table opens again; dialog buttons are always in view; Metrics Table and Charts can be scrolled on a phone; the result of a save appears beside the Save button; hashtag names are complete, with Remove Everywhere apart from Edit; Metrics & Fields, Visualization, Content Library, Brand Logos and Clicker Manager fit a phone.
+- **New events:** the sport comes from the chosen clubs and the season from the date. Gender starts as "Not set" instead of Men. Quick Add shows all three in the preview.
+
+
 ## [v12.11.28] — 2026-12-31 — The admin fits a phone screen
 
 Owner report with two phone screenshots. No report and no figure changes.

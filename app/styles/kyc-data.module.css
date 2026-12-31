@@ -103,9 +103,9 @@
   text-transform: capitalize;
 }
 
-/* WHAT: Card wrapper for table (hides overflow) */
+/* WHAT: Card wrapper for table; a table wider than the phone scrolls inside the card */
 .tableCard {
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 /* WHAT: Main KYC data table */

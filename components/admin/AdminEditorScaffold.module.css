@@ -14,6 +14,7 @@
 }
 
 .bannerError {
+  flex: 1 1 16rem;
   padding: var(--mm-space-3) var(--mm-space-4);
   border-radius: var(--mm-radius-md);
   background: var(--mm-color-error-50, var(--mm-gray-100));
@@ -24,6 +25,7 @@
 }
 
 .bannerSuccess {
+  flex: 1 1 16rem;
   padding: var(--mm-space-3) var(--mm-space-4);
   border-radius: var(--mm-radius-md);
   background: var(--mm-color-secondary-50, var(--mm-gray-100));
@@ -38,6 +40,7 @@
   bottom: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--mm-space-3);

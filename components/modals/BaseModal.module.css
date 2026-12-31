@@ -46,6 +46,13 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* A form dialog scrolls only its middle part, so its buttons are always in view (FormModal.module.css). */
+.body:has(> .shell > form) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .body::-webkit-scrollbar,
 .content::-webkit-scrollbar {
   width: 8px;

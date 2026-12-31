@@ -976,15 +976,21 @@ textarea::placeholder {
 .stat-card-readonly { opacity: 0.8; cursor: default; }
 
 /* Decrement button anchored to card corner */
+/* Its own row under the number: over the card's corner it covered the number on small cards, so a tap meant as +1 subtracted. */
 .stat-decrement {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
 }
 
-.stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
+.stat-card-clickable { touch-action: manipulation; }
+
+@media (hover: hover) {
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 .stat-value {
@@ -1214,6 +1220,8 @@ textarea::placeholder {
 
 .block-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--mm-space-2);
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
@@ -1234,6 +1242,7 @@ textarea::placeholder {
 
 .block-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
@@ -1936,6 +1945,7 @@ textarea::placeholder {
 /* Content grids */
 .content-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
@@ -2151,7 +2161,7 @@ textarea::placeholder {
 ======================================== */
 
 /* Variables Admin Grid and Cards */
-.variable-ref { font-size: 0.8rem; background: rgba(107,114,128,0.1); padding: 0.125rem 0.5rem; border-radius: 4px; }
+.variable-ref { overflow-wrap: anywhere; font-size: 0.8rem; background: rgba(107,114,128,0.1); padding: 0.125rem 0.5rem; border-radius: 4px; }
 
 /* Full width container for stats sections */
 .stats-layout-container {
@@ -2326,9 +2336,13 @@ textarea::placeholder {
     grid-column: span 2; /* Full width on mobile */
   }
   
-  .stats-cards-row > .stat-card,
-  .stats-cards-row > .input-card {
+  .stats-cards-row > .stat-card {
     grid-column: span 1; /* Side-by-side on mobile */
+  }
+
+  /* A typed number keeps its label beside it: one card per row. */
+  .stats-cards-row > .input-card {
+    grid-column: 1 / -1;
   }
   
   .merch-cards-grid {

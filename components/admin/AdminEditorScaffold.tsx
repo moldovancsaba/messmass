@@ -45,22 +45,23 @@ export default function AdminEditorScaffold({
       {tabs}
       {header}
 
-      {error && (
-        <div role="alert" className={styles.bannerError}>
-          {error}
-        </div>
-      )}
-
-      {successMessage && (
-        <div role="status" className={styles.bannerSuccess}>
-          {successMessage}
-        </div>
-      )}
-
       <form className={styles.form} onSubmit={handleSubmit}>
         {children}
 
+        {/* Beside the button that was pressed: at the top of a long form the result was off the screen. */}
         <div className={styles.footer}>
+          {error && (
+            <div role="alert" className={styles.bannerError}>
+              {/failed to fetch|load failed|networkerror/i.test(error)
+              ? 'Could not reach the server. Your changes are not saved; please try again.'
+              : error}
+            </div>
+          )}
+          {successMessage && (
+            <div role="status" className={styles.bannerSuccess}>
+              {successMessage}
+            </div>
+          )}
           <button
             type="button"
             onClick={onCancel}
