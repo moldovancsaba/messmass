@@ -3,7 +3,7 @@ Status: Active
 Last Updated: 2026-11-20T16:00:00.000Z
 Canonical: Yes
 Owner: Architecture / Data Science
-Version: 12.11.30
+Version: 12.11.31
 
 ## 1. AI Analytics Pipeline (Fanmass Integration)
 

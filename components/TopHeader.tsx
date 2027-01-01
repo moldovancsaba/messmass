@@ -70,8 +70,8 @@ export default function TopHeader({ user }: TopHeaderProps) {
 
   /* What: Toggle notification panel visibility
      Why: Show/hide notifications on bell click
-     Note: functional update avoids a stale-closure race with the panel's
-           outside-click handler when the bell is clicked while open (audit L6). */
+     Note: the panel's outside-tap handler treats the bell as inside, so this
+           toggle alone decides when the bell is tapped while open. */
   const handleBellClick = () => {
     setShowNotifications(prev => {
       if (!prev) fetchUnreadCount(); // refresh count when opening
@@ -129,10 +129,7 @@ export default function TopHeader({ user }: TopHeaderProps) {
               aria-atomic="true"
               className="sr-only"
             />
-            <div
-              className={styles.notificationButton}
-              onMouseDown={(e) => e.stopPropagation()}
-            >
+            <div className={styles.notificationButton}>
               <ActionIcon
                 variant="default"
                 size="lg"

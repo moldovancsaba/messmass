@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { IconX } from '@tabler/icons-react';
 import styles from './NotificationPanel.module.css';
 import { apiPut } from '@/lib/apiClient';
 
@@ -45,16 +46,20 @@ export default function NotificationPanel({ isOpen, onClose, unreadCount, refres
   const [nextOffset, setNextOffset] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // WHAT: Close on outside click. WHY: standard dropdown UX.
+  // WHAT: Close on a tap or click outside the bell + panel wrapper.
+  // WHY: pointerdown, because iPhones send no mousedown for a tap on plain page
+  //      background. The bell counts as inside: closing here and toggling in its
+  //      own click would open the panel again straight away.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+      const wrapper = panelRef.current?.parentElement;
+      if (wrapper && !wrapper.contains(event.target as Node)) {
         onClose();
       }
     }
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener('pointerdown', handleClickOutside);
+      return () => document.removeEventListener('pointerdown', handleClickOutside);
     }
   }, [isOpen, onClose]);
 
@@ -196,6 +201,9 @@ export default function NotificationPanel({ isOpen, onClose, unreadCount, refres
             Mark all read
           </button>
         )}
+        <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close notifications">
+          <IconX size={20} stroke={2} aria-hidden="true" />
+        </button>
       </div>
 
       <div className={styles.notificationsList}>

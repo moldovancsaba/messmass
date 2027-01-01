@@ -39,8 +39,8 @@ export default function GlobalAdminSearchBar() {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('pointerdown', onClick);
+    return () => document.removeEventListener('pointerdown', onClick);
   }, []);
 
   // Debounced search against /api/admin/search

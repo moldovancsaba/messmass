@@ -4,6 +4,11 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.31] — 2027-01-01 — Notifications can be closed on a phone
+
+- **Notifications and Help:** both panels have a close button (44px). A second tap on the bell or the question mark closes the panel; before, it closed and opened again at once. A tap outside closes it on an iPhone too.
+- **Search, pickers and menus** that close on a tap outside now listen to `pointerdown`, because an iPhone sends no `mousedown` for a tap on plain page background. `tests/header-panels-close.test.ts` guards it.
+
 ## [v12.11.30] — 2026-12-31 — The other 34 findings of the phone and desktop review (register 888)
 
 Review: planetbrain `resources/egm-phone-desktop-2026-12-31.md`. No stored figure changes.

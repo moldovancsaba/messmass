@@ -12,7 +12,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ActionIcon } from '@mantine/core';
-import { IconCheck, IconHelpCircle } from '@tabler/icons-react';
+import { IconCheck, IconHelpCircle, IconX } from '@tabler/icons-react';
 import styles from './TourMenu.module.css';
 import TourOverlay from './TourOverlay';
 import { useTourController, type TourController } from '@/lib/tour/useTourController';
@@ -59,13 +59,14 @@ export default function TourMenu() {
   // WHAT: Close on outside click. WHY: standard dropdown UX, matches NotificationPanel.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+      const wrapper = panelRef.current?.parentElement; // button + panel
+      if (wrapper && !wrapper.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
+      document.addEventListener('pointerdown', handleClickOutside);
+      return () => document.removeEventListener('pointerdown', handleClickOutside);
     }
   }, [isOpen]);
 
@@ -142,7 +143,6 @@ export default function TourMenu() {
           size="lg"
           radius="md"
           color="gray"
-          onMouseDown={(e) => e.stopPropagation()}
           onClick={() => setIsOpen((prev) => !prev)}
           title="Help, guides & release notes"
           aria-label="Help, guides & release notes"
@@ -155,6 +155,9 @@ export default function TourMenu() {
           <div ref={panelRef} className={styles.tourPanel} role="dialog" aria-label="Help, guides & tours" tabIndex={-1}>
             <div className={styles.panelHeader}>
               <h3 className={styles.panelTitle}>Help &amp; Guided Tours</h3>
+              <button type="button" className={styles.closeButton} onClick={() => setIsOpen(false)} aria-label="Close help">
+                <IconX size={20} stroke={2} aria-hidden="true" />
+              </button>
             </div>
             <div className={styles.tourList}>
               <Link href="/admin/help" className={styles.tourItem} onClick={() => setIsOpen(false)}>

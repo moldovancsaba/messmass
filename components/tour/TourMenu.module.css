@@ -23,6 +23,9 @@
 }
 
 .panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--mm-space-4) var(--mm-space-5);
   border-bottom: 1px solid var(--mm-border-color-default);
   background: var(--mm-gray-50);
@@ -33,6 +36,27 @@
   font-weight: var(--mm-font-weight-semibold);
   color: var(--mm-gray-900);
   margin: 0;
+}
+
+.closeButton {
+  /* WHAT: Close the whole panel
+   * WHY: On a phone the panel fills the screen, so it needs its own way out */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: calc(-1 * var(--mm-space-2)) calc(-1 * var(--mm-space-3)) calc(-1 * var(--mm-space-2)) 0;
+  background: none;
+  border: none;
+  border-radius: var(--mm-radius-md);
+  color: var(--mm-gray-700);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--mm-gray-200);
 }
 
 .tourList {
