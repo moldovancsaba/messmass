@@ -4,7 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin, requireSession } from '@/lib/apiGuards';
 import type { Chart } from '@/lib/report-calculator';
 
 /**
@@ -101,8 +101,8 @@ export async function GET(request: NextRequest) {
  * }
  */
 export async function POST(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {
@@ -171,8 +171,8 @@ export async function POST(request: NextRequest) {
  * - chartId: Chart ID to delete (required)
  */
 export async function DELETE(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {

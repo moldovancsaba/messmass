@@ -16,6 +16,9 @@ import { cookies } from 'next/headers'
 import { env } from '@/lib/config'
 import { error as logError } from '@/lib/logger'
 import { revokeToken } from '@/lib/auth/ssoOAuth'
+import { clearSessionCookies, readSessionCookie } from '@/lib/auth/sessionCookie'
+import { revokeSession } from '@/lib/auth/revokedSessions'
+import { validateSessionToken } from '@/lib/sessionTokens'
 
 export async function POST() {
   return NextResponse.json(
@@ -29,10 +32,22 @@ export async function DELETE(request: NextRequest) {
     const cookieStore = await cookies()
     const isProduction = env.get('NODE_ENV') === 'production'
 
-    // WHAT: Delete cookie with same attributes as login to ensure browser removes it
-    // WHY: Cookie deletion must match the original cookie's domain/path/secure settings
-    const host = request.headers.get('host') || ''
-    const domain = isProduction && host.endsWith('messmass.com') ? '.messmass.com' : undefined
+    // WHAT: End the session on the server, so a copy of the cookie stops working too.
+    // WHY: Best-effort: a failure must never block signing out in this browser.
+    let serverRevoked = true
+    const session = readSessionCookie(cookieStore)
+    const sessionData = session && validateSessionToken(session.value)
+    if (sessionData) {
+      try {
+        await revokeSession(sessionData)
+      } catch (revokeError) {
+        serverRevoked = false
+        logError('Session revocation failed (non-blocking)', {
+          pathname: '/api/admin/login',
+          method: 'DELETE',
+        }, revokeError instanceof Error ? revokeError : new Error(String(revokeError)))
+      }
+    }
 
     // WHAT: Revoke the SSO tokens minted at login, if any (best-effort --
     //     revocation failure must never block local logout).
@@ -56,33 +71,7 @@ export async function DELETE(request: NextRequest) {
       }
     }
 
-    // WHAT: Delete session cookies
-    // WHY: Invalidate user session on logout
-    cookieStore.delete('admin-session')
-    cookieStore.delete('auth-source')
-    cookieStore.delete('sso-tokens')
-
-    // Also set explicit deletion response cookie
-    const response = NextResponse.json({ success: true, message: 'Logged out successfully' })
-    response.cookies.set('admin-session', '', {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 0, // Delete immediately
-      path: '/',
-      domain,
-    })
-    response.cookies.set('auth-source', '', {
-      httpOnly: false,
-      secure: isProduction,
-      sameSite: 'lax',
-      maxAge: 0,
-      path: '/',
-      domain,
-    })
-    // SECURITY: no `domain` here -- sso-tokens is minted host-only
-    // (see mintSession.ts), so clearing it with the shared `.messmass.com`
-    // domain wouldn't actually remove the host-only cookie the browser has.
+    const response = NextResponse.json({ success: true, message: 'Logged out successfully', ...(!serverRevoked && { serverRevoked }) })
     response.cookies.set('sso-tokens', '', {
       httpOnly: true,
       secure: isProduction,
@@ -106,6 +95,8 @@ export async function DELETE(request: NextRequest) {
       maxAge: 120,
       path: '/',
     })
+
+    clearSessionCookies(response, request.headers.get('host'))
 
     return response
   } catch (error) {

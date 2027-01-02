@@ -219,6 +219,6 @@ async function deleteTemplate(request: Request) {
 }
 
 export const GET = (req: Request) => withOrgContext(req, getTemplates);
-export const POST = (req: Request) => withOrgContext(req, createTemplate);
-export const PUT = (req: Request) => withOrgContext(req, updateTemplate);
-export const DELETE = (req: Request) => withOrgContext(req, deleteTemplate);
+export const POST = (req: Request) => withOrgContext(req, createTemplate, { minRole: 'admin' });
+export const PUT = (req: Request) => withOrgContext(req, updateTemplate, { minRole: 'admin' });
+export const DELETE = (req: Request) => withOrgContext(req, deleteTemplate, { minRole: 'admin' });

@@ -2,6 +2,7 @@ import { Db, ObjectId } from 'mongodb';
 import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
+import { requestHasSecret } from '@/lib/security/integrationSecret';
 import { info, warn, error as logError } from '@/lib/logger';
 import { deriveCompleteFanmassReportStats } from './aiDemographicStats';
 import { ensureFanmassAnalyticsVariables } from './fanmassAnalyticsVariables';
@@ -78,10 +79,7 @@ export function requireFanmassIntegrationAuth(request: NextRequest): NextRespons
     return jsonError(503, 'FANMASS_INTEGRATION_NOT_CONFIGURED', 'Fanmass integration token is not configured.');
   }
 
-  const auth = request.headers.get('authorization') || '';
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  const apiKey = request.headers.get('x-api-key') || '';
-  if (bearer !== token && apiKey !== token) {
+  if (!requestHasSecret(request, 'x-api-key', token)) {
     return jsonError(401, 'INVALID_INTEGRATION_TOKEN', 'Invalid Fanmass integration token.');
   }
   return null;

@@ -59,6 +59,19 @@ and the full R2 media migration: [r2-image-storage.md](r2-image-storage.md), cam
 
 See also camera `docs/LOGO_STORAGE.md`.
 
+## Changing and merging brands
+
+Every change to a brand first copies the record as it was to `brand_assets_backup` (`reason`: `pre-update`, `pre-delete`, `move-to-club`
+or `merge`; `originalId` is its id). When the copy cannot be stored, nothing is changed.
+
+A merge (`lib/brands/mergeBrands.ts`) is one transaction: the copies, the kept brand's new names and missing logo, the removal of the merged
+brands and the photo analyses are stored together or not at all. The kept brand's own logos, category and colour stay. The published figures
+are not rewritten: reports count a merged name under the kept brand through its aliases. What the merge changed is in `brand_merges`, and its
+id in the answer (`mergeId`).
+
+To undo a merge: `npx tsx scripts/undo-brand-merge.ts --merge-id <id>` shows what would come back and changes nothing; add `--apply` to do
+it. Before `--apply` on the live database take the usual snapshot. Undo later merges of the same brand first.
+
 ## When there is no logo
 
 A missing logo, or one that cannot be loaded, is shown as a solid shape with the first letter of the name: a circle for a partner, a shield for a club, a rounded square for a brand (`kind` on `<LogoImage />`). A club whose sport is known (`sport`) takes the sport's colour; otherwise the colour is picked from the name. The mark is generated in `lib/logoFallback.ts` (`fallbackLogoSvg`, `fallbackLogoSrc`, `logoOrFallback`) and drawn by `components/LogoImage.tsx`; use that component for any new place that shows a logo. The colours come from the design system's accent palette through `lib/gdsAccent.ts`, so the same accent and shade is the same colour in every sibling app. The mark is never written to a partner, club or brand record, so the record stays without a logo until a real one is collected. Pages that manage logos (Club Logos, Brand Assets) keep their "missing" notice on purpose.

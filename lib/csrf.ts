@@ -166,8 +166,9 @@ export function requiresCsrfProtection(request: NextRequest): boolean {
   }
   
   // WHAT: Authentication endpoints handled separately
-  const authEndpoints = ['/api/admin/login', '/api/page-passwords'];
-  if (authEndpoints.includes(pathname)) {
+  // WHY: per method. A visitor enters a page password (PUT) before any session exists; creating (POST) or
+  //      removing (DELETE) one is an admin action and needs the token like every other write.
+  if (pathname === '/api/admin/login' || (pathname === '/api/page-passwords' && method === 'PUT')) {
     return false;
   }
 

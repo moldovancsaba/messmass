@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.32
+Version: 12.11.33
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -150,7 +150,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 163 | `components/` |
-| **Utility Modules** | 320 | `lib/` |
+| **Utility Modules** | 327 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -162,21 +162,21 @@ largest, and the ones to read first:
 
 | Module | Importers | Lines |
 |--------|-----------|-------|
-| `lib/config.ts` | 128 | 185 |
-| `lib/apiGuards.ts` | 117 | 433 |
-| `lib/logger.ts` | 112 | 400 |
-| `lib/mongodb.ts` | 111 | 112 |
-| `lib/auth.ts` | 102 | 118 |
-| `lib/db.ts` | 75 | 17 |
+| `lib/config.ts` | 127 | 201 |
+| `lib/apiGuards.ts` | 117 | 509 |
+| `lib/logger.ts` | 113 | 400 |
+| `lib/mongodb.ts` | 110 | 112 |
+| `lib/auth.ts` | 99 | 121 |
+| `lib/db.ts` | 78 | 17 |
 | `lib/apiClient.ts` | 58 | 258 |
-| `lib/fanmassIntegration.ts` | 54 | 331 |
+| `lib/fanmassIntegration.ts` | 54 | 329 |
 | `components/MaterialIcon.tsx` | 46 | 121 |
 | `components/ColoredCard.tsx` | 40 | 52 |
 | `components/UnifiedAdminHeroWithSearch.tsx` | 30 | 202 |
 | `hooks/useAdminAuth.ts` | 27 | 65 |
+| `lib/auth/analyticsScope.ts` | 24 | 81 |
 | `components/theme/interactive-report/types.ts` | 24 | 274 |
 | `lib/pageAccess.ts` | 23 | 542 |
-| `lib/eventTotals.ts` | 22 | 46 |
 
 Importers are counted by resolved import specifier, not by symbol name, so
 a re-export through a barrel file counts for the barrel. A module missing
@@ -1154,7 +1154,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/admin/auth` | GET | `getAdminUser` |
-| `/api/admin/clear-cache` | POST | `getAdminUser` |
+| `/api/admin/clear-cache` | POST | `requireAdmin` |
 | `/api/admin/clear-cookies` | GET, POST | — |
 | `/api/admin/competitions` | GET, POST | `requireAdmin` |
 | `/api/admin/competitions/[id]` | GET, PUT | `requireAdmin` |
@@ -1188,7 +1188,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/admin/organizations/restore` | POST | `getAdminUser, requireAdmin` |
 | `/api/admin/partners` | GET | `requireSession` |
 | `/api/admin/project-partners` | GET, PUT | `getAdminUser, requireAdmin, requireSession` |
-| `/api/admin/project-partners/auto-suggest` | POST | `requireSession` |
+| `/api/admin/project-partners/auto-suggest` | POST | `requireAdmin` |
 | `/api/admin/register` | POST | — |
 | `/api/admin/report-preview` | GET | `requireAdmin` |
 | `/api/admin/reports-directory` | GET | `requireAdmin` |
@@ -1211,27 +1211,27 @@ means the route calls none — public by construction, or a gap.
 | `/api/analytics/ai/events` | GET | `getAdminUser` |
 | `/api/analytics/ai/events/[eventId]/drive-sync` | POST | `getAdminUser` |
 | `/api/analytics/ai/events/[eventId]/photos` | GET | `getAdminUser` |
-| `/api/analytics/ai/events/[eventId]/rescan` | GET, POST | `getAdminUser` |
+| `/api/analytics/ai/events/[eventId]/rescan` | GET, POST | `getAdminUser, requireAdmin` |
 | `/api/analytics/ai/events/[eventId]/summary` | GET | `getAdminUser` |
 | `/api/analytics/ai/flagged-photos` | GET | `getAdminUser` |
 | `/api/analytics/ai/variables` | GET | `getAdminUser` |
-| `/api/analytics/benchmarks` | GET | `requireSession` |
-| `/api/analytics/compare` | GET | `requireSession` |
-| `/api/analytics/compare/partners` | GET | `requireSession` |
-| `/api/analytics/compare/periods` | GET | `requireSession` |
-| `/api/analytics/event/[projectId]` | GET | `requireSession` |
-| `/api/analytics/executive/insights` | GET | `requireSession` |
-| `/api/analytics/executive/metrics` | GET | `requireSession` |
-| `/api/analytics/executive/top-events` | GET | `requireSession` |
+| `/api/analytics/benchmarks` | GET | `requireAnalyticsScope` |
+| `/api/analytics/compare` | GET | `requireAnalyticsScope` |
+| `/api/analytics/compare/partners` | GET | `requireAnalyticsScope` |
+| `/api/analytics/compare/periods` | GET | `requireAnalyticsScope` |
+| `/api/analytics/event/[projectId]` | GET | `requireAnalyticsScope` |
+| `/api/analytics/executive/insights` | GET | `requireAnalyticsScope` |
+| `/api/analytics/executive/metrics` | GET | `requireAnalyticsScope` |
+| `/api/analytics/executive/top-events` | GET | `requireAnalyticsScope` |
 | `/api/analytics/insights` | GET | `getAdminUser` |
-| `/api/analytics/insights/[projectId]` | GET | `requireSession` |
-| `/api/analytics/insights/combined` | GET | `requireSession` |
+| `/api/analytics/insights/[projectId]` | GET | `requireAnalyticsScope` |
+| `/api/analytics/insights/combined` | GET | `requireAnalyticsScope` |
 | `/api/analytics/insights/organizations/[orgId]` | GET | `getAdminUser` |
 | `/api/analytics/insights/partners/[partnerId]` | GET | `getAdminUser` |
 | `/api/analytics/insights/summary` | GET | `getAdminUser` |
 | `/api/analytics/partner/[partnerId]` | GET | `getAdminUser` |
 | `/api/analytics/sponsorship-hub` | GET | `getAdminUser` |
-| `/api/analytics/trends` | GET | `requireSession` |
+| `/api/analytics/trends` | GET | `requireAnalyticsScope` |
 
 #### `/api/api-football`
 
@@ -1261,13 +1261,13 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/auto-generate-chart-block` | POST | `requireAdmin` |
+| `/api/auto-generate-chart-block` | POST | `requireAdmin, requireEditorAccess` |
 
 #### `/api/available-fonts`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/available-fonts` | GET, POST, PUT, DELETE | `requireSession` |
+| `/api/available-fonts` | GET, POST, PUT, DELETE | `requireAdmin, requireSession` |
 
 #### `/api/bitly`
 
@@ -1279,26 +1279,26 @@ means the route calls none — public by construction, or a gap.
 | `/api/bitly/links/[linkId]` | PUT, DELETE | `getAdminUser` |
 | `/api/bitly/partners/associate` | POST, DELETE | `getAdminUser` |
 | `/api/bitly/project-metrics/[projectId]` | GET | `requireSession` |
-| `/api/bitly/recalculate` | GET, POST | `requireSession` |
+| `/api/bitly/recalculate` | GET, POST | `requireAdmin, requireSession` |
 
 #### `/api/blob-upload-token`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/blob-upload-token` | POST | `requireSession` |
+| `/api/blob-upload-token` | POST | `requireUploadAccess` |
 
 #### `/api/brand-assets`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/brand-assets` | GET, POST | `requireSession` |
-| `/api/brand-assets/[id]` | DELETE | `requireSession` |
+| `/api/brand-assets` | GET, POST | `getAdminUser, requireAdmin, requireSession` |
+| `/api/brand-assets/[id]` | DELETE | `requireAdmin` |
 
 #### `/api/chart-config`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/chart-config` | GET, POST, PUT, DELETE | `getAdminUser` |
+| `/api/chart-config` | GET, POST, PUT, DELETE | `getAdminUser, requireAdmin` |
 | `/api/chart-config/public` | GET | — |
 
 #### `/api/chart-configs`
@@ -1311,13 +1311,13 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/chart-formatting-defaults` | GET, PUT | `requireSession` |
+| `/api/chart-formatting-defaults` | GET, PUT | `requireAdmin, requireSession` |
 
 #### `/api/charts`
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/charts` | GET, POST, DELETE | `requireSession` |
+| `/api/charts` | GET, POST, DELETE | `requireAdmin, requireSession` |
 
 #### `/api/cities`
 
@@ -1366,7 +1366,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/content-assets` | GET, POST, PUT, DELETE | `getAdminUser, requireSession` |
+| `/api/content-assets` | GET, POST, PUT, DELETE | `getAdminUser, requireAdmin` |
 | `/api/content-assets/usage` | GET | `requireSession` |
 
 #### `/api/countries`
@@ -1380,7 +1380,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/cron/analytics-aggregation` | GET, POST | `getAdminUser` |
+| `/api/cron/analytics-aggregation` | GET, POST | `getAdminUser, requireAdmin` |
 | `/api/cron/google-sheets-sync` | GET | — |
 
 #### `/api/csrf-token`
@@ -1438,7 +1438,7 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/football-data/fixtures` | GET | `getAdminUser` |
-| `/api/football-data/sync` | POST | `getAdminUser` |
+| `/api/football-data/sync` | POST | `requireAdmin` |
 
 #### `/api/google-sheets`
 
@@ -1450,7 +1450,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/grid-settings` | GET, PUT | `requireSession` |
+| `/api/grid-settings` | GET, PUT | `requireAdmin, requireSession` |
 
 #### `/api/hashtag-categories`
 
@@ -1474,7 +1474,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/hashtags` | GET, POST, DELETE | `requireAdmin` |
+| `/api/hashtags` | GET, POST, DELETE | `requireAdmin, requireEditorAccess` |
 | `/api/hashtags/[hashtag]` | GET | `gateScope` |
 | `/api/hashtags/filter` | GET, POST | `requireSession` |
 | `/api/hashtags/filter-by-slug/[slug]` | GET | `filterAccess` |
@@ -1492,7 +1492,7 @@ means the route calls none — public by construction, or a gap.
 | `/api/integrations/camera/partners` | POST | `assertCameraSecret` |
 | `/api/integrations/camera/partners/[messmassPartnerId]/style-context` | GET | `assertCameraSecret` |
 | `/api/integrations/camera/provision-missing` | POST | `requireFanmassIntegrationAuth` |
-| `/api/integrations/camera/sso-session` | POST | `assertCameraSecret` |
+| `/api/integrations/camera/sso-session` | POST | — |
 | `/api/integrations/camera/sync-linked` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/callbacks` | POST | `requireFanmassIntegrationAuth` |
 | `/api/integrations/fanmass/commands` | GET | `requireFanmassIntegrationAuth` |
@@ -1557,7 +1557,7 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/media/upload` | POST | `requireSession` |
+| `/api/media/upload` | POST | `requireUploadAccess` |
 
 #### `/api/notifications`
 
@@ -1598,21 +1598,21 @@ means the route calls none — public by construction, or a gap.
 | `/api/partners/[id]` | GET, PUT | `requireAdmin` |
 | `/api/partners/[id]/bitly-kyc` | GET | `getAdminUser` |
 | `/api/partners/[id]/events` | GET | `requireSession` |
-| `/api/partners/[id]/google-sheet/connect` | POST | `requireSession` |
-| `/api/partners/[id]/google-sheet/disconnect` | DELETE | `requireSession` |
-| `/api/partners/[id]/google-sheet/provision` | POST | `requireSession` |
-| `/api/partners/[id]/google-sheet/pull` | POST | `requireSession` |
-| `/api/partners/[id]/google-sheet/push` | POST | `requireSession` |
-| `/api/partners/[id]/google-sheet/rename` | POST | `requireSession` |
-| `/api/partners/[id]/google-sheet/setup` | POST | `requireSession` |
+| `/api/partners/[id]/google-sheet/connect` | POST | `requireAdmin` |
+| `/api/partners/[id]/google-sheet/disconnect` | DELETE | `requireAdmin` |
+| `/api/partners/[id]/google-sheet/provision` | POST | `requireAdmin` |
+| `/api/partners/[id]/google-sheet/pull` | POST | `requireAdmin, requireAdminOrEventAccount` |
+| `/api/partners/[id]/google-sheet/push` | POST | `requireAdmin, requireAdminOrEventAccount` |
+| `/api/partners/[id]/google-sheet/rename` | POST | `requireAdmin` |
+| `/api/partners/[id]/google-sheet/setup` | POST | `requireAdmin` |
 | `/api/partners/[id]/google-sheet/status` | GET | `requireSession` |
 | `/api/partners/[id]/lifecycle` | GET, PUT | `requireAdmin` |
 | `/api/partners/archived` | GET | `requireAdmin` |
 | `/api/partners/edit/[slug]` | GET, PUT | `getAdminUser, requirePageAccess, requirePartnerWrite` |
-| `/api/partners/link-football-data` | POST | `getAdminUser` |
+| `/api/partners/link-football-data` | POST | `requireAdmin` |
 | `/api/partners/report/[slug]` | GET | `reportApiDenied` |
 | `/api/partners/restore` | POST | `getAdminUser, requireAdmin` |
-| `/api/partners/upload-logo` | POST | `requireSession` |
+| `/api/partners/upload-logo` | POST | `requireAdmin` |
 
 #### `/api/photo-uploads`
 
@@ -1678,8 +1678,8 @@ means the route calls none — public by construction, or a gap.
 
 | Route | Methods | Auth |
 |-------|---------|------|
-| `/api/report-variants` | GET, POST | `getAdminUser` |
-| `/api/report-variants/[id]` | GET, PUT | `getAdminUser` |
+| `/api/report-variants` | GET, POST | `getAdminUser, requireAdmin, requireReportOwnerAccess` |
+| `/api/report-variants/[id]` | GET, PUT | `getAdminUser, requireAdmin, requireReportOwnerAccess` |
 
 #### `/api/reports`
 
@@ -1698,9 +1698,9 @@ means the route calls none — public by construction, or a gap.
 | Route | Methods | Auth |
 |-------|---------|------|
 | `/api/sports-db/fixtures` | GET | `getAdminUser` |
-| `/api/sports-db/fixtures/draft` | POST | `getAdminUser` |
+| `/api/sports-db/fixtures/draft` | POST | `requireAdmin` |
 | `/api/sports-db/search` | GET, POST, PUT, DELETE | `requireSession` |
-| `/api/sports-db/sync` | POST | `getAdminUser` |
+| `/api/sports-db/sync` | POST | `requireAdmin` |
 
 #### `/api/stakeholder`
 
@@ -3646,7 +3646,7 @@ migration plan for removing a workaround from a file that had already been delet
 3. **Machine/API tokens** — Non-browser callers authenticate with a bearer credential instead of a cookie, and both mechanisms are exempt from CSRF (which only defends cookie-borne authority): the fleet's `/api/integrations/fanmass/**` routes accept a single shared integration token (`requireFanmassIntegrationAuth`, `lib/fanmassIntegration.ts`) compared against one configured secret; the public API (`/api/public/**`) instead accepts a per-user Bearer token (`requireAPIAuth`, `lib/apiAuth.ts`) gated by that user's own `apiKeyEnabled`/`apiWriteEnabled` flags, with usage tracked per user. Public API keys are stored only as a bcrypt `apiKeyHash`, issued through the admin rotate action (`POST /api/admin/local-users/[id]/api-access`, admin/superadmin only; the plaintext is returned once). Login passwords are not accepted as keys (e7b82f5c, #397).
 4. **Stakeholder session** (messmass#231, 0a0e9f49) — an external sponsor/agency/media/operator signs in through the same SSO client via `/api/auth/sso/stakeholder-login`; `/api/auth/sso/stakeholder-callback` looks the verified email up in the local `stakeholder_grants` collection (grants created by admins via `POST /api/stakeholder/invite`) instead of the SSO per-app permission store, and sets a separate HS256 `stakeholder-session` cookie (`lib/auth/stakeholderSession.ts`, 30 days). The `requireStakeholderRole` guard (`lib/apiGuards.ts`) exists, but no route consumes it yet, and the callback's `stakeholder-callback` redirect_uri must be registered on SSO before the flow is reachable.
 
-**Camera integration**: camera (a sibling app in the same fleet) has its own separate shared secret (`config.cameraProvisionToken`, checked by `assertCameraSecret()` in `lib/cameraClient.ts`) for its `/api/integrations/camera/**` routes. One of those, `POST /api/integrations/camera/sso-session`, lets a user who already authenticated in camera via the same DoneIsBetter SSO get a real messmass `admin-session` cookie without a second OAuth round-trip — it independently re-validates the forwarded SSO access token against `SSO_BASE_URL` (it does not trust a role or user id asserted by the caller). Another, `POST /api/integrations/camera/events/[messmassEventId]/link-stats` (camera#320), receives the scan and click totals camera counts on its tracked short links (the QR codes on the giant screen, posters and emails) and adds to the event stats `visitQrCode`, `visitShortUrl`, `qrscanAndroid` and `qrscanIphone` only what camera counted since its previous report (`lib/cameraLinkStats.ts`; the previous totals are kept on the event as `cameraLinkStats`, so numbers typed in or imported are never overwritten, and a repeated report changes nothing). The update ran correctly against a scratch collection of the real database (typed numbers kept, idempotent, two first reports at once).
+**Camera integration**: camera (a sibling app in the same fleet) has its own separate shared secret (`config.cameraProvisionToken`, checked by `assertCameraSecret()` in `lib/cameraClient.ts`) for its `/api/integrations/camera/**` routes; each purpose may have its own value, which falls back to the shared one (`lib/security/integrationSecret.ts`, names in `.env.example`). `POST /api/integrations/camera/sso-session` is retired and answers 410: people sign in through SSO. `POST /api/integrations/camera/events/[messmassEventId]/link-stats` (camera#320), receives the scan and click totals camera counts on its tracked short links (the QR codes on the giant screen, posters and emails) and adds to the event stats `visitQrCode`, `visitShortUrl`, `qrscanAndroid` and `qrscanIphone` only what camera counted since its previous report (`lib/cameraLinkStats.ts`; the previous totals are kept on the event as `cameraLinkStats`, so numbers typed in or imported are never overwritten, and a repeated report changes nothing). The update ran correctly against a scratch collection of the real database (typed numbers kept, idempotent, two first reports at once).
 
 ### Development Tools
 
@@ -4179,5 +4179,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.32*
+*Version: 12.11.33*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

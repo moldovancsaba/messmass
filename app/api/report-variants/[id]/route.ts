@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/db';
 import { getAdminUser } from '@/lib/auth';
+import { requireAdmin, requireReportOwnerAccess } from '@/lib/apiGuards';
 import { updateReportVariant } from '@/lib/reportVariants';
 import { ReportPeriodValidationError } from '@/lib/reportPeriodValidation';
 
@@ -49,19 +50,25 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const admin = await getAdminUser();
-    if (!admin) {
-      return NextResponse.json({ success: false, error: 'Admin authentication required' }, { status: 401 });
-    }
-
     const { id } = await params;
+    const db = await getDb();
+    const owner = ObjectId.isValid(id)
+      ? await db.collection('report_variants').findOne({ _id: new ObjectId(id) }, { projection: { ownerType: 1, ownerId: 1 } })
+      : null;
+    const denied = owner
+      ? await requireReportOwnerAccess(String(owner.ownerType), String(owner.ownerId))
+      : await requireAdmin();
+    if (denied) return denied;
+
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     if (!body) {
       return NextResponse.json({ success: false, error: 'Body is required' }, { status: 400 });
     }
 
-    const db = await getDb();
-    const variant = await updateReportVariant(db, id, body as any);
+    // Report content is saved by the editors, field by field; this route
+    // changes the variant's own settings and never its content as a whole.
+    const { statsOverrides: _content, ...updates } = body;
+    const variant = await updateReportVariant(db, id, updates as any);
 
     return NextResponse.json({
       success: true,

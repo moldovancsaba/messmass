@@ -4,22 +4,15 @@
 //      When an official logo is uploaded or updated here, all reports reflect it automatically.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { getClient, getDb } from '@/lib/db';
 import { info as logInfo, error as logError } from '@/lib/logger';
-import { ObjectId } from 'mongodb';
-import { requireSession } from '@/lib/apiGuards';
+import { getAdminUser } from '@/lib/auth';
+import { BrandBackupError, backupBrandAsset, brandSlug, inTransaction, mergeBrands, parseMergeInput } from '@/lib/brands/mergeBrands';
+import { requireAdmin, requireSession } from '@/lib/apiGuards';
 import { CHART_COLOR } from '@/lib/theme/chartPalette';
 import { isSportFranchise, canonicalizeClub, isVenue, isNonBrandNoise } from '@/lib/brandEntityClustering';
 
 export const dynamic = 'force-dynamic';
-
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 function isSvgUrl(url: string): boolean {
   const low = String(url || '').toLowerCase();
@@ -106,12 +99,12 @@ export async function GET() {
     const enrichedAssets = registeredAssets.map((asset) => {
       const keys = new Set<string>([
         String(asset.canonicalSlug || '').toLowerCase().trim(),
-        slugify(asset.name || ''),
+        brandSlug(asset.name || ''),
         String(asset.name || '').toLowerCase().trim(),
       ]);
       if (asset.aliases && Array.isArray(asset.aliases)) {
         for (const alias of asset.aliases) {
-          keys.add(slugify(String(alias)));
+          keys.add(brandSlug(String(alias)));
           keys.add(String(alias).toLowerCase().trim());
         }
       }
@@ -133,7 +126,7 @@ export async function GET() {
     // Merge discovered brands that don't have an asset yet (and aren't clubs/venues/noise)
     const unconfigured: any[] = [];
     for (const [bLow, brand] of discoveredByKey.entries()) {
-      const slug = slugify(brand);
+      const slug = brandSlug(brand);
       if (
         !slug ||
         registeredSlugMap.has(slug) ||
@@ -192,7 +185,7 @@ export async function GET() {
  * Create or update a brand asset with its official logo URL.
  */
 export async function POST(request: NextRequest) {
-  const authError = await requireSession();
+  const authError = await requireAdmin();
   if (authError) return authError;
 
   try {
@@ -251,7 +244,7 @@ export async function POST(request: NextRequest) {
                 const imgbbForm = new URLSearchParams();
                 imgbbForm.append('key', apiKey);
                 imgbbForm.append('image', buffer.toString('base64'));
-                imgbbForm.append('name', `brand-logo-${slugify(name)}`);
+                imgbbForm.append('name', `brand-logo-${brandSlug(name)}`);
 
                 const uploadRes = await fetch('https://api.imgbb.com/1/upload', {
                   method: 'POST',
@@ -279,181 +272,89 @@ export async function POST(request: NextRequest) {
 
       // ACTION 1: Merge duplicate brands into a canonical target brand
       if (body.action === 'merge') {
-        const targetBrand = (body.targetBrand || '').trim();
-        const sourceBrands: string[] = Array.isArray(body.sourceBrands)
-          ? body.sourceBrands.map((s: string) => s.trim()).filter(Boolean)
-          : [];
-
-        if (!targetBrand || sourceBrands.length === 0) {
+        const input = parseMergeInput(body);
+        if (!input) {
           return NextResponse.json(
-            { success: false, error: 'targetBrand and at least one sourceBrand are required' },
+            {
+              success: false,
+              code: 'invalid_merge_input',
+              error: 'Choose the brand to keep and 1 to 50 other brands to merge into it.',
+            },
             { status: 400 }
           );
         }
-
-        const targetSlug = slugify(targetBrand);
-
-        // 1. Fetch or create target brand asset
-        let targetAsset = await db.collection('brand_assets').findOne({ canonicalSlug: targetSlug });
-        const existingAliases: string[] = targetAsset?.aliases || [targetBrand.toLowerCase()];
-
-        // 2. Add source brand names and their aliases to target's aliases
-        for (const src of sourceBrands) {
-          const sLower = src.toLowerCase();
-          if (!existingAliases.includes(sLower)) {
-            existingAliases.push(sLower);
-          }
-          // Save persistent alias mapping so Vision worker automatically remaps it
-          await db.collection('brand_canonical_mappings').replaceOne(
-            { alias: sLower },
-            { alias: sLower, canonical: targetBrand, updatedAt: new Date().toISOString() },
-            { upsert: true }
-          );
-        }
-
-        // Upsert target brand asset with combined aliases
-        await db.collection('brand_assets').updateOne(
-          { canonicalSlug: targetSlug },
-          {
-            $set: {
-              name: targetBrand,
-              canonicalSlug: targetSlug,
-              aliases: existingAliases,
-              updatedAt: new Date().toISOString(),
-            },
-            $setOnInsert: {
-              logoUrl: targetAsset?.logoUrl || '',
-              darkLogoUrl: targetAsset?.darkLogoUrl || '',
-              category: 'sponsor',
-              accentColor: CHART_COLOR.blueDark,
-            },
-          },
-          { upsert: true }
-        );
-
-        // 3. Remove standalone brand_assets for merged source brands
-        const sourceSlugs = sourceBrands.map((s) => slugify(s));
-        await db.collection('brand_assets').deleteMany({
-          canonicalSlug: { $in: sourceSlugs.filter((s) => s !== targetSlug) },
+        const result = await mergeBrands(await getClient(), db, input, {
+          actorId: String((await getAdminUser())?.id ?? ''),
+          accentColor: CHART_COLOR.blueDark,
         });
-
-        // 4. Update image analyses in szrt_vision_analysis
-        for (const src of sourceBrands) {
-          if (src === targetBrand) continue;
-          await db.collection('szrt_vision_analysis').updateMany(
-            { brands: src },
-            { $addToSet: { brands: targetBrand } }
-          );
-          await db.collection('szrt_vision_analysis').updateMany(
-            { brands: src },
-            { $pull: { brands: src } as any }
-          );
-        }
-
-        // 5. Update szrt_vision_progress aggregates
-        const progressDoc = await db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any });
-        if (progressDoc?.aggregates?.topBrands) {
-          const brandMap = new Map<string, number>();
-          for (const b of progressDoc.aggregates.topBrands) {
-            const bName = sourceBrands.includes(b.brand) ? targetBrand : b.brand;
-            brandMap.set(bName, (brandMap.get(bName) || 0) + (b.count || 0));
-          }
-          const updatedTopBrands = Array.from(brandMap.entries())
-            .map(([brand, count]) => ({ brand, count }))
-            .sort((a, b) => b.count - a.count);
-
-          await db.collection('szrt_vision_progress').updateOne(
-            { _id: 'szrt_progress' as any },
-            {
-              $set: {
-                'aggregates.topBrands': updatedTopBrands,
-                lastUpdated: new Date().toISOString(),
-              },
-            }
-          );
-        }
-
-        return NextResponse.json({
-          success: true,
-          message: `Successfully merged ${sourceBrands.length} brand(s) into ${targetBrand}. All past sightings and future vision detections are unified.`,
-          targetBrand,
-          aliases: existingAliases,
-        });
+        logInfo('brand_assets.merged', { context: 'brand-assets', ...result });
+        return NextResponse.json({ success: true, targetBrand: input.targetBrand, ...result });
       }
 
       // ACTION 2: Move a brand entry to Clubs (Sports Club / Jersey Reclassification)
       if (body.action === 'move-to-club') {
-        const brandName = (body.brandName || '').trim();
-        const clubName = (body.clubName || brandName).trim();
+        const brandName = typeof body.brandName === 'string' ? body.brandName.trim() : '';
+        const clubName = (typeof body.clubName === 'string' && body.clubName.trim()) || brandName;
 
         if (!brandName) {
           return NextResponse.json({ success: false, error: 'brandName is required' }, { status: 400 });
         }
 
-        // 1. Record in reclassified_clubs so vision worker diverts future sightings to clubs
-        await db.collection('reclassified_clubs').replaceOne(
-          { name: brandName.toLowerCase() },
-          {
-            name: brandName.toLowerCase(),
-            clubName,
-            originalBrand: brandName,
-            reclassifiedAt: new Date().toISOString(),
-          },
-          { upsert: true }
-        );
+        // All or nothing, and the brand's record is copied before it is removed.
+        const modifiedImages = await inTransaction(await getClient(), async (session) => {
+          const assets = db.collection('brand_assets');
+          const now = new Date().toISOString();
+          const asset = await assets.findOne({ canonicalSlug: brandSlug(brandName) }, { session });
+          if (asset) await backupBrandAsset(db, asset, 'move-to-club', { session });
 
-        // 2. Reclassify in szrt_vision_analysis: pull from brands and add to clubs
-        const updateRes = await db.collection('szrt_vision_analysis').updateMany(
-          { brands: brandName },
-          {
-            $addToSet: { clubs: clubName },
-            $pull: { brands: brandName },
-          }
-        );
-
-        // 3. Update szrt_vision_progress aggregates
-        const progressDoc = await db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any });
-        if (progressDoc?.aggregates) {
-          let movedCount = 0;
-          const updatedBrands = (progressDoc.aggregates.topBrands || []).filter((b: any) => {
-            if (b.brand === brandName) {
-              movedCount = b.count;
-              return false;
-            }
-            return true;
-          });
-
-          const clubsMap = new Map<string, number>();
-          for (const c of progressDoc.aggregates.topClubs || []) {
-            clubsMap.set(c.club, c.count);
-          }
-          clubsMap.set(clubName, (clubsMap.get(clubName) || 0) + (movedCount || 1));
-
-          const updatedClubs = Array.from(clubsMap.entries())
-            .map(([club, count]) => ({ club, count }))
-            .sort((a, b) => b.count - a.count);
-
-          await db.collection('szrt_vision_progress').updateOne(
-            { _id: 'szrt_progress' as any },
-            {
-              $set: {
-                'aggregates.topBrands': updatedBrands,
-                'aggregates.topClubs': updatedClubs,
-                lastUpdated: new Date().toISOString(),
-              },
-            }
+          // 1. Later sightings of this name count as the club
+          await db.collection('reclassified_clubs').updateOne(
+            { name: brandName.toLowerCase() },
+            { $set: { clubName, originalBrand: brandName, reclassifiedAt: now } },
+            { upsert: true, session }
           );
-        }
 
-        // 4. Remove from brand_assets if present
-        await db.collection('brand_assets').deleteOne({ canonicalSlug: slugify(brandName) });
+          // 2. Photo analyses: out of the brands, into the clubs
+          const analyses = await db.collection('szrt_vision_analysis').updateMany(
+            { brands: brandName },
+            { $addToSet: { clubs: clubName }, $pull: { brands: brandName } as any },
+            { session }
+          );
+
+          // 3. The report's brand and club lists: the brand's own sightings move to the club
+          const progress = db.collection('szrt_vision_progress');
+          const aggregates = (await progress.findOne({ _id: 'szrt_progress' as any }, { session }))?.aggregates;
+          const moved = (aggregates?.topBrands || []).find((b: any) => b.brand === brandName);
+          if (moved) {
+            const clubs: any[] = aggregates.topClubs || [];
+            const known = clubs.some((c) => c.club === clubName);
+            await progress.updateOne(
+              { _id: 'szrt_progress' as any },
+              {
+                $set: {
+                  'aggregates.topBrands': aggregates.topBrands.filter((b: any) => b.brand !== brandName),
+                  'aggregates.topClubs': (known
+                    ? clubs.map((c) => (c.club === clubName ? { ...c, count: (c.count || 0) + (moved.count || 0) } : c))
+                    : [...clubs, { club: clubName, count: moved.count || 0 }]
+                  ).sort((a, b) => b.count - a.count),
+                  lastUpdated: now,
+                },
+              },
+              { session }
+            );
+          }
+
+          // 4. Out of the brand registry
+          if (asset) await assets.deleteOne({ _id: asset._id }, { session });
+          return analyses.modifiedCount;
+        });
 
         return NextResponse.json({
           success: true,
-          message: `Successfully reclassified '${brandName}' as a Sports Club ('${clubName}'). Sightings moved from brands to clubs.`,
+          message: `"${brandName}" is now the sports club "${clubName}". Its sightings moved from brands to clubs.`,
           brandName,
           clubName,
-          modifiedImages: updateRes.modifiedCount,
+          modifiedImages,
         });
       }
 
@@ -469,7 +370,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Brand name is required' }, { status: 400 });
     }
 
-    const canonicalSlug = slugify(name);
+    const canonicalSlug = brandSlug(name);
     if (!aliases.includes(name.toLowerCase())) {
       aliases.push(name.toLowerCase());
     }
@@ -480,16 +381,8 @@ export async function POST(request: NextRequest) {
     const resolvedLogoUrl = logoUrl.trim() || existingAsset?.logoUrl || '';
     const resolvedDarkLogoUrl = darkLogoUrl.trim() || existingAsset?.darkLogoUrl || '';
 
-    // Snapshot previous state before modifying an asset that already has a logo
-    if (existingAsset && (existingAsset.logoUrl || existingAsset.darkLogoUrl)) {
-      const { _id: originalId, ...snapshotFields } = existingAsset;
-      await db.collection('brand_assets_backup').insertOne({
-        ...snapshotFields,
-        originalId,
-        backedUpAt: new Date().toISOString(),
-        reason: 'pre-update',
-      }).catch(() => {});
-    }
+    // The record as it was, before it changes. Without the copy nothing is saved.
+    if (existingAsset) await backupBrandAsset(db, existingAsset, 'pre-update');
 
     const doc = {
       name: name.trim(),
@@ -517,6 +410,12 @@ export async function POST(request: NextRequest) {
     });
   } catch (err: unknown) {
     logError('Failed to save brand asset', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));
+    if (err instanceof BrandBackupError) {
+      return NextResponse.json(
+        { success: false, code: 'backup_failed', error: 'Nothing was changed: the backup could not be written. Please try again.' },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

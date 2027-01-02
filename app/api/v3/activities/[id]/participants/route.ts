@@ -54,4 +54,4 @@ async function addParticipant(req: Request, { params }: { params: { id: string }
 }
 
 export const GET = (req: Request, context: any) => withOrgContext(req, (r) => getParticipants(r, context));
-export const POST = (req: Request, context: any) => withOrgContext(req, (r) => addParticipant(r, context));
+export const POST = (req: Request, context: any) => withOrgContext(req, (r) => addParticipant(r, context), { minRole: 'admin' });

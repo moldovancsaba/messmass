@@ -25,6 +25,7 @@ jest.mock('@/lib/mongodb', () => {
         collection: (name: string) => {
           if (name === 'partners') {
             return {
+              find: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) }), // the partners of the person's own organisation
               findOne: jest.fn().mockImplementation(async (query: any) => {
                 if (String(query._id) === testPartnerId) {
                   return {
@@ -47,6 +48,7 @@ jest.mock('@/lib/mongodb', () => {
           }
           return {
             findOne: jest.fn().mockResolvedValue(null),
+            find: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) }),
           };
         },
       }),

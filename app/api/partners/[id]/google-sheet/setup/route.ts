@@ -11,7 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { setupPartnerSheet } from '@/lib/googleSheets/partnerSheetOps';
@@ -24,8 +24,8 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  // SECURITY (messmass#347): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#347): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {

@@ -17,7 +17,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdminOrEventAccount } from '@/lib/apiGuards';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { pushEventsToSheet } from '@/lib/googleSheets/pushEvents';
@@ -33,14 +33,23 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  // SECURITY (messmass#347): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
-
   let id: string | undefined;
   try {
     const paramsResolved = await params;
     id = paramsResolved.id;
+
+    const body = (await request.json().catch(() => null)) as PushRequest | null;
+    const { dryRun = false, eventId } = body ?? {};
+    const client = await clientPromise;
+    const db = client.db(config.dbName);
+
+    // The whole partner: administrators. One event: also the accounts that may
+    // write that event.
+    const denied = await requireAdminOrEventAccount(db as any, eventId);
+    if (denied) return denied;
+    if (!body) {
+      return NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 });
+    }
 
     // Validate partner ID
     if (!ObjectId.isValid(id)) {
@@ -50,13 +59,6 @@ export async function POST(
       );
     }
 
-    // Parse request body
-    const body: PushRequest = await request.json();
-    const { dryRun = false, eventId } = body;
-
-    // Get database connection
-    const client = await clientPromise;
-    const db = client.db(config.dbName);
     const partnersCollection = db.collection('partners');
     const projectsCollection = db.collection('projects');
 

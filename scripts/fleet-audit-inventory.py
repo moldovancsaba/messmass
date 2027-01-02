@@ -79,12 +79,13 @@ AUTH_MARKERS = [
     "requireAuth", "requireAdminSession", "requirePageAccess", "requireFanmassIntegrationAuth",
     "requireCameraIntegrationAuth", "getServerSession", "isGlobalAdminSession", "getAdminUser",
     "validateApiKey", "require_api_key", "api_key", "verifyMachineToken", "checkAuth",
-    "withErrorHandler", "assertAdmin", "requireSession", "requireAdmin",
+    "withErrorHandler", "assertAdmin", "requireSession", "requireAnalyticsScope", "requireAdmin",
     "assertInternalSavetheworldSecret", "assertCameraSecret", "requirePartnerWrite",
     "assertImageDirectCallbackSecret",
     # messmass report gate (lib/pageAccess.ts gateScope and its wrappers)
     "gateScope", "filterAccess", "interactiveScopeAccess", "partnerReportAccess", "reportApiDenied",
     "requireProjectWrite", "validateOrganizationAccess",
+    "requireEditorAccess", "requireUploadAccess", "requireAdminOrEventAccount", "requireReportOwnerAccess",
 ]
 
 HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]

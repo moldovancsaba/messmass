@@ -10,6 +10,7 @@ import { ObjectId, type Db } from 'mongodb';
 import { cameraConfigured } from '@/lib/cameraClient';
 import config from '@/lib/config';
 import { error as logError } from '@/lib/logger';
+import { secretForCamera } from '@/lib/security/integrationSecret';
 
 const TIMEOUT_MS = 4000;
 const MAX_EVENTS = 500;
@@ -17,14 +18,13 @@ const MAX_EVENTS = 500;
 export type CameraThemeChange = { scope: 'all' } | { scope: 'events'; messmassEventIds: string[] };
 
 export async function notifyCameraThemeChanged(change: CameraThemeChange): Promise<boolean> {
-  if (!cameraConfigured()) return false;
+  if (!cameraConfigured('frames')) return false;
   if (change.scope === 'events' && change.messmassEventIds.length === 0) return false;
   try {
     const base = (config.cameraBaseUrl || '').replace(/\/$/, '');
-    const secret = config.cameraProvisionToken || '';
     const res = await fetch(`${base}/api/internal/messmass/theme-updated`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-messmass-secret': secret, authorization: `Bearer ${secret}` },
+      headers: { 'content-type': 'application/json', 'x-messmass-secret': secretForCamera('frames') },
       body: JSON.stringify(change.scope === 'all' ? change : { scope: 'events', messmassEventIds: change.messmassEventIds.slice(0, MAX_EVENTS) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
@@ -50,7 +50,7 @@ export async function eventsOfPartner(db: Db, partnerId: string): Promise<string
 /** A partner changed: tell camera about its events. Only the fields that reach camera's pages and frames trigger it. */
 export async function notifyCameraPartnerChanged(db: Db, partnerId: string, changedFields: Record<string, unknown>): Promise<boolean> {
   const relevant = ['name', 'logoUrl', 'styleId', 'reportTemplateId', 'emoji', 'sportsDb'].some((field) => field in changedFields);
-  if (!relevant || !cameraConfigured()) return false;
+  if (!relevant || !cameraConfigured('frames')) return false;
   try {
     return await notifyCameraThemeChanged({ scope: 'events', messmassEventIds: await eventsOfPartner(db, partnerId) });
   } catch (error) {

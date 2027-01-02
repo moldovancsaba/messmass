@@ -14,6 +14,7 @@
 import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
 import config from './config';
+import { within } from './analytics/within';
 import { detectAnomalies, TimeSeriesDataPoint, Anomaly } from './analytics-anomaly';
 import { analyzeTrend, TrendAnalysis } from './analytics-trends';
 import {
@@ -92,9 +93,10 @@ function hasMinimumMetrics(event: any): boolean {
  * FAIL-PROOF: Returns null if event has insufficient data instead of throwing errors
  * 
  * @param eventId - Event to analyze
+ * @param events - the events to compare with (a filter on projects); everything when empty
  * @returns Complete insights report or null if data insufficient
  */
-export async function generateInsights(eventId: string): Promise<InsightsReport | null> {
+export async function generateInsights(eventId: string, events: Record<string, unknown> = {}): Promise<InsightsReport | null> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
 
@@ -120,19 +122,19 @@ export async function generateInsights(eventId: string): Promise<InsightsReport 
   // WHY: Fail-proof - if one insight type fails, others still work
   const [anomalyInsights, trendInsights, benchmarkInsights, predictionInsights] =
     await Promise.all([
-      generateAnomalyInsights(event).catch((err) => {
+      generateAnomalyInsights(event, events).catch((err) => {
         console.warn(`Anomaly insights failed for ${eventId}:`, err.message);
         return [];
       }),
-      generateTrendInsights(event).catch((err) => {
+      generateTrendInsights(event, events).catch((err) => {
         console.warn(`Trend insights failed for ${eventId}:`, err.message);
         return [];
       }),
-      generateBenchmarkInsights(event).catch((err) => {
+      generateBenchmarkInsights(event, events).catch((err) => {
         console.warn(`Benchmark insights failed for ${eventId}:`, err.message);
         return [];
       }),
-      generatePredictionInsights(event).catch((err) => {
+      generatePredictionInsights(event, events).catch((err) => {
         console.warn(`Prediction insights failed for ${eventId}:`, err.message);
         return [];
       }),
@@ -188,7 +190,7 @@ export async function generateInsights(eventId: string): Promise<InsightsReport 
  * WHAT: Generate insights from anomaly detection
  * WHY: Flag unusual patterns that need attention
  */
-async function generateAnomalyInsights(event: any): Promise<Insight[]> {
+async function generateAnomalyInsights(event: any, events: Record<string, unknown>): Promise<Insight[]> {
   const insights: Insight[] = [];
 
   // WHAT: Get historical data for this event's metrics
@@ -198,7 +200,7 @@ async function generateAnomalyInsights(event: any): Promise<Insight[]> {
 
   const historicalData = await db
     .collection('projects')
-    .find({ 'stats.eventAttendees': { $exists: true } })
+    .find(within({ 'stats.eventAttendees': { $exists: true } }, events))
     .limit(100)
     .sort({ eventDate: -1 })
     .toArray();
@@ -260,7 +262,7 @@ async function generateAnomalyInsights(event: any): Promise<Insight[]> {
  * WHAT: Generate insights from trend analysis
  * WHY: Identify improving or declining metrics
  */
-async function generateTrendInsights(event: any): Promise<Insight[]> {
+async function generateTrendInsights(event: any, events: Record<string, unknown>): Promise<Insight[]> {
   const insights: Insight[] = [];
   const client = await clientPromise;
   const db = client.db(config.dbName);
@@ -271,10 +273,10 @@ async function generateTrendInsights(event: any): Promise<Insight[]> {
 
   const partnerEvents = await db
     .collection('projects')
-    .find({
+    .find(within({
       partnerId: event.partnerId,
       'stats.eventAttendees': { $exists: true },
-    })
+    }, events))
     .sort({ eventDate: 1 })
     .limit(20)
     .toArray();
@@ -328,7 +330,7 @@ async function generateTrendInsights(event: any): Promise<Insight[]> {
  * WHAT: Generate insights from benchmarking
  * WHY: Show how event compares to peers and history
  */
-async function generateBenchmarkInsights(event: any): Promise<Insight[]> {
+async function generateBenchmarkInsights(event: any, events: Record<string, unknown>): Promise<Insight[]> {
   const insights: Insight[] = [];
 
   // WHAT: Run comprehensive benchmark
@@ -336,7 +338,8 @@ async function generateBenchmarkInsights(event: any): Promise<Insight[]> {
   const benchmark = await generateComprehensiveBenchmark(
     event._id.toString(),
     event.partnerId?.toString(),
-    ['eventAttendees', 'allImages', 'totalFans', 'merched']
+    ['eventAttendees', 'allImages', 'totalFans', 'merched'],
+    events
   );
 
   // WHAT: Create insights for top/bottom performers
@@ -420,7 +423,7 @@ async function generateBenchmarkInsights(event: any): Promise<Insight[]> {
  * WHAT: Generate insights from predictive models
  * WHY: Forecast future performance
  */
-async function generatePredictionInsights(event: any): Promise<Insight[]> {
+async function generatePredictionInsights(event: any, events: Record<string, unknown>): Promise<Insight[]> {
   const insights: Insight[] = [];
 
   // WHAT: Only generate predictions for future or recent events
@@ -442,7 +445,7 @@ async function generatePredictionInsights(event: any): Promise<Insight[]> {
       month: eventDate.getMonth() + 1,
     };
 
-    const prediction = await predictAttendance(input);
+    const prediction = await predictAttendance(input, events);
 
     insights.push({
       id: `prediction-attendance-${event._id}`,
@@ -575,7 +578,7 @@ function formatMetricName(metric: string): string {
  * 
  * FAIL-PROOF: Returns null if no valid events or insufficient data
  */
-export async function generatePartnerInsights(partnerId: string): Promise<InsightsReport | null> {
+export async function generatePartnerInsights(partnerId: string, events: Record<string, unknown> = {}): Promise<InsightsReport | null> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
 
@@ -583,7 +586,7 @@ export async function generatePartnerInsights(partnerId: string): Promise<Insigh
   // WHY: Need complete dataset for partner analysis
   const partnerEvents = await db
     .collection('projects')
-    .find({ partnerId: new ObjectId(partnerId) })
+    .find(within({ partnerId: new ObjectId(partnerId) }, events))
     .sort({ eventDate: -1 })
     .toArray();
 
@@ -595,7 +598,7 @@ export async function generatePartnerInsights(partnerId: string): Promise<Insigh
   // WHAT: Generate insights for most recent event
   // WHY: Representative sample of partner performance
   const latestEvent = partnerEvents[0];
-  const insights = await generateInsights(latestEvent._id.toString());
+  const insights = await generateInsights(latestEvent._id.toString(), events);
   
   // WHAT: Return null if latest event has insufficient data
   // WHY: Fail-proof - don't throw errors for incomplete data
@@ -616,7 +619,7 @@ export async function generatePartnerInsights(partnerId: string): Promise<Insigh
  * and projects link to partners through partner1/partner2/partner1Id/partner2Id —
  * mirroring how app/api/organizations/report/[id] resolves an org's events.
  */
-export async function generateOrganizationInsights(organizationId: string): Promise<InsightsReport | null> {
+export async function generateOrganizationInsights(organizationId: string, events: Record<string, unknown> = {}): Promise<InsightsReport | null> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
 
@@ -656,7 +659,7 @@ export async function generateOrganizationInsights(organizationId: string): Prom
 
   // WHAT: Insights for the most recent event across member partners
   // WHY: Mirrors generatePartnerInsights (representative latest-event sample)
-  const insights = await generateInsights(orgEvents[0]._id.toString());
+  const insights = await generateInsights(orgEvents[0]._id.toString(), events);
   if (!insights) {
     console.warn(`Organization ${organizationId} latest event has insufficient data for insights`);
     return null;

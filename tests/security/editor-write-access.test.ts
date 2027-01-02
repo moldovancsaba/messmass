@@ -239,8 +239,8 @@ function setup(overrides: Partial<Pick<World, 'admin' | 'role' | 'organizationId
     __esModule: true,
     listReportVariants: jest.fn(async () => ({ variants: world.variants })),
     resolveReportVariant: jest.fn(async () => ({ variant: world.variants[0] ?? { _id: 'variant-1', slug: 'vip', statsOverrides: {} } })),
-    updateReportVariant: jest.fn(async (_db: unknown, id: string, update: Doc) => {
-      world.variantUpdates.push({ id, update });
+    updateReportVariant: jest.fn(async (_db: unknown, id: string, update: Doc, editor?: Doc) => {
+      world.variantUpdates.push({ id, update: { ...update, ...editor } });
       return { ...(world.variants.find((v) => v._id === id) ?? {}), ...update };
     }),
   }));
@@ -761,7 +761,7 @@ describe('PUT /api/partners/edit/[slug]?variant=: the public report slug writes 
     expect(world.variantUpdates).toEqual([]);
   });
 
-  it('a signed-in user still saves a custom variant', async () => {
+  it('an administrator saves a whole stats object value by value, nothing removed', async () => {
     const pt = partner();
     const { world } = setup({ admin: true, partners: [pt] });
     const { PUT } = await import('@/app/api/partners/edit/[slug]/route');
@@ -772,7 +772,8 @@ describe('PUT /api/partners/edit/[slug]?variant=: the public report slug writes 
     );
     expect(res.status).toBe(200);
     expect(world.variantUpdates).toHaveLength(1);
-    expect(world.variantUpdates[0].update.statsOverrides).toEqual({ reportText1: 'new' });
+    expect(world.variantUpdates[0].update).not.toHaveProperty('statsOverrides');
+    expect(world.variantUpdates[0].update.statsOverridesChanges).toMatchObject({ changes: { reportText1: 'new' } });
   });
 
   it('a signed-in user loads a custom variant with canSave true, protected or not, and no grant is issued', async () => {
@@ -845,12 +846,12 @@ describe('PUT /api/partners/edit/[slug]?variant=: the public report slug writes 
       expect((await res.json()).canSave).toBe(true);
 
       const put = await PUT(
-        variantPut(id, 'vip', { metadata: { stats: { reportText1: 'new' } } }),
+        variantPut(id, 'vip', { metadata: { statsChanges: { reportText1: 'new' } } }),
         { params: Promise.resolve({ slug: id }) }
       );
       expect(put.status).toBe(200);
       expect(world.variantUpdates).toHaveLength(1);
-      expect(world.variantUpdates[0].update.statsOverrides).toEqual({ reportText1: 'new' });
+      expect(world.variantUpdates[0].update.statsOverridesChanges).toMatchObject({ changes: { reportText1: 'new' } });
       jest.resetModules();
     }
   });
@@ -868,7 +869,7 @@ describe('PUT /api/partners/edit/[slug]?variant=: the public report slug writes 
     expect((await res.json()).canSave).toBe(true);
 
     const id = String(pt._id);
-    const put = await PUT(variantPut(id, 'vip', { metadata: { stats: { reportText1: 'new' } } }), { params: Promise.resolve({ slug: id }) });
+    const put = await PUT(variantPut(id, 'vip', { metadata: { statsChanges: { reportText1: 'new' } } }), { params: Promise.resolve({ slug: id }) });
     expect(put.status).toBe(200);
     expect(world.variantUpdates).toHaveLength(1);
   });
@@ -1130,13 +1131,13 @@ describe('PUT /api/projects: what an event edit grant may change', () => {
     const editorSave = {
       hashtags: ['a'],
       categorizedHashtags: { country: ['hu'] },
-      stats: { female: 2 },
       statsChanges: { female: 3 },
     };
     const picked = pickWritableFields(
       {
         projectId: String(p._id),
         ...editorSave,
+        stats: { female: 2 },
         eventName: 'Renamed by the link',
         eventDate: '2020-01-01',
         partner1Id: String(new ObjectId()),
@@ -1177,7 +1178,7 @@ describe('PUT /api/projects: what an event edit grant may change', () => {
         projectId: String(p._id),
         eventName: 'Renamed by the link',
         eventDate: '2020-01-01',
-        stats: { female: 2 },
+        statsChanges: { female: 2 },
         partner1Id: String(new ObjectId()),
         partner2Id: null,
         reportTemplateId: null,
@@ -1188,7 +1189,7 @@ describe('PUT /api/projects: what an event edit grant may change', () => {
     expect(res.status).toBe(200);
     expect(world.projectUpdates).toHaveLength(1);
     const { update } = world.projectUpdates[0];
-    expect(update.$set.stats.female).toBe(2);
+    expect(update.$set['stats.female']).toBe(2);
     expect(update.$set).not.toHaveProperty('eventName');
     expect(update.$set).not.toHaveProperty('eventDate');
     expect(update.$set).not.toHaveProperty('partner1Id');
@@ -1282,12 +1283,18 @@ describe('PUT /api/partners: what a partner-edit grant may change', () => {
     // As PUT /api/page-passwords issues it after a correct partner-edit password.
     world.jar.set('page-access', mintPageAccessToken(undefined, 'partner-edit', PARTNER_SLUG));
 
-    const res = await PUT(put(fullBody(String(pt._id))));
+    const { stats, ...editorBody } = fullBody(String(pt._id));
+    const whole = await PUT(put({ ...editorBody, stats }));
+    expect(whole.status).toBe(409);
+    expect((await whole.json()).code).toBe('STATS_WHOLE_REFUSED');
+    expect(world.partnerUpdates).toEqual([]);
+
+    const res = await PUT(put({ ...editorBody, statsChanges: stats }));
     expect(res.status).toBe(200);
     expect(world.partnerUpdates).toHaveLength(1);
     const set = world.partnerUpdates[0].update.$set;
     expect(set).toMatchObject({
-      stats: { reportText1: 'hello' },
+      'stats.reportText1': 'hello',
       logoUrl: 'https://example.com/logo.png',
       showEventsList: false,
     });
@@ -1748,9 +1755,45 @@ describe('signed-in accounts below admin write the editor fields only', () => {
     expect(String(world.projectUpdates[0].update.$set.partner1Id)).toBe(partner1Id);
   });
 
-  it('a guest session on PUT /api/partners writes the editor fields only', async () => {
-    const pt = partner();
-    const { world } = setup({ admin: true, role: 'guest', partners: [pt] });
+  it('an account outside the partner\'s organization neither saves the partner nor is told it can', async () => {
+    const pt: Doc = { ...partner(), organizationId: new ObjectId() };
+    const { world } = setup({ admin: true, role: 'user', organizationIds: [String(new ObjectId())], partners: [pt] });
+    const { PUT } = await import('@/app/api/partners/route');
+    const { GET } = await import('@/app/api/partners/edit/[slug]/route');
+
+    const res = await PUT(putPartner({ partnerId: String(pt._id), statsChanges: { reportText1: 'hello' } }));
+    expect(res.status).toBe(401);
+    expect((await res.json()).code).toBe('EDIT_ACCESS_REQUIRED');
+    expect(world.partnerUpdates).toEqual([]);
+
+    const load = await GET(
+      new NextRequest(`http://localhost/api/partners/edit/${PARTNER_SLUG}`),
+      { params: Promise.resolve({ slug: PARTNER_SLUG }) }
+    );
+    expect((await load.json()).canSave).toBe(false);
+  });
+
+  it('an account outside the event still opens and saves it with the page password', async () => {
+    const p: Doc = { ...project(), organizationId: new ObjectId() };
+    const { world, db } = setup({ admin: true, role: 'user', organizationIds: [], projects: [p], protectedPages: [`edit:${EDIT_SLUG}`] });
+    const { GET } = await import('@/app/api/projects/edit/[slug]/route');
+    const { requireProjectWrite } = await import('@/lib/apiGuards');
+    const { mintPageAccessToken } = await import('@/lib/pageAccess');
+    const load = () => GET(editGet(EDIT_SLUG), { params: Promise.resolve({ slug: EDIT_SLUG }) });
+
+    const asked = await load();
+    expect(asked.status).toBe(401);
+    expect((await asked.json()).code).toBe('PAGE_PASSWORD_REQUIRED');
+
+    world.jar.set('page-access', mintPageAccessToken(undefined, 'edit', EDIT_SLUG));
+    expect((await (await load()).json()).canSave).toBe(true);
+    expect(await requireProjectWrite(db, String(p._id))).toBeNull();
+  });
+
+  it('an account of the partner\'s organization writes the editor fields only', async () => {
+    const orgId = new ObjectId();
+    const pt: Doc = { ...partner(), organizationId: orgId };
+    const { world } = setup({ admin: true, role: 'guest', organizationIds: [String(orgId)], partners: [pt] });
     const { PUT } = await import('@/app/api/partners/route');
 
     const res = await PUT(

@@ -20,3 +20,18 @@ export function findSlotHoles(occupied: { index: number }[]): number[] {
   }
   return holes;
 }
+
+// WHAT: The highest report content slot (reportImageN / reportTextN).
+export const REPORT_CONTENT_MAX_SLOTS = 500;
+
+// WHAT: Read which slot a chart block is asked for, or why it cannot be one.
+// WHY: The number becomes part of a stored chart id and its sort order, so it
+//     must be a real slot number.
+export function parseContentSlot(body: unknown): { type: 'image' | 'text'; index: number } | string {
+  const { type, index } = (body ?? {}) as Record<string, unknown>;
+  if (type !== 'image' && type !== 'text') return 'type must be image or text';
+  if (typeof index !== 'number' || !Number.isInteger(index) || index < 1 || index > REPORT_CONTENT_MAX_SLOTS) {
+    return `index must be an integer from 1 to ${REPORT_CONTENT_MAX_SLOTS}`;
+  }
+  return { type, index };
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getAdminUser } from '@/lib/auth';
+import { requireAdmin, requireReportOwnerAccess } from '@/lib/apiGuards';
 import {
   createReportVariant,
   listReportVariants,
@@ -51,11 +52,6 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const admin = await getAdminUser();
-    if (!admin) {
-      return NextResponse.json({ success: false, error: 'Admin authentication required' }, { status: 401 });
-    }
-
     const body = (await request.json().catch(() => null)) as {
       ownerType?: ReportVariantOwnerType;
       ownerId?: string;
@@ -65,6 +61,13 @@ export async function POST(request: NextRequest) {
       timezone?: string;
       eventFilter?: Record<string, unknown> | null;
     } | null;
+
+    // Checked before the fields are, so a refused caller learns nothing else.
+    const denied =
+      typeof body?.ownerType === 'string' && typeof body.ownerId === 'string'
+        ? await requireReportOwnerAccess(body.ownerType, body.ownerId)
+        : await requireAdmin();
+    if (denied) return denied;
 
     if (!body?.ownerType || !ALLOWED_OWNER_TYPES.includes(body.ownerType)) {
       return NextResponse.json({ success: false, error: 'Valid ownerType is required' }, { status: 400 });

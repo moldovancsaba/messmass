@@ -1,5 +1,5 @@
 // lib/auth.ts — DB-backed admin session helpers
-// WHAT: Validates the HttpOnly 'admin-session' cookie, fetches user from MongoDB, and exposes auth helpers
+// WHAT: Validates the HttpOnly session cookie, fetches user from MongoDB, and exposes auth helpers
 // WHY: Introduce multiple users with email+password while preserving simple cookie session model
 
 import { cookies } from 'next/headers'
@@ -8,7 +8,9 @@ import { permissionsForRole, type UserRole } from './roles'
 
 // Re-exported: callers that already reach for it through lib/auth keep working.
 export { permissionsForRole }
-import { validateSessionToken, type SessionTokenData } from './sessionTokens'
+import { validateSessionToken } from './sessionTokens'
+import { readSessionCookie } from './auth/sessionCookie'
+import { isSessionRevoked } from './auth/revokedSessions'
 import { debug, warn } from './logger'
 
 export interface AdminUser {
@@ -28,33 +30,34 @@ export interface AdminUser {
 
 /**
  * getAdminUser
- * Reads the admin-session cookie, validates it, then fetches the user from DB.
+ * Reads the session cookie, validates it, checks that it was not ended by signing out, then fetches the user from DB.
  * Returns a sanitized AdminUser or null.
  */
 export async function getAdminUser(): Promise<AdminUser | null> {
   const cookieStore = await cookies()
-  const adminSession = cookieStore.get('admin-session')
-  const sessionFormat = cookieStore.get('session-format')?.value as 'jwt' | 'legacy' | undefined
+  const session = readSessionCookie(cookieStore)
   
   // WHAT: Log authentication check (debug level, no PII)
   // WHY: Security monitoring and debugging
-  debug('getAdminUser called', { hasCookie: !!adminSession?.value, format: sessionFormat })
+  debug('getAdminUser called', { hasCookie: !!session })
   
-  if (!adminSession?.value) {
-    debug('No admin-session cookie found')
+  if (!session) {
+    debug('No session cookie found')
     return null
   }
 
-  // WHAT: Validate token with format hint (if available)
-  // WHY: Route to correct validator (JWT vs Base64)
-  const tokenData = validateSessionToken(adminSession.value, sessionFormat)
+  const tokenData = validateSessionToken(session.value)
   if (!tokenData) {
-    warn('Token validation failed', { format: sessionFormat })
+    warn('Token validation failed')
     return null
   }
 
   debug('Token valid, fetching user', { userId: tokenData.userId })
-  const user = await findUserById(tokenData.userId)
+  const [user, revoked] = await Promise.all([findUserById(tokenData.userId), isSessionRevoked(tokenData.token)])
+  if (revoked) {
+    debug('Session was ended by signing out', { userId: tokenData.userId })
+    return null
+  }
   if (!user) {
     warn('User not found in database', { userId: tokenData.userId })
     return null

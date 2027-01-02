@@ -13,6 +13,7 @@
 import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
 import config from './config';
+import { within } from './analytics/within';
 import { TrendAnalysis, analyzeTrend } from './analytics-trends';
 import { TimeSeriesDataPoint } from './analytics-anomaly';
 import { calculateStdDev } from './statistics';
@@ -66,7 +67,8 @@ export interface EventPredictionInput {
  * @returns Attendance prediction with confidence intervals
  */
 export async function predictAttendance(
-  input: EventPredictionInput
+  input: EventPredictionInput,
+  events: Record<string, unknown> = {}
 ): Promise<Prediction> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
@@ -75,7 +77,7 @@ export async function predictAttendance(
   // WHY: Need past events to learn patterns
   const historicalEvents = await db
     .collection('projects')
-    .find({ 'stats.eventAttendees': { $exists: true, $ne: null } })
+    .find(within({ 'stats.eventAttendees': { $exists: true, $ne: null } }, events))
     .limit(500) // Recent 500 events
     .sort({ eventDate: -1 })
     .toArray();

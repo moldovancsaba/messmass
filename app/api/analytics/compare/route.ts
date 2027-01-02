@@ -19,12 +19,12 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { logRequestStart, logRequestEnd, logRequestError } from '@/lib/logger';
-import { requireSession } from '@/lib/apiGuards';
+import { outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = logRequestStart({
     method: 'GET',
@@ -96,6 +96,9 @@ export async function GET(request: NextRequest) {
       projectIds.push(new ObjectId(idStr));
     }
     
+    const outside = outsideScope(scope, { events: projectIds.map(String) });
+    if (outside) return outside;
+
     // Connect to database
     const client = await clientPromise;
     const db = client.db(config.dbName);

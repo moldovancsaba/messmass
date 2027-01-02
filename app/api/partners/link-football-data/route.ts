@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import { fetchTeam, fetchCompetitions, nowIsoMs } from '@/lib/footballDataApi';
 import { generateFootballDataHashtags, mergeFootballDataHashtags } from '@/lib/footballDataEnricher';
 import type { FootballDataCompetition } from '@/lib/footballData.types';
@@ -14,10 +14,8 @@ import { uploadImageFromUrl } from '@/lib/imgbbApi';
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getAdminUser();
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const body = await request.json();
     const { partnerId, footballDataTeamId } = body as { partnerId: string; footballDataTeamId: number };

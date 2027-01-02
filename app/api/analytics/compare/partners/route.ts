@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
-import { requireSession } from '@/lib/apiGuards';
+import { outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 const DEFAULT_METRICS = ['totalAttendees', 'totalEvents', 'avgMerchandiseRate', 'totalBitlyClicks'];
 const MAX_PARTNERS = 5;
@@ -24,8 +24,8 @@ const MIN_PARTNERS = 2;
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = Date.now();
 
@@ -61,6 +61,9 @@ export async function GET(request: NextRequest) {
     const requestedMetrics = metricsParam
       ? metricsParam.split(',').map((m) => m.trim()).filter(Boolean)
       : DEFAULT_METRICS;
+
+    const outside = outsideScope(scope, { partners: partnerIds });
+    if (outside) return outside;
 
     const client = await clientPromise;
     const db = client.db(config.dbName);

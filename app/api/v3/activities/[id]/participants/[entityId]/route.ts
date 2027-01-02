@@ -33,4 +33,4 @@ async function removeParticipant(req: Request, { params }: { params: { id: strin
   }
 }
 
-export const DELETE = (req: Request, context: any) => withOrgContext(req, (r) => removeParticipant(r, context));
+export const DELETE = (req: Request, context: any) => withOrgContext(req, (r) => removeParticipant(r, context), { minRole: 'admin' });

@@ -20,6 +20,7 @@ import { getDb } from '@/lib/db';
 import { pullEventsFromSheet } from '@/lib/googleSheets/pullEvents';
 import { createSheetSyncDbAccess } from '@/lib/googleSheets/sheetEventUpdate';
 import { error as logError, warn as logWarn } from '@/lib/logger';
+import { secretsMatch } from '@/lib/security/integrationSecret';
 
 // Use Node.js runtime (not edge) because googleapis requires Node.js modules
 export const maxDuration = 300; // 5 minutes max execution (adjust based on your plan)
@@ -40,7 +41,7 @@ export async function GET(request: NextRequest) {
           { status: 503 }
         );
       }
-    } else if (authHeader !== `Bearer ${expectedSecret}`) {
+    } else if (!secretsMatch(authHeader, `Bearer ${expectedSecret}`)) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 401 }

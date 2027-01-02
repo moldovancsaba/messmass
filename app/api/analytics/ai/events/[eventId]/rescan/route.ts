@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 
 function retiredResponse() {
   return NextResponse.json({
@@ -21,9 +22,7 @@ export async function GET() {
 }
 
 export async function POST() {
-  const user = await getAdminUser();
-  if (!user) {
-    return unauthenticated();
-  }
+  const denied = await requireAdmin();
+  if (denied) return denied;
   return retiredResponse();
 }

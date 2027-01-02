@@ -21,7 +21,7 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { logRequestStart, logRequestEnd, logRequestError } from '@/lib/logger';
-import { requireSession } from '@/lib/apiGuards';
+import { aggregatesFilter, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * WHAT: Calculate percentile value from sorted array
@@ -42,8 +42,8 @@ function calculatePercentile(sortedValues: number[], percentile: number): number
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = logRequestStart({
     method: 'GET',
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
     const aggregatesCollection = db.collection('analytics_aggregates');
     
     // Build query filter
-    const filter: any = {};
+    const filter: any = { ...aggregatesFilter(scope) };
     
     if (category) {
       filter['partnerContext.partnerType'] = category;

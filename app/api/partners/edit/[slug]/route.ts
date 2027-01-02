@@ -5,14 +5,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
-import { error as logError } from '@/lib/logger';
+import { error as logError, info as logInfo, warn as logWarn } from '@/lib/logger';
 import { listReportVariants, resolveReportVariant, updateReportVariant } from '@/lib/reportVariants';
 import { findPartnerByIdentifier } from '@/lib/partnerIdentifier';
 import { getAdminUser } from '@/lib/auth';
-import { hasPartnerWriteGrant, partnerEditAccessRequired } from '@/lib/apiGuards';
-import { parseStatsFieldChanges, parseEditorSequence } from '@/lib/statsFieldChanges';
+import { accountMayWritePartner, hasPartnerWriteGrant, isAdminRole, partnerEditAccessRequired, statsWholeRefused } from '@/lib/apiGuards';
+import { parseStatsFieldChanges, parseEditorSequence, wholeStatsAsFieldChanges } from '@/lib/statsFieldChanges';
 import {
   currentPageGrants,
+  pagePasswordRequired,
   requirePageAccessDecision,
   withPageAccessGrant,
   type PageAccessDecision,
@@ -22,6 +23,7 @@ type EditablePartner = {
   _id: { toString(): string };
   viewSlug?: unknown;
   legacyViewSlugs?: unknown;
+  organizationId?: unknown;
 };
 
 // WHAT: Every partner-edit page key this request's editor answers to: all of
@@ -136,7 +138,8 @@ async function hasPartnerVariantWriteGrant(
 //     report link could overwrite that variant's report text, images and
 //     logo. A save now needs what PUT /api/partners (requirePartnerWriteAccess)
 //     needs for the default report, on protected and unprotected partners
-//     alike: an admin session, or a current partner-edit grant for the
+//     alike: an account that may write the partner (an administrator, or one
+//     of the partner's organization; accountMayWritePartner), or a current partner-edit grant for the
 //     partner's _id or viewSlug. A custom variant also accepts a current grant
 //     for that variant's own key (hasPartnerVariantWriteGrant). The default
 //     report saves through PUT /api/partners, so there only
@@ -148,10 +151,9 @@ async function callerMayWrite(
   pageKeys: string[]
 ): Promise<boolean> {
   if (!access.allowed) return false;
-  if (access.via === 'admin') return true;
+  if (accountMayWritePartner(await getAdminUser(), partner)) return true;
   if (await hasPartnerWriteGrant(partner._id.toString(), partner.viewSlug, partner.legacyViewSlugs)) return true;
-  if (customVariant && (await hasPartnerVariantWriteGrant(partner, customVariant, pageKeys))) return true;
-  return Boolean(await getAdminUser());
+  return Boolean(customVariant && (await hasPartnerVariantWriteGrant(partner, customVariant, pageKeys)));
 }
 
 export const dynamic = 'force-dynamic';
@@ -211,6 +213,9 @@ const db = client.db(config.dbName);
     const grantPageIds = partnerEditGrantIds(access);
 
     const canSave = await callerMayWrite(access, partner, customVariantOf(variantSlug), pageKeys);
+    // The page is protected and only the account let this caller in, but the
+    // account may not save here: ask for the password, which may.
+    if (access.via === 'admin' && !canSave) return pagePasswordRequired();
 
     // WHAT: Return partner data with stats structure for content editing
     // WHY: Partner editor needs same structure as event editor but only for content fields
@@ -356,6 +361,12 @@ export async function PUT(
       return partnerEditAccessRequired();
     }
 
+    const metadata = body.metadata;
+    if (metadata.stats !== undefined && !isAdminRole((await getAdminUser())?.role)) {
+      logWarn('partners.stats_whole_refused', { context: 'partners', route: 'partner-variant' });
+      return statsWholeRefused();
+    }
+
     if (!customVariant) {
       return NextResponse.json(
         { success: false, error: 'Only custom partner variants can be updated through this route' },
@@ -369,19 +380,16 @@ export async function PUT(
       return NextResponse.json({ success: false, error: 'Report variant not found' }, { status: 404 });
     }
 
-    const metadata = body.metadata;
-
-    // WHAT: The variant's report content: whole (`stats`, editor tabs opened
-    //     before field-level saves) or field-level (`statsChanges` /
+    // WHAT: The variant's report content: whole (`stats`, administrators only,
+    //     written value by value with nothing removed) or field-level (`statsChanges` /
     //     `statsRemoved`, the partner editor), never both; left as stored when
     //     the body has neither.
     // WHY: A field-level save writes only the slots the editor changed since
     //     its last confirmed save, as `statsOverrides.<key>` paths
     //     (updateReportVariant), so a slot another tab or an admin saved
     //     meanwhile is kept -- also one saved between this request's read and
-    //     its write. A body without stats used to store {} and wipe every
-    //     override.
-    const statsFieldChanges = parseStatsFieldChanges(metadata);
+    //     its write.
+    let statsFieldChanges = parseStatsFieldChanges(metadata);
     if (!statsFieldChanges.ok) {
       return NextResponse.json({ success: false, error: statsFieldChanges.error }, { status: 400 });
     }
@@ -391,11 +399,13 @@ export async function PUT(
         { status: 400 }
       );
     }
-    const statsOverrides = statsFieldChanges.value
-      ? undefined
-      : metadata.stats !== undefined
-        ? metadata.stats || {}
-        : undefined;
+    if (metadata.stats !== undefined) {
+      statsFieldChanges = wholeStatsAsFieldChanges(metadata.stats);
+      if (!statsFieldChanges.ok) {
+        return NextResponse.json({ success: false, error: statsFieldChanges.error }, { status: 400 });
+      }
+      logInfo('partners.stats_whole_converted', { context: 'partners', keys: Object.keys(statsFieldChanges.value?.changes ?? {}).length });
+    }
 
     // WHAT: The late-write guard (lib/statsFieldChanges.ts), read from the
     //     body next to `metadata`: the write is conditional on no save from
@@ -421,7 +431,6 @@ export async function PUT(
           : undefined;
 
     const variant = await updateReportVariant(db as any, targetVariant._id, {
-      statsOverrides,
       emoji: metadata.emoji ? String(metadata.emoji) : undefined,
       logoUrl,
       styleId: metadata.styleId ? String(metadata.styleId) : undefined,
@@ -471,7 +480,7 @@ export async function PUT(
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update partner variant for editing',
+        error: 'Failed to update partner variant for editing',
       },
       { status: 500 }
     );

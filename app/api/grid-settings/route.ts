@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getGridSettingsFromDb, computePercentages, DEFAULT_GRID_SETTINGS } from '@/lib/gridSettings';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin, requireSession } from '@/lib/apiGuards';
 
 const MONGODB_DB = config.dbName;
 
@@ -24,8 +24,8 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {

@@ -397,6 +397,21 @@ describe('GET/POST/DELETE /api/page-passwords authorization gate', () => {
     expect(body.shareableLink.password).toBe(minted.password);
   });
 
+  it.each([['user', 401], ['admin', 200]])('PUT without the right password from a %s account answers %i', async (role, status) => {
+    mockDbModules(buildMockDb({ partner: { _id: new ObjectId(), viewSlug: 'club' }, pagePasswordDoc: { pageId: 'club', pageType: 'partner-edit', passwordHash: 'not-this-one' } }));
+    mockAuthModules({ user: { id: 'u-1', role, organizationIds: [] }, hasPageAccess: false, orgAccessGranted: false });
+    jest.doMock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
+    const { PUT } = await import('@/app/api/page-passwords/route');
+
+    const res = await PUT(new NextRequest('http://localhost/api/page-passwords', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pageId: 'club', pageType: 'partner-edit', password: 'wrong' }),
+    }));
+
+    expect(res.status).toBe(status);
+  });
+
   it('leaves the unauthenticated 401 UNAUTHENTICATED path unchanged', async () => {
     mockDbModules(buildMockDb({}));
     mockAuthModules({ user: null, hasPageAccess: false, orgAccessGranted: false });

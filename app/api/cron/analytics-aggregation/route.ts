@@ -15,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/apiGuards';
 // WHAT: The per-event aggregation, not the time-bucketed one.
 // WHY: `runFullAggregation` (lib/analytics-aggregator.ts) writes documents keyed by
 //     `bucket`/`periodStart` with no `projectId`. Every reader that works queries
@@ -30,6 +31,7 @@ import clientPromise from '@/lib/mongodb';
 import { Db, Collection } from 'mongodb';
 import { AggregationJobMetadata } from '@/lib/analytics-aggregates.types';
 import config from '@/lib/config';
+import { secretsMatch } from '@/lib/security/integrationSecret';
 
 /**
  * POST /api/cron/analytics-aggregation
@@ -53,25 +55,17 @@ export async function POST(request: NextRequest) {
     // authenticate with `Bearer development_secret` when CRON_SECRET was unset.
     const cronSecret = process.env.CRON_SECRET;
     if (!cronSecret) {
-      const { getAdminUser } = await import('@/lib/auth');
-      const adminUser = await getAdminUser();
-      if (!adminUser) return NextResponse.json({ success: false, error: 'unauthorized' }, { status: 401 });
+      const denied = await requireAdmin();
+      if (denied) return denied;
     }
     
     // Allow requests with valid cron secret OR from authenticated admin users
-    const isAuthorized = authHeader === `Bearer ${cronSecret}`;
+    const isAuthorized = Boolean(cronSecret) && secretsMatch(authHeader, `Bearer ${cronSecret}`);
     
     if (!isAuthorized) {
       // Check for admin session as fallback
-      const { getAdminUser } = await import('@/lib/auth');
-      const user = await getAdminUser();
-      
-      if (!user) {
-        return NextResponse.json(
-          { error: 'Unauthorized - Invalid cron secret or admin session required' },
-          { status: 401 }
-        );
-      }
+      const denied = await requireAdmin();
+      if (denied) return denied;
     }
     
     const { searchParams } = new URL(request.url);
@@ -213,7 +207,7 @@ export async function GET(request: NextRequest) {
     //     worse than one that is visibly absent.
     const authHeader = request.headers.get('authorization');
     const cronSecret = process.env.CRON_SECRET;
-    if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+    if (cronSecret && secretsMatch(authHeader, `Bearer ${cronSecret}`)) {
       // Club logos still outside the logo storage are copied in first; a problem there never stops the aggregation.
       let logos = { moved: 0, failed: 0 };
       try {

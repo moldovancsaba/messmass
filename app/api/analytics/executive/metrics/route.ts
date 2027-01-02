@@ -36,8 +36,8 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { info as logInfo, error as logError } from '@/lib/logger';
-import { requireSession } from '@/lib/apiGuards';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
+import { aggregatesFilter, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 interface ExecutiveMetrics {
   totalFans: number;
@@ -57,8 +57,8 @@ interface ExecutiveMetrics {
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = Date.now();
 
@@ -93,6 +93,7 @@ export async function GET(request: NextRequest) {
     const currentAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
       .find({
+        ...aggregatesFilter(scope),
         eventDate: {
           $gte: currentStart.toISOString(),
           $lt: now.toISOString()
@@ -105,6 +106,7 @@ export async function GET(request: NextRequest) {
     const previousAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
       .find({
+        ...aggregatesFilter(scope),
         eventDate: {
           $gte: previousStart.toISOString(),
           $lt: previousEnd.toISOString()

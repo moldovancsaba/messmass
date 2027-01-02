@@ -38,12 +38,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
 import { generateEventInsights } from '@/lib/insightsEngine';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { info as logInfo, error as logError } from '@/lib/logger';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
 import type { Insight } from '@/lib/insightsEngine';
+import { aggregatesFilter, outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 // WHY: Type-safe response structure for insights API
 interface InsightsResponse {
@@ -73,8 +73,8 @@ export async function GET(
   { params }: { params: Promise<{ projectId: string }> }
 ): Promise<NextResponse<InsightsResponse>> {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied as NextResponse<InsightsResponse>;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope as NextResponse<InsightsResponse>;
 
   const startTime = Date.now();
 
@@ -98,6 +98,9 @@ export async function GET(
     }
 
     // WHY: Parse query parameters for filtering and feature flags
+    const outside = outsideScope(scope, { events: [projectId] });
+    if (outside) return outside as NextResponse<InsightsResponse>;
+
     const { searchParams } = new URL(request.url);
     const includeRecommendations = searchParams.get('includeRecommendations') !== 'false';
     const severityFilter = searchParams.get('severity') as 'critical' | 'warning' | 'info' | null;
@@ -134,6 +137,7 @@ export async function GET(
     const historicalAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
       .find({
+        ...aggregatesFilter(scope),
         'partnerContext.partnerId': partnerContext.partnerId,
         eventDate: { $gte: twelveMonthsAgo.toISOString(), $lt: currentAggregate.eventDate },
         _id: { $ne: currentAggregate._id } // Exclude current event
@@ -150,6 +154,7 @@ export async function GET(
     const benchmarkAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
       .find({
+        ...aggregatesFilter(scope),
         eventDate: { $gte: sixMonthsAgo.toISOString() },
         _id: { $ne: currentAggregate._id } // Exclude current event
       })

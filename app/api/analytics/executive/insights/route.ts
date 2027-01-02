@@ -33,14 +33,14 @@ import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { info as logInfo, error as logError } from '@/lib/logger';
 import { generateEventInsights } from '@/lib/insightsEngine';
-import { requireSession } from '@/lib/apiGuards';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
 import type { Insight } from '@/lib/insightsEngine';
+import { aggregatesFilter, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = Date.now();
 
@@ -74,6 +74,7 @@ export async function GET(request: NextRequest) {
     const recentAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
       .find({
+        ...aggregatesFilter(scope),
         eventDate: { $gte: cutoffDate.toISOString() },
         'partnerContext.partnerId': { $exists: true }
       })
@@ -106,6 +107,7 @@ export async function GET(request: NextRequest) {
         const historicalAggregates = await db
           .collection<AnalyticsAggregate>('analytics_aggregates')
           .find({
+            ...aggregatesFilter(scope),
             'partnerContext.partnerId': aggregate.partnerContext?.partnerId,
             eventDate: { $lt: aggregate.eventDate },
             _id: { $ne: aggregate._id }

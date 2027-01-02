@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import { useGdsConfirm } from '@sovereignsquad/gds-core/client';
 import { ensureCsrfToken } from '@/lib/apiClient';
 import { INTERACTIVE_REPORT_THEME } from '@/lib/theme/interactiveReportPalette';
 import { SPORT_FRANCHISES_DIRECTORY } from '@/lib/brandEntityClustering';
@@ -75,7 +76,22 @@ export default function BrandAssetsAdminPage() {
   const [targetClubName, setTargetClubName] = useState<string>('');
 
   const [successMsg, setSuccessMsg] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const { confirm } = useGdsConfirm();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // WHAT: Say why a change did not happen, where the person is looking: the
+  //     message shows inside the open window, or above the list. Pressing the
+  //     same button again is the retry; what was typed stays.
+  const showFailure = async (res: Response | null, fallback: string) => {
+    const json = res ? await res.json().catch(() => null) : null;
+    setErrorMsg(
+      res?.status === 403 ? 'Only administrators can change brands.' : (res?.status ?? 500) !== 500 || json?.code ? json?.error || fallback : fallback
+    );
+  };
+  const failure = errorMsg && (
+    <div role="alert" className={styles.errorBanner}>{errorMsg}</div>
+  );
 
   const loadData = async () => {
     try {
@@ -247,6 +263,7 @@ export default function BrandAssetsAdminPage() {
     });
     setUploadFile(null);
     setFilePreview(brand.logoUrl || '');
+    setErrorMsg('');
     setModalOpen(true);
   };
 
@@ -255,6 +272,7 @@ export default function BrandAssetsAdminPage() {
     setMergeSources([sourceName]);
     setTargetBrandName('');
     setTargetSearchQuery('');
+    setErrorMsg('');
     setMergeModalOpen(true);
   };
 
@@ -269,6 +287,7 @@ export default function BrandAssetsAdminPage() {
     setMergeSources(names);
     setTargetBrandName('');
     setTargetSearchQuery('');
+    setErrorMsg('');
     setMergeModalOpen(true);
   };
 
@@ -276,6 +295,7 @@ export default function BrandAssetsAdminPage() {
   const openMoveToClubModal = (brandName: string) => {
     setMovingBrand(brandName);
     setTargetClubName(brandName);
+    setErrorMsg('');
     setClubModalOpen(true);
   };
 
@@ -297,6 +317,7 @@ export default function BrandAssetsAdminPage() {
 
     try {
       setSaving(true);
+      setErrorMsg('');
       const formData = new FormData();
       formData.append('name', editingBrand.name);
       formData.append('accentColor', editingBrand.accentColor || '');
@@ -330,12 +351,11 @@ export default function BrandAssetsAdminPage() {
         setTimeout(() => setSuccessMsg(''), 5000);
         await loadData();
       } else {
-        const errJson = await res.json();
-        alert(errJson.error || 'Failed to save brand asset');
+        await showFailure(res, 'The brand was not saved. Please try again.');
       }
     } catch (err) {
       console.error('Save error:', err);
-      alert('Error saving brand asset');
+      await showFailure(null, 'The brand was not saved. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -348,6 +368,7 @@ export default function BrandAssetsAdminPage() {
 
     try {
       setSaving(true);
+      setErrorMsg('');
       const csrfToken = await ensureCsrfToken();
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
@@ -371,18 +392,16 @@ export default function BrandAssetsAdminPage() {
         setMergeModalOpen(false);
         setSelectedSlugs(new Set());
         setSuccessMsg(
-          json.message ||
-            `Successfully merged into "${targetBrandName}". All sightings and future vision detections are unified.`
+          `Merged ${mergeSources.length} ${mergeSources.length === 1 ? 'brand' : 'brands'} into "${json.targetBrand}"; ${json.logosInherited} ${json.logosInherited === 1 ? 'logo' : 'logos'} carried over.`
         );
         setTimeout(() => setSuccessMsg(''), 6000);
         await loadData();
       } else {
-        const errJson = await res.json();
-        alert(errJson.error || 'Failed to merge brands');
+        await showFailure(res, 'The brands were not merged and nothing was changed. Please try again.');
       }
     } catch (err) {
       console.error('Merge error:', err);
-      alert('Error executing brand merge');
+      await showFailure(null, 'No answer from the server. Refresh the list to see whether the brands were merged.');
     } finally {
       setSaving(false);
     }
@@ -395,6 +414,7 @@ export default function BrandAssetsAdminPage() {
 
     try {
       setSaving(true);
+      setErrorMsg('');
       const csrfToken = await ensureCsrfToken();
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
@@ -423,19 +443,24 @@ export default function BrandAssetsAdminPage() {
         setTimeout(() => setSuccessMsg(''), 6000);
         await loadData();
       } else {
-        const errJson = await res.json();
-        alert(errJson.error || 'Failed to reclassify as club');
+        await showFailure(res, 'The brand was not moved and nothing was changed. Please try again.');
       }
     } catch (err) {
       console.error('Reclassify error:', err);
-      alert('Error reclassifying brand');
+      await showFailure(null, 'No answer from the server. Refresh the list to see whether the brand was moved.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (slug: string) => {
-    if (!confirm('Are you sure you want to remove this brand asset?')) return;
+  const handleDelete = async (slug: string, name: string) => {
+    const ok = await confirm({
+      title: 'Delete brand',
+      message: `Remove "${name}" and its logo from the brand list? A copy is kept in the backup.`,
+      danger: true,
+    });
+    if (!ok) return;
+    setErrorMsg('');
     try {
       const csrfToken = await ensureCsrfToken();
       const headers: Record<string, string> = {};
@@ -449,9 +474,12 @@ export default function BrandAssetsAdminPage() {
       });
       if (res.ok) {
         await loadData();
+      } else {
+        await showFailure(res, `"${name}" was not deleted. Please try again.`);
       }
     } catch (err) {
       console.error('Delete error:', err);
+      await showFailure(null, 'No answer from the server. Refresh the list to see whether the brand was deleted.');
     }
   };
 
@@ -522,7 +550,8 @@ export default function BrandAssetsAdminPage() {
         </div>
       </div>
 
-      {successMsg && <div className={styles.alertBanner}>✅ {successMsg}</div>}
+      {successMsg && <div role="status" className={styles.alertBanner}>✅ {successMsg}</div>}
+      {!modalOpen && !mergeModalOpen && !clubModalOpen && failure}
 
       {/* Format Filter Strip */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
@@ -644,9 +673,10 @@ export default function BrandAssetsAdminPage() {
                     🏟️ Move to Club
                   </button>
                   <button
-                    onClick={() => handleDelete(asset.canonicalSlug)}
+                    onClick={() => handleDelete(asset.canonicalSlug, asset.name)}
                     className={styles.deleteBtn}
                     title="Delete"
+                    aria-label={`Delete ${asset.name}`}
                   >
                     🗑️
                   </button>
@@ -869,6 +899,7 @@ export default function BrandAssetsAdminPage() {
                 />
               </div>
 
+              {failure}
               <div className={styles.modalFooter}>
                 <button
                   type="button"
@@ -1041,6 +1072,7 @@ export default function BrandAssetsAdminPage() {
                 </div>
               </div>
 
+              {failure}
               <div className={styles.modalFooter}>
                 <button
                   type="button"
@@ -1187,6 +1219,7 @@ export default function BrandAssetsAdminPage() {
                 </div>
               </div>
 
+              {failure}
               <div className={styles.modalFooter}>
                 <button
                   type="button"

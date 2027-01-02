@@ -14,6 +14,7 @@ import {
   PartnerAnalytics,
   PartnerAnalyticsResponse
 } from '@/lib/analytics-aggregates.types';
+import { outsideScope, partnerAnalyticsFilter, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * GET /api/analytics/aggregates/partners
@@ -49,13 +50,17 @@ export async function GET(request: NextRequest) {
     const sortBy = searchParams.get('sortBy') || 'partnerName';
     const sortOrder = searchParams.get('sortOrder') === 'asc' ? 1 : -1;
     
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { partners: [partnerId] });
+    if (outside) return outside;
+
     // Connect to the partner analytics aggregate collection
     const client = await clientPromise;
     const db: Db = client.db(config.dbName);
     const analyticsCollection: Collection<PartnerAnalytics> = db.collection('partner_analytics');
     
     // Build the partner analytics filter
-    const query: any = {};
+    const query: any = { ...partnerAnalyticsFilter(scope) };
     if (partnerId) {
       query.partnerId = partnerId;
     }

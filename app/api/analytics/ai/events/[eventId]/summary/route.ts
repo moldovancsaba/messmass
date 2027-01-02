@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
 import { getAnalysisSummary } from '@/lib/aiAnalysisSummary';
+import { outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(
   _request: NextRequest,
@@ -29,6 +30,8 @@ export async function GET(
       );
     }
     const { eventId } = await params;
+    const outside = outsideScope(await resolveAnalyticsScope(user), { events: [eventId] });
+    if (outside) return outside;
     const doc = await getAnalysisSummary(eventId);
     if (!doc) {
       // Distinct from an invalid event: the event may exist and simply predate

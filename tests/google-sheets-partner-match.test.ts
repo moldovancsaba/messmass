@@ -92,7 +92,7 @@ describe('POST /api/partners/[id]/google-sheet/pull', () => {
       await db.updateEvents([{ id: '65b000000000000000000001', uuid: 'u1', update: { $set: { 'stats.remoteImages': 1 } }, statsIsObject: true }]);
       return pullSummary;
     });
-    jest.doMock('@/lib/apiGuards', () => ({ __esModule: true, requireSession: jest.fn(async () => null) }));
+    jest.doMock('@/lib/apiGuards', () => ({ __esModule: true, requireAdminOrEventAccount: jest.fn(async () => null) }));
     jest.doMock('@/lib/googleSheets/pullEvents', () => ({ __esModule: true, pullEventsFromSheet: pull }));
     jest.doMock('@/lib/db', () => ({
       __esModule: true,

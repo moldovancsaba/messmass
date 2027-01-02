@@ -8,13 +8,13 @@
 
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireUploadAccess } from '@/lib/apiGuards';
 
 const ALLOWED_CONTENT_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_UPLOAD_BYTES = 32 * 1024 * 1024;
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const denied = await requireSession();
+  const denied = await requireUploadAccess();
   if (denied) return denied;
 
   const body = (await request.json()) as HandleUploadBody;

@@ -4,6 +4,7 @@ import { DRIVE_PHOTOS_COLLECTION } from '@/lib/fanmassDrivePhotos';
 import { NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
 import { listFanmassPhotoAnalysisDetails } from '@/lib/fanmassPhotoAnalyses';
+import { outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(
   request: Request,
@@ -24,6 +25,8 @@ export async function GET(
       );
     }
     const { eventId } = await params;
+    const outside = outsideScope(await resolveAnalyticsScope(user), { events: [eventId] });
+    if (outside) return outside;
     const url = new URL(request.url);
     const limit = Number(url.searchParams.get('limit')) || 100;
     const offset = Number(url.searchParams.get('offset')) || 0;

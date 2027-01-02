@@ -3,7 +3,7 @@
 // WHY: Handle badge upload from TheSportsDB to permanent hosting (see lib/imgbbApi.ts uploadPartnerBadge, lib/logoStorage.ts)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import { uploadPartnerBadge, isImageStorageConfigured } from '@/lib/imgbbApi';
 import { isLogoStorageConfigured } from '@/lib/logoStorage';
 
@@ -17,9 +17,9 @@ import { isLogoStorageConfigured } from '@/lib/logoStorage';
  */
 export async function POST(request: NextRequest) {
   // F-009: this handler had no authentication. Caller analysis shows only the
-  // admin UI invokes it, so a session is the correct guard — no page-password
+  // admin UI invokes it, so administrators only — no page-password
   // grant path applies here.
-  const denied = await requireSession();
+  const denied = await requireAdmin();
   if (denied) return denied;
 
   try {

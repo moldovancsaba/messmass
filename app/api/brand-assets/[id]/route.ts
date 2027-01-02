@@ -5,7 +5,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { info as logInfo, error as logError } from '@/lib/logger';
 import { ObjectId } from 'mongodb';
-import { requireSession } from '@/lib/apiGuards';
+import { BrandBackupError, backupBrandAsset } from '@/lib/brands/mergeBrands';
+import { requireAdmin } from '@/lib/apiGuards';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authError = await requireSession();
+  const authError = await requireAdmin();
   if (authError) return authError;
   try {
     const { id } = await params;
@@ -24,15 +25,8 @@ export async function DELETE(
     const query = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { canonicalSlug: id };
 
     const existing = await db.collection('brand_assets').findOne(query);
-    if (existing && (existing.logoUrl || existing.darkLogoUrl)) {
-      const { _id: originalId, ...snapshotFields } = existing;
-      await db.collection('brand_assets_backup').insertOne({
-        ...snapshotFields,
-        originalId,
-        backedUpAt: new Date().toISOString(),
-        reason: 'pre-delete',
-      }).catch(() => {});
-    }
+    // The record as it was, before it is removed. Without the copy nothing is deleted.
+    if (existing) await backupBrandAsset(db, existing, 'pre-delete');
 
     const result = await db.collection('brand_assets').deleteOne(query);
     logInfo('brand_assets.deleted', { context: 'brand-assets', deletedCount: result.deletedCount });
@@ -40,6 +34,12 @@ export async function DELETE(
     return NextResponse.json({ success: true, deletedId: id, deletedCount: result.deletedCount });
   } catch (err: unknown) {
     logError('Failed to delete brand asset', { context: 'brand-assets' }, err instanceof Error ? err : new Error(String(err)));
+    if (err instanceof BrandBackupError) {
+      return NextResponse.json(
+        { success: false, code: 'backup_failed', error: 'Nothing was deleted: the backup could not be written. Please try again.' },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

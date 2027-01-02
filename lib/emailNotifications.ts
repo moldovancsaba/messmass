@@ -8,9 +8,8 @@
 //      Resend directly. Camera is the one app in the SEYU stack with a
 //      working Resend integration and verified sending domain; this avoids
 //      messmass keeping its own separate Resend account/dependency/error
-//      handling, duplicating logic camera already has. Auth reuses
-//      config.cameraProvisionToken -- the SAME shared secret already used for
-//      messmass -> camera provisioning (lib/cameraClient.ts), not a new one.
+//      handling, duplicating logic camera already has. Auth is the e-mail
+//      secret of lib/security/integrationSecret.ts.
 //      See SSO_EMAIL_UNIFICATION_PLAN.md.
 //
 // If CAMERA_BASE_URL / CAMERA_MESSMASS_INTERNAL_SECRET aren't configured,
@@ -18,18 +17,15 @@
 // gracefully" contract the Resend-direct version had).
 
 import config from './config';
+import { secretForCamera } from './security/integrationSecret';
 import { EMAIL_PALETTE } from './theme/emailPalette';
 
 function cameraBase(): string {
   return (config.cameraBaseUrl || '').replace(/\/$/, '');
 }
 
-function cameraToken(): string {
-  return config.cameraProvisionToken || '';
-}
-
 function emailServiceConfigured(): boolean {
-  return Boolean(config.cameraBaseUrl && config.cameraProvisionToken);
+  return Boolean(config.cameraBaseUrl && secretForCamera('email'));
 }
 
 async function sendViaCameraEmailService(params: {
@@ -47,8 +43,7 @@ async function sendViaCameraEmailService(params: {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-messmass-secret': cameraToken(),
-        authorization: `Bearer ${cameraToken()}`,
+        'x-messmass-secret': secretForCamera('email'),
       },
       body: JSON.stringify({ to: params.to, subject: params.subject, html: params.html, fromName: 'messmass' }),
     });

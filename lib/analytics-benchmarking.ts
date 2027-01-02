@@ -15,6 +15,7 @@ import { submittedPhotos } from './eventTotals';
 import { ObjectId } from 'mongodb';
 import clientPromise from './mongodb';
 import config from './config';
+import { within } from './analytics/within';
 
 // ============================================================================
 // TYPES
@@ -84,7 +85,8 @@ export interface Benchmark {
  */
 export async function calculatePercentiles(
   eventId: string,
-  metric: string
+  metric: string,
+  events: Record<string, unknown> = {}
 ): Promise<PercentileRanking> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
@@ -107,7 +109,7 @@ export async function calculatePercentiles(
   
   const allEvents = await db
     .collection('projects')
-    .find(query)
+    .find(within(query, events))
     .project({ _id: 1, stats: 1 })
     .toArray();
 
@@ -187,10 +189,11 @@ export async function calculatePercentiles(
  */
 export async function calculateMultiplePercentiles(
   eventId: string,
-  metrics: string[]
+  metrics: string[],
+  events: Record<string, unknown> = {}
 ): Promise<PercentileRanking[]> {
   const rankings = await Promise.all(
-    metrics.map((metric) => calculatePercentiles(eventId, metric))
+    metrics.map((metric) => calculatePercentiles(eventId, metric, events))
   );
   return rankings;
 }
@@ -215,7 +218,8 @@ export async function calculateMultiplePercentiles(
  */
 export async function findSimilarEvents(
   eventId: string,
-  limit: number = 5
+  limit: number = 5,
+  events: Record<string, unknown> = {}
 ): Promise<SimilarEvent[]> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
@@ -234,7 +238,7 @@ export async function findSimilarEvents(
   // WHY: Need to calculate similarity to each
   const allEvents = await db
     .collection('projects')
-    .find({ _id: { $ne: new ObjectId(eventId) } })
+    .find(within({ _id: { $ne: new ObjectId(eventId) } }, events))
     .toArray();
 
   // WHAT: Extract features from current event
@@ -383,7 +387,8 @@ function calculateSimilarity(
  */
 export async function benchmarkAgainstPartner(
   eventId: string,
-  partnerId: string
+  partnerId: string,
+  events: Record<string, unknown> = {}
 ): Promise<Benchmark['partnerComparison']> {
   const client = await clientPromise;
   const db = client.db(config.dbName);
@@ -402,11 +407,11 @@ export async function benchmarkAgainstPartner(
   // WHY: Calculate partner's historical average
   const partnerEvents = await db
     .collection('projects')
-    .find({
+    .find(within({
       partnerId: new ObjectId(partnerId),
       _id: { $ne: new ObjectId(eventId) },
       'stats.eventAttendees': { $exists: true, $ne: null },
-    })
+    }, events))
     .toArray();
 
   if (partnerEvents.length === 0) {
@@ -450,14 +455,15 @@ export async function benchmarkAgainstPartner(
 export async function generateComprehensiveBenchmark(
   eventId: string,
   partnerId?: string,
-  metrics: string[] = ['eventAttendees', 'allImages', 'totalFans', 'merched']
+  metrics: string[] = ['eventAttendees', 'allImages', 'totalFans', 'merched'],
+  events: Record<string, unknown> = {}
 ): Promise<Benchmark> {
   // WHAT: Run all benchmarking functions in parallel
   // WHY: Efficient - don't wait for each sequentially
   const [rankings, similarEvents, partnerComparison] = await Promise.all([
-    calculateMultiplePercentiles(eventId, metrics),
-    findSimilarEvents(eventId, 5),
-    partnerId ? benchmarkAgainstPartner(eventId, partnerId) : Promise.resolve(undefined),
+    calculateMultiplePercentiles(eventId, metrics, events),
+    findSimilarEvents(eventId, 5, events),
+    partnerId ? benchmarkAgainstPartner(eventId, partnerId, events) : Promise.resolve(undefined),
   ]);
 
   // WHAT: Calculate overall score (average percentile)

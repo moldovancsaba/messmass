@@ -8,7 +8,7 @@ import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { getAdminUser } from '@/lib/auth';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin } from '@/lib/apiGuards';
 import {
   type ContentAsset,
   type ContentAssetQuery,
@@ -25,7 +25,7 @@ const MONGODB_DB = config.dbName;
  * WHY: These mutate the content_assets collection and must not be callable
  *      unauthenticated. GET stays public because lib/formulaEngine.ts reads
  *      assets when rendering reports (including for anonymous report viewers).
- * SECURITY (messmass#350): the writes now use requireSession(), which validates
+ * SECURITY (messmass#350): the writes use requireAdmin(), which validates
  *      the admin-session JWT. The former local hasAdminSession() only checked the
  *      cookie's PRESENCE (`Boolean(cookies.get('admin-session'))`), so any caller
  *      sending `Cookie: admin-session=anything` passed it — a forgeable,
@@ -143,7 +143,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const __denied = await requireSession();
+    const __denied = await requireAdmin();
     if (__denied) return __denied;
     const body: ContentAssetFormData = await request.json();
     
@@ -286,7 +286,7 @@ export async function POST(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   try {
-    const __denied = await requireSession();
+    const __denied = await requireAdmin();
     if (__denied) return __denied;
     const body: ContentAssetFormData = await request.json();
     
@@ -412,7 +412,7 @@ export async function PUT(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const __denied = await requireSession();
+    const __denied = await requireAdmin();
     if (__denied) return __denied;
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

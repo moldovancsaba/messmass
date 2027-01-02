@@ -21,7 +21,7 @@ import { type UserRole, USER_ROLES } from './roles';
  * WHY: Consistent data structure across token formats
  */
 export interface SessionTokenData {
-  token: string;           // Random token string (for legacy compatibility)
+  token: string;           // Random id of this session; signing out ends it (lib/auth/revokedSessions.ts)
   expiresAt: string;       // ISO 8601 expiration timestamp
   userId: string;         // User ID (ObjectId string)
   role: UserRole;
@@ -64,7 +64,7 @@ export function generateJWTSessionToken(tokenData: SessionTokenData): string {
     userId: tokenData.userId,
     role: tokenData.role,
     expiresAt: tokenData.expiresAt,
-    // Include random token for legacy compatibility tracking
+    // The id of this session (see SessionTokenData)
     token: tokenData.token,
   };
   
@@ -104,12 +104,8 @@ export function validateJWTSessionToken(jwtToken: string): SessionTokenData | nu
 
 /**
  * WHAT: Validate a session token. Signature is always verified.
- * WHY: The `format` parameter is retained only so existing callers keep compiling;
- *     it is deliberately ignored. It used to be sourced from the `session-format`
- *     cookie, which is not HttpOnly and therefore client-writable — letting the
- *     caller of a security check choose which check runs is the bug, not a feature.
  */
-export function validateSessionToken(token: string, _format?: 'jwt' | 'legacy'): SessionTokenData | null {
+export function validateSessionToken(token: string): SessionTokenData | null {
   return validateJWTSessionToken(token);
 }
 

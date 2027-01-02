@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isBearerSlug, isPageProtected, requirePageAccessDecision, withPageAccessGrant } from '@/lib/pageAccess';
+import { isBearerSlug, isPageProtected, pagePasswordRequired, requirePageAccessDecision, withPageAccessGrant } from '@/lib/pageAccess';
 import { getAdminUser } from '@/lib/auth';
-import { hasProjectWriteGrant } from '@/lib/apiGuards';
+import { accountMayWriteProject, hasProjectWriteGrant } from '@/lib/apiGuards';
 import { findProjectByEditSlug } from '@/lib/slugUtils';
 import { error as logError, info as logInfo, debug as logDebug } from '@/lib/logger';
 
@@ -45,15 +45,16 @@ export async function GET(
     //     password -- and issued a write grant for it below.
     const access = await requirePageAccessDecision('edit', [slug, editSlug ?? '', projectId]);
 
-    // Resolved at most once: check admin session
-    let adminUser: Awaited<ReturnType<typeof getAdminUser>> | undefined;
-    const isSignedIn = async (): Promise<boolean> => {
-      if (adminUser === undefined) adminUser = await getAdminUser();
-      return Boolean(adminUser);
-    };
+    // WHAT: Does this account write this event by itself: an administrator, or
+    //     an account of one of its organisers?
+    // WHY: The same rule PUT /api/projects applies (accountMayWriteProject), so
+    //     the editor never opens for typing what the save would refuse. Any
+    //     other signed-in account is treated like someone without an account:
+    //     the edit link or the edit password opens the editor for it.
+    const mayWriteByAccount = accountMayWriteProject(await getAdminUser(), project as unknown as Record<string, unknown>);
 
-    // WHAT: A project _id opens the editor only for a signed-in user, or for a
-    //     caller holding a current grant for one of this editor's addresses.
+    // WHAT: A project _id opens the editor only for an account that may write
+    //     the event, or for a caller holding a current grant for one of this editor's addresses.
     // WHY: findProjectByEditSlug also accepts the project's _id, and its
     //     response hands back the editSlug. The _id is public -- GET
     //     /api/projects/stats/[slug] returns it to every report viewer -- and
@@ -61,9 +62,8 @@ export async function GET(
     //     have turned a report link into edit access. A password stored on the
     //     _id itself can still be entered here, so that case gets the
     //     password prompt rather than a dead end.
-    const userIsAdmin = await isSignedIn();
-    if (!openedByEditSlug && !(access.allowed && access.via === 'grant') && !userIsAdmin) {
-      if (!access.allowed && (await isPageProtected('edit', slug))) return access.response;
+    if (!openedByEditSlug && !(access.allowed && access.via === 'grant') && !mayWriteByAccount) {
+      if (await isPageProtected('edit', slug)) return access.allowed ? pagePasswordRequired() : access.response;
       return NextResponse.json(
         {
           success: false,
@@ -73,7 +73,10 @@ export async function GET(
         { status: 403 }
       );
     }
-    if (!access.allowed && !userIsAdmin) return access.response;
+    if (!access.allowed && !mayWriteByAccount) return access.response;
+    // The page is protected and only the account let this caller in, but the
+    // account may not save here: ask for the password, which may.
+    if (access.allowed && access.via === 'admin' && !mayWriteByAccount) return pagePasswordRequired();
 
     // WHAT: Which grants to issue with this response.
     // WHY: PUT /api/projects authorises a non-admin save by an edit grant for
@@ -106,14 +109,15 @@ export async function GET(
     // WHAT: Will PUT /api/projects accept this caller's saves for this event?
     // WHY: The editor must know at load time, not from a refused save -- the
     //     incident was an editor that loaded, took hours of entries, and stored
-    //     none. requireProjectWrite passes an admin session or a current grant
-    //     for edit:<editSlug> and nothing else; hasProjectWriteGrant is that
-    //     rule, and a grant issued in this response counts when it is keyed to
-    //     the editSlug. A legacy edit link that equals the public _id loads but
-    //     reports false unless the caller is signed in.
+    //     none. requireProjectWrite passes an account that may write the event
+    //     (mayWriteByAccount) or a current grant for edit:<editSlug> and nothing
+    //     else; hasProjectWriteGrant is that rule, and a grant issued in this
+    //     response counts when it is keyed to the editSlug. A legacy edit link
+    //     that equals the public _id loads but reports false unless the account
+    //     may write the event.
     const canSave =
-      (editSlug !== null && (grantPageIds.includes(editSlug) || (await hasProjectWriteGrant(editSlug, projectId)))) ||
-      (await isSignedIn());
+      mayWriteByAccount ||
+      (editSlug !== null && (grantPageIds.includes(editSlug) || (await hasProjectWriteGrant(editSlug, projectId))));
 
     logInfo('Found project for editing', { context: 'projects/edit/[slug]', eventName: project.eventName });
 

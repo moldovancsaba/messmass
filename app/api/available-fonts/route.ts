@@ -3,7 +3,7 @@
  * HOW: MongoDB operations with validation */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin, requireSession } from '@/lib/apiGuards';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 import { AvailableFont, DEFAULT_FONTS, isValidFontName, isValidFontFamily } from '@/lib/fontTypes';
@@ -95,8 +95,8 @@ export async function GET(request: NextRequest) {
  * Create new font
  */
 export async function POST(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {
@@ -174,8 +174,8 @@ export async function POST(request: NextRequest) {
  * Update existing font
  */
 export async function PUT(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {
@@ -272,8 +272,8 @@ export async function PUT(request: NextRequest) {
  * Delete font (soft delete by setting isActive: false, or hard delete)
  */
 export async function DELETE(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {

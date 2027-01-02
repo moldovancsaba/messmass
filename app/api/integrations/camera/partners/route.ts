@@ -5,9 +5,7 @@
 //     admin UI flow back into messmass instead of only existing on camera's side.
 // WHY: Bidirectional partner sync, requested after users noticed camera-native
 //     partners never appeared in messmass.
-// AUTH: reuses the SAME shared secret already used for the forward direction
-//     (CAMERA_MESSMASS_INTERNAL_SECRET / config.cameraProvisionToken) -- both
-//     apps already hold this value, no new secret to manage.
+// AUTH: camera's secret for this purpose, via assertCameraSecret (lib/security/integrationSecret.ts).
 
 import { NextRequest, NextResponse } from 'next/server';
 import { assertCameraSecret } from '@/lib/cameraClient';
@@ -15,7 +13,7 @@ import { upsertPartnerFromCamera } from '@/lib/cameraPartnerSync';
 import { error as logError } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
-  const authError = assertCameraSecret(request);
+  const authError = assertCameraSecret(request, 'partners');
   if (authError) return authError;
 
   let body: Record<string, unknown>;

@@ -21,6 +21,7 @@ import config from '@/lib/config';
 import { generateEventInsights } from '@/lib/insightsEngine';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
 import type { Insight } from '@/lib/insightsEngine';
+import { aggregatesFilter, outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now();
@@ -40,10 +41,15 @@ export async function GET(request: NextRequest) {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - period);
 
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { partners: [partnerId] });
+    if (outside) return outside;
+
     const client = await clientPromise;
     const db = client.db(config.dbName);
 
     const query: Record<string, unknown> = {
+      ...aggregatesFilter(scope),
       eventDate: { $gte: cutoffDate.toISOString() },
       'partnerContext.partnerId': { $exists: true },
     };
@@ -69,6 +75,7 @@ export async function GET(request: NextRequest) {
         const historicalAggregates = await db
           .collection<AnalyticsAggregate>('analytics_aggregates')
           .find({
+            ...aggregatesFilter(scope),
             'partnerContext.partnerId': aggregate.partnerContext?.partnerId,
             eventDate: { $lt: aggregate.eventDate },
             _id: { $ne: aggregate._id },

@@ -30,6 +30,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rateLimit';
 import { error as logError } from '@/lib/logger';
+import { readSessionCookie, sessionCookieName } from '@/lib/auth/sessionCookie';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -174,9 +175,9 @@ export async function GET(request: NextRequest) {
 
   // WHAT: Forward both the caller's admin session and page-access grant cookie, if any.
   // WHY: Password-protected client reports unlock via the signed HttpOnly `page-access`
-  // cookie (lib/pageAccess.ts), while admins bypass via `admin-session`. Forwarding both
+  // cookie (lib/pageAccess.ts), while admins bypass via the session cookie. Forwarding both
   // lets headless Chromium render protected reports cleanly instead of stalling on the gate.
-  const adminSessionCookie = request.cookies.get('admin-session');
+  const adminSessionCookie = readSessionCookie(request.cookies);
   const pageAccessCookie = request.cookies.get('page-access');
 
   let browser: Awaited<ReturnType<typeof launchBrowser>> | null = null;
@@ -186,7 +187,7 @@ export async function GET(request: NextRequest) {
 
     const cookiesToForward = [
       ...(adminSessionCookie
-        ? [{ name: 'admin-session', value: adminSessionCookie.value, domain: host.split(':')[0], path: '/' }]
+        ? [{ name: sessionCookieName(), value: adminSessionCookie.value, url: targetUrl.origin, path: '/', secure: protocol === 'https' }]
         : []),
       ...(pageAccessCookie
         ? [{ name: 'page-access', value: pageAccessCookie.value, domain: host.split(':')[0], path: '/' }]

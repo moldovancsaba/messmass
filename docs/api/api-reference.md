@@ -4,7 +4,7 @@ Last Updated: 2026-09-28T12:00:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.32
+**Version:** 12.11.33
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 
@@ -89,9 +89,9 @@ Create new project.
 ### PUT /api/projects
 Update existing project. This is the event editor's save.
 
-**Body**: `{ projectId, statsChanges?, statsRemoved?, statsIncrements?, hashtags?, categorizedHashtags?, tabId?, clientSeq? }`, or the older whole-`stats` form (never both). Every field is optional except `projectId` (the 24-hex id, as a string): a field left out keeps its stored value. `statsChanges` sets or (null) removes single stats, `statsIncrements` adds a whole number to a counter (the editor's clicker taps; needs `tabId` + `clientSeq`). Admin and superadmin sessions may also send `eventName`, `eventDate`, `styleId`, `reportTemplateId`, `partner1Id`, `partner2Id`.
+**Body**: `{ projectId, statsChanges?, statsRemoved?, statsIncrements?, hashtags?, categorizedHashtags?, tabId?, clientSeq? }`, never a whole `stats` object: 409 `STATS_WHOLE_REFUSED` (an administrator's is written value by value, nothing removed). Every field is optional except `projectId` (the 24-hex id, as a string): a field left out keeps its stored value. `statsChanges` sets or (null) removes single stats, `statsIncrements` adds a whole number to a counter (the editor's clicker taps; needs `tabId` + `clientSeq`). Admin and superadmin sessions may also send `eventName`, `eventDate`, `styleId`, `reportTemplateId`, `partner1Id`, `partner2Id`.
 
-**Auth**: admin session, or the `page-access` grant for this event's edit link (issued by its edit password, or by opening an editor that has no password through its edit link). Anyone but an admin or superadmin -- a grant holder, or a signed-in account with another role -- changes stats and hashtags only; the other fields in the body are ignored. Without either: 401 `EDIT_ACCESS_REQUIRED`.
+**Auth**: admin session, an account of an organization that organises the event, or the `page-access` grant for this event's edit link (issued by its edit password, or by opening an editor that has no password through its edit link). Anyone but an admin or superadmin -- a grant holder, or a signed-in account with another role -- changes stats and hashtags only; the other fields in the body are ignored. Without either: 401 `EDIT_ACCESS_REQUIRED`.
 
 **Checks**: malformed hashtag lists (not a list of non-empty texts; a category that is not a list) are refused with 400 before anything is written. With `tabId` + `clientSeq`, a save older than one already stored from the same tab, or the same save arriving twice, stores nothing and answers `{ success: true, stale: true }`. Full rules: [api-reference-complete.md](api-reference-complete.md).
 
@@ -124,7 +124,7 @@ Create new partner.
 ### PUT /api/partners
 Update partner. Also the partner editor's save.
 
-**Auth**: admin session (every field), or a `partner-edit` grant from the partner-edit password (report content, logo, emoji, style, template and events-list switches only). An unprotected partner editor gives no grant: its link is the public report link. Without either: 401 `EDIT_ACCESS_REQUIRED`.
+**Auth**: admin session (every field); an account of the partner's organization, or a `partner-edit` grant from the partner-edit password (report content, logo, emoji, style, template and events-list switches only). Report content goes as `statsChanges` / `statsRemoved`; a whole `stats` follows the same rule as on `PUT /api/projects`. An unprotected partner editor gives no grant: its link is the public report link. Without either: 401 `EDIT_ACCESS_REQUIRED`.
 
 ### DELETE /api/partners
 Delete partner.
@@ -349,7 +349,10 @@ All API endpoints return JSON with consistent structure:
 | `EDIT_ACCESS_REQUIRED` | 401 | An editor save or editor-driven write without an admin session or a current edit grant; reopen the edit link, enter the password, or sign in |
 | `PAGE_PASSWORD_REQUIRED` | 401 | The page is password protected and the caller holds no current grant for it |
 | `EDIT_LINK_REQUIRED` | 403 | `GET /api/projects/edit/<_id>`: the event editor was opened by its public id instead of its edit link |
-| `FORBIDDEN` | 403 | Insufficient permissions |
+| `FORBIDDEN` | 403 | Insufficient permissions; a write to shared setup needs an admin or superadmin account |
+| `STATS_WHOLE_REFUSED` | 409 | An editor tab sent the whole `stats` object; reload the page |
+| `invalid_merge_input` | 400 | `POST /api/brand-assets` with `action: 'merge'`: a brand to keep and 1 to 50 other brand names (up to 120 characters) are needed |
+| `backup_failed` | 500 | A brand change was not made because its backup could not be written |
 | `NOT_FOUND` | 404 | Resource not found |
 | `VALIDATION_ERROR` | 400 | Invalid request data |
 | `SERVER_ERROR` | 500 | Internal error |

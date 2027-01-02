@@ -20,14 +20,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { logRequestStart, logRequestEnd, logRequestError } from '@/lib/logger';
+import { aggregatesFilter, outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = logRequestStart({
     method: 'GET',
@@ -99,6 +99,9 @@ export async function GET(request: NextRequest) {
       );
     }
     
+    const outside = outsideScope(scope, { partners: [partnerId] });
+    if (outside) return outside;
+
     // Connect to database
     const client = await clientPromise;
     const db = client.db(config.dbName);
@@ -106,6 +109,7 @@ export async function GET(request: NextRequest) {
     
     // Build query filter
     const filter: any = {
+      ...aggregatesFilter(scope),
       eventDate: {
         $gte: startDate,
         $lte: endDate,

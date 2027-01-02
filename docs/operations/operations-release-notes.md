@@ -4,6 +4,18 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.33] — 2027-01-02 — Who may change and who may see what
+
+No stored figure and no report password changes.
+
+- **Setup:** styles, templates, charts, brands, sheets and the other shared settings are changed by administrators only.
+- **Events and partners:** an account below administrator changes only what its organization owns. The edit link and the page password work as before.
+- **Report content** is saved value by value. A whole `stats` object from an old browser tab is refused with a request to reload; from an administrator it is written value by value and removes nothing.
+- **Analytics:** an account that belongs to an organization sees the events and partners of that organization in every analytics route. Administrators see everything, as before.
+- **Brand merge:** one transaction, with the backup first; `scripts/undo-brand-merge.ts` takes a merge back (dry run by default).
+- **Admin sign-in:** the session belongs to this host and ends on the server at sign-out. People who are signed in stay signed in. Signing in to Camera no longer signs in here as well; opening the admin does that by itself.
+- **Keys between the apps:** each purpose can have its own key (`.env.example`); without one the present key is used.
+
 ## [v12.11.32] — 2027-01-02 — What was left of the phone and desktop review
 
 No stored figure changes.

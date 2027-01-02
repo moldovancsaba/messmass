@@ -4,7 +4,7 @@ Last Updated: 2026-10-20T16:53:00.000Z
 Canonical: Yes
 Owner: Backend
 
-**Version:** 12.11.32
+**Version:** 12.11.33
 
 ## Purpose
 
@@ -12,10 +12,17 @@ This document covers the current analytics read APIs that power the `{messmass}`
 
 ## Access Model
 
-There are two access patterns in the current code:
+Access in the current code:
 
-- admin-session required
-- rate-limited read endpoints without the same admin-session requirement
+- a signed-in session, on every route
+- a read-rate limit on top, on the routes listed below
+
+What a person gets follows their organisations (`lib/auth/analyticsScope.ts`):
+
+- superadmin, and admin without an organisation: everything
+- anyone with organisations: the partners and events of those organisations; lists and totals cover only these,
+  and asking for another partner, event or organisation answers `403` with `CROSS_TENANT_ACCESS_DENIED`
+- anyone else: empty lists, `403` for a single item
 
 ### Admin-auth endpoints
 

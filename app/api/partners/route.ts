@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 import config from '@/lib/config';
-import { error as logError, info as logInfo } from '@/lib/logger';
+import { error as logError, info as logInfo, warn as logWarn } from '@/lib/logger';
 import { generateUniquePartnerViewSlug } from '@/lib/partnerIdentifier';
 import { syncPartnerToV3Entity } from '@/lib/v3/syncEngine';
 import { notifyCameraPartnerChanged } from '@/lib/cameraThemeNotify';
@@ -18,13 +18,14 @@ import {
   slugifyClub,
   syncClubAssetAcrossEntities,
 } from '@/lib/clubLogoResolver';
-import { requirePartnerWriteAccess, requireAdmin, pickWritableFields, PARTNER_EDITOR_WRITABLE_FIELDS } from '@/lib/apiGuards';
+import { requirePartnerWriteAccess, requireAdmin, pickWritableFields, statsWholeRefused, PARTNER_EDITOR_WRITABLE_FIELDS } from '@/lib/apiGuards';
 import {
   parseStatsFieldChanges,
   applyStatsFieldChanges,
   statsUpdateOperators,
   parseEditorSequence,
   editorSequenceGuard,
+  wholeStatsAsFieldChanges,
 } from '@/lib/statsFieldChanges';
 
 export const dynamic = 'force-dynamic';
@@ -198,19 +199,23 @@ const db = client.db(config.dbName);
     //     opened before that change still runs the old editor, which sends
     //     name, hashtags and categorizedHashtags back unchanged with every
     //     save; rejecting them would fail every save from such a tab.
+    if (body.stats !== undefined && !access.isAdmin) {
+      logWarn('partners.stats_whole_refused', { context: 'partners', via: access.via, route: 'partners' });
+      return statsWholeRefused();
+    }
     const writable = access.isAdmin
       ? body
       : pickWritableFields(body, PARTNER_EDITOR_WRITABLE_FIELDS);
     const { name, emoji, showEmoji, logoUrl, hashtags, categorizedHashtags, stats, styleId, reportTemplateId, googleSheetsUrl, clickerSetId, sportsDb, bitlyLinkIds, showEventsList, showEventsListTitle, showEventsListDetails, showOnlyTeam1Events } = writable;
 
-    // WHAT: Report content either whole (`stats`: the admin form, and partner
-    //     editor tabs opened before field-level saves) or field-level
-    //     (`statsChanges` / `statsRemoved`: the partner editor), never both.
+    // WHAT: Report content either whole (`stats`: administrators only, written
+    //     value by value with nothing removed) or field-level (`statsChanges` /
+    //     `statsRemoved`: the partner editor), never both.
     // WHY: The partner editor sends only the report slots it changed since its
     //     last confirmed save, and only those are written (stats.<key>), so a
     //     slot another tab or an admin saved since this editor loaded is not
     //     put back to this tab's old copy.
-    const statsFieldChanges = parseStatsFieldChanges(writable);
+    let statsFieldChanges = parseStatsFieldChanges(writable);
     if (!statsFieldChanges.ok) {
       return NextResponse.json({ success: false, error: statsFieldChanges.error }, { status: 400 });
     }
@@ -219,6 +224,13 @@ const db = client.db(config.dbName);
         { success: false, error: 'Send either stats or statsChanges/statsRemoved, not both' },
         { status: 400 }
       );
+    }
+    if (stats !== undefined) {
+      statsFieldChanges = wholeStatsAsFieldChanges(stats);
+      if (!statsFieldChanges.ok) {
+        return NextResponse.json({ success: false, error: statsFieldChanges.error }, { status: 400 });
+      }
+      logInfo('partners.stats_whole_converted', { context: 'partners', keys: Object.keys(statsFieldChanges.value?.changes ?? {}).length });
     }
 
     // WHAT: The late-write guard (lib/statsFieldChanges.ts): the partner
@@ -278,7 +290,6 @@ const db = client.db(config.dbName);
     }
     if (hashtags !== undefined) updateData.hashtags = hashtags;
     if (categorizedHashtags !== undefined) updateData.categorizedHashtags = categorizedHashtags;
-    if (stats !== undefined) updateData.stats = stats;
     if (styleId !== undefined) updateData.styleId = styleId ? new ObjectId(styleId) : null;
     if (reportTemplateId !== undefined) updateData.reportTemplateId = reportTemplateId ? new ObjectId(reportTemplateId) : null;
     if (clickerSetId !== undefined) updateData.clickerSetId = clickerSetId ? new ObjectId(clickerSetId) : null;
@@ -368,10 +379,7 @@ const db = client.db(config.dbName);
   } catch (error) {
     logError('Failed to update partner', { context: 'partners' }, error instanceof Error ? error : new Error(String(error)));
     return NextResponse.json(
-      { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Failed to update partner' 
-      },
+      { success: false, error: 'Failed to update partner' },
       { status: 500 }
     );
   }

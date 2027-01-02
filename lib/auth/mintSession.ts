@@ -1,13 +1,8 @@
 // lib/auth/mintSession.ts
 // WHAT: Resolves/auto-provisions the local messmass user for an
 //     already-verified SSO identity + permission, mints a session token,
-//     and sets the admin-session (+ auth-source) cookies on `response`.
-// WHY: Shared by the browser-facing OAuth callback
-//     (app/api/auth/sso/callback) and the internal cross-app endpoint
-//     (app/api/internal/camera/sso-session) -- same login outcome either
-//     way, whichever app the user actually authenticated against. Extracted
-//     from the callback route (was previously inline there) so both call
-//     sites stay in sync automatically.
+//     and sets the session cookies (lib/auth/sessionCookie.ts) on `response`.
+// WHY: Used by the browser-facing OAuth callback (app/api/auth/sso/callback).
 
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
@@ -22,10 +17,9 @@ import {
 import { generateSessionToken, type SessionTokenData } from '@/lib/sessionTokens';
 import { hasAppAccess, type AppPermission } from '@/lib/auth/ssoPermissions';
 import { logAuthSuccess } from '@/lib/logger';
-import { FEATURE_FLAGS } from '@/lib/featureFlags';
+import { SESSION_MAX_AGE_SECONDS, setSessionCookies } from '@/lib/auth/sessionCookie';
 import config from '@/lib/config';
 
-const AUTH_SOURCE_COOKIE = 'auth-source';
 const SSO_TOKENS_COOKIE = 'sso-tokens';
 
 /** SSO app-role -> messmass's local role set. 'none' is handled via hasAppAccess() below. */
@@ -41,16 +35,12 @@ export interface MintableSsoUser {
   name?: string;
 }
 
-/**
- * Returns null (and sets no cookies) if `permission` doesn't grant messmass
- * access -- caller decides how to handle that (redirect with an error, or
- * for the cross-app endpoint, a 403 JSON response).
- */
 export interface MintableSsoTokens {
   access_token: string;
   refresh_token?: string;
 }
 
+/** Returns null (and sets no cookies) if `permission` doesn't grant messmass access; the caller decides what to answer. */
 export async function mintMessmassSessionForSsoUser(
   ssoUser: MintableSsoUser,
   permission: AppPermission,
@@ -100,23 +90,13 @@ export async function mintMessmassSessionForSsoUser(
 
   const tokenData: SessionTokenData = {
     token: crypto.randomBytes(32).toString('hex'),
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    expiresAt: new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000).toISOString(),
     userId: user._id!.toString(),
     role: user.role,
   };
   const sessionToken = generateSessionToken(tokenData);
 
   const isProduction = config.nodeEnv === 'production';
-  const host = request.headers.get('host') || '';
-  const domain = isProduction && host.endsWith('messmass.com') ? '.messmass.com' : undefined;
-  const cookieOpts = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'lax' as const,
-    maxAge: 7 * 24 * 60 * 60,
-    path: '/' as const,
-    ...(domain && { domain }),
-  };
 
   const userId = user._id!.toString();
   try {
@@ -126,11 +106,6 @@ export async function mintMessmassSessionForSsoUser(
   }
   logAuthSuccess(userId, request.headers.get('x-forwarded-for') || undefined);
 
-  response.cookies.set('admin-session', sessionToken, cookieOpts);
-  response.cookies.set(AUTH_SOURCE_COOKIE, 'sso', { ...cookieOpts, httpOnly: false });
-  if (FEATURE_FLAGS.USE_JWT_SESSIONS) {
-    response.cookies.set('session-format', 'jwt', { ...cookieOpts, httpOnly: false });
-  }
   // WHAT: Keep the SSO access/refresh tokens around (httpOnly, never sent to
   //     the client) so logout can revoke them at SSO instead of only
   //     forgetting the local session.
@@ -138,11 +113,8 @@ export async function mintMessmassSessionForSsoUser(
   //     all -- logging out only cleared messmass's own cookie while the SSO
   //     tokens (and often SSO's own browser session) stayed live, so the
   //     very next SSO redirect silently signed the user back in.
-  // SECURITY: deliberately host-only (no `domain` attribute), unlike the
-  //     other cookies above -- these are raw OAuth credentials only this
-  //     app's own logout endpoint needs, and the shared `.messmass.com`
-  //     domain would otherwise hand them to every sibling app's server on
-  //     every request.
+  // SECURITY: host-only (no `domain` attribute), like the session cookie: only
+  //     this app's own logout endpoint needs these credentials.
   if (ssoTokens?.access_token) {
     response.cookies.set(SSO_TOKENS_COOKIE, JSON.stringify(ssoTokens), {
       httpOnly: true,
@@ -152,6 +124,8 @@ export async function mintMessmassSessionForSsoUser(
       path: '/',
     });
   }
+
+  setSessionCookies(response, request.headers.get('host'), sessionToken);
 
   return { userId, role: user.role };
 }

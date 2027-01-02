@@ -8,6 +8,7 @@ import { getAdminUser } from '@/lib/auth';
 import config from '@/lib/config';
 import { getDb } from '@/lib/fanmassIntegration';
 import { listFlaggedPhotos } from '@/lib/flaggedPhotos';
+import { resolveAnalyticsScope, outsideScope } from '@/lib/auth/analyticsScope';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,11 @@ export async function GET(request: Request) {
     if (eventId !== undefined && !ObjectId.isValid(eventId)) {
       return NextResponse.json({ success: false, error: 'Invalid event ID' }, { status: 422 });
     }
-    const photos = await listFlaggedPhotos(await getDb(), config.cameraBaseUrl || 'https://camera.messmass.com', eventId);
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { events: [eventId] });
+    if (outside) return outside;
+    const events = eventId ? [eventId] : scope.kind === 'all' ? undefined : scope.projectIds.map(String);
+    const photos = await listFlaggedPhotos(await getDb(), config.cameraBaseUrl || 'https://camera.messmass.com', events);
     return NextResponse.json({ success: true, data: { photos } });
   } catch (error) {
     console.error('Flagged photos failed:', error);

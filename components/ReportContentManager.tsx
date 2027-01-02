@@ -9,13 +9,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { apiPost } from '@/lib/apiClient';
 import { uploadImageToImgbb } from '@/lib/imgbbClientUpload';
-import { findSlotHoles } from '@/lib/reportContentSlots';
+import { findSlotHoles, REPORT_CONTENT_MAX_SLOTS } from '@/lib/reportContentSlots';
 import styles from './ReportContentManager.module.css';
 
 interface ReportContentManagerProps {
   stats: Record<string, any>; // project.stats
   onCommit: (newStats: Record<string, any>) => void; // Persist all changes at once
-  maxSlots?: number; // default 500
+  maxSlots?: number; // default REPORT_CONTENT_MAX_SLOTS
 }
 
 // Helper: compute next free index for a prefix
@@ -131,7 +131,7 @@ function ReportTextSlot({ value, onSave }: { value: string; onSave: (text: strin
   );
 }
 
-export default function ReportContentManager({ stats, onCommit, maxSlots = 500 }: ReportContentManagerProps) {
+export default function ReportContentManager({ stats, onCommit, maxSlots = REPORT_CONTENT_MAX_SLOTS }: ReportContentManagerProps) {
   // UI state
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

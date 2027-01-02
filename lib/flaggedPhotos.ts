@@ -27,8 +27,8 @@ export interface FlaggedPhoto {
 
 const text = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
 
-export async function listFlaggedPhotos(db: Db, cameraBaseUrl: string, eventId?: string): Promise<FlaggedPhoto[]> {
-  const only = eventId ? { eventId } : {};
+export async function listFlaggedPhotos(db: Db, cameraBaseUrl: string, eventIds?: string[]): Promise<FlaggedPhoto[]> {
+  const only = eventIds ? { eventId: { $in: eventIds } } : {};
   const [camera, drive] = await Promise.all([
     db.collection(PHOTO_ANALYSIS_COLLECTION)
       .find(

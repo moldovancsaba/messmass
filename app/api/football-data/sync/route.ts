@@ -3,13 +3,13 @@
 // WHY: Allow admins to refresh cache and drive event creation workflows
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import { importFixtures, matchFixturesToPartners } from '@/lib/fixtureImporter';
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getAdminUser();
-    if (!user) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const body = await request.json().catch(() => ({}));
     const competitionIds: Array<number | string> = Array.isArray(body?.competitionIds) ? body.competitionIds : [];

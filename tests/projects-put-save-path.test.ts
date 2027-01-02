@@ -250,7 +250,7 @@ describe('PUT /api/projects - editor save cost', () => {
 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
-    expect(fake.projects[0].stats.remoteImages).toBe(12);
+    expect(fake.projectsCollection.updateOne.mock.calls[0][1].$set).toMatchObject({ 'stats.remoteImages': 12 });
 
     expect(fake.projectsCollection.find).not.toHaveBeenCalled();
     expect(fake.projectsCollection.countDocuments).not.toHaveBeenCalled();

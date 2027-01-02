@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import { ChartConfiguration } from '@/lib/chartConfigTypes';
 import { error as logError, info as logInfo, debug as logDebug } from '@/lib/logger';
 
@@ -375,13 +376,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     // Check admin authentication
-    const user = await getAdminUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Admin authentication required' },
-        { status: 401 }
-      );
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
     
     const body = await request.json();
     const { chartId, title, type, order, isActive, elements, icon, iconVariant, subtitle, showTotal, totalLabel, aspectRatio, heroSettings, alignmentSettings, showTitle, showPercentages, preset } = body;
@@ -442,7 +438,7 @@ export async function POST(request: NextRequest) {
       preset, // WHAT: Markdown rendering preset
       createdAt: now,
       updatedAt: now,
-      createdBy: user.id
+      createdBy: (await getAdminUser())?.id
     };
 
     const result = await collection.insertOne(configuration);
@@ -478,13 +474,8 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     // Check admin authentication
-    const user = await getAdminUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Admin authentication required' },
-        { status: 401 }
-      );
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
     
     const body = await request.json();
     const { configurationId, _id, createdAt, createdBy, preset, ...updateData } = body;
@@ -566,7 +557,7 @@ export async function PUT(request: NextRequest) {
       ...updateData,
       preset, // WHAT: Markdown rendering preset
       updatedAt: new Date().toISOString(),
-      lastModifiedBy: user.id
+      lastModifiedBy: (await getAdminUser())?.id
     };
 
     const result = await collection.updateOne(
@@ -615,13 +606,8 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     // Check admin authentication
-    const user = await getAdminUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Admin authentication required' },
-        { status: 401 }
-      );
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
     
     const url = new URL(request.url);
     const configurationId = url.searchParams.get('configurationId');

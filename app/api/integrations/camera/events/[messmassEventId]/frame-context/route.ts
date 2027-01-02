@@ -3,7 +3,7 @@
 //     visitor teams with logos, partner, template, effective report style and font). See lib/cameraFrameContext.ts.
 // WHY: camera generates a frame for every event (camera#231); it must not re-implement the template and style
 //     resolution or guess the system default style.
-// AUTH: the same shared secret as the other camera routes (CAMERA_MESSMASS_INTERNAL_SECRET), via assertCameraSecret.
+// AUTH: camera's secret for this purpose, via assertCameraSecret (lib/security/integrationSecret.ts).
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
@@ -16,7 +16,7 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ messmassEventId: string }> }
 ) {
-  const authError = assertCameraSecret(request);
+  const authError = assertCameraSecret(request, 'partners');
   if (authError) return authError;
 
   const { messmassEventId } = await context.params;

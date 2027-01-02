@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { isAdminRole, requireSession } from '@/lib/apiGuards';
 import { ALLOWED_PAGE_TYPES, PageType, generateShareableLink, getOrCreatePagePassword, getShareableLinkStatus, removePagePassword, validateAnyPassword } from '@/lib/pagePassword';
 import { requirePageResourceAccess } from '@/lib/pagePasswordAccess';
 import { getAdminUser } from '@/lib/auth';
@@ -169,9 +169,10 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    // Admin bypass: if request has a valid admin session, accept immediately
+    // An administrator's session is accepted without the password. Every other
+    // account enters the page's password like a person without an account.
     const admin = await getAdminUser()
-    if (admin) {
+    if (admin && isAdminRole(admin.role)) {
       // The guard accepts an admin session directly, so this grant is not what
       // authorises them — it keeps the client's stored state consistent with the
       // password path so both routes behave identically downstream.

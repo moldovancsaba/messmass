@@ -66,7 +66,7 @@ export async function requireSession(): Promise<NextResponse | null> {
 export async function requireAdmin(): Promise<NextResponse | null> {
   const user = await getAdminUser();
   if (!user) return unauthorized('Sign in to perform this action.');
-  if (user.role !== 'admin' && user.role !== 'superadmin') {
+  if (!isAdminRole(user.role)) {
     return NextResponse.json(
       { success: false, error: 'Administrator access required.', code: 'FORBIDDEN' },
       { status: 403 }
@@ -132,6 +132,20 @@ export async function requireEditorAccess(): Promise<NextResponse | null> {
   return editAccessRequired('Edit access expired or missing. Reopen the edit link or sign in.');
 }
 
+// WHAT: Require an administrator session or a current edit grant, for image
+//     uploads.
+// WHY: The editors upload their own pictures through the same routes as the
+//     admin screens, and event and partner operators work with a page password,
+//     not an account. An account that belongs to an organization edits that
+//     organization's events and partners without a grant, so it uploads too; any
+//     other account uploads with the grant its editor holds, like everyone else.
+export async function requireUploadAccess(): Promise<NextResponse | null> {
+  const user = await getAdminUser();
+  if (user && (isAdminRole(user.role) || (user.organizationIds?.length ?? 0) > 0)) return null;
+  if (await hasAnyEditGrant()) return null;
+  return editAccessRequired('Edit access expired or missing. Reopen the edit link or sign in.');
+}
+
 // WHAT: A database id as the write guards accept it: 24 hex characters.
 // WHY: ObjectId.isValid() also accepts any 12-character string and an object
 //     such as { id: '<24 hex>' }, and new ObjectId() resolves both to a real
@@ -182,11 +196,10 @@ export function pickWritableFields(
 //     associations are admin settings. The partner editor never sends them (a
 //     tab opened before it stopped sending name and hashtags still echoes
 //     those unchanged), so dropping them for grant holders loses nothing the
-//     editor does. Report content goes field-level (statsChanges /
-//     statsRemoved, lib/statsFieldChanges.ts); whole `stats` stays for editor
-//     tabs opened before that.
+//     editor does. Report content goes field-level only (statsChanges /
+//     statsRemoved, lib/statsFieldChanges.ts); a whole `stats` is answered
+//     with statsWholeRefused before this list is applied.
 export const PARTNER_EDITOR_WRITABLE_FIELDS = [
-  'stats',
   'statsChanges',
   'statsRemoved',
   'emoji',
@@ -202,14 +215,51 @@ export const PARTNER_EDITOR_WRITABLE_FIELDS = [
 
 // WHAT: Is this signed-in user an administrator?
 // WHY: getAdminUser() answers for every approved account, whatever its role
-//     (guest, user, api, admin, superadmin). The write guards below let any
-//     signed-in user save through the editors, as before, but the admin-only
+//     (guest, user, api, admin, superadmin). The write guards below let an
+//     account below admin save only what its organizations own, and the admin-only
 //     fields -- an event's name, date and partner, style and template
 //     references; a partner's name, hashtags, sheet, clicker set and link
 //     settings -- follow requireAdmin's rule, the same one POST and DELETE on
 //     those routes use (F-025 / #400).
-function isAdminRole(role: unknown): boolean {
+export function isAdminRole(role: unknown): boolean {
   return role === 'admin' || role === 'superadmin';
+}
+
+type SessionUser = { role?: unknown; organizationIds?: unknown };
+
+// WHAT: May this signed-in account write an event or partner that belongs to
+//     these organizations, by its account alone (no page grant)?
+// WHY: One rule for both write guards and for the `canSave` both editor loaders
+//     report: an administrator writes everything; any other account only what
+//     one of its own organizations owns. Ids are compared as strings because
+//     documents hold them as ObjectId and accounts as text.
+function accountMayWrite(user: SessionUser | null, ownerOrgIds: string[]): boolean {
+  if (!user) return false;
+  if (isAdminRole(user.role)) return true;
+  const own = new Set((Array.isArray(user.organizationIds) ? user.organizationIds : []).map(String));
+  return ownerOrgIds.some((id) => own.has(id));
+}
+
+/** accountMayWrite for an event: its organisers (owner decisions 804 and 808). */
+export function accountMayWriteProject(user: SessionUser | null, project: Record<string, unknown>): boolean {
+  return accountMayWrite(user, projectOrganiserOrgIds(project));
+}
+
+/** accountMayWrite for a partner: the organization it belongs to. */
+export function accountMayWritePartner(user: SessionUser | null, partner: Record<string, unknown>): boolean {
+  return accountMayWrite(user, partner.organizationId ? [String(partner.organizationId)] : []);
+}
+
+// WHAT: The answer to a save that sends the whole `stats` object without an
+//     administrator session.
+// WHY: Editors save field by field. Only a tab opened long ago still sends the
+//     whole object, which would put back every figure stored since; the person
+//     is told to reload, and the editor keeps what was typed until then.
+export function statsWholeRefused(): NextResponse {
+  return NextResponse.json(
+    { success: false, error: 'This editor is out of date. Reload the page to keep saving.', code: 'STATS_WHOLE_REFUSED' },
+    { status: 409 }
+  );
 }
 
 // WHAT: How a write was authorised. `isAdmin` is true only for an admin or
@@ -250,7 +300,9 @@ export async function hasPartnerWriteGrant(
 //     editor authenticates by page password (components/PartnerEditorDashboard
 //     via app/partner-edit/[slug]), not by admin session. An unprotected
 //     partner editor issues no grant: its slug is the partner's public report
-//     slug, so holding it proves nothing, and saving there needs a session.
+//     slug, so holding it proves nothing, and saving there needs a session: an
+//     administrator's, or one of the organization the partner belongs to.
+//     Everyone else gets 401 so the editor asks for the page password.
 //     Create/delete stay session-only — the password editor never performs
 //     them.
 export async function requirePartnerWriteAccess(
@@ -258,7 +310,7 @@ export async function requirePartnerWriteAccess(
   partnerId: string
 ): Promise<PartnerWriteAccess> {
   const user = await getAdminUser();
-  if (user) return { allowed: true, via: 'session', isAdmin: isAdminRole(user.role) };
+  if (user && isAdminRole(user.role)) return { allowed: true, via: 'session', isAdmin: true };
 
   const deny = (): PartnerWriteAccess => ({
     allowed: false,
@@ -268,11 +320,12 @@ export async function requirePartnerWriteAccess(
 
   const partner = await db.collection('partners').findOne(
     { _id: new ObjectId(partnerId) },
-    { projection: { viewSlug: 1, legacyViewSlugs: 1 } }
+    { projection: { viewSlug: 1, legacyViewSlugs: 1, organizationId: 1 } }
   );
   // Missing partner yields the same 401 on purpose — same id-disclosure
   // reasoning as requireProjectWrite below.
   if (!partner) return deny();
+  if (accountMayWritePartner(user, partner)) return { allowed: true, via: 'session', isAdmin: false };
 
   if (await hasPartnerWriteGrant(partnerId, partner.viewSlug, partner.legacyViewSlugs)) {
     return { allowed: true, via: 'page-grant', isAdmin: false };
@@ -295,9 +348,8 @@ export async function requirePartnerWrite(
 //     credential. The event editor sends only these fields (EditorDashboard's
 //     EditorSaveRequestBody, plus projectId): field-level stats
 //     (statsChanges / statsRemoved), clicker counts (statsIncrements) and a
-//     hashtag list it changed. `stats`
-//     (the whole object) stays for editor tabs opened before field-level
-//     saves. Partner, template and style references are admin settings:
+//     hashtag list it changed. A whole `stats` is answered with
+//     statsWholeRefused before this list is applied. Partner, template and style references are admin settings:
 //     re-pointing partner1Id or partner2Id changes what another partner's
 //     public report aggregates, which is a write to a partner this caller
 //     cannot edit. The event's name and date are admin settings too: the
@@ -307,7 +359,6 @@ export async function requirePartnerWrite(
 export const EVENT_EDITOR_WRITABLE_FIELDS = [
   'hashtags',
   'categorizedHashtags',
-  'stats',
   'statsChanges',
   'statsRemoved',
   'statsIncrements',
@@ -403,12 +454,8 @@ export async function requireProjectWriteAccess(
     { projection: { editSlug: 1, organizationId: 1, federationOrganizationId: 1, organizationIds: 1, roles: 1 } }
   );
 
-  if (user && project && Array.isArray(user.organizationIds) && user.organizationIds.length > 0) {
-    const userOrgSet = new Set(user.organizationIds.map(String));
-    const eventOrgs = projectOrganiserOrgIds(project);
-    if (eventOrgs.some((orgId) => userOrgSet.has(orgId))) {
-      return { allowed: true, via: 'session', isAdmin: false };
-    }
+  if (project && accountMayWriteProject(user, project)) {
+    return { allowed: true, via: 'session', isAdmin: false };
   }
 
   // A missing project yields the same 401/403 on purpose: telling a caller
@@ -429,4 +476,33 @@ export async function requireProjectWrite(
 ): Promise<NextResponse | null> {
   const access = await requireProjectWriteAccess(db, projectId);
   return access.allowed ? null : access.response;
+}
+
+// WHAT: Require an administrator, or an account that may write the one event
+//     named.
+// WHY: The Google Sheet pull and push run from two places: the admin screens,
+//     for a whole partner, and the event editor, for its own event. The second
+//     is open to the event's organisers as well, whose account writes that event
+//     anyway. A page password does not reach the sheet.
+export async function requireAdminOrEventAccount(db: GuardDb, eventId: unknown): Promise<NextResponse | null> {
+  if (typeof eventId === 'string' && OBJECT_ID_HEX.test(eventId)) {
+    const access = await requireProjectWriteAccess(db, eventId);
+    if (access.allowed && access.via === 'session') return null;
+  }
+  return requireAdmin();
+}
+
+// WHAT: Require an administrator, or an account of the organization that owns
+//     this report (directly or through the partner).
+// WHY: The reports workspace of an organization or partner is open to its own
+//     accounts; reports with no single owner (hashtag, filter, global) stay with
+//     administrators.
+export async function requireReportOwnerAccess(ownerType: string, ownerId: string): Promise<NextResponse | null> {
+  const user = await getAdminUser();
+  if (user && !isAdminRole(user.role) && (ownerType === 'organization' || ownerType === 'partner')) {
+    const { resolveOwnerScope } = await import('./pageOwnerScope');
+    const scope = await resolveOwnerScope(ownerId, `${ownerType}-report`);
+    if (accountMayWrite(user, scope.organizationId ? [scope.organizationId] : [])) return null;
+  }
+  return requireAdmin();
 }

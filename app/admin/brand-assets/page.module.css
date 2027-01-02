@@ -87,6 +87,15 @@
   gap: var(--mm-space-3);
 }
 
+.errorBanner {
+  background: var(--mm-error-light);
+  border-radius: var(--mm-radius-md);
+  padding: var(--mm-space-3) var(--mm-space-4);
+  color: var(--mm-error-dark, var(--mm-text-primary));
+  font-size: var(--mm-font-size-sm);
+  margin: var(--mm-space-3) 0;
+}
+
 .sectionTitle {
   font-size: var(--mm-font-size-lg);
   font-weight: var(--mm-font-weight-bold);

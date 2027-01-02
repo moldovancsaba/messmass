@@ -9,6 +9,7 @@
 // WHEN: Config is validated on first access, not at module import time
 
 import { validateSecurityFeatureFlags } from './featureFlags';
+import type { FromCamera, ToCamera } from './security/integrationSecret';
 
 export type AppConfig = {
   mongodbUri: string;
@@ -52,7 +53,11 @@ export type AppConfig = {
   fanmassAppUrl?: string;
   // messmass -> camera provisioning (messmass is master for orgs/partners/events)
   cameraBaseUrl?: string;
+  /** The value both apps share; each purpose below falls back to it (lib/security/integrationSecret.ts). */
   cameraProvisionToken?: string;
+  cameraSharedSecretRefused?: boolean;
+  fromCameraSecrets?: Partial<Record<FromCamera, string>>;
+  toCameraSecrets?: Partial<Record<ToCamera, string>>;
   /** Dedicated SSO-to-Messmass credential for exact photo erasure. */
   privacyErasureSecret?: string;
 };
@@ -124,6 +129,17 @@ function initializeConfig(): AppConfig {
     fanmassAppUrl: getEnv('FANMASS_APP_URL'),
     cameraBaseUrl: getEnv('CAMERA_BASE_URL'),
     cameraProvisionToken: getEnv('CAMERA_MESSMASS_INTERNAL_SECRET'),
+    cameraSharedSecretRefused: getEnv('MESSMASS_CAMERA_LEGACY_SECRET_ACCEPTED') === 'false',
+    fromCameraSecrets: {
+      stats: getEnv('MESSMASS_FROM_CAMERA_STATS_SECRET'),
+      partners: getEnv('MESSMASS_FROM_CAMERA_PARTNERS_SECRET'),
+    },
+    toCameraSecrets: {
+      provision: getEnv('CAMERA_FROM_MESSMASS_PROVISION_SECRET'),
+      frames: getEnv('CAMERA_FROM_MESSMASS_FRAMES_SECRET'),
+      session: getEnv('CAMERA_FROM_MESSMASS_SESSION_SECRET'),
+      email: getEnv('CAMERA_FROM_MESSMASS_EMAIL_SECRET'),
+    },
     privacyErasureSecret: getEnv('MESSMASS_PRIVACY_ERASURE_SECRET'),
   };
 

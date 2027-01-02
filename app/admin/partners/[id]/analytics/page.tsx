@@ -94,7 +94,8 @@ export default function PartnerAnalyticsPage({
         );
 
         if (!response.ok) {
-          throw new Error('Failed to fetch partner analytics');
+          const failed = await response.json().catch(() => null);
+          throw new Error(failed?.error || 'Failed to fetch partner analytics');
         }
 
         const result = await response.json();

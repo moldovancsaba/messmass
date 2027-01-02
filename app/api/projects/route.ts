@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import { requireAdmin, requireProjectWriteAccess, pickWritableFields, EVENT_EDITOR_WRITABLE_FIELDS } from '@/lib/apiGuards';
+import { requireAdmin, requireProjectWriteAccess, pickWritableFields, statsWholeRefused, EVENT_EDITOR_WRITABLE_FIELDS } from '@/lib/apiGuards';
 import { ObjectId, Db } from 'mongodb';
 import { generateProjectSlugs } from '@/lib/slugUtils';
 import clientPromise from '@/lib/mongodb';
@@ -28,7 +28,7 @@ import {
   eventCategorizedHashtagsProblem,
   countableNumber,
 } from '@/lib/eventSaveRules';
-import { parseEditorSequence, editorSequenceGuard } from '@/lib/statsFieldChanges';
+import { parseEditorSequence, editorSequenceGuard, wholeStatsAsFieldChanges } from '@/lib/statsFieldChanges';
 import { EventCreateError, insertEvent } from '@/lib/createEvent';
 import { loadCentralizedClubRegistry } from '@/lib/clubLogoResolver';
 
@@ -927,6 +927,12 @@ export async function PUT(request: NextRequest) {
       //     recalculation), stay with admin and superadmin sessions. Other
       //     fields are ignored rather than rejected, as in PUT /api/partners.
       if (!access.isAdmin) {
+        // Before the field filter drops it unseen: an old tab must learn that
+        // its save did not apply.
+        if (body.stats !== undefined) {
+          logWarn('projects.stats_whole_refused', { context: 'projects', via: access.via });
+          return statsWholeRefused();
+        }
         writable = pickWritableFields(body, EVENT_EDITOR_WRITABLE_FIELDS);
         for (const field of ADMIN_ONLY_PROJECT_FIELDS) delete writable[field];
       }
@@ -934,8 +940,8 @@ export async function PUT(request: NextRequest) {
 
     // Enhanced to support both traditional and categorized hashtags + styleId + reportTemplateId + partner references
     // WHAT: Every field is optional: a field the body leaves out keeps its
-    //     stored value. Stats come either whole (`stats`, editor tabs opened
-    //     before field-level saves) or field-level (`statsChanges`, where null
+    //     stored value. Stats come either whole (`stats`, administrators only,
+    //     written value by value with nothing removed) or field-level (`statsChanges`, where null
     //     removes a key, plus `statsRemoved` and the clicker counts in
     //     `statsIncrements`; the event editor), never both.
     // WHY: The event editor sends only what it changed since its last confirmed
@@ -943,7 +949,7 @@ export async function PUT(request: NextRequest) {
     //     field it does not send must not be reset: before, a body without
     //     hashtags stored [] and one without stats stored empty totals.
     let { eventName, eventDate, hashtags, categorizedHashtags, stats, styleId, reportTemplateId, partner1Id, partner2Id, organizationId, organizationIds, competitionType, competition } = writable;
-    const statsChanges = parseEventStatsChanges(writable);
+    let statsChanges = parseEventStatsChanges(writable);
     if (!statsChanges.ok) {
       return NextResponse.json({ success: false, error: statsChanges.error }, { status: 400 });
     }
@@ -953,8 +959,14 @@ export async function PUT(request: NextRequest) {
         { status: 400 }
       );
     }
-    if (stats !== undefined && !isPlainObject(stats)) {
-      return NextResponse.json({ success: false, error: 'stats must be an object of stat values' }, { status: 400 });
+    if (stats !== undefined) {
+      const whole = wholeStatsAsFieldChanges(stats);
+      if (!whole.ok) return NextResponse.json({ success: false, error: whole.error }, { status: 400 });
+      statsChanges = parseEventStatsChanges({ statsChanges: whole.value.changes });
+      if (!statsChanges.ok) {
+        return NextResponse.json({ success: false, error: statsChanges.error }, { status: 400 });
+      }
+      logInfo('projects.stats_whole_converted', { context: 'projects', keys: Object.keys(whole.value.changes).length });
     }
 
     // WHAT: The hashtag lists must have the shape every reader expects, for
@@ -1054,7 +1066,6 @@ export async function PUT(request: NextRequest) {
     //     they change, are written (as stats.<key>; see fieldLevelStatsUpdate),
     //     so a value another writer stored since the editor loaded -- fanmass
     //     results, a sheet pull, an admin, another device -- is left as it is.
-    //     Whole: replaced as before.
     let validation: ValidationResult | null = null;
     let incData: Record<string, number> = {};
     let decremented: string[] = [];
@@ -1065,10 +1076,6 @@ export async function PUT(request: NextRequest) {
       Object.assign(unsetData, fieldLevel.unset);
       incData = fieldLevel.inc;
       decremented = fieldLevel.decremented;
-    } else if (stats !== undefined) {
-      const prepared = prepareStatsForAnalytics(stats);
-      validation = prepared.validation;
-      setData.stats = prepared.stats; // Already enriched with derived metrics
     }
 
     // WHAT: Warn if data quality is poor (but don't reject)

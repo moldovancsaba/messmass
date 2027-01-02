@@ -4,7 +4,7 @@
 //     (lib/cameraPhotoStats.ts).
 // WHY: The analytics of an event should say how many photos were taken and approved and who is in them, which only camera knows. The names are camera's own
 //     and never an existing variable's, so nothing an operator typed or another source delivered can be changed by this route.
-// AUTH: the same shared secret as the other camera routes (CAMERA_MESSMASS_INTERNAL_SECRET), via assertCameraSecret.
+// AUTH: camera's secret for this purpose, via assertCameraSecret (lib/security/integrationSecret.ts).
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
@@ -21,7 +21,7 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ messmassEventId: string }> }
 ) {
-  const authError = assertCameraSecret(request);
+  const authError = assertCameraSecret(request, 'stats');
   if (authError) return authError;
 
   const { messmassEventId } = await context.params;

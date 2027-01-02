@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
 import { generatePartnerInsights } from '@/lib/analytics-insights';
+import { outsideScope, projectsFilter, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * GET /api/analytics/insights/partners/[partnerId]
@@ -43,9 +44,13 @@ export async function GET(
       );
     }
 
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { partners: [partnerId] });
+    if (outside) return outside;
+
     // WHAT: Generate partner insights
     // WHY: Analyze partner performance trends
-    const insights = await generatePartnerInsights(partnerId);
+    const insights = await generatePartnerInsights(partnerId, projectsFilter(scope));
 
     return NextResponse.json(insights);
   } catch (error) {

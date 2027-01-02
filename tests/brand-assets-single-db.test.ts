@@ -23,7 +23,7 @@ function setup(dbName: string, opts: { failWrite?: boolean } = {}) {
       deleteOne: jest.fn(async (filter: unknown) => { calls.push({ db: name, coll, op: 'deleteOne', filter }); return { deletedCount: 1 }; }),
     }),
   });
-  jest.doMock('@/lib/apiGuards', () => ({ __esModule: true, requireSession: jest.fn(async () => null) }));
+  jest.doMock('@/lib/apiGuards', () => ({ __esModule: true, requireSession: jest.fn(async () => null), requireAdmin: jest.fn(async () => null) }));
   // A client that would hand out ANY database by name: the routes must ask only through getDb.
   jest.doMock('@/lib/mongodb', () => ({ __esModule: true, default: Promise.resolve({ db: (n: string) => dbFor(n || 'default-from-uri') }) }));
   jest.doMock('@/lib/db', () => ({ __esModule: true, getDb: jest.fn(async () => dbFor(dbName)) }));

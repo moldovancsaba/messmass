@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { error as logError } from '@/lib/logger';
 
@@ -11,14 +11,8 @@ import { error as logError } from '@/lib/logger';
 export async function POST(request: Request) {
   try {
     // Check authentication
-    const user = await getAdminUser();
-    
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Not authenticated' },
-        { status: 401 }
-      );
-    }
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const { type } = await request.json();
 

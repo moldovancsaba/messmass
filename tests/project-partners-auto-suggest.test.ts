@@ -12,7 +12,7 @@ const finds: unknown[] = [];
 const updates: Array<{ filter: unknown; update: Record<string, Record<string, unknown>> }> = [];
 const eventId = new ObjectId();
 
-jest.mock('@/lib/apiGuards', () => ({ __esModule: true, requireSession: async () => null }));
+jest.mock('@/lib/apiGuards', () => ({ __esModule: true, requireAdmin: async () => null }));
 jest.mock('@/lib/db', () => ({
   __esModule: true,
   getDb: async () => ({

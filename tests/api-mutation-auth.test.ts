@@ -18,6 +18,7 @@ const API_DIR = path.join(process.cwd(), 'app', 'api');
 
 const AUTH_PRIMITIVES = [
   'getAdminUser',
+  'requireAnalyticsScope', // lib/auth/analyticsScope.ts: the session, and what it may see
   'requireAPIAuth',
   'requireFanmassIntegrationAuth',
   'requireMessmassPrivacyErasureSecret',
@@ -44,6 +45,9 @@ const AUTH_PRIMITIVES = [
   'requireAdmin(',
   'requireSuperadmin(',
   'requireEditorAccess',
+  'requireUploadAccess',
+  'requireAdminOrEventAccount',
+  'requireReportOwnerAccess',
   'isAdmin(',
   'CRON_SECRET',
 ];
@@ -62,6 +66,7 @@ const KNOWN_UNGUARDED = new Set<string>([
   'app/api/admin/clear-cookies/route.ts',   // clears cookies; nothing to protect
   'app/api/admin/login/route.ts',           // returns 410 Gone — SSO-only
   'app/api/admin/register/route.ts',        // registration entry point
+  'app/api/integrations/camera/sso-session/route.ts', // returns 410 Gone: the session hand-over is retired
   'app/api/contact/route.ts',               // public contact form, rate limited
   'app/api/client-error/route.ts',          // records a crash report; a logged-out visitor can crash too
   // [debt] called from page-password surfaces — need a scoped grant path.
@@ -86,6 +91,34 @@ const KNOWN_UNGUARDED = new Set<string>([
   //     /api/csrf-token created a hashtag colour and a chart configuration,
   //     and reached the hashtag-category DELETE handler's database lookup.
 ]);
+
+// WHAT: What decides WHO may write, not only that someone is signed in.
+// WHY: getAdminUser and requireSession answer for every approved account, the
+//     guest role included. A write must ask for a role, for the organization
+//     that owns the record, for a page grant, or for an app's own key.
+const ROLE_AWARE = [
+  /\brequire(?:Admin|Superadmin)\(/,
+  /\brequire(?:ProjectWrite|ProjectWriteAccess|PartnerWrite|PartnerWriteAccess)\(/,
+  /\brequire(?:EditorAccess|UploadAccess|AdminOrEventAccount|ReportOwnerAccess|PageResourceAccess)\(/,
+  /\bminRole: 'admin'/,
+  /\bhasMinimumRole\(\w+\.role, '(?:admin|superadmin)'\)/,
+  /\b(?:isAdmin|isAdminRole|isKeyManager|callerMayWrite|validateAdminAccess)\(/,
+  /\brole !== '(?:admin|superadmin)'/,
+  /\bassertCameraSecret\(|\brequireFanmassIntegrationAuth\(|\brequireMessmassPrivacyErasureSecret\(/,
+];
+
+// WHAT: Handlers that write without one of the above, each with its reason.
+// WHY: Reviewed one by one. A new entry needs the same: say why any signed-in
+//     account, or anyone, may call it.
+const NO_ROLE_NEEDED: Record<string, string> = {
+  'app/api/filter-slug/route.ts': 'any signed-in account: gives a hashtag filter a shareable address, changes no content',
+  'app/api/hashtags/filter/route.ts': 'a read sent as POST',
+  'app/api/user-preferences/route.ts': "the caller's own preferences only",
+  'app/api/notifications/mark-read/route.ts': "the caller's own read marks only",
+  'app/api/v3/health/route.ts': 'a check that stores nothing',
+  'app/api/sports-db/search/route.ts': 'answers 405 to every write method',
+  'app/api/organizations/edit/[id]/route.ts': "the organization editor's own page gate decides (requireOrgEditPageAccess)",
+};
 
 // WHAT: Read routes whose GET handler checks no auth primitive. Same contract
 //     as KNOWN_UNGUARDED: every entry is deliberate — a NEW unguarded read
@@ -218,6 +251,25 @@ describe('API mutation routes require authentication', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it('every mutating handler decides who may write, or is a reviewed exception', () => {
+    const offenders: string[] = [];
+    const needed = new Set<string>();
+    for (const file of routes) {
+      // `export const POST = (req) => wrapper(req, ...)` is a handler too
+      const source = fs.readFileSync(file, 'utf8').replace(/export const (POST|PUT|PATCH|DELETE)\b/g, 'export async function $1');
+      if (KNOWN_UNGUARDED.has(rel(file))) continue;
+      for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'] as const) {
+        const body = effectiveHandlerSource(source, method);
+        if (body === null || ROLE_AWARE.some((guard) => guard.test(body))) continue;
+        needed.add(rel(file));
+        if (!NO_ROLE_NEEDED[rel(file)]) offenders.push(`${rel(file)} (${method})`);
+      }
+    }
+    expect(offenders).toEqual([]);
+    // An exception that is no longer needed is removed, so the list stays true.
+    expect(Object.keys(NO_ROLE_NEEDED).filter((file) => !needed.has(file))).toEqual([]);
   });
 
   it('every read route checks auth in its GET handler or is a listed exception', () => {

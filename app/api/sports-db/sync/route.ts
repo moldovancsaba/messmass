@@ -6,13 +6,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import { syncSportsDbForAllPartners, matchSportsDbFixturesToPartners } from '@/lib/sportsdbFixtureImporter';
 
 export async function POST() {
   try {
-    const user = await getAdminUser();
-    if (!user) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    const denied = await requireAdmin();
+    if (denied) return denied;
 
     const syncRes = await syncSportsDbForAllPartners();
     const matchRes = await matchSportsDbFixturesToPartners();

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getAdminUser } from '@/lib/auth';
+import { requireAdmin } from '@/lib/apiGuards';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 
@@ -57,8 +58,19 @@ async function organizationExists(orgId: string): Promise<boolean> {
   return Boolean(org);
 }
 
-export async function withOrgContext(req: Request, handler: (req: Request) => Promise<NextResponse>) {
+// WHAT: `minRole: 'admin'` refuses every session below admin before the handler runs.
+// WHY: Writes through this wrapper change setup every organization shares
+//     (styles, templates, V3 figures). Reads keep the session rule.
+export async function withOrgContext(
+  req: Request,
+  handler: (req: Request) => Promise<NextResponse>,
+  options: { minRole?: 'admin' } = {}
+) {
   try {
+    if (options.minRole === 'admin') {
+      const denied = await requireAdmin();
+      if (denied) return denied;
+    }
     const user = await getAdminUser();
 
     if (!user) {
@@ -83,11 +95,8 @@ export async function withOrgContext(req: Request, handler: (req: Request) => Pr
     });
 
     return await handler(modifiedReq);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ V3 Org Context Middleware Error:', error);
-    return NextResponse.json({
-      error: 'Internal Server Error',
-      message: error.message
-    }, { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

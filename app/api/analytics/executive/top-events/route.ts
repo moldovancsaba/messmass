@@ -34,8 +34,8 @@ import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { info as logInfo, error as logError } from '@/lib/logger';
-import { requireSession } from '@/lib/apiGuards';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
+import { aggregatesFilter, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 interface TopEvent {
   id: string;
@@ -51,8 +51,8 @@ type SortBy = 'fans' | 'revenue' | 'engagement' | 'composite';
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = Date.now();
 
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
     const db = client.db(config.dbName);
 
     // WHAT: Build query filter based on period
-    const query: any = {};
+    const query: any = { ...aggregatesFilter(scope) };
     if (period !== null) {
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - period);

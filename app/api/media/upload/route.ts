@@ -4,7 +4,7 @@
 // HOW: Accepts multipart/form-data or JSON (base64). Validates session, processes with Sharp, stores in R2 under SHA-256 hash.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession } from '@/lib/apiGuards';
+import { requireUploadAccess } from '@/lib/apiGuards';
 import { storeMedia, isMediaStorageConfigured } from '@/lib/mediaStorage';
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
@@ -33,7 +33,7 @@ async function uploadToImgbbMirror(buffer: Buffer, name?: string): Promise<{ url
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const denied = await requireSession();
+  const denied = await requireUploadAccess();
   if (denied) return denied;
 
   if (!isMediaStorageConfigured()) {

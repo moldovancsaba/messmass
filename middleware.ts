@@ -9,12 +9,15 @@ import { csrfProtectionMiddleware, setCsrfTokenCookie, generateCsrfToken } from 
 import { logRequestEnd, logRateLimitExceeded, logCsrfViolation, warn } from '@/lib/logger';
 import { buildCorsHeaders } from '@/lib/cors';
 import { verifyEdgeSessionToken } from '@/lib/edgeSessionToken';
+import { readSessionCookie, setSessionCookies } from '@/lib/auth/sessionCookie';
 
 // WHAT: Main middleware function (runs on every request)
 // WHY: Apply security controls before request reaches route handlers
 export async function middleware(request: NextRequest) {
   const startTime = Date.now();
   const pathname = request.nextUrl.pathname;
+  const session = readSessionCookie(request.cookies);
+  const claims = session && (await verifyEdgeSessionToken(session.value));
   
   // WHAT: 0. Check admin authentication and authorization (CRITICAL SECURITY)
   // WHY: Prevent unauthorized/insufficient access to ALL admin pages
@@ -30,9 +33,7 @@ export async function middleware(request: NextRequest) {
     // role the page needs -- that requires the database, which the Edge runtime
     // cannot reach. Authorisation remains getAdminUser / requireAdmin in the
     // route handler; this gate only keeps forged and stale cookies out.
-    const adminSession = request.cookies.get('admin-session');
-
-    if (!adminSession?.value || !(await verifyEdgeSessionToken(adminSession.value))) {
+    if (!claims) {
       warn('Unauthenticated admin access attempt', { pathname });
       return NextResponse.redirect(new URL('/admin/login', request.url));
     }
@@ -51,8 +52,7 @@ export async function middleware(request: NextRequest) {
   // WHAT: #47 — SSO-authenticated dashboard routes (partner, hashtag, filter analytics)
   // WHY: Extended report access requires SSO when SSO_BASE_URL is set
   if (pathname.startsWith('/dashboard')) {
-    const adminSession = request.cookies.get('admin-session');
-    if (!adminSession?.value || !(await verifyEdgeSessionToken(adminSession.value))) {
+    if (!claims) {
       warn('Unauthenticated dashboard access attempt', { pathname });
       return NextResponse.redirect(new URL('/admin/login', request.url));
     }
@@ -176,6 +176,12 @@ export async function middleware(request: NextRequest) {
     response.headers.set('X-Messmass-Deprecated', 'v3');
   }
   
+  // WHAT: A page opened with the former session cookie gets the host-only one, with the same expiry.
+  // WHY: Pages only: API routes that sign in or out set these cookies themselves.
+  if (session?.isOld && claims?.exp && request.method === 'GET' && !pathname.startsWith('/api/')) {
+    setSessionCookies(response, request.headers.get('host'), session.value, claims.exp - Date.now() / 1000);
+  }
+
   // NOTE: Cookie setting removed from middleware - Next.js middleware cannot reliably set cookies
   // CSRF tokens are now set via /api/csrf-token endpoint, which clients must call on first load
   // See: lib/apiClient.ts ensureCsrfToken() for automatic token fetching

@@ -10,6 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/auth';
 import { generateOrganizationInsights } from '@/lib/analytics-insights';
+import { outsideScope, projectsFilter, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * GET /api/analytics/insights/organizations/[orgId]
@@ -43,9 +44,13 @@ export async function GET(
       );
     }
 
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { organizations: [orgId] });
+    if (outside) return outside;
+
     // WHAT: Generate organization insights
     // WHY: Analyze organization performance across member partners
-    const insights = await generateOrganizationInsights(orgId);
+    const insights = await generateOrganizationInsights(orgId, projectsFilter(scope));
 
     return NextResponse.json(insights);
   } catch (error) {

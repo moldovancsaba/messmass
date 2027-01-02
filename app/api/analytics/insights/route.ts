@@ -12,6 +12,7 @@ import { getAdminUser } from '@/lib/auth';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { generateInsights, Insight } from '@/lib/analytics-insights';
+import { projectsFilter, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * GET /api/analytics/insights
@@ -73,7 +74,8 @@ export async function GET(request: NextRequest) {
     const client = await clientPromise;
     const db = client.db(config.dbName);
 
-    const query: any = {};
+    const scope = await resolveAnalyticsScope(user);
+    const query: any = { ...projectsFilter(scope) };
     if (since) {
       query.eventDate = { $gte: since };
     }
@@ -103,7 +105,7 @@ export async function GET(request: NextRequest) {
     // WHAT: Generate insights for all events
     // WHY: Collect comprehensive insights dataset
     const allInsightsPromises = events.map((event) =>
-      generateInsights(event._id.toString()).catch((error) => {
+      generateInsights(event._id.toString(), projectsFilter(scope)).catch((error) => {
         console.error(`Failed to generate insights for event ${event._id}:`, error);
         return null;
       })

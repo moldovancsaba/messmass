@@ -5,7 +5,7 @@ Canonical: Yes
 Owner: Security
 Auth flow verified against code @ 7aa072cf (messmass#349; re-verified 2026-09-28)
 
-**Version:** 12.11.32
+**Version:** 12.11.33
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 **Maintainer:** Security
@@ -247,16 +247,29 @@ All prompts submit to `PUT /api/page-passwords`, which mints the `page-access` g
 **Page-access grants and editor saves** (`lib/pageAccess.ts`, `lib/apiGuards.ts`; incident 2026-09-27):
 - A grant is a `<pageType>:<pageId>` entry in the signed HttpOnly `page-access` cookie (HS256, `JWT_SECRET`, at most 40 grants, oldest dropped first).
 - Grants are issued in two places:
-  - `PUT /api/page-passwords`, for a correct password. It also mints one, without a password, for a caller with an admin session; no editor shows its prompt to a signed-in admin, because every gate lets the session through.
+  - `PUT /api/page-passwords`, for a correct password. It also mints one, without a password, for an admin or superadmin session; any other account enters the page's password like a person without an account.
   - `GET /api/projects/edit/[slug]`, when it serves an event editor with no `edit` password on any of its addresses and the caller opened it by its UUID edit link. The grant is keyed `edit:<editSlug>`. Before this, only a password issued grants, so an unprotected editor loaded for its operator and then refused every save with 401.
   - The editor loaders never convert an admin session into a grant: the session already authorises saves, and a grant would outlive a sign-out on a shared event device. The event editor opened by its public `_id` issues no new grant: without a session or a current grant it answers 403 `EDIT_LINK_REQUIRED`.
 - Expiry is per grant: 12 hours from when that grant was last issued. The editor loaders (`GET /api/projects/edit/[slug]`, `GET /api/partners/edit/[slug]`) re-issue the grants the caller already holds for the page they serve. An editor that re-fetches (tab focus, access re-check after a refused save) therefore keeps saving past 12 hours. Renewing one page never extends another page's grant.
 - Setting or regenerating a page's password cuts off earlier holders. The loaders and the write guards count a grant only if it was issued no earlier than the newest password on any of the page's addresses. An older grant is neither honoured nor renewed, so its holder gets the password prompt on the next load and 401 `EDIT_ACCESS_REQUIRED` on the next save. `requireEditorAccess` (`POST /api/hashtags`, `POST /api/auto-generate-chart-block`) names no page, so it cannot make this check: a cut-off grant still passes there until its own 12 hours end.
-- Partners: an unprotected partner editor issues no grant. Its slug is the partner's public report slug, so holding it proves nothing. Saving a partner (`PUT /api/partners`, `PUT /api/partners/edit/[slug]?variant=`) needs an admin session or a current grant from the partner-edit password; a custom variant also accepts a grant from that variant's own password. This holds on partners with no password too: a custom-variant save used to write for anyone the read gate let in, which on an unprotected partner meant anyone holding the public report link. Without one, `GET /api/partners/edit/[slug]` answers `canSave: false` and the editor opens read-only.
-- A grant holder may change only what its editor saves, and so may a signed-in account whose role is not admin or superadmin (guest, user, api). `PUT /api/projects` accepts `EVENT_EDITOR_WRITABLE_FIELDS` from them: stats (field-level `statsChanges` / `statsRemoved` / `statsIncrements`, or whole `stats`), hashtags and categorizedHashtags; the event's name and date and its partner, style and template references are ignored. `PUT /api/partners` accepts `PARTNER_EDITOR_WRITABLE_FIELDS`: report content, emoji, logo, style, template and the events-list switches. Other fields are ignored and stay with admin and superadmin sessions, the role `requireAdmin` asks for on POST and DELETE of the same routes.
+- Partners: an unprotected partner editor issues no grant. Its slug is the partner's public report slug, so holding it proves nothing. Saving a partner (`PUT /api/partners`, `PUT /api/partners/edit/[slug]?variant=`) needs an admin session, an account of the partner's organization, or a current grant from the partner-edit password; a custom variant also accepts a grant from that variant's own password. This holds on partners with no password too: a custom-variant save used to write for anyone the read gate let in, which on an unprotected partner meant anyone holding the public report link. Without one, `GET /api/partners/edit/[slug]` answers `canSave: false` and the editor opens read-only.
+- A signed-in account below admin saves by its account only what its own organizations own: an event one of them organises, a partner that belongs to one (`accountMayWriteProject`, `accountMayWritePartner`). On every other event or partner it needs the page's password like anyone else: a protected editor asks for it, an unprotected one opens read-only.
+- Figures are saved one by one, never as a whole object. A whole `stats` from anyone but an administrator is answered with 409 `STATS_WHOLE_REFUSED` and a request to reload the editor; from an administrator each value in it is written and nothing is removed.
+- A grant holder may change only what its editor saves, and so may a signed-in account whose role is not admin or superadmin (guest, user, api). `PUT /api/projects` accepts `EVENT_EDITOR_WRITABLE_FIELDS` from them: stats (field-level `statsChanges` / `statsRemoved` / `statsIncrements`), hashtags and categorizedHashtags; the event's name and date and its partner, style and template references are ignored. `PUT /api/partners` accepts `PARTNER_EDITOR_WRITABLE_FIELDS`: report content, emoji, logo, style, template and the events-list switches. Other fields are ignored and stay with admin and superadmin sessions, the role `requireAdmin` asks for on POST and DELETE of the same routes.
 - An event editor has one `edit` password, whichever of its addresses (editSlug, `_id`) it is set on. `getOrCreatePagePassword` deletes the row on the other address when it creates or regenerates one; `removePagePassword` removes the rows on both; `GET /api/page-passwords` reports the editor protected when either has one. Before, removing the current password brought an older one left on the other address back into force, while Share called the editor unprotected.
 - Editor URLs never reach Google Analytics (`components/GoogleAnalytics.tsx`): an unprotected editor's `/edit/<editSlug>` link is a write credential. The tag is not loaded on `/edit/*`, `/partner-edit/*` or `/organization-edit/*`, measurement is switched off while one is shown after client-side navigation, and a page location that names one is reported as `/edit/[slug]`.
 - Both editor loaders return `canSave`, computed by the same rule as the save routes. With `canSave: false` the editor is read-only (every input disabled, a notice at the top), not a form that silently stores nothing. A refused save answers 401 `EDIT_ACCESS_REQUIRED`. The editor keeps the change queued and in a local draft, re-loads the page to renew or re-issue the grant (or shows the password prompt), and resumes saving.
+
+**Who may write what** (every write handler names one of these; `tests/api-mutation-auth.test.ts` checks it):
+
+| What | Who |
+|------|-----|
+| Shared setup: styles, templates, charts, blocks, fonts, content assets, grid, brands, clubs, sync jobs, V3 records | `requireAdmin`, or `withOrgContext(..., { minRole: 'admin' })` |
+| One event or partner | administrator, an account of the organization that owns it, or the page's grant |
+| Google Sheet pull and push | administrator; for a single event also its organisers' accounts (`requireAdminOrEventAccount`) |
+| Report variants | administrator, or an account of the organization that owns the report (`requireReportOwnerAccess`) |
+| Image uploads | administrator, an account with an organization, or any edit grant (`requireUploadAccess`) |
+| `/api/integrations/*` | the calling app's own key |
 
 **Admin Session (SSO):**
 - Admins log in via DoneIsBetter SSO (OAuth2). The email+password login is retired (`POST /api/admin/login` → 410 Gone); the `users` collection holds the auto-provisioned profile and role, not a login credential.
@@ -392,9 +405,9 @@ token. The only live method on that route is `DELETE` (logout).
 
 **Cookies set by the callback:**
 ```typescript
-// admin-session — the session JWT
-{ httpOnly: true, secure: true /* prod */, sameSite: 'lax', maxAge: 604800 /* 7d */,
-  path: '/', domain: '.messmass.com' /* prod; host-only otherwise */ }
+// __Host-admin-session (admin-session in development) — the session JWT, for this host only.
+// Written and read only by lib/auth/sessionCookie.ts; a former admin-session cookie is exchanged on first use.
+{ httpOnly: true, secure: true /* prod */, sameSite: 'lax', maxAge: 604800 /* 7d */, path: '/' }
 // auth-source=sso — readable by client + checked by middleware for dashboard routes (NOT httpOnly)
 // sso-tokens — HttpOnly, host-only; holds the SSO tokens for logout revocation
 ```
@@ -417,11 +430,11 @@ verifies these with `jsonwebtoken` HS256.
 **File:** `lib/auth.ts`
 
 **Process:**
-1. Read `admin-session` cookie from request
+1. Read the session cookie from the request (`readSessionCookie`, `lib/auth/sessionCookie.ts`)
 2. Verify the JWT signature with `JWT_SECRET` (HS256) via `validateSessionToken` — a
    tampered or unsigned token is rejected here
 3. Check expiration (`exp`); reject if expired
-4. Query MongoDB for the user by `userId`
+4. Query MongoDB for the user by `userId`, and refuse a session that was signed out (`lib/auth/revokedSessions.ts`)
 5. Return sanitized `AdminUser` object (or `null`)
 
 **Response Types:**
@@ -476,11 +489,8 @@ fetch('/api/admin/login', { method: 'DELETE' })
 
 **Implementation:**
 ```typescript
-export async function DELETE() {
-  const cookieStore = await cookies()
-  cookieStore.delete('admin-session')
-  return NextResponse.json({ success: true })
-}
+// app/api/admin/login/route.ts: ends the session on the server (revokeSession), revokes the SSO tokens,
+// then deletes the cookies (clearSessionCookies).
 ```
 
 ### Auth Check Endpoint: `GET /api/auth/check`
@@ -794,7 +804,7 @@ X-RateLimit-Reset: 2025-01-27T16:45:00.000Z
 ```typescript
 [
   '/api/admin/login',      // Can't have CSRF token before authentication
-  '/api/page-passwords'    // Employee authentication endpoint
+  'PUT /api/page-passwords' // Checking a page password; setting or removing one needs the token
 ]
 ```
 

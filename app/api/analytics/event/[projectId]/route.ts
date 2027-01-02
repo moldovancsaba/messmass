@@ -17,8 +17,8 @@ import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { logRequestStart, logRequestEnd, logRequestError } from '@/lib/logger';
 import { validateProjectStats } from '@/lib/dataValidator';
-import { requireSession } from '@/lib/apiGuards';
 import type { AnalyticsAPIResponse, AnalyticsAggregate } from '@/lib/analytics.types';
+import { outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * WHAT: GET handler for single event analytics
@@ -35,8 +35,8 @@ export async function GET(
   { params }: { params: Promise<{ projectId: string }> }
 ) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   // WHAT: Next.js 15 requires awaiting params Promise
   const { projectId } = await params;
@@ -67,6 +67,9 @@ export async function GET(
       );
     }
     
+    const outside = outsideScope(scope, { events: [projectId] });
+    if (outside) return outside;
+
     // Parse query parameters
     const { searchParams } = new URL(request.url);
     const includeBitly = searchParams.get('includeBitly') !== 'false'; // Default true

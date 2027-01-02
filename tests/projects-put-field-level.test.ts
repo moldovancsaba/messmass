@@ -486,7 +486,7 @@ describe('PUT /api/projects - a grant holder cannot change admin fields', () => 
 
   it.each([
     ['partial body', (extra: Doc) => ({ projectId: id, statsChanges: { female: 11 }, ...extra })],
-    ['legacy full body', (extra: Doc) => ({ projectId: id, stats: { ...eventDoc().stats, female: 11 }, hashtags: ['football'], ...extra })],
+    ['body with hashtags', (extra: Doc) => ({ projectId: id, statsChanges: { female: 11 }, hashtags: ['football'], ...extra })],
   ])('ignores eventName, eventDate, style, template and partners in a %s', async (_label, build) => {
     const fake = makeFakeDb({ projects: [eventDoc()] });
     const { notifications } = mockRouteDependencies(fake, 'page-grant');
@@ -536,11 +536,21 @@ describe('PUT /api/projects - a grant holder cannot change admin fields', () => 
     expect(String(stored.partner1Id)).toBe(fields.partner1Id);
     expect(String(stored.organizationId)).toBe(fields.organizationId);
     expect(stored.competitionType).toBe(fields.competitionType);
-    // Legacy body: stats replaced whole, as before.
-    // Fans are the people counted (female + male): 3
-    expect(stored.stats).toEqual({ female: 3, allImages: 0, remoteFans: 0, totalFans: 3 });
+    // A whole `stats` writes the values it names and removes none of the others.
+    expect(stored.stats).toMatchObject({ ...eventDoc().stats, female: 3, totalFans: expect.any(Number) });
     const bitly = await import('@/lib/bitly-recalculator');
     expect(bitly.recalculateProjectLinks).toHaveBeenCalledTimes(1);
+  });
+
+  it('a whole stats object from anyone but an administrator is refused with a reload message, nothing written', async () => {
+    const fake = makeFakeDb({ projects: [eventDoc()] });
+    mockRouteDependencies(fake, 'page-grant');
+
+    const res = await callPut({ projectId: id, stats: { female: 3 } });
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'STATS_WHOLE_REFUSED', error: expect.stringMatching(/reload/i) });
+    expect(fake.projects[0]).toEqual(eventDoc());
   });
 
   it('an admin session can also use the partial form', async () => {
@@ -829,9 +839,10 @@ describe('PUT /api/projects - hashtag lists are checked before anything is writt
     ['categorizedHashtags as a list', { categorizedHashtags: [['poland']] }],
     ['a dotted category name', { categorizedHashtags: { 'a.b': ['x'] } }],
     ['a $ category name', { categorizedHashtags: { $where: ['x'] } }],
-  ])('refuses %s with 400, for a grant holder and an admin, partial or legacy body', async (_label, hashtagFields) => {
+  ])('refuses %s with 400, for a grant holder and an admin', async (_label, hashtagFields) => {
     for (const via of ['page-grant', 'session'] as const) {
-      for (const form of [{ statsChanges: { female: 11 } }, { stats: { ...eventDoc().stats, female: 11 } }]) {
+      const wholeStats = { stats: { ...eventDoc().stats, female: 11 } };
+      for (const form of [{ statsChanges: { female: 11 } }, ...(via === 'session' ? [wholeStats] : [])]) {
         const fake = makeFakeDb({ projects: [eventDoc()], hashtags: [{ hashtag: 'football', count: 1 }] });
         mockRouteDependencies(fake, via);
 

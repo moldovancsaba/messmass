@@ -67,7 +67,8 @@ describe('routes that claim admin-only actually enforce it', () => {
     // else -- including the `user` role SSO auto-provisions on first sign-in --
     // does not.
     const guard = fs.readFileSync(path.join(ROOT, 'lib', 'apiGuards.ts'), 'utf8');
-    expect(guard).toContain("user.role !== 'admin' && user.role !== 'superadmin'");
+    expect(guard).toContain("return role === 'admin' || role === 'superadmin';");
+    expect(guard).toMatch(/function requireAdmin\(\)[^}]*if \(!isAdminRole\(user\.role\)\)/);
     expect(guard).toContain('403');
   });
 });

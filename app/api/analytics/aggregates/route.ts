@@ -22,6 +22,7 @@ import {
   PartnerAnalyticsResponse,
   AggregateQueryFilters
 } from '@/lib/analytics-aggregates.types';
+import { aggregatesFilter, outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 /**
  * GET /api/analytics/aggregates
@@ -73,6 +74,10 @@ export async function GET(request: NextRequest) {
       sortOrder: (searchParams.get('sortOrder') as any) || 'desc'
     };
     
+    const scope = await resolveAnalyticsScope(user);
+    const outside = outsideScope(scope, { partners: [filters.partnerId, ...(filters.partnerIds ?? [])] });
+    if (outside) return outside;
+
     // Connect to the pre-aggregated analytics collections
     const client = await clientPromise;
     const db: Db = client.db(config.dbName);
@@ -88,7 +93,7 @@ export async function GET(request: NextRequest) {
     //     ?bucket=daily and any date range both matched nothing, while an
     //     unfiltered request returned documents whose fields the caller did not
     //     expect. Verified against production before and after this change.
-    const query: any = {};
+    const query: any = { ...aggregatesFilter(scope) };
 
     if (filters.bucket) {
       query.aggregationType = filters.bucket;

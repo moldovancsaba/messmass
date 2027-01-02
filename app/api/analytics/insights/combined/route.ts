@@ -14,20 +14,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
-import { requireSession } from '@/lib/apiGuards';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { error as logError } from '@/lib/logger';
 import { generateEventInsights } from '@/lib/insightsEngine';
 import { generateInsights } from '@/lib/analytics-insights';
 import { fromExecutiveInsight, fromAnalyticsInsight, combinedInsightRank, type CombinedInsight } from '@/lib/combinedInsight';
 import type { AnalyticsAggregate } from '@/lib/analytics.types';
+import { aggregatesFilter, projectsFilter, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 // Built from many events on the first request; the host default of 15 seconds is too short for it
 export const maxDuration = 60;
 
 export async function GET(request: NextRequest) {
-  const denied = await requireSession();
-  if (denied) return denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   try {
     const rateLimitResult = await rateLimitMiddleware(request, RATE_LIMITS.READ);
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     // as GET /api/analytics/executive/insights.
     const recentAggregates = await db
       .collection<AnalyticsAggregate>('analytics_aggregates')
-      .find({ 'partnerContext.partnerId': { $exists: true } })
+      .find({ ...aggregatesFilter(scope), 'partnerContext.partnerId': { $exists: true } })
       .sort({ eventDate: -1 })
       .limit(limit)
       .toArray();
@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
         const historicalAggregates = await db
           .collection<AnalyticsAggregate>('analytics_aggregates')
           .find({
+            ...aggregatesFilter(scope),
             'partnerContext.partnerId': aggregate.partnerContext?.partnerId,
             eventDate: { $lt: aggregate.eventDate },
             _id: { $ne: aggregate._id },
@@ -72,11 +73,11 @@ export async function GET(request: NextRequest) {
     }
 
     // Analytics pipeline: same recent-events loop as GET /api/analytics/insights.
-    const recentEvents = await db.collection('projects').find({}).sort({ eventDate: -1 }).limit(limit).toArray();
+    const recentEvents = await db.collection('projects').find(projectsFilter(scope)).sort({ eventDate: -1 }).limit(limit).toArray();
 
     for (const event of recentEvents) {
       try {
-        const report = await generateInsights(event._id.toString());
+        const report = await generateInsights(event._id.toString(), projectsFilter(scope));
         if (!report) continue;
         for (const insight of report.insights) {
           combined.push(fromAnalyticsInsight(insight));

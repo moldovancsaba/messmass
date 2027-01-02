@@ -19,7 +19,7 @@ import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import config from '@/lib/config';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
-import { requireSession } from '@/lib/apiGuards';
+import { aggregatesFilter, outsideScope, requireAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 type TimeBucket = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -43,8 +43,8 @@ function periodToRange(period: string, bucket: TimeBucket): { start: string; end
 
 export async function GET(request: NextRequest) {
   // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
-  if (__denied) return __denied;
+  const scope = await requireAnalyticsScope();
+  if (scope instanceof NextResponse) return scope;
 
   const startTime = Date.now();
 
@@ -68,6 +68,9 @@ export async function GET(request: NextRequest) {
     const rangeA = periodToRange(periodA, bucket);
     const rangeB = periodToRange(periodB, bucket);
 
+    const outside = outsideScope(scope, { partners: [partnerId] });
+    if (outside) return outside;
+
     const client = await clientPromise;
     const db = client.db(config.dbName);
     const collection = db.collection('analytics_aggregates');
@@ -80,7 +83,7 @@ export async function GET(request: NextRequest) {
     //     per-event (`aggregationType`, `eventDate`, nested `fanMetrics` /
     //     `merchMetrics` / `bitlyMetrics` / `rawStats`), so both the filter and the
     //     metric extraction had to change, not just the filter.
-    const queryBase: Record<string, unknown> = { aggregationType: bucket === 'monthly' || bucket === 'yearly' ? 'event' : 'event' };
+    const queryBase: Record<string, unknown> = { ...aggregatesFilter(scope), aggregationType: bucket === 'monthly' || bucket === 'yearly' ? 'event' : 'event' };
     if (partnerId) queryBase['partnerContext.partnerId'] = new ObjectId(partnerId);
 
     const [docsA, docsB] = await Promise.all([

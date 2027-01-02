@@ -68,7 +68,7 @@ function permission(role: string, access: Partial<Record<string, unknown>> = {})
 }
 
 function makeResponse() {
-  return { cookies: { set: jest.fn() } } as any;
+  return { cookies: { set: jest.fn() }, headers: new Headers() } as any;
 }
 
 function seedUser(overrides: Record<string, unknown>) {

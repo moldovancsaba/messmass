@@ -3,7 +3,7 @@
 //     visitShortUrl, qrscanAndroid and qrscanIphone: only what is new since the previous report is added (lib/cameraLinkStats.ts).
 // WHY: The analytics of an event must include the people who came in through the QR codes on the giant screen, the posters and the emails, which only
 //     camera can count.
-// AUTH: the same shared secret as the other camera routes (CAMERA_MESSMASS_INTERNAL_SECRET), via assertCameraSecret.
+// AUTH: camera's secret for this purpose, via assertCameraSecret (lib/security/integrationSecret.ts).
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
@@ -16,7 +16,7 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ messmassEventId: string }> }
 ) {
-  const authError = assertCameraSecret(request);
+  const authError = assertCameraSecret(request, 'stats');
   if (authError) return authError;
 
   const { messmassEventId } = await context.params;

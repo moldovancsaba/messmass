@@ -48,8 +48,8 @@ describe('listFlaggedPhotos', () => {
 
   it('asks both sources for one event only when an event is given', async () => {
     const filters: Record<string, unknown>[] = [];
-    await listFlaggedPhotos(fakeDb(filters), 'https://camera.example', eventId);
-    expect(filters[0]).toMatchObject({ eventId, 'summary.moderation.flagged': true });
-    expect(filters[1]).toEqual({ eventId, 'analysis.safety.flagged': 1 });
+    await listFlaggedPhotos(fakeDb(filters), 'https://camera.example', [eventId]);
+    expect(filters[0]).toMatchObject({ eventId: { $in: [eventId] }, 'summary.moderation.flagged': true });
+    expect(filters[1]).toEqual({ eventId: { $in: [eventId] }, 'analysis.safety.flagged': 1 });
   });
 });

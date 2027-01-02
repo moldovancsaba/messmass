@@ -76,6 +76,22 @@ export function parseStatsFieldChanges(source: { statsChanges?: unknown; statsRe
   return { ok: true, value: { changes, removed } };
 }
 
+export const MAX_WHOLE_STATS_KEYS = 1000;
+
+// WHAT: A whole `stats` object as a field-level save that removes nothing.
+// WHY: Older admin calls send the complete object. Storing it as it came would
+//     drop every figure the sender did not know about, so each value it names is
+//     written on its own and the rest stays. null and undefined are skipped:
+//     removing a stat takes `statsRemoved`.
+export function wholeStatsAsFieldChanges(stats: unknown): { ok: true; value: StatsFieldChanges } | { ok: false; error: string } {
+  if (!isPlainObject(stats)) return { ok: false, error: 'stats must be an object of stat values' };
+  const entries = Object.entries(stats).filter(([, value]) => value !== undefined && value !== null);
+  if (entries.length > MAX_WHOLE_STATS_KEYS) return { ok: false, error: `Too many stat keys in one save (max ${MAX_WHOLE_STATS_KEYS})` };
+  const badKey = entries.map(([key]) => key).find((key) => !isStorableStatKey(key));
+  if (badKey !== undefined) return { ok: false, error: `Invalid stat key: ${JSON.stringify(badKey.slice(0, 60))}` };
+  return { ok: true, value: { changes: Object.fromEntries(entries), removed: [] } };
+}
+
 /** The stored stats with this save's changes applied. Never mutates `current`. */
 export function applyStatsFieldChanges(current: unknown, fieldChanges: StatsFieldChanges): Record<string, unknown> {
   const next: Record<string, unknown> = { ...(isPlainObject(current) ? current : {}) };

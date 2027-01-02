@@ -92,7 +92,8 @@ export default function PagePasswordLogin({
     return () => { cancelled = true; };
   }, [pageId, pageType]);
 
-  // Admin bypass: if a global admin session exists, skip this prompt entirely
+  // An administrator's session skips this prompt. Any other account is here
+  // because the server asked it for the password, so it gets the prompt.
   useEffect(() => {
     let cancelled = false
     const checkAdmin = async () => {
@@ -100,7 +101,7 @@ export default function PagePasswordLogin({
         const res = await fetch('/api/admin/auth', { cache: 'no-store' })
         if (res.ok) {
           const data = await res.json()
-          if (!cancelled && data?.user) {
+          if (!cancelled && (data?.user?.role === 'admin' || data?.user?.role === 'superadmin')) {
             onSuccess(true)
           }
         }

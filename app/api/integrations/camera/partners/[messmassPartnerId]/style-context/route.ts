@@ -13,7 +13,7 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ messmassPartnerId: string }> },
 ) {
-  const authError = assertCameraSecret(request);
+  const authError = assertCameraSecret(request, 'partners');
   if (authError) return authError;
 
   const { messmassPartnerId } = await context.params;

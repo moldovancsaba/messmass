@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminUser, type AdminUser } from '@/lib/auth';
 import { requestDriveFolderSyncForEvent, setDriveFolderPausedForEvent } from '@/lib/driveFolders';
 import { error as logError } from '@/lib/logger';
+import { outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 function isAdmin(user: AdminUser | null): user is AdminUser {
   return user !== null && (user.role === 'admin' || user.role === 'superadmin');
@@ -23,6 +24,8 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
     const { eventId } = await params;
+    const outside = outsideScope(await resolveAnalyticsScope(user), { events: [eventId] });
+    if (outside) return outside;
     const body = await request.json().catch(() => ({}));
     const { action } = body as { action?: string };
 

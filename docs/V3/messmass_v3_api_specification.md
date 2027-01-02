@@ -66,16 +66,21 @@ Base path: `/api/v3`
 
 `POST /api/v3/metrics/record`
 
-**Payload**:
+Administrators only.
+
+**Payload** (1 to 1000 points; the whole batch is refused when one is not valid):
 ```json
 {
-  "entityId": "entity-id",
-  "activityId": "activity-id",
-  "timestamp": "ISO-string",
-  "metrics": {
-    "attendance": 500,
-    "revenue": 12000
-  }
+  "dataPoints": [
+    {
+      "metricKey": "attendance",
+      "entityId": "24-hex id of an entity of the caller's organization",
+      "activityId": "24-hex id, optional",
+      "value": 500,
+      "timestamp": "2026-12-01T18:00:00Z",
+      "metadata": { "source": "gate" }
+    }
+  ]
 }
 ```
 

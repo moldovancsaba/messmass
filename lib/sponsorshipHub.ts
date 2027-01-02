@@ -81,6 +81,8 @@ export interface SponsorshipHubRequest {
   scopeType: SponsorshipHubScopeType;
   scopeId?: string | null;
   rangePreset?: SponsorshipHubRangePreset;
+  /** What `portfolio` covers; everything when empty (lib/auth/analyticsScope.ts). */
+  portfolioFilter?: Record<string, unknown>;
 }
 
 export interface SponsorshipActionLinks {
@@ -613,6 +615,7 @@ export async function getSponsorshipHubData({
   scopeType,
   scopeId,
   rangePreset = 'all',
+  portfolioFilter = {},
 }: SponsorshipHubRequest): Promise<SponsorshipHubResponse> {
   const db = await getDb();
   const projectsCollection = db.collection<ProjectRecord>('projects');
@@ -779,7 +782,7 @@ export async function getSponsorshipHubData({
   let aggregates: AnalyticsAggregate[] = [];
 
   if (scopeType === 'portfolio') {
-    const aggregateQuery: Record<string, unknown> = {};
+    const aggregateQuery: Record<string, unknown> = { ...portfolioFilter };
     if (startDate || endDate) {
       aggregateQuery.eventDate = {};
       if (startDate) {

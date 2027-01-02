@@ -106,7 +106,7 @@ function finiteNumber(value: unknown): number {
  * results Messmass received, not a claim that every eligible Camera photo has
  * been processed. Camera owns that denominator and event completion status.
  */
-export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
+export async function getAiPhotoEvents(limit = 500, source?: string, onlyEvents?: ObjectId[]): Promise<{
   events: AiPhotoEventRow[];
   total: number;
   totals: AiPhotoAnalyticsTotals;
@@ -145,6 +145,8 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
   const driveItemCounts = { $cond: [
     { $eq: [{ $type: '$analysis.merchandiseCounts' }, 'object'] }, '$analysis.merchandiseCounts', {},
   ] };
+  const onlyIds = onlyEvents?.map(String);
+  const ofEvents = onlyEvents && onlyIds ? { eventId: { $in: [...onlyIds, ...onlyEvents] } } : {};
   const matchFilter = aiPhotoEventMatch(source);
 
   const [grouped, sourceAggregation, driveByEventRows, szrtDoc, unfinishedUploads] = await Promise.all([
@@ -162,7 +164,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       moderationFlaggedPhotos: number;
       lastAnalyzedAt: string | null;
     }>([
-      { $match: matchFilter ?? { _id: { $exists: false } } },   // null: no Camera results
+      { $match: matchFilter ? { ...matchFilter, ...ofEvents } : { _id: { $exists: false } } },   // null: no Camera results
       {
         $group: {
           _id: { $toString: '$eventId' },
@@ -187,7 +189,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
       _id: string | null;
       count: number;
     }>([
-      { $match: { status: 'completed', tombstone: { $ne: true } } },
+      { $match: { ...ofEvents, status: 'completed', tombstone: { $ne: true } } },
       { $group: { _id: '$source', count: { $sum: 1 } } },
     ]).toArray(),
     db.collection('fanmass_event_drive_photos')
@@ -200,7 +202,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         merchandiseDetections: number; personBoxes: number; faceBoxes: number; safetyChecked: number; safetyFlagged: number;
         updatedAt: string | null;
       }>([
-        { $match: { eventId: { $type: 'string', $ne: '' } } },
+        { $match: { eventId: { $type: 'string', $ne: '', ...(onlyIds && { $in: onlyIds }) } } },
         {
           $group: {
             _id: '$eventId',
@@ -217,7 +219,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
         },
       ])
       .toArray(),
-    db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any }),
+    onlyEvents ? null : db.collection('szrt_vision_progress').findOne({ _id: 'szrt_progress' as any }),
     // Uploads still arriving, waiting for Fanmass or being analysed (lib/photoUploads.ts); cancelled and failed are done.
     db.collection('photo_uploads')
       .find(
@@ -231,7 +233,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
   const inProgressByEvent = new Map<string, { photos: number; analysed: number; uploading: number; updatedAt: string | null }>();
   for (const upload of unfinishedUploads as any[]) {
     const eid = String(upload.projectId || '');
-    if (!ObjectId.isValid(eid)) continue;
+    if (!ObjectId.isValid(eid) || (onlyIds && !onlyIds.includes(eid))) continue;
     const entry = inProgressByEvent.get(eid) ?? { photos: 0, analysed: 0, uploading: 0, updatedAt: null };
     entry.photos += finiteNumber(upload.fanmass?.photoCount);
     entry.analysed += finiteNumber(upload.fanmass?.analysedCount);
@@ -370,7 +372,7 @@ export async function getAiPhotoEvents(limit = 500, source?: string): Promise<{
           .limit(600)
           .toArray()
       : Promise.resolve([]),
-    db.collection('szrt_vision_progress').findOne({ _id: 'fanmass_worker_status' as unknown as never }).catch(() => null),
+    onlyEvents ? null : db.collection('szrt_vision_progress').findOne({ _id: 'fanmass_worker_status' as unknown as never }).catch(() => null),
   ]);
 
   const workerStatus: FanmassWorkerStatusSummary | null = workerStatusDoc

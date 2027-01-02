@@ -153,6 +153,6 @@ async function deleteStyle(request: Request) {
 }
 
 export const GET = (req: Request) => withOrgContext(req, getStyles);
-export const POST = (req: Request) => withOrgContext(req, createStyle);
-export const PUT = (req: Request) => withOrgContext(req, updateStyle);
-export const DELETE = (req: Request) => withOrgContext(req, deleteStyle);
+export const POST = (req: Request) => withOrgContext(req, createStyle, { minRole: 'admin' });
+export const PUT = (req: Request) => withOrgContext(req, updateStyle, { minRole: 'admin' });
+export const DELETE = (req: Request) => withOrgContext(req, deleteStyle, { minRole: 'admin' });

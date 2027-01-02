@@ -19,7 +19,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
-import { requireSession } from '@/lib/apiGuards';
+import { requireAdmin, requireSession } from '@/lib/apiGuards';
 import { getDb } from '@/lib/db';
 import {
   recalculateLinkRanges,
@@ -50,8 +50,8 @@ interface RecalculateResponse {
 }
 
 export async function POST(request: NextRequest) {
-  // SECURITY (messmass#386): require an authenticated admin session.
-  const __denied = await requireSession();
+  // SECURITY (messmass#386): administrators only.
+  const __denied = await requireAdmin();
   if (__denied) return __denied;
 
   try {

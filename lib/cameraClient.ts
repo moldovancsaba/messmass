@@ -1,42 +1,32 @@
 /**
  * Client for the camera provisioning API (camera PR #87). messmass (the master)
  * calls camera's token-authed /api/internal/messmass/* endpoints to create/link
- * organisations, partners and events. Auth = shared secret (config.cameraProvisionToken).
+ * organisations, partners and events. Auth = lib/security/integrationSecret.ts.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import config from '@/lib/config';
+import { checkCameraSecret, secretForCamera, type FromCamera, type ToCamera } from '@/lib/security/integrationSecret';
 
 /**
- * WHAT: Validates an inbound request claims to be camera, via the same
- *     shared secret used for the forward (messmass -> camera) direction.
- * WHY: Reused by every camera -> messmass inbound endpoint, six of them under app/api/integrations/camera
- *     (partners, sso-session, partners/[messmassPartnerId]/style-context, and events/[messmassEventId]/frame-context,
- *     link-stats and photo-stats), so the check stays in exactly one place. The other four routes in that
+ * WHAT: Validates that an inbound request comes from camera, with the secret of its purpose.
+ * WHY: Used by every camera -> messmass endpoint under app/api/integrations/camera (partners, style-context,
+ *     frame-context, link-stats and photo-stats), so the check stays in exactly one place. The other four routes in that
  *     folder (link-partners, provision-missing, link-existing, sync-linked) are operator calls and take the
  *     fanmass integration token instead (requireFanmassIntegrationAuth).
  */
-export function assertCameraSecret(request: NextRequest): NextResponse | null {
-  const configured = config.cameraProvisionToken;
-  if (!configured) {
-    return NextResponse.json({ success: false, error: 'camera_integration_not_configured' }, { status: 503 });
-  }
-  const auth = request.headers.get('authorization') || '';
-  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  const headerSecret = request.headers.get('x-camera-secret')?.trim() || '';
-  if (bearer !== configured && headerSecret !== configured) {
-    return NextResponse.json({ success: false, error: 'invalid_camera_secret' }, { status: 401 });
-  }
-  return null;
+export function assertCameraSecret(request: NextRequest, capability: FromCamera): NextResponse | null {
+  const result = checkCameraSecret(request, capability);
+  if (result === 'ok') return null;
+  return result === 'not_configured'
+    ? NextResponse.json({ success: false, error: 'camera_integration_not_configured' }, { status: 503 })
+    : NextResponse.json({ success: false, error: 'invalid_camera_secret' }, { status: 401 });
 }
 
 function base(): string {
   return (config.cameraBaseUrl || '').replace(/\/$/, '');
 }
-function token(): string {
-  return config.cameraProvisionToken || '';
-}
-export function cameraConfigured(): boolean {
-  return Boolean(config.cameraBaseUrl && config.cameraProvisionToken);
+export function cameraConfigured(capability: ToCamera = 'provision'): boolean {
+  return Boolean(config.cameraBaseUrl && secretForCamera(capability));
 }
 
 async function req(method: string, path: string, body?: unknown): Promise<Record<string, unknown>> {
@@ -44,8 +34,7 @@ async function req(method: string, path: string, body?: unknown): Promise<Record
     method,
     headers: {
       'content-type': 'application/json',
-      'x-messmass-secret': token(),
-      authorization: `Bearer ${token()}`,
+      'x-messmass-secret': secretForCamera('provision'),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -57,8 +46,8 @@ async function req(method: string, path: string, body?: unknown): Promise<Record
 }
 
 /**
- * WHAT: Best-effort cross-app login -- forwards the SSO tokens messmass just
- *     received to camera's /api/internal/messmass/sso-session, which
+ * WHAT: Best-effort cross-app login -- forwards the SSO access token messmass
+ *     just received (never the refresh token) to camera's /api/internal/messmass/sso-session, which
  *     independently re-verifies them against SSO and mints a REAL camera
  *     session if the user has camera access. Returns the Set-Cookie
  *     header(s) camera produced (to be appended onto messmass's own
@@ -70,21 +59,18 @@ async function req(method: string, path: string, body?: unknown): Promise<Record
  */
 export async function pushSsoSessionToCamera(tokens: {
   access_token: string;
-  refresh_token: string;
   expires_in: number;
 }): Promise<string[] | null> {
-  if (!cameraConfigured()) return null;
+  if (!cameraConfigured('session')) return null;
   try {
     const res = await fetch(`${base()}/api/internal/messmass/sso-session`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-messmass-secret': token(),
-        authorization: `Bearer ${token()}`,
+        'x-messmass-secret': secretForCamera('session'),
       },
       body: JSON.stringify({
         accessToken: tokens.access_token,
-        refreshToken: tokens.refresh_token,
         expiresIn: tokens.expires_in,
       }),
     });

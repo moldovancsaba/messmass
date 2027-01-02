@@ -21,6 +21,7 @@ import config from '@/lib/config';
 import { getAdminUser } from '@/lib/auth';
 import { rateLimitMiddleware, RATE_LIMITS } from '@/lib/rateLimit';
 import { logRequestStart, logRequestEnd, logRequestError } from '@/lib/logger';
+import { outsideScope, resolveAnalyticsScope } from '@/lib/auth/analyticsScope';
 
 export async function GET(
   request: NextRequest,
@@ -59,6 +60,9 @@ export async function GET(
       );
     }
     
+    const outside = outsideScope(await resolveAnalyticsScope(user), { partners: [partnerId] });
+    if (outside) return outside;
+
     // Parse query parameters
     const { searchParams } = new URL(request.url);
     const timeframe = searchParams.get('timeframe') || 'all';
@@ -88,23 +92,6 @@ export async function GET(
       );
     }
 
-    // Multi-tenant authorization guard (INV-001)
-    if (user.role !== 'superadmin' && Array.isArray(user.organizationIds) && user.organizationIds.length > 0) {
-      const partnerOrgId = (partner as any).organizationId ? String((partner as any).organizationId) : null;
-      if (!partnerOrgId || !user.organizationIds.includes(partnerOrgId)) {
-        logRequestEnd(startTime, { method: 'GET', pathname: `/api/analytics/partner/${partnerId}` }, 403);
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'Access denied: cross-tenant access prohibited',
-            code: 'CROSS_TENANT_ACCESS_DENIED',
-            timestamp: new Date().toISOString(),
-          },
-          { status: 403 }
-        );
-      }
-    }
-    
     // Query all aggregates for this partner
     const partnerObjectId = new ObjectId(partnerId);
     const aggregates = await aggregatesCollection
