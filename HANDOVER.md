@@ -66,7 +66,6 @@ Board: [messmass 8](https://github.com/users/moldovancsaba/projects/8), camera 2
 | 772 | Remove typed figures from the Fanmass view? Explain with an example first | [messmass#654](https://github.com/moldovancsaba/messmass/issues/654) |
 | 776 | Call the earliest-fixture placement "placed by rule"? Explain first | [fanmass#187](https://github.com/moldovancsaba/fanmass/issues/187) |
 | 758 | Name or reject one entry under "Unnamed" in Proof Review | [fanmass#217](https://github.com/moldovancsaba/fanmass/issues/217) |
-| 900 | Delete 29 dead sign-in records of deleted accounts (counted 2027-01-02, none can be used) | [security-embargo#22](https://github.com/moldovancsaba/security-embargo/issues/22) |
 | 766 | Look once at the live sso admin screens (optional) | [security-embargo#2](https://github.com/moldovancsaba/security-embargo/issues/2) |
 | 576 | Name the first event or partner for the SEYU report template | [messmass#637](https://github.com/moldovancsaba/messmass/issues/637) |
 | 870 | Darts report is drawn by code tied to one event id: name the moment to move the approved design into the template flow (recommended: together with 576) | [messmass#657](https://github.com/moldovancsaba/messmass/issues/657) |
