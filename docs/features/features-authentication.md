@@ -5,7 +5,7 @@ Canonical: Yes
 Owner: Security
 Auth flow verified against code @ 7aa072cf (messmass#349; re-verified 2026-09-28)
 
-**Version:** 12.11.33
+**Version:** 12.11.34
 **Last Updated:** 2026-09-28T12:00:00.000Z (UTC)
 **Status:** Production
 **Maintainer:** Security
@@ -240,7 +240,7 @@ export default function PasswordGate({
 | `hashtag` | `/hashtag/[hashtag]` | client `PagePasswordLogin` | none |
 | `global-report` | `/report/global` (`app/interactive-report/global/page.tsx`, pageId `all`) | server component → `ServerPageGate`; with no password issued the page is a 404 for everyone but an admin | server component reads the DB only after the check |
 | `edit` | `/edit/[slug]` | client `PagePasswordLogin` | `GET /api/projects/edit/[slug]` via `requirePageAccessDecision('edit', [slug, editSlug, _id])`; `PUT /api/projects` via `requireProjectWriteAccess` |
-| `partner-edit` / `organization-edit` | `/partner-edit/[slug]`, `/organization-edit/[id]` | client `PagePasswordLogin` | `GET`/`PUT /api/partners/edit/[slug]` (route-local gate + write check) and `PUT /api/partners` via `requirePartnerWriteAccess` / `requireOrgEditPageAccess` (`app/api/organizations/edit/[id]/route.ts:21`, called by GET :151 and PUT :238; admin session or this page's grant, base + variant keys) |
+| `partner-edit` / `organization-edit` | `/partner-edit/[slug]`, `/organization-edit/[id]` | client `PagePasswordLogin` | `GET`/`PUT /api/partners/edit/[slug]` (route-local gate + write check) and `PUT /api/partners` via `requirePartnerWriteAccess` / `requireOrgEditAccess` (`app/api/organizations/edit/[id]/route.ts`; an administrator, an account of the organization, or the grant of the page's own password; without a password, sign-in only) |
 
 All prompts submit to `PUT /api/page-passwords`, which mints the `page-access` grant cookie; a signed-in admin bypasses every prompt and every data-route check.
 

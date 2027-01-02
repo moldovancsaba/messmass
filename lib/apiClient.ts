@@ -28,21 +28,25 @@ function getCsrfToken(): string | null {
 // Exported for callers that own their own fetch (e.g. @vercel/blob/client's
 // upload(), which only accepts a headers object, not a full fetch wrapper) and
 // so need the raw token rather than going through apiRequest below.
+// Requests that start together share one fetch: every answer sets a new cookie,
+// so with two of them the first request's token no longer matches and is refused.
+let pendingToken: Promise<string | null> | null = null;
+
 export async function ensureCsrfToken(): Promise<string | null> {
-  let token = getCsrfToken();
-  
-  if (!token) {
-    try {
-      const response = await fetch('/api/csrf-token');
-      const data = await response.json();
-      token = data.csrfToken;
-    } catch (error) {
+  const token = getCsrfToken();
+  if (token) return token;
+
+  pendingToken ??= fetch('/api/csrf-token')
+    .then((response) => response.json())
+    .then((data) => data.csrfToken as string)
+    .catch((error) => {
       console.error('Failed to fetch CSRF token:', error);
       return null;
-    }
-  }
-  
-  return token;
+    })
+    .finally(() => {
+      pendingToken = null;
+    });
+  return pendingToken;
 }
 
 // WHAT: API request options extending standard fetch options

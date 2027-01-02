@@ -10,7 +10,8 @@
 //      messmass keeping its own separate Resend account/dependency/error
 //      handling, duplicating logic camera already has. Auth is the e-mail
 //      secret of lib/security/integrationSecret.ts.
-//      See SSO_EMAIL_UNIFICATION_PLAN.md.
+//      messmass names one of camera's templates and gives its data; camera
+//      writes the subject and the text (camera lib/email/relay-templates.ts).
 //
 // If CAMERA_BASE_URL / CAMERA_MESSMASS_INTERNAL_SECRET aren't configured,
 // both functions return false without throwing (same "not configured, skip
@@ -18,7 +19,6 @@
 
 import config from './config';
 import { secretForCamera } from './security/integrationSecret';
-import { EMAIL_PALETTE } from './theme/emailPalette';
 
 function cameraBase(): string {
   return (config.cameraBaseUrl || '').replace(/\/$/, '');
@@ -29,9 +29,9 @@ function emailServiceConfigured(): boolean {
 }
 
 async function sendViaCameraEmailService(params: {
+  template: 'messmass.email_selftest' | 'messmass.password_regenerated';
   to: string;
-  subject: string;
-  html: string;
+  data: Record<string, string>;
 }): Promise<{ sent: boolean; error?: string }> {
   if (!emailServiceConfigured()) {
     console.error('Email send skipped: CAMERA_BASE_URL / CAMERA_MESSMASS_INTERNAL_SECRET not configured');
@@ -45,17 +45,17 @@ async function sendViaCameraEmailService(params: {
         'content-type': 'application/json',
         'x-messmass-secret': secretForCamera('email'),
       },
-      body: JSON.stringify({ to: params.to, subject: params.subject, html: params.html, fromName: 'messmass' }),
+      body: JSON.stringify(params),
     });
 
     const json = (await res.json().catch(() => ({}))) as {
       success?: boolean;
       data?: { sent?: boolean; error?: string; messageId?: string | null };
-      error?: { message?: string };
+      error?: string | { message?: string };
     };
 
     if (!res.ok) {
-      const message = json?.error?.message || `camera responded ${res.status}`;
+      const message = (typeof json?.error === 'string' ? json.error : json?.error?.message) || `camera responded ${res.status}`;
       console.error('Email send failed (camera service error):', message);
       return { sent: false, error: message };
     }
@@ -79,14 +79,9 @@ async function sendViaCameraEmailService(params: {
  */
 export async function testEmailConfig(recipientEmail: string): Promise<boolean> {
   const result = await sendViaCameraEmailService({
+    template: 'messmass.email_selftest',
     to: recipientEmail,
-    subject: '✅ {messmass} Email Configuration Test',
-    html: `
-      <h2>Email Configuration Test</h2>
-      <p>This is a test email from {messmass} to verify the email service configuration.</p>
-      <p>If you received this email, your email notifications are working correctly!</p>
-      <p><small>Sent at: ${new Date().toISOString()}</small></p>
-    `,
+    data: { environment: process.env.VERCEL_ENV || 'local' },
   });
 
   if (result.sent) {
@@ -104,23 +99,9 @@ export async function sendPasswordRegeneratedEmail(params: {
   password: string;
 }): Promise<boolean> {
   const result = await sendViaCameraEmailService({
+    template: 'messmass.password_regenerated',
     to: params.userEmail,
-    subject: '🔐 {messmass} Access Password Regenerated',
-    html: `
-      <h2>Access Password Regenerated</h2>
-      <p>A new access password has been generated for your account on {messmass}.</p>
-      <div style="background: ${EMAIL_PALETTE.panelBackground}; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; text-align: center;">
-        <p style="margin-bottom: 0.5rem; color: ${EMAIL_PALETTE.mutedText}; font-size: 0.875rem;">Your new password:</p>
-        <code style="font-size: 1.5rem; font-weight: bold; color: ${EMAIL_PALETTE.text}; letter-spacing: 0.05em;">${params.password}</code>
-      </div>
-      <hr>
-      <p><strong>Security Instructions:</strong></p>
-      <ul>
-        <li>Use your email (${params.userEmail}) and the password above to log in.</li>
-        <li>For security, please do not share this password with anyone.</li>
-      </ul>
-      <p><small>This is an automated security message from {messmass}.</small></p>
-    `,
+    data: { password: params.password },
   });
 
   if (result.sent) {

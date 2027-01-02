@@ -39,7 +39,7 @@ const AUTH_PRIMITIVES = [
   // Route-local page-password gates on the two editor loaders (messmass#386):
   // alias-aware variants of requirePageAccess, defined in their route files.
   'requirePartnerEditPageAccess',
-  'requireOrgEditPageAccess',
+  'requireOrgEditAccess',
   // Local admin gate in the admin/fanmass routes (getAdminUser + role check
   // inside a module-level helper, invisible to a handler-scoped scan).
   'requireAdmin(',
@@ -117,7 +117,6 @@ const NO_ROLE_NEEDED: Record<string, string> = {
   'app/api/notifications/mark-read/route.ts': "the caller's own read marks only",
   'app/api/v3/health/route.ts': 'a check that stores nothing',
   'app/api/sports-db/search/route.ts': 'answers 405 to every write method',
-  'app/api/organizations/edit/[id]/route.ts': "the organization editor's own page gate decides (requireOrgEditPageAccess)",
 };
 
 // WHAT: Read routes whose GET handler checks no auth primitive. Same contract

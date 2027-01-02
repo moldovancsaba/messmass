@@ -22,6 +22,7 @@ export default function OrganizationEditPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [organization, setOrganization] = useState<any | null>(null);
 
   const loadOrganization = useCallback(async () => {
@@ -47,7 +48,11 @@ export default function OrganizationEditPage() {
         return;
       }
 
+      if (data?.code === 'SIGN_IN_REQUIRED') setNeedsSignIn(true);
+
       if (data.success) {
+        setNeedsSignIn(false);
+        setError(null);
         setOrganization(data.organization);
         setLoading(false);
       } else {
@@ -137,6 +142,11 @@ export default function OrganizationEditPage() {
         <div className={styles.errorCard}>
           <h1 className={styles.errorHeading}>❌ Access Error</h1>
           <p className={styles.errorTextPrimary}>{error}</p>
+          {needsSignIn && (
+            <p className={styles.errorTextPrimary}>
+              <a href="/admin/login">Sign in</a>, then come back to this page.
+            </p>
+          )}
           <button 
             onClick={() => window.close()}
             className={styles.closeButton}

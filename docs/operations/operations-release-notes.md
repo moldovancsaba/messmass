@@ -4,6 +4,15 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.34] — 2027-01-02 — The organization editor, and fixed e-mails
+
+No stored figure and no report password changes.
+
+- **Organization editor:** it opens and saves for administrators, for accounts of that organization, and with the editor's own password if one is set. Without one it asks for a sign-in; before, knowing the address was enough.
+- **Saving there** writes only what changed, so two people no longer overwrite each other. Emptying the emoji, logo, style, template or clicker set is now saved.
+- **First save in a fresh browser:** it is no longer refused when two requests start together (`lib/apiClient.ts`).
+- **E-mails:** the new-password e-mail and the e-mail check use Camera's fixed templates; messmass sends only the data.
+
 ## [v12.11.33] — 2027-01-02 — Who may change and who may see what
 
 No stored figure and no report password changes.

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import ColoredCard from './ColoredCard';
 import ReportContentManager from './ReportContentManager';
 import { apiPut } from '@/lib/apiClient';
@@ -83,7 +83,10 @@ export default function OrganizationEditorDashboard({ organization: initialOrg, 
     showEventsListDetails: true,
   });
 
+  const storedStats = useRef<NonNullable<OrganizationMetadata['stats']>>(initialOrg.metadata?.stats || {});
+
   useEffect(() => {
+    storedStats.current = initialOrg.metadata?.stats || {};
     setOrg(initialOrg);
   }, [initialOrg]);
 
@@ -162,42 +165,28 @@ export default function OrganizationEditorDashboard({ organization: initialOrg, 
   } = {}) => {
     setSaveStatus('saving');
 
-    const currentMetadata = org.metadata || {};
-    const nextMetadata: OrganizationMetadata = {
-      ...currentMetadata,
-      ...(metadataPatch || {}),
-    };
-
+    // Only what changed is sent; null clears a setting. What the server last
+    // confirmed is the base, so a text whose save failed goes with the next one.
+    const metadata: Record<string, unknown> = Object.fromEntries(
+      Object.entries(metadataPatch || {}).map(([key, value]) => [key, value ?? null])
+    );
     if (updatedStats !== undefined) {
-      nextMetadata.stats = updatedStats;
-    } else {
-      nextMetadata.stats = currentMetadata.stats || {};
-    }
-
-    if (metadataPatch && Object.prototype.hasOwnProperty.call(metadataPatch, 'reportTemplateId')) {
-      nextMetadata.reportId = nextMetadata.reportTemplateId || undefined;
+      const stored = storedStats.current;
+      metadata.statsChanges = Object.fromEntries(
+        Object.entries(updatedStats).filter(([key, value]) => value !== undefined && value !== null && value !== stored[key])
+      );
+      metadata.statsRemoved = Object.keys(stored).filter((key) => updatedStats[key] === undefined || updatedStats[key] === null);
     }
 
     try {
       const query = variantSlug ? `?variant=${encodeURIComponent(variantSlug)}` : '';
       const result = await apiPut(`/api/organizations/edit/${org._id}${query}`, {
-        metadata: nextMetadata,
+        metadata,
       });
 
       if (result.success) {
-        const updatedOrganization = result.organization
-          ? {
-              ...org,
-              ...result.organization,
-              metadata: result.organization.metadata || nextMetadata,
-            }
-          : {
-              ...org,
-              metadata: nextMetadata,
-              updatedAt: new Date().toISOString(),
-            };
-
-        setOrg(updatedOrganization);
+        storedStats.current = result.organization.metadata.stats || {};
+        setOrg((current) => ({ ...current, ...result.organization }));
         setSaveStatus('saved');
         setTimeout(() => setSaveStatus('idle'), 2000);
       } else {

@@ -74,5 +74,5 @@ This delete guard prevents accidental data loss.
 ## 7. Security & Isolation
 - CRUD and member management require **superadmin** access.
 - Organization reports use protected share links backed by page-specific passwords.
-- Organization editors use page-specific passwords, while authenticated admin sessions bypass the prompt.
+- The organization editor opens for administrators, for accounts of that organization, and with the editor's own password if one is set. Without a password it asks for a sign-in.
 - Organization reports and editors use the same organization identifier shown in `/admin/organizations`.

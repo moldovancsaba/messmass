@@ -205,7 +205,7 @@
   {"path": "/api/notifications/mark-read", "methods": ["PUT"], "file": "app/api/notifications/mark-read/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/notifications", "methods": ["GET"], "file": "app/api/notifications/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
   {"path": "/api/organizations/[id]", "methods": ["GET", "PUT"], "file": "app/api/organizations/[id]/route.ts", "auth_markers": ["requireAdmin"], "no_auth_marker": false},
-  {"path": "/api/organizations/edit/[id]", "methods": ["GET", "PUT"], "file": "app/api/organizations/edit/[id]/route.ts", "auth_markers": ["getAdminUser"], "no_auth_marker": false},
+  {"path": "/api/organizations/edit/[id]", "methods": ["GET", "PUT"], "file": "app/api/organizations/edit/[id]/route.ts", "auth_markers": ["getAdminUser", "requirePartnerWrite"], "no_auth_marker": false},
   {"path": "/api/organizations/report/[id]/activities", "methods": ["GET"], "file": "app/api/organizations/report/[id]/activities/route.ts", "auth_markers": ["reportApiDenied"], "no_auth_marker": false},
   {"path": "/api/organizations/report/[id]", "methods": ["GET"], "file": "app/api/organizations/report/[id]/route.ts", "auth_markers": ["reportApiDenied"], "no_auth_marker": false},
   {"path": "/api/organizations", "methods": ["GET"], "file": "app/api/organizations/route.ts", "auth_markers": ["requireSession"], "no_auth_marker": false},

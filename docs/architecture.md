@@ -4,7 +4,7 @@ Last Updated: 2026-12-14T22:20:00.000Z
 Canonical: Yes
 Owner: Architecture
 
-Version: 12.11.33
+Version: 12.11.34
 
 > **Scope.** This file describes how messmass works *now*: the modules that exist,
 > the routes that are served, the contracts between them. It is not a changelog,
@@ -150,7 +150,7 @@ it drifts. Do not edit between the markers.
 | Category | Count | Location |
 |----------|-------|----------|
 | **UI Components** | 163 | `components/` |
-| **Utility Modules** | 327 | `lib/` |
+| **Utility Modules** | 326 | `lib/` |
 | **Hooks** | 14 | `hooks/` |
 | **Design Tokens** | 424 | `app/styles/theme.css` |
 | **Utility CSS classes** | 192 | `app/styles/utilities.css` |
@@ -163,12 +163,12 @@ largest, and the ones to read first:
 | Module | Importers | Lines |
 |--------|-----------|-------|
 | `lib/config.ts` | 127 | 201 |
-| `lib/apiGuards.ts` | 117 | 509 |
+| `lib/apiGuards.ts` | 118 | 514 |
 | `lib/logger.ts` | 113 | 400 |
 | `lib/mongodb.ts` | 110 | 112 |
 | `lib/auth.ts` | 99 | 121 |
 | `lib/db.ts` | 78 | 17 |
-| `lib/apiClient.ts` | 58 | 258 |
+| `lib/apiClient.ts` | 58 | 262 |
 | `lib/fanmassIntegration.ts` | 54 | 329 |
 | `components/MaterialIcon.tsx` | 46 | 121 |
 | `components/ColoredCard.tsx` | 40 | 52 |
@@ -1572,7 +1572,7 @@ means the route calls none — public by construction, or a gap.
 |-------|---------|------|
 | `/api/organizations` | GET | `requireSession` |
 | `/api/organizations/[id]` | GET, PUT | `requireAdmin` |
-| `/api/organizations/edit/[id]` | GET, PUT | `getAdminUser` |
+| `/api/organizations/edit/[id]` | GET, PUT | `getAdminUser, requirePartnerWrite` |
 | `/api/organizations/report/[id]` | GET | `reportApiDenied` |
 | `/api/organizations/report/[id]/activities` | GET | `reportApiDenied` |
 
@@ -4179,5 +4179,5 @@ When working with the hashtag categories system:
 ---
 
 *Last Updated: 2026-09-09*
-*Version: 12.11.33*
+*Version: 12.11.34*
 *Status: Production-Ready — Enterprise Event Analytics Platform with Advanced Analytics Infrastructure*

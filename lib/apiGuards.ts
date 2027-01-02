@@ -250,6 +250,11 @@ export function accountMayWritePartner(user: SessionUser | null, partner: Record
   return accountMayWrite(user, partner.organizationId ? [String(partner.organizationId)] : []);
 }
 
+/** accountMayWrite for an organization itself. */
+export function accountMayWriteOrganization(user: SessionUser | null, organizationId: string): boolean {
+  return accountMayWrite(user, [organizationId]);
+}
+
 // WHAT: The answer to a save that sends the whole `stats` object without an
 //     administrator session.
 // WHY: Editors save field by field. Only a tab opened long ago still sends the
