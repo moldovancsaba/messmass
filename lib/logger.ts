@@ -89,6 +89,12 @@ const SENSITIVE_PATTERNS = [
   /social[_-]?security/i,
 ];
 
+// WHAT: No e-mail address reaches a log line, whatever field or message carries it; log the user id instead.
+const EMAIL_ADDRESS = /[^\s@<>"'(),:;=]+@[^\s@<>"'(),:;=]+\.[a-z0-9-]+/gi;
+
+const redactText = (text: string): string =>
+  currentConfig.redactSensitiveData ? text.replace(EMAIL_ADDRESS, '[EMAIL]') : text;
+
 // WHAT: Redact sensitive data from object
 // WHY: Prevent credential leakage in logs
 function redactSensitiveData(obj: unknown): unknown {
@@ -96,6 +102,10 @@ function redactSensitiveData(obj: unknown): unknown {
     return obj;
   }
   
+  if (typeof obj === 'string') {
+    return redactText(obj);
+  }
+
   if (typeof obj !== 'object' || obj === null) {
     return obj;
   }
@@ -111,10 +121,8 @@ function redactSensitiveData(obj: unknown): unknown {
     
     if (isSensitive) {
       redacted[key] = '[REDACTED]';
-    } else if (typeof value === 'object' && value !== null) {
-      redacted[key] = redactSensitiveData(value);
     } else {
-      redacted[key] = value;
+      redacted[key] = redactSensitiveData(value);
     }
   }
   
@@ -126,8 +134,8 @@ function redactSensitiveData(obj: unknown): unknown {
 function formatError(error: Error): ErrorDetails {
   return {
     name: error.name,
-    message: error.message,
-    stack: currentConfig.includeStackTrace ? error.stack : undefined,
+    message: redactText(error.message),
+    stack: currentConfig.includeStackTrace && error.stack ? redactText(error.stack) : undefined,
     code: (error as any).code, // Some errors have custom codes
   };
 }
@@ -149,7 +157,7 @@ function log(
   const entry: LogEntry = {
     timestamp: new Date().toISOString(), // ISO 8601 with milliseconds
     level: LogLevel[level],
-    message,
+    message: redactText(message),
     context: context ? (redactSensitiveData(context) as LogContext) : undefined,
     error: error ? formatError(error) : undefined,
   };
@@ -170,12 +178,12 @@ function log(
       const reset = '\x1b[0m';
       const color = levelColors[level] || '';
       
-      logFn(`${color}[${entry.level}]${reset} ${entry.timestamp} - ${message}`);
+      logFn(`${color}[${entry.level}]${reset} ${entry.timestamp} - ${entry.message}`);
       if (context) {
-        logFn('Context:', context);
+        logFn('Context:', entry.context);
       }
       if (error) {
-        logFn('Error:', error);
+        logFn('Error:', entry.error);
       }
     } else {
       // WHAT: Structured JSON for production (parseable by log aggregators)

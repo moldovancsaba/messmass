@@ -4,6 +4,7 @@
 
 'use client';
 
+import { emptyFilterText } from '@/lib/emptyFilterText';
 import { variantSubtitle } from '@/lib/variantLabel';
 import ReportNotFound from '@/components/reports/ReportNotFound';
 import { PublicReportState } from '@/components/reports/PublicReportShell';
@@ -70,6 +71,7 @@ export default function FilterReportPage() {
   // Loading states
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [empty, setEmpty] = useState<ReturnType<typeof emptyFilterText> | null>(null);
   
   // WHAT: Apply custom style colors if template has styleId
   // WHY: Filter reports can have custom branding via styleId
@@ -85,6 +87,7 @@ export default function FilterReportPage() {
     try {
       setLoading(true);
       setError(null);
+      setEmpty(null);
       
       console.log('🔍 [FilterReport] Fetching data for:', filterSlug);
       
@@ -108,6 +111,12 @@ export default function FilterReportPage() {
         return;
       }
 
+      // A filter that matches no events is an empty result, not a broken link.
+      if (data.projects?.length === 0) {
+        setEmpty(emptyFilterText(data.hashtags ?? [], data.outsidePeriod === true));
+        return;
+      }
+
       if (!data.success) {
         throw new Error(data.error || 'Failed to load filter statistics');
       }
@@ -117,15 +126,7 @@ export default function FilterReportPage() {
       // Step 2: Fetch report template (v12 system)
       const template = data.report;
       if (!template) {
-        // A filter that matches no events comes back success:true with an empty
-        // `projects` array and no report. That is an empty result, not a
-        // failure, and "Failed to Load Report" told the visitor their link was
-        // broken when it was merely unproductive.
-        throw new Error(
-          data.projects?.length === 0
-            ? data.message || 'No events match this filter yet.'
-            : 'Failed to load report template'
-        );
+        throw new Error('Failed to load report template');
       }
       setBlocks(template.layout?.blocks || []);
       setGridSettings(template.layout?.gridColumns || { desktop: 3, tablet: 2, mobile: 1 });
@@ -228,23 +229,17 @@ export default function FilterReportPage() {
     );
   }
   
-  // Error state
-  if (error) {
-    // A filter matching nothing is an empty result, not a broken link. Heading
-    // and icon follow the body text so the two do not contradict each other.
-    const isEmpty = error.startsWith('No projects found') || error.startsWith('No events');
-    if (!isEmpty) return <ReportNotFound />;
+  if (empty) {
     return (
       <PublicReportState
-        title="No events yet"
-        message="No event carries this combination of hashtags yet. The report fills itself when the first one does."
+        {...empty}
         action={<Link href="/" className="btn btn-secondary">Go to the start page</Link>}
       />
     );
   }
   
-  // No data state
-  if (!reportData || !reportData.project) return <ReportNotFound />;
+  // Error state, or no data
+  if (error || !reportData || !reportData.project) return <ReportNotFound />;
   
   // Format project-like object for ReportHero
   const projectForHero = {

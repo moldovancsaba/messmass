@@ -139,6 +139,19 @@
   .mainContent {
     padding: var(--mm-space-4);
   }
+
+  /* A finger needs 44px: every button, and every link drawn as one, on every admin page.
+     The small remove marks keep their drawn size; their finger area is already larger. */
+  .mainContent button:not([class*='emove']),
+  .mainContent a:is([class*='Btn'], [class*='backButton'], [class*='hubLink'], [class*='actionLink']) {
+    min-height: 44px;
+  }
+
+  .mainContent a:is([class*='Btn'], [class*='backButton'], [class*='hubLink'], [class*='actionLink']) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   
   .footer {
     padding: var(--mm-space-4);

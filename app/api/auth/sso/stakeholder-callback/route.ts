@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
 
     const grant = await findGrantByEmail(ssoUser.email);
     if (!grant) {
-      logError('Stakeholder login denied: no grant for email', { email: ssoUser.email });
+      logError('Stakeholder login denied: no grant', { ssoUserId: ssoUser.id });
       return redirectWithError(request, 'not_invited');
     }
 

@@ -112,7 +112,7 @@ export async function PUT(
     );
     
     // WHAT: Log role change for audit trail
-    logInfo('Role changed', { context: 'admin-users-role', targetUserId: id, targetUserEmail: targetUser.email, oldRole: targetUser.role, newRole, roleManagedLocally: !followSso, changedBy: currentUser.email });
+    logInfo('Role changed', { context: 'admin-users-role', targetUserId: id, oldRole: targetUser.role, newRole, roleManagedLocally: !followSso, changedBy: currentUser.id });
     
     // WHAT: Fetch updated user
     const updatedUser = await findUserById(id);

@@ -156,6 +156,7 @@
   border-radius: var(--mm-radius-sm);
   font-family: 'Monaco', 'Courier New', monospace;
   font-size: 0.9em;
+  overflow-wrap: anywhere; /* a long address must not push the page wider than a phone */
 }
 
 /* Code block for multi-line examples */

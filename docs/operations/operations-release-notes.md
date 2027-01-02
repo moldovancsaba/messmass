@@ -4,6 +4,15 @@ Last Updated: 2026-12-25T13:30:00.000Z
 Canonical: Yes
 Owner: Operations
 
+## [v12.11.32] — 2027-01-02 — What was left of the phone and desktop review
+
+No stored figure changes.
+
+- **Admin on a phone:** every button, and every link drawn as a button, is at least 44px high. The help page fits the screen.
+- **Filter report without events:** it says which hashtag no event carries, or that there are no events in the period, with a way back.
+- **Logs:** no e-mail address is written; the user id is used instead, and `lib/logger.ts` masks any address that still reaches it.
+- **Data:** the block heading "Fan Data and Demogprahics" is corrected to "Demographics" in 12 stored blocks.
+
 ## [v12.11.31] — 2027-01-01 — Notifications can be closed on a phone
 
 - **Notifications and Help:** both panels have a close button (44px). A second tap on the bell or the question mark closes the panel; before, it closed and opened again at once. A tap outside closes it on an iPhone too.

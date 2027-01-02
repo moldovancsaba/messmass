@@ -92,7 +92,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
       if (testProjects.length === 0) {
         return NextResponse.json(
-          { success: false, error: 'No projects found with this hashtag' },
+          { success: false, error: 'No projects found with this hashtag', projects: [], hashtags: [decodedHashtag] },
           { status: 404 }
         );
       }
@@ -126,6 +126,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         project: null,
         projects: [],
         hashtags: hashtags,
+        outsidePeriod: matchingProjects.length > 0,
         message: `No projects found with hashtags: ${hashtags.map(h => `#${h}`).join(', ')}`
       });
     }

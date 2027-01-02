@@ -8,9 +8,9 @@ const eventId = new ObjectId().toHexString();
 const cameraEvent = new ObjectId().toHexString();
 const cameraPhoto = new ObjectId().toHexString();
 
-function fakeDb(filters: Record<string, unknown>[]) {
+function fakeDb(filters: Record<string, unknown>[], photoId = cameraPhoto) {
   const rows: Record<string, unknown[]> = {
-    fanmass_camera_photo_analyses: [{ eventId, cameraPhotoId: cameraPhoto, analyzedAt: '2026-12-10T10:00:00.000Z' }],
+    fanmass_camera_photo_analyses: [{ eventId, cameraPhotoId: photoId, analyzedAt: '2026-12-10T10:00:00.000Z' }],
     fanmass_event_drive_photos: [
       { _id: 'Basketball/a.jpg', eventId: null, optIn: { basis: 'local_drive_policy' }, analysis: { analysedAt: '2026-12-10T11:00:00.000Z' } },
       { _id: 'Upload/IMG_1.jpg', eventId, optIn: { basis: 'messmass_upload_consent' }, analysis: {} },
@@ -38,6 +38,12 @@ describe('listFlaggedPhotos', () => {
     ]);
     expect(photos[0].viewUrl).toBe(`https://camera.example/admin/events/${cameraEvent}/analysis/fanmass/review?photo=${cameraPhoto}`);
     expect(photos.slice(1).map((p) => p.viewUrl)).toEqual([null, null]);
+  });
+
+  it('links only an id Camera can open; an imported photo with a file name as id gets no link', async () => {
+    // Camera's page is /admin/events/[id]/analysis/fanmass/review?photo=, both values are Camera's own 24-digit ids.
+    const [photo] = await listFlaggedPhotos(fakeDb([], 'img_0001'), 'https://camera.example');
+    expect(photo).toMatchObject({ source: 'Camera', photo: 'img_0001', viewUrl: null });
   });
 
   it('asks both sources for one event only when an event is given', async () => {

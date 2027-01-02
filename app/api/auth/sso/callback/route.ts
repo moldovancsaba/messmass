@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (!hasAppAccess(permission)) {
-      logError('SSO login denied: no messmass access', { ssoUserId: ssoUser.id, email: ssoUser.email, status: permission.status });
+      logError('SSO login denied: no messmass access', { ssoUserId: ssoUser.id, status: permission.status });
       return redirectWithError(request, 'no_access');
     }
 

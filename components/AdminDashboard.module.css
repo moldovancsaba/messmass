@@ -215,6 +215,7 @@
 
   .recentMain {
     flex: none;
+    min-height: 44px;
   }
 
   .recentName {

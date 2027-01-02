@@ -34,13 +34,13 @@ export async function PUT(
 
     // Only superadmin can regenerate passwords
     if (admin.role !== 'superadmin') {
-      logInfo('PUT /api/admin/local-users/[id]: User is not superadmin', { context: 'admin-local-users', userId, adminEmail: admin.email, role: admin.role })
+      logInfo('PUT /api/admin/local-users/[id]: User is not superadmin', { context: 'admin-local-users', userId, adminId: admin.id, role: admin.role })
       return NextResponse.json({ error: 'Forbidden: Only superadmin can regenerate passwords' }, { status: 403 })
     }
 
     const body = await request.json()
     
-    logDebug('PUT /api/admin/local-users/[id]', { context: 'admin-local-users', userId, adminEmail: admin.email, body })
+    logDebug('PUT /api/admin/local-users/[id]', { context: 'admin-local-users', userId, adminId: admin.id, body })
 
     // Validate user ID
     if (!ObjectId.isValid(userId)) {
@@ -62,7 +62,7 @@ export async function PUT(
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
     
-    logInfo('Found user', { context: 'admin-local-users', userId, userEmail: user.email })
+    logInfo('Found user', { context: 'admin-local-users', userId })
 
     // Handle password regeneration
     if (body.regeneratePassword) {
@@ -78,7 +78,7 @@ export async function PUT(
         }
       )
 
-      logInfo('Password regenerated for user', { context: 'admin-local-users', userId, userEmail: user.email })
+      logInfo('Password regenerated for user', { context: 'admin-local-users', userId })
 
       return NextResponse.json({
         success: true,
@@ -136,7 +136,7 @@ export async function DELETE(
     // Delete user
     await usersCollection.deleteOne({ _id: new ObjectId(userId) })
 
-    logInfo('User deleted', { context: 'admin-local-users', userId, userEmail: user.email })
+    logInfo('User deleted', { context: 'admin-local-users', userId })
 
     return NextResponse.json({
       success: true,

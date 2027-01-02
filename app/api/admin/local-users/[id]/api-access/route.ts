@@ -87,9 +87,7 @@ export async function POST(
     // WHAT: Log the rotation for audit trail -- never the key itself.
     info('API key rotated', {
       adminId: admin.id,
-      adminEmail: admin.email,
       targetUserId: id,
-      targetEmail: result.user.email,
       tags: ['api-access', 'security', 'audit', 'api-key-rotation', 'F-011']
     });
 
@@ -219,9 +217,7 @@ export async function PUT(
     const action = enabled ? 'enabled' : 'disabled';
     info(`API access ${action}`, {
       adminId: admin.id,
-      adminEmail: admin.email,
       targetUserId: id,
-      targetEmail: updatedUser.email,
       action,
       tags: ['api-access', 'security', 'audit']
     });

@@ -2728,7 +2728,8 @@ textarea::placeholder {
   .form-input,
   .form-select,
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
-  select {
+  select,
+  select[class] {
     min-height: 44px;
   }
 

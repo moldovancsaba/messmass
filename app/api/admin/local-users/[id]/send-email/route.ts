@@ -67,7 +67,7 @@ export async function POST(
       return NextResponse.json({ error: 'Failed to send email' }, { status: 500 })
     }
 
-    logInfo('Password email sent', { context: 'admin-local-users', userId, userEmail: user.email })
+    logInfo('Password email sent', { context: 'admin-local-users', userId })
 
     return NextResponse.json({
       success: true,

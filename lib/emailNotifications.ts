@@ -95,7 +95,7 @@ export async function testEmailConfig(recipientEmail: string): Promise<boolean> 
   });
 
   if (result.sent) {
-    console.log(`✅ Test email sent successfully to ${recipientEmail}`);
+    console.log('✅ Test email sent successfully');
   }
   return result.sent;
 }
@@ -129,7 +129,7 @@ export async function sendPasswordRegeneratedEmail(params: {
   });
 
   if (result.sent) {
-    console.log(`✅ Password email sent to ${params.userEmail}`);
+    console.log('✅ Password email sent');
   } else {
     console.error('Failed to send password email:', result.error);
   }

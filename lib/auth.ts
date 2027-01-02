@@ -60,7 +60,7 @@ export async function getAdminUser(): Promise<AdminUser | null> {
     return null
   }
   
-  debug('User authenticated', { email: user.email })
+  debug('User authenticated', { userId: tokenData.userId })
 
   const permissions = permissionsForRole(user.role)
 

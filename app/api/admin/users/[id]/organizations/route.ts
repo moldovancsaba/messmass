@@ -69,10 +69,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     logInfo('User organization assignment changed', {
       context: 'admin-users-organizations',
       targetUserId: id,
-      targetUserEmail: targetUser.email,
       previousOrganizationIds: targetUser.organizationIds || [],
       newOrganizationIds: organizationIds,
-      changedBy: currentUser.email,
+      changedBy: currentUser.id,
     });
 
     const updatedUser = await findUserById(id);
